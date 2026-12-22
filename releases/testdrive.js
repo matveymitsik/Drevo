@@ -51,10 +51,13 @@ const ready=(async()=>{
   S.props.ACC=acc.getId();
   // a few edits by relatives, so there is something to check
   const as=(who,ops)=>server.post({postData:{contents:JSON.stringify({token:'t-'+who,client:'seed',rev:0,ops})}});
-  const free=living.slice(3).filter(p=>!p.job),dated=living.slice(3).find(p=>p.birth);
+  const free=living.slice(3).filter(p=>!p.job),dated=living.slice(3).find(p=>p.birth),far=free[Math.floor(free.length*.6)],last=free[free.length-1],par=free[1];
   if(free[0])as('rel',[{t:'p',id:free[0].id,k:'job',v:'Учитель'},{t:'p',id:free[0].id,k:'live',v:'Рыбинск'}]);
+  if(far)as('rel2',[{t:'p',id:far.id,k:'edu',v:'Ярославский университет'},{t:'p',id:far.id,k:'bplace',v:'Ярославль'}]);
   if(dated)as('rel2',[{t:'p',id:dated.id,k:'birth',v:'01.01.1900'}]);
-  const par=free[1];if(par)as('rel2',[{t:'padd',p:{id:'ptest1',first:'Пробный',last:'Ребёнок',sex:'m',gen:par.gen-1,x:par.x||0}},{t:'f+',f:'ftest1',side:'parents',p:par.id},{t:'f+',f:'ftest1',side:'children',p:'ptest1'}]);
+  if(last&&last!==far)as('rel',[{t:'p',id:last.id,k:'notes',v:'Играл на баяне, пел в хоре.'}]);
+  if(par)as('rel2',[{t:'padd',p:{id:'ptest1',first:'Пробный',last:'Ребёнок',sex:'m',gen:par.gen-1,x:par.x||0}},{t:'f+',f:'ftest1',side:'parents',p:par.id},{t:'f+',f:'ftest1',side:'children',p:'ptest1'}]);
+  for(const f of Object.values(S.files))if(f.name==='history.json'){const h=JSON.parse(f.body);h.forEach((e,i)=>e.ts-=(h.length-1-i)*95*6e4);f.body=JSON.stringify(h);}
   await save();
 })();
 const real=window.fetch.bind(window);

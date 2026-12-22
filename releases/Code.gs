@@ -83,15 +83,13 @@ function stamp(meta,ops,who){
 }
 
 /* what a relative may do; the administrator may do everything.
-   Refused: another person's own card, the title, removing people or links that someone else added. */
+   Refused: only removing people or links that someone else added. */
 function permit(u,A,st,ops){
   if(u.admin)return {ops:ops,denied:0};
   var meta=st.meta,cl=claims(A),mine=function(e){return !!(e&&e[2]===u.id);},other=function(id){return !!(cl[id]&&cl[id].uid!==u.id);};
   var gone={};ops.forEach(function(o){if(o.t==='pdel'&&mine((meta.p[o.id]||{})._)&&!other(o.id))gone[o.id]=1;});
   var bad=ops.map(function(o){
-    if(o.t==='title')return true;
     if(o.t==='pdel')return !gone[o.id];
-    if(o.t==='p')return other(o.id)&&!QUIET[o.k];
     if(o.t==='f-'){if(gone[o.p]||mine(meta.l[o.f+'|'+o.side+'|'+o.p]))return false;
       var f=st.tree.families.filter(function(y){return y.id===o.f;})[0];return !(f&&f.parents.concat(f.children).some(function(i){return gone[i];}));}
     return false;
@@ -130,16 +128,9 @@ function handle(q){
     if(q.act==='logout'){u.tok=u.tok.filter(function(t){return t!==th;});A.save();return {ok:true};}
     var res={ok:true},meta=st.tree?metaOf(st,H):null;
     if(meta&&!st.metaSaved){st.metaSaved=1;changed=true;}
-    var recount=function(){var seen={},n=0;H().forEach(function(e){var k=e.pid+'|'+e.uid;if(waiting(e)&&!seen[k]){seen[k]=1;n++;}});if(st.todo!==n){st.todo=n;changed=true;}};
-    if(st.todo===undefined&&st.tree)recount();
-    if(q.act==='log'||q.act==='check'){
-      var L=H();
-      if(q.act==='check'){if(!u.admin)return {err:'admin'};var ids=(q.ids||[]).map(String);L.forEach(function(e){if(ids.indexOf(e.id)>=0&&waiting(e)){e.ok=[u.name,Date.now()];histDirty=true;}});recount();}
-      else{
-        if(q.hello){res.since=u.read||u.created||Date.now();u.read=Date.now();A.save();}
-        var from=L.length-300;res.log=L.filter(function(e,i){return i>=from||(u.admin&&waiting(e));}).reverse().map(line);
-      }
-      save();res.todo=u.admin?st.todo:0;res.you=you(u);return res;
+    if(q.act==='log'){
+      if(q.hello){res.since=u.read||u.created||Date.now();u.read=Date.now();A.save();}
+      res.log=H().slice(-300).reverse().map(line);res.you=you(u);save();return res;
     }
     if(q.claim){var t=tries('admin:'+u.id);if(t.blocked)return {err:'wait'};if(String(q.claim).trim()===props.getProperty('ADMIN')){u.admin=true;A.save();t.ok();res.claimed_admin=true;}else{t.fail();res.claimed_admin=false;}}
 
@@ -181,12 +172,12 @@ function handle(q){
         }
       }
     }
-    if(hist&&histDirty)recount();
+    if(hist&&histDirty){st.by={};hist.forEach(function(e){if(!e.undone)st.by[e.uid||e.who]=e.ts;});changed=true;}   // when each person last changed something
     if(!u.seen||Date.now()-u.seen>600000){u.seen=Date.now();A.save();}
     save();
-    res.rev=st.rev;res.layRev=st.layRev;res.empty=!st.tree;res.you=you(u);res.claims=claims(A);
-    res.people=presence({client:q.client,name:u.name,me:u.me,sel:q.sel,bye:q.bye});
-    if(u.admin){res.invite=code;res.todo=st.todo||0;}
+    res.rev=st.rev;res.layRev=st.layRev;res.empty=!st.tree;res.you=you(u);res.claims=claims(A);res.by=st.by||{};
+    res.people=presence({uid:u.id,client:q.client,name:u.name,me:u.me,sel:q.sel,bye:q.bye});
+    if(u.admin){res.invite=code;}
     if(st.tree&&(q.rev!==st.rev||res.denied)){res.tree=st.tree;res.meta=st.meta;res.born=st.born;}
     if(q.history)res.history=H().slice(-100).reverse().map(line);
     return res;
@@ -200,11 +191,8 @@ function line(e){
     if(o.t==='p'&&!QUIET[o.k]&&o.k!=='photoSrc'&&o.k!=='photoEd')d.push([o.k,brief(o.k,o.gone?null:o.v)].concat(o.k in to?[to[o.k]]:[]));
     else if(o.t==='title')d.push(['title',brief('title',o.v)].concat('title' in to?[to.title]:[]));
     else if((o.t==='f-'||o.t==='f+')&&e.what.indexOf('-')<0)links.push([o.t==='f-'?1:0,o.f,o.side,o.p]);});
-  return {id:e.id,pid:e.pid,ts:e.ts,who:e.who,uid:e.uid||'',name:e.name,what:e.what,d:d,links:links,undone:!!e.undone,ok:e.ok||null};
+  return {id:e.id,pid:e.pid,ts:e.ts,who:e.who,uid:e.uid||'',name:e.name,what:e.what,d:d,links:links,undone:!!e.undone};
 }
-/* waiting for the administrator to look at: edits by everyone else */
-function waiting(e){return !!(e.uid&&!e.ok&&!e.undone&&e.what.indexOf('restore')<0);}
-
 /* one line of history per person per burst of typing; keeps what is needed to take it back */
 function record(H,T,ops,u,meta){
   var who=u.name;
@@ -233,11 +221,9 @@ function record(H,T,ops,u,meta){
     for(i=H.length-1;i>=0&&i>H.length-8;i--)if(H[i].pid===id){last=H[i];break;}
     if(last&&x.fields&&last.fields&&!last.undone&&last.uid===u.id&&now-last.ts<300000){
       x.inv.forEach(function(v){if(!last.inv.some(function(u){return u.t===v.t&&u.k===v.k;}))last.inv.push(v);});
-      x.what.forEach(function(w){say(last,w);});for(var k in x.to||{})(last.to||(last.to={}))[k]=x.to[k];last.ts=now;last.name=x.name||last.name;if(!u.admin)delete last.ok;return;}
-    x.id=Utilities.getUuid().slice(0,8);x.ts=now;x.who=who;x.uid=u.id;if(u.admin)x.ok=[who,now];
-    if(x.what.indexOf('-')>=0&&H.some(function(e){return e.pid===id&&e.uid===u.id&&!e.undone&&e.what.indexOf('+')>=0;})){x.ok=[who,now];H.forEach(function(e){if(e.pid===id&&waiting(e))e.ok=[who,now];});}   // added and removed by the same person: nothing to look at
-    H.push(x);
-    if(u.admin&&x.fields)for(i=H.length-2;i>=0;i--)if(H[i].pid===id&&waiting(H[i])&&H[i].what.some(function(w){return x.what.indexOf(w)>=0;}))H[i].ok=[who,now];});   // corrected by the administrator = looked at
+      x.what.forEach(function(w){say(last,w);});for(var k in x.to||{})(last.to||(last.to={}))[k]=x.to[k];last.ts=now;last.name=x.name||last.name;return;}
+    x.id=Utilities.getUuid().slice(0,8);x.ts=now;x.who=who;x.uid=u.id;
+    H.push(x);});
 }
 /* a copy of the tree from before the first change of each day (the last 30 kept), and one before anything drastic */
 function backup(props,file,why){
@@ -249,10 +235,10 @@ function backup(props,file,why){
 }
 function presence(q){
   var c=CacheService.getScriptCache(),all={},now=Date.now();try{all=JSON.parse(c.get('pres')||'{}');}catch(e){}
-  if(/^[\w-]{1,40}$/.test(q.client||''))all[q.client]={name:String(q.name||'Гость').slice(0,60),me:String(q.me||'').slice(0,40),sel:String(q.sel||'').slice(0,40),t:now};
+  if(/^[\w-]{1,40}$/.test(q.client||''))all[q.client]={u:q.uid,name:String(q.name||'Гость').slice(0,60),me:String(q.me||'').slice(0,40),sel:String(q.sel||'').slice(0,40),t:now};
   Object.keys(all).forEach(function(k){if(now-all[k].t>30000||(q.bye&&k===q.client))delete all[k];});
   c.put('pres',JSON.stringify(all),120);
-  return Object.keys(all).filter(function(k){return k!==q.client;}).map(function(k){var v=all[k];return {c:k,name:v.name,me:v.me,sel:v.sel};});
+  return Object.keys(all).filter(function(k){return k!==q.client;}).map(function(k){var v=all[k];return {c:k,u:v.u||'',name:v.name,me:v.me,sel:v.sel};});
 }
 /* shared by the app and the Drive script: what changed between two trees, and how to apply it */
 var SYNCORE=(function(){
