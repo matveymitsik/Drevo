@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_BUILT=1797936395839;if(true)document.write('<script src="../testdrive.js?1797936395839"><\/script>');})();</script>
+window.DRV_BUILT=1797937354527;if(true)document.write('<script src="../testdrive.js?1797937354527"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -383,7 +383,14 @@ svg {
   will-change: transform;
 }
 
+.tilt {
+  transform-style: preserve-3d;
+}
+
 .tilt svg {
+  position: absolute;
+  left: 0;
+  top: 0;
   display: block;
   width: 100%;
   height: 100%;
@@ -3578,7 +3585,7 @@ const U = 20, CW = 200, CH = 270, CR = 50;
 const GAP = 2 * U;
 const REL_GAP = 4 * U;
 const FAM_GAP = 10 * U;
-const NAME_FS = 44, NAME_LH = 54, DATE_FS = 24;
+const NAME_FS = 44, NAME_LH = 54, DATE_FS = 21;
 const SW = 9, DOT = 12.5, R = 2 * U;
 const LANE = 4 * U;
 const LANE_PAD = 5 * U;
@@ -6421,18 +6428,18 @@ function photoHref(p, ex) {
   return u;
 }
 const fadedImg = (id, href, x, y, w, h, par, clip) => `<image href="${href}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="${par}" clip-path="${clip}"/>`;
-/* birth is a star, death is a cross, on every card and in every list */
-const DATE_IC = { birth: "M12 1.500l3.200 6.900 7.500.9-5.500 5.100 1.500 7.400L12 18.100l-6.700 3.700 1.500-7.400L1.300 9.300l7.500-.9z", death: "M10.200 1.500h3.600v5.700h5.700v3.600h-5.700v11.700h-3.600V10.800H4.500V7.200h5.700z" };
+/* birth is a baby, death is a gravestone, on every card and in every list */
+const DATE_IC = { birth: "M12 2.500a9.500 9.500 0 0 1 9.200 7.100 2.900 2.900 0 0 1 0 4.800A9.500 9.500 0 0 1 2.800 14.400a2.900 2.900 0 0 1 0-4.800A9.500 9.500 0 0 1 12 2.500zM11.500 4.720A7.300 7.300 0 1 0 14.800 5.260C14.900 7.700 11.200 8.300 10.700 6.100c1.300.7 2.100-.2.800-1.380zM9 10.300a1.400 1.400 0 1 1 0 2.800 1.400 1.400 0 0 1 0-2.800zM15 10.300a1.400 1.400 0 1 1 0 2.800 1.400 1.400 0 0 1 0-2.800zM8.300 14.500h7.400a3.900 3.900 0 0 1-7.400 0z", death: "M5 19V9a7 7 0 0 1 14 0v10h2v3H3v-3zM10.900 6.200v2.600H8.300V11h2.600v5.400h2.200V11h2.600V8.800h-2.600V6.200z" };
 const datesOf = (p) => ["birth", "death"].filter((k) => p[k] && p[k] !== "--");
-const datesHtml = (p) => datesOf(p).map((k) => `<span class="dli"><svg viewBox="0 0 24 24" fill="currentColor" role="img" aria-label="${k === "birth" ? "Родился" : "Умер"}"><path d="${DATE_IC[k]}"/></svg>${esc(p[k])}</span>`).join("");
+const datesHtml = (p) => datesOf(p).map((k) => `<span class="dli"><svg viewBox="0 0 24 24" fill="currentColor" role="img" aria-label="${k === "birth" ? "Родился" : "Умер"}"><path fill-rule="evenodd" d="${DATE_IC[k]}"/></svg>${esc(p[k])}</span>`).join("");
 function datesSvg(p, x, y, pill) {
   const ks = datesOf(p);
   if (!ks.length) return "";
-  const long = Math.max(...ks.map((k) => txtW(p[k], DATE_FS))), fs = Math.min(DATE_FS, DATE_FS * 134 / long), ic = fs * 0.88, gap = fs * 0.32, lh = fs * 1.3, w = ic + gap + long * fs / DATE_FS, x0 = x + CW / 2 - w / 2, y0 = y + 27;
-  let s = pill ? `<rect x="${(x0 - 12).toFixed(1)}" y="${(y0 - 6).toFixed(1)}" width="${(w + 24).toFixed(1)}" height="${(lh * ks.length + 12).toFixed(1)}" rx="13" fill="${TH.bg}" fill-opacity=".85"/>` : "";
+  const long = Math.max(...ks.map((k) => txtW(p[k], DATE_FS))), fs = Math.min(DATE_FS, DATE_FS * 118 / long), ic = fs * 0.92, gap = fs * 0.3, lh = fs * 1.24, w = ic + gap + long * fs / DATE_FS, x0 = x + CW / 2 - w / 2, y0 = y + 21;
+  let s = pill ? `<rect x="${(x0 - 11).toFixed(1)}" y="${(y0 - 4).toFixed(1)}" width="${(w + 22).toFixed(1)}" height="${(lh * ks.length + 8).toFixed(1)}" rx="14" fill="${TH.bg}" fill-opacity=".85"/>` : "";
   ks.forEach((k, i) => {
     const b = y0 + lh * (i + 0.5), z = ic / 24;
-    s += `<path transform="translate(${x0.toFixed(1)} ${(b - ic / 2).toFixed(1)}) scale(${z.toFixed(3)})" d="${DATE_IC[k]}" fill="${pill ? TH.sub : TH.on}"${pill ? "" : ' fill-opacity=".6"'}/><text x="${(x0 + ic + gap).toFixed(1)}" y="${(b + fs * 0.36).toFixed(1)}" font-size="${fs.toFixed(1)}" font-weight="600" fill="${pill ? TH.sub : TH.on}"${pill ? "" : ' fill-opacity=".6"'} font-family="Inter">${esc(p[k])}</text>`;
+    s += `<path transform="translate(${x0.toFixed(1)} ${(b - ic / 2).toFixed(1)}) scale(${z.toFixed(3)})" fill-rule="evenodd" d="${DATE_IC[k]}" fill="${pill ? TH.sub : TH.on}"${pill ? "" : ' fill-opacity=".6"'}/><text x="${(x0 + ic + gap).toFixed(1)}" y="${(b + fs * 0.36).toFixed(1)}" font-size="${fs.toFixed(1)}" font-weight="600" fill="${pill ? TH.sub : TH.on}"${pill ? "" : ' fill-opacity=".6"'} font-family="Inter">${esc(p[k])}</text>`;
   });
   return s;
 }
@@ -6452,7 +6459,7 @@ function cardSvg(p, ex, at) {
     s += `<clipPath id="c_${p.id}"><rect x="${x}" y="${y}" width="${CW}" height="${CH}" rx="${CR}"/></clipPath>`;
     s += fadedImg(p.id, photoHref(p, ex), x, y, CW, CH, "xMidYMid slice", `url(#c_${p.id})`);
   }
-  s += datesSvg(p, x, y, !!p.photo);
+  s += `<g class="dts">${datesSvg(p, x, y, !!p.photo)}</g>`;
   const nn = p.notes ? p.notes.split(/\n\s*\n/).filter((t) => t.trim()).length : 0;
   if (nn) s += `<g class="bdg"><circle cx="${x + CW - 1}" cy="${y + 1}" r="29" fill="${TH.badge}"/><text x="${x + CW - 1}" y="${y + 12}" font-size="32" font-weight="900" fill="#fff" text-anchor="middle" font-family="Inter">${nn}</text></g>`;
   if (!ex) s += "</g>";
@@ -6871,7 +6878,10 @@ function queueHud() {
 }
 let GMOVE = 0, camRaf = 0, CAMEND = 0, FLY = 0;
 const RMQ = matchMedia("(prefers-reduced-motion:reduce)"), reduceMotion = () => RMQ.matches;
+/* the further the view travels, the longer it takes */
+const camMs = (k, x, y) => Math.min(1700, 800 + 380 * Math.abs(Math.log(k / view.k)) + 480 * Math.hypot(x - VW / 2 + (VW / 2 - view.x) * k / view.k, y - VH / 2 + (VH / 2 - view.y) * k / view.k) / Math.max(VW, VH));
 function camTo(k, x, y, ms = 380) {
+  if (ms >= 400) ms = Math.max(ms, camMs(k, x, y));
   cancelAnimationFrame(camRaf);
   treeZ.stop();
   if (reduceMotion() || ms <= 0 || Math.abs(k - view.k) + Math.abs(x - view.x) + Math.abs(y - view.y) < 1) {
@@ -6884,7 +6894,7 @@ function camTo(k, x, y, ms = 380) {
   const k0 = view.k, x0 = view.x, y0 = view.y, t0 = performance.now();
   CAMEND = t0 + ms;
   const step = (t) => {
-    const u = Math.min(1, (t - t0) / ms), e = ms >= 400 ? u * u * u * (u * (u * 6 - 15) + 10) : 1 - Math.pow(1 - u, 3);
+    const u = Math.max(0, Math.min(1, (t - t0) / ms)), e = ms >= 400 ? u * u * u * (u * (u * 6 - 15) + 10) : 1 - Math.pow(1 - u, 3);
     /* zooming towards one still point: nothing swings sideways on the way */
     view.k = u < 1 ? k0 * Math.pow(k / k0, e) : k;
     const g = Math.abs(k / k0 - 1) < 1e-3 ? e : (view.k - k0) / (k - k0);
@@ -6896,7 +6906,30 @@ function camTo(k, x, y, ms = 380) {
   camRaf = requestAnimationFrame(step);
 }
 /* back to where the person was: the further it is, the more time it takes */
-const camBack = (h) => camTo(h.k, h.x, h.y, Math.max(750, Math.min(1500, 650 + 420 * Math.abs(Math.log(h.k / view.k)) + 500 * Math.hypot(h.x - VW / 2 + (VW / 2 - view.x) * h.k / view.k, h.y - VH / 2 + (VH / 2 - view.y) * h.k / view.k) / Math.max(VW, VH))));
+const camBack = (h) => camTo(h.k, h.x, h.y, 800);
+/* a long way: one arc that rises, crosses and comes down without a stop (van Wijk and Nuij) */
+function camArc(k, x, y) {
+  const w0 = VW / view.k, w1 = VW / k, cx = VW / 2, cy = VH / 2, ux = (cx - view.x) / view.k, uy = (cy - view.y) / view.k, dx = (cx - x) / k - ux, dy = (cy - y) / k - uy, D = Math.hypot(dx, dy);
+  if (reduceMotion() || D < 1) {
+    camTo(k, x, y, 800);
+    return 1700;
+  }
+  cancelAnimationFrame(camRaf);
+  treeZ.stop();
+  const P2 = 1.6, b0 = (w1 * w1 - w0 * w0 + P2 * P2 * D * D) / (2 * w0 * P2 * D), b1 = (w1 * w1 - w0 * w0 - P2 * P2 * D * D) / (2 * w1 * P2 * D), r0 = Math.log(Math.sqrt(b0 * b0 + 1) - b0), r1 = Math.log(Math.sqrt(b1 * b1 + 1) - b1), S = (r1 - r0) / Math.sqrt(P2);
+  const ms = Math.max(1300, Math.min(2600, S * 620)), t0 = performance.now(), R = Math.sqrt(P2);
+  CAMEND = t0 + ms;
+  const step = (t) => {
+    const u = Math.max(0, Math.min(1, (t - t0) / ms)), s = u * u * (3 - 2 * u) * S, c0 = Math.cosh(r0), q = w0 / (P2 * D) * (c0 * Math.tanh(R * s + r0) - Math.sinh(r0));
+    view.k = u < 1 ? VW / (w0 * c0 / Math.cosh(R * s + r0)) : k;
+    view.x = u < 1 ? cx - (ux + q * dx) * view.k : x;
+    view.y = u < 1 ? cy - (uy + q * dy) * view.k : y;
+    applyView(u < 1);
+    if (u < 1) camRaf = requestAnimationFrame(step);
+  };
+  camRaf = requestAnimationFrame(step);
+  return ms;
+}
 function fit(anim) {
   const b = SC.view || SC.box, A = area(), W = A.r - A.l, H = A.b - A.t, k = Math.min(W / b.w, H / b.h) * 0.98, x = A.l + (W - b.w * k) / 2 - b.x * k, y = A.t + (H - b.h * k) / 2 - b.y * k;
   REV.home = null;
@@ -6912,7 +6945,7 @@ function fit(anim) {
 function zoomBy(f) {
   REV.home = null;
   const k = Math.max(0.02, Math.min(3, view.k * f)), cx = VW / 2, cy = VH / 2;
-  camTo(k, cx - (cx - view.x) * k / view.k, cy - (cy - view.y) * k / view.k, 220);
+  camTo(k, cx - (cx - view.x) * k / view.k, cy - (cy - view.y) * k / view.k, 340);
 }
 const PGAP = 28, mobile = () => VW <= 720;
 /* the free part of the screen: without the toolbar, the open card, the tour, the ruler */
@@ -6944,8 +6977,9 @@ function area() {
   if (mb && mb.classList.contains("on")) a.b = Math.min(a.b, VH - 64);
   const c = $("#intro.on");
   if (c && c.dataset.slot) {
-    const q = { l: parseFloat(c.style.left) || 0, t: parseFloat(c.style.top) || 0, w: c.offsetWidth, h: c.offsetHeight };
+    const q = { l: +c.dataset.x || 0, t: +c.dataset.y || 0, w: c.offsetWidth, h: c.offsetHeight };
     if (c.dataset.slot === "left") a.l = Math.max(a.l, q.l + q.w + 14);
+    else if (c.dataset.slot === "right") a.r = Math.min(a.r, q.l - 14);
     else if (c.dataset.slot === "bottom") a.b = Math.min(a.b, q.t - 10);
     else if (c.dataset.slot === "top") a.t = Math.max(a.t, q.t + q.h + 10);
   }
@@ -7481,8 +7515,8 @@ const INFO = [
 const FI = {
   user: '<circle cx="12" cy="8" r="3.6"/><path d="M5 20.5a7 7 0 0 1 14 0"/>',
   tag: '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/>',
-  born: `<path d="${DATE_IC.birth}" fill="currentColor" stroke="none"/>`,
-  died: `<path d="${DATE_IC.death}" fill="currentColor" stroke="none"/>`,
+  born: `<path fill-rule="evenodd" d="${DATE_IC.birth}" fill="currentColor" stroke="none"/>`,
+  died: `<path fill-rule="evenodd" d="${DATE_IC.death}" fill="currentColor" stroke="none"/>`,
   pin: '<path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
   home: '<path d="M4 11l8-7 8 7v9h-5v-6h-6v6H4z"/>',
   grave: '<path d="M7 21V10a5 5 0 0 1 10 0v11M4 21h16M12 11v6M9.5 13.5h5"/>',
@@ -7503,7 +7537,7 @@ const DUMMY = '<svg class="dm" viewBox="0 0 52 70" preserveAspectRatio="xMidYMax
 const penIc = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';
 const avHtml = (p, col, small) => `<div class="avw"><div class="av" style="background-color:${col};${small ? "width:44px;height:60px;border-radius:14px" : ""}">${p.photo ? `<i style="background-image:url(${photoHref(p)})"></i>` : DUMMY}</div><button class="avedit" data-photo title="${p.photo ? "Изменить фото" : "Добавить фото"}">${penIc}</button></div>`;
 function fitLit() {
-  if (REV.cam) return;
+  if (performance.now() < CAMEND) return;
   if (!sel || sel === "__title") return;
   const ids = /* @__PURE__ */ new Set([sel]);
   (FLIP ? famsAsParent(sel).flatMap((f2) => f2.children) : famsAsChild(sel).flatMap((f2) => f2.parents)).forEach((i) => P(i) && ids.add(i));
@@ -8038,7 +8072,7 @@ function revealNode(id) {
   else nx += sx0 < l ? l - sx0 : sx1 > r ? r - sx1 : 0;
   if (sy1 - sy0 > bot - top) ny += (top + bot) / 2 - (sy0 + sy1) / 2;
   else ny += sy0 < top ? top - sy0 : sy1 > bot ? bot - sy1 : 0;
-  camTo(view.k, nx, ny, 320);
+  camTo(view.k, nx, ny, 500);
 }
 const hasUp = (id) => famsAsChild(id).some((f) => f.parents.some((i) => P(i)));
 let EDIT = false, PEND = false;
@@ -11353,7 +11387,7 @@ function relPaint(anim) {
   const lastA = arms.length === 2 && arms[0][arms[0].length - 1], lastB = arms.length === 2 && arms[1][arms[1].length - 1];
   const pairBus = !!(lastA && br.length === 1 && br[0].f === lastA.f && lastB.f === lastA.f && SO.get(lastA.f));
   if (pairBus && lastB.to !== nodes[i2]) arms[1][arms[1].length - 1] = __spreadProps(__spreadValues({}, lastB), { to: nodes[i2] });
-  const V = 1.4, DOTT = 0.12, LAG = 0.08, POP = 0.22, NEXT = 0.1, W = 0.3, PAIR = 0.5;
+  const V = 1.4, DOTT = 0.12, LAG = 0.08, POP = 0.22, NEXT = 0.1, W = 0.75, PAIR = 0.5;
   const lines = [], dots = [], when = /* @__PURE__ */ new Map([[hops[0].from, 0], [hops[hops.length - 1].to, 0]]), seen = /* @__PURE__ */ new Map();
   const dot = (p, t) => {
     if (!p) return -1;
@@ -11576,131 +11610,6 @@ function relPaint(anim) {
     const a = popCard(c, (when.get(id) || 0) * 1e3, 660, 1.05);
     if (a) REL.pops.push(a);
   });
-  const first = mid(hops[0].from), rect = (q) => [q.x - slotW(q) / 2, L.rowTop[q.gen], q.x + slotW(q) / 2, nameBottom(q)];
-  relCam((ms) => {
-    const tt2 = ms / 1e3;
-    let x0 = 1e18, y0 = 1e18, x1 = -1e18, y1 = -1e18;
-    const add = (x, y) => {
-      x0 = Math.min(x0, x);
-      x1 = Math.max(x1, x);
-      y0 = Math.min(y0, y);
-      y1 = Math.max(y1, y);
-    };
-    for (const [id, t] of when) {
-      if (t > tt2) continue;
-      const q = P(id);
-      if (q && L.rowTop[q.gen] != null) {
-        const b = rect(q);
-        add(b[0], b[1]);
-        add(b[2], b[3]);
-      }
-    }
-    for (const l of lines) {
-      if (!l.a || tt2 < l.t) continue;
-      const u = Math.max(0, Math.min(1, (tt2 - l.t) / l.dur));
-      add(l.a.x, l.a.y);
-      add(l.a.x + (l.b.x - l.a.x) * u, l.a.y + (l.b.y - l.a.y) * u);
-    }
-    return [x0 - 70, y0 - 70, x1 + 70, y1 + 70];
-  }, end * 1e3, first.x, first.y);
-}
-function relCam(boxAt, endMs, wx, wy) {
-  const tgt = relTarget();
-  if (!tgt || reduceMotion()) return;
-  REL.ctok = (REL.ctok || 0) + 1;
-  const tok = REL.ctok;
-  cancelAnimationFrame(REL.craf);
-  REL.cam = true;
-  const DT = 33, R2 = 1.05, N = Math.ceil(endMs / DT) + 2, k0 = view.k, L0 = 12, R0 = VW - 12, T0y = MTOP(), B0 = VH - ($("#relp").offsetHeight || 220) - 26, T0 = performance.now();
-  const bx = [], kn = [];
-  for (let i = 0; i < N; i++) {
-    const b = boxAt(i * DT);
-    bx.push(b);
-    kn.push(Math.max(tgt.k, Math.min(k0, 0.96 * (R0 - L0) / (b[2] - b[0]), 0.96 * (B0 - T0y) / (b[3] - b[1]))));
-  }
-  const kp = kn.slice();
-  for (let i = N - 2; i >= 0; i--) kp[i] = Math.min(kp[i], kp[i + 1] * Math.exp(R2 * DT / 1e3));
-  const lk = [Math.log(k0)];
-  for (let i = 1; i < N; i++) {
-    const prev = Math.exp(lk[i - 1]);
-    lk.push(Math.log(Math.max(Math.min(kp[i], prev), prev * Math.exp(-R2 * DT / 1e3))));
-  }
-  const smooth = (a, sg) => {
-    const h = Math.ceil(sg * 3 / DT), w = [];
-    let sw = 0;
-    for (let j = -h; j <= h; j++) {
-      const g = Math.exp(-0.5 * Math.pow(j * DT / sg, 2));
-      w.push(g);
-      sw += g;
-    }
-    return a.map((_, i) => {
-      let t = 0;
-      for (let j = -h; j <= h; j++) t += w[j + h] * a[Math.max(0, Math.min(a.length - 1, i + j))];
-      return t / sw;
-    });
-  };
-  const lks = smooth(lk, 300);
-  lks[0] = lk[0];
-  let px = null, py = null, last = null, res = null, tF = 0;
-  const dxs = [], dys = [];
-  const stop = () => {
-    if (REL.ctok === tok) REL.cam = false;
-    FLY = 0;
-  };
-  const frame = (now) => {
-    if (REL.ctok !== tok) return;
-    const t = now - T0;
-    if (now < CAMEND) {
-      last = null;
-      REL.craf = requestAnimationFrame(frame);
-      return;
-    }
-    if (last && Math.abs(view.k - last.k) / last.k + Math.abs(view.x - last.x) + Math.abs(view.y - last.y) > 1e-6) {
-      stop();
-      return;
-    }
-    if (px == null) {
-      px = view.x + wx * view.k;
-      py = view.y + wy * view.k;
-      for (let i2 = 0; i2 < N; i2++) {
-        const k = Math.exp(lks[i2]), b2 = bx[i2];
-        let dx = 0, dy = 0;
-        const ax0 = px + (b2[0] - wx) * k, ax1 = px + (b2[2] - wx) * k, ay0 = py + (b2[1] - wy) * k, ay1 = py + (b2[3] - wy) * k;
-        if (ax0 < L0) dx = L0 - ax0;
-        else if (ax1 > R0) dx = R0 - ax1;
-        if (ay0 < T0y) dy = T0y - ay0;
-        else if (ay1 > B0) dy = B0 - ay1;
-        dxs[i2] = dx;
-        dys[i2] = dy;
-      }
-      const a = smooth(dxs.slice(), 260), b = smooth(dys.slice(), 260);
-      for (let i2 = 0; i2 < N; i2++) {
-        dxs[i2] = a[i2];
-        dys[i2] = b[i2];
-      }
-    }
-    const f = Math.max(0, Math.min(N - 1.001, t / DT)), i = Math.floor(f), u = f - i, lerp = (a) => a[i] + (a[i + 1] - a[i]) * u;
-    const kl = lerp(lks), xl = px - wx * Math.exp(kl) + lerp(dxs), yl = py - wy * Math.exp(kl) + lerp(dys);
-    const fw = Math.max(0, Math.min(1, (t / endMs - 0.65) / 0.3)), fz = fw * fw * (3 - 2 * fw);
-    const kk = kl * (1 - fz) + Math.log(tgt.k) * fz, xx = xl * (1 - fz) + tgt.x * fz, yy = yl * (1 - fz) + tgt.y * fz;
-    if (!res) {
-      res = { k: Math.log(view.k) - kk, x: view.x - xx, y: view.y - yy };
-      tF = t;
-    }
-    const q = Math.min(1, (t - tF) / 800), w = 1 - q * q * (3 - 2 * q);
-    view.k = Math.exp(kk + res.k * w);
-    view.x = xx + res.x * w;
-    view.y = yy + res.y * w;
-    FLY = 1;
-    applyView(true);
-    last = { k: view.k, x: view.x, y: view.y };
-    if (t < endMs) REL.craf = requestAnimationFrame(frame);
-    else {
-      stop();
-      commitView();
-    }
-  };
-  REL.craf = requestAnimationFrame(frame);
 }
 function pairLabel(a, b) {
   const A = P(a), B = P(b), k1 = kinOf(a, b), k2 = kinOf(b, a);
@@ -11900,7 +11809,7 @@ function litCentre(ms, zoomIn) {
 }
 function kinFit() {
   const b = litBox();
-  if (!b || !KIN || !KIN.on || REV.cam) return;
+  if (!b || !KIN || !KIN.on || performance.now() < CAMEND) return;
   const A = area(), n = noteH(view.k), Y = (y) => view.y + y * view.k, X = (x) => view.x + x * view.k;
   if (X(b.x0) < A.l - 2 || X(b.x1) > A.r + 2 || Y(b.y0) - (b.down ? n : 0) < A.t - 2 || Y(b.y1) + (b.down ? 0 : n) > A.b + 2) litCentre(520);
 }
@@ -12052,141 +11961,8 @@ function revealAncestry() {
     REV.ov = [];
     REV.an = [];
   }, r.end + 400);
-  const sp = P(sel), tok = ++REV.tok, T0 = performance.now(), endT = r.end - 700 + 300, M = 70, DT = 33, R2 = 1.05;
-  if (sp && L) {
-    const wx = sp.x, wy = (L.rowTop[sp.gen] + nameBottom(sp)) / 2, rect = (q) => [q.x - slotW(q) / 2, L.rowTop[q.gen], q.x + slotW(q) / 2, nameBottom(q)];
-    const A = area(), NH = noteH(Math.min(view.k, 0.12)), L0 = A.l, R0 = A.r, T0y = A.t + 14 + (down ? NH : 0), B0 = Math.max(T0y + 100, A.b - 8 - (down ? 0 : NH)), k0 = view.k, N = Math.ceil(endT / DT) + 2;
-    const boxAt = (tt2) => {
-      let [x0, y0, x1, y1] = rect(sp);
-      const add = (x, y) => {
-        x0 = Math.min(x0, x);
-        x1 = Math.max(x1, x);
-        y0 = Math.min(y0, y);
-        y1 = Math.max(y1, y);
-      };
-      for (const x of r.routes) {
-        if (tt2 < x.t0) continue;
-        const d = Math.min(x.L, (tt2 - x.t0) * v);
-        let acc = 0;
-        add(x.pts[0][0], x.pts[0][1]);
-        for (let i = 1; i < x.pts.length; i++) {
-          const a = x.pts[i - 1], b = x.pts[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]);
-          if (acc + l <= d) {
-            add(b[0], b[1]);
-            acc += l;
-          } else {
-            const u = (d - acc) / (l || 1);
-            add(a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u);
-            break;
-          }
-        }
-      }
-      for (const [pid, ta] of r.tp) {
-        if (ta > tt2) continue;
-        const q = P(pid);
-        if (q && L.rowTop[q.gen] != null) {
-          const b = rect(q);
-          add(b[0], b[1]);
-          add(b[2], b[3]);
-        }
-      }
-      return [x0 - M, y0 - M, x1 + M, y1 + M];
-    };
-    const bx = [], kn = [];
-    for (let i = 0; i < N; i++) {
-      const b = boxAt(i * DT);
-      bx.push(b);
-      kn.push(Math.max(0.02, Math.min(k0, 0.96 * (R0 - L0) / (b[2] - b[0]), 0.96 * (B0 - T0y) / (b[3] - b[1]))));
-    }
-    const kp = kn.slice();
-    for (let i = N - 2; i >= 0; i--) kp[i] = Math.min(kp[i], kp[i + 1] * Math.exp(R2 * DT / 1e3));
-    const lk = [Math.log(k0)];
-    for (let i = 1; i < N; i++) {
-      const prev = Math.exp(lk[i - 1]);
-      lk.push(Math.log(Math.max(Math.min(kp[i], prev), prev * Math.exp(-R2 * DT / 1e3))));
-    }
-    const smooth = (a, sg) => {
-      const h = Math.ceil(sg * 3 / DT), w2 = [];
-      let sw = 0;
-      for (let j = -h; j <= h; j++) {
-        const g = Math.exp(-0.5 * Math.pow(j * DT / sg, 2));
-        w2.push(g);
-        sw += g;
-      }
-      return a.map((_, i) => {
-        let t = 0;
-        for (let j = -h; j <= h; j++) t += w2[j + h] * a[Math.max(0, Math.min(a.length - 1, i + j))];
-        return t / sw;
-      });
-    };
-    const lks = smooth(lk, 300);
-    lks[0] = lk[0];
-    const dxs = [], dys = [];
-    let px = null, py = null;
-    const shifts = () => {
-      for (let i = 0; i < N; i++) {
-        const k = Math.exp(lks[i]), b = bx[i];
-        let dx = 0, dy = 0;
-        const ax0 = px + (b[0] - wx) * k, ax1 = px + (b[2] - wx) * k, ay0 = py + (b[1] - wy) * k, ay1 = py + (b[3] - wy) * k;
-        if (ax0 < L0) dx = L0 - ax0;
-        else if (ax1 > R0) dx = R0 - ax1;
-        if (ay0 < T0y) dy = T0y - ay0;
-        else if (ay1 > B0) dy = B0 - ay1;
-        const ce = Math.max(0, Math.min(1, (i / (N - 1) - 0.25) / 0.6)), c = ce * ce * (3 - 2 * ce);   // the further along, the closer to the middle
-        dxs[i] = dx + ((L0 + R0) / 2 - (ax0 + ax1) / 2 - dx) * c;
-        dys[i] = dy + ((T0y + B0) / 2 - (ay0 + ay1) / 2 - dy) * c;
-      }
-      const sx = smooth(dxs.slice(), 260), sy = smooth(dys.slice(), 260);
-      for (let i = 0; i < N; i++) {
-        dxs[i] = sx[i];
-        dys[i] = sy[i];
-      }
-    };
-    let last = null, res = null, tF = 0;
-    REV.cam = true;
-    const stop = () => {
-      if (REV.tok === tok) REV.cam = false;
-      FLY = 0;
-    };
-    const frame = (now) => {
-      if (REV.tok !== tok) return;
-      const t = now - T0;
-      if (now < CAMEND) {
-        last = null;
-        REV.raf = requestAnimationFrame(frame);
-        return;
-      }
-      if (last && Math.abs(view.k - last.k) / last.k + Math.abs(view.x - last.x) + Math.abs(view.y - last.y) > 1e-6) {
-        stop();
-        return;
-      }
-      if (px == null) {
-        px = view.x + wx * view.k;
-        py = view.y + wy * view.k;
-        shifts();
-      }
-      const f = Math.max(0, Math.min(N - 1.001, t / DT)), i = Math.floor(f), u = f - i, lerp = (a) => a[i] + (a[i + 1] - a[i]) * u;
-      const kl = lerp(lks), xl = lerp(dxs), yl = lerp(dys);
-      if (!res) {
-        res = { k: Math.log(view.k) - kl, x: view.x - (px - wx * Math.exp(kl) + xl), y: view.y - (py - wy * Math.exp(kl) + yl) };
-        tF = t;
-      }
-      const q = Math.min(1, (t - tF) / 800), w2 = 1 - q * q * (3 - 2 * q), k = Math.exp(kl + res.k * w2);
-      view.k = k;
-      view.x = px - wx * k + xl + res.x * w2;
-      view.y = py - wy * k + yl + res.y * w2;
-      FLY = 1;
-      applyView(true);
-      last = { k: view.k, x: view.x, y: view.y };
-      if (t < endT) REV.raf = requestAnimationFrame(frame);
-      else {
-        stop();
-        commitView();
-        kinFit();
-      }
-    };
-    REV.raf = requestAnimationFrame(frame);
-  }
+  REV.tok++;
+  if (P(sel) && L) litCentre(800);
 }
 function camAbort() {
   REV.tok++;
@@ -12278,11 +12054,22 @@ let TILT = null;
     const card = tl.parentNode, r = tl.firstElementChild, x = +r.getAttribute("x"), y = +r.getAttribute("y"), ring = card.querySelector(":scope>.ring"), el = document.createElement("div");
     el.className = "tilt";
     const own = (t) => t.replace(/(id="|url\(#)c_/g, "$1t3_");
-    el.innerHTML = `<svg viewBox="${x - TM} ${y - TM} ${TW2} ${TH2}">${ring ? ring.outerHTML.replace('class="ring"', 'class="rg"') : ""}${own(tl.innerHTML)}</svg>`;
-    el.style.opacity = getComputedStyle(card).opacity;
+    const vb = `<svg viewBox="${x - TM} ${y - TM} ${TW2} ${TH2}">`;
+    el.innerHTML = `${vb}${ring ? ring.outerHTML.replace('class="ring"', 'class="rg"') : ""}${own(tl.innerHTML)}</svg>`;
+    /* the dates and the badge float above the card, each on a layer of its own */
+    const lift = [];
+    for (const [q, z] of [[".dts", 34], [".bdg,.lk", 58]]) {
+      const g = el.firstElementChild.querySelector(q);
+      if (!g || !g.childElementCount) continue;
+      el.insertAdjacentHTML("beforeend", vb + "</svg>");
+      el.lastElementChild.appendChild(g);
+      lift.push([el.lastElementChild, z]);
+    }
+    const op = +getComputedStyle(card).opacity;
+    if (op < 1) el.style.opacity = op;
     (host.id === "stage" ? $("#svg") : host.lastElementChild).insertAdjacentElement("afterend", el);
     card.classList.add("tlt");
-    s = { el, card, host, ax: 0, ay: 0, sc: 1, vx: 0, vy: 0, vs: 0, tx: 0, ty: 0, ts: 1 };
+    s = { el, lift, card, host, ax: 0, ay: 0, sc: 1, vx: 0, vy: 0, vs: 0, tx: 0, ty: 0, ts: 1 };
     T3.set(tl, s);
     return s;
   };
@@ -12316,6 +12103,8 @@ let TILT = null;
       st.left = (r.left - h.left - TM * k).toFixed(2) + "px";
       st.top = (r.top - h.top - TM * k).toFixed(2) + "px";
       st.transform = `perspective(${(CW * 3.4 * k).toFixed(0)}px) rotateX(${(-s.ax * 9.5).toFixed(2)}deg) rotateY(${(s.ay * 9.5).toFixed(2)}deg) scale(${s.sc.toFixed(4)})`;
+      const up = Math.max(0, Math.min(1.2, (s.sc - 1) / 0.03)) * k;
+      for (const [e, z] of s.lift) e.style.transform = `translateZ(${(z * up).toFixed(2)}px)`;
       s.el.classList.toggle("sel", s.card.classList.contains("sel"));
       s.el.classList.toggle("on", !!s.on);
       if (!still) live = true;
@@ -14667,7 +14456,7 @@ const DRV = (() => {
 #who.on{display:flex}#who button{font:inherit;border:0;cursor:pointer;border-radius:999px;height:32px;min-width:32px;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:800;padding:0}
 #who .st{background:none;color:var(--text);padding:0 8px 0 11px;display:flex;gap:6px;font-weight:600}#who .st i{width:8px;height:8px;border-radius:50%;background:#2fae5e}#who .st.off i{background:#d9a316}#who .st.code i{background:#d9403a}
 #who [hidden]{display:none}#who .h{background:var(--soft);color:var(--text)}#who .h svg{width:18px;height:18px}#who .pe{margin-left:-10px;box-shadow:0 0 0 2px var(--panel)}
-#who button{position:relative}.on1{position:absolute;right:-1px;bottom:-1px;width:10px;height:10px;border-radius:50%;background:#2fae5e;box-shadow:0 0 0 2px var(--panel)}.ava{position:relative}#acc .mi2 b{display:block}#peers .on2{position:absolute;border-radius:50%;background:#2fae5e;box-shadow:0 0 0 2px var(--bg)}#peers{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}#peers div{position:absolute;border:3px solid;border-radius:14px}#peers span{position:absolute;left:-3px;top:-22px;color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:8px 8px 8px 0;white-space:nowrap}
+#who button{position:relative}.on1{position:absolute;right:-1px;bottom:-1px;width:10px;height:10px;border-radius:50%;background:#2fae5e;box-shadow:0 0 0 2px var(--panel)}.ava{position:relative}#acc .mi2 b{display:block}#peers .on2{position:absolute;border-radius:50%;background:#2fae5e;box-shadow:0 0 0 2px var(--bg)}#peers{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}#peers div{position:absolute;box-sizing:border-box;border:0 solid}#peers span{position:absolute;left:50%;bottom:calc(100% + 7px);transform:translateX(-50%);color:#fff;font-size:11.500px;font-weight:700;padding:3px 9px;border-radius:9px;white-space:nowrap}
 #mg .shr input{font:inherit;width:100%;box-sizing:border-box;padding:11px 12px;border-radius:12px;border:1px solid rgba(128,128,128,.35);background:transparent;color:inherit}
 #mg .shr .li{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;font:inherit;color:inherit;border:0;background:rgba(128,128,128,.12);border-radius:12px;padding:10px 12px}
 #mg .shr button.li{cursor:pointer}#mg .shr .li small{display:block;opacity:.55;font-size:12px}#mg .shr .li.u{opacity:.45}
@@ -14688,10 +14477,10 @@ const DRV = (() => {
 #mg .hi{text-align:center;padding:26px 10px;opacity:.7}#mg .stp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#mg .stp div{background:rgba(128,128,128,.12);border-radius:14px;padding:14px 8px;text-align:center;font-size:13.5px;font-weight:600;line-height:1.3}#mg .stp svg{width:28px;height:28px;display:block;margin:0 auto 8px}
 #who .h{position:relative}.dt{width:9px;height:9px;border-radius:50%;background:#d9403a;flex:none;display:block}#who .h .dt{position:absolute;right:1px;top:1px;box-shadow:0 0 0 2px var(--panel)}
 #acc .fh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 6px 8px 10px}#acc .fh b{font-size:15.5px;white-space:nowrap}#acc .fh .btn{display:flex;align-items:center;gap:6px;padding:8px 12px;font-size:13px;flex:none;width:auto;min-height:0}#acc .fh svg{width:14px;height:14px}#acc .fh b{flex:1}#acc .fx{width:34px;height:34px;border-radius:50%;background:var(--soft);display:grid;place-items:center;flex:none}
-#acc .fr{align-items:flex-start}#acc .fr span{min-width:0}#acc .fr>.ava{flex:none}#acc .fr b{display:block;line-height:1.25}#acc .fr .t{opacity:.9;overflow-wrap:anywhere}#acc .fr .dt{margin-top:6px}#acc .hi{padding:22px 10px;opacity:.6;text-align:center}
-#marks{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}#marks>div{position:absolute;left:0;top:0;display:none}#marks>div::before{content:'';position:absolute;inset:-4px;border:3px solid var(--c);border-radius:14px;animation:mkin .5s cubic-bezier(.2,1.4,.4,1) both}
+#acc .fr{align-items:flex-start}#acc .fr span{min-width:0}#acc .fr>.ava{flex:none}#acc .fr b{display:block;line-height:1.25}.cw{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;line-height:1.3;margin-bottom:3px;color:#2f6fd6}.cw.plus{color:#23873e}.cw.minus{color:#c8372d}.cw svg{width:17px!important;height:17px!important;flex:none;stroke-width:2.300}#play .cw{font-size:17px;margin-bottom:4px}#play .cw svg{width:20px!important;height:20px!important}#play .ph2{align-items:flex-start!important}#mg .edt .top{align-items:flex-start!important}.chg{display:flex;flex-direction:column;gap:8px;text-align:left}#acc .chg{margin-top:9px}.chg .cr{display:flex;gap:10px;align-items:flex-start;min-width:0}.chg .cr>i{flex:none;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:var(--soft);color:var(--text)}.chg .plus>i{background:rgba(47,164,79,.15);color:#23873e}.chg .minus>i{background:rgba(220,50,40,.13);color:#c8372d}.chg .cr>i svg{width:17px!important;height:17px!important}.chg .cr>span{flex:1;min-width:0;min-height:30px;display:flex;flex-direction:column;justify-content:center}.chg .cr small{display:block;font-size:12.500px!important;line-height:1.3;opacity:1!important;color:var(--grey)}.chg em{font-style:normal;font-weight:600}.chg .v{display:block;font-size:15px;line-height:1.35;overflow-wrap:anywhere;margin-top:1px}.chg .add{font-weight:500!important}.chg del{opacity:.5;margin-right:7px}.chg .cm{font-size:13px;color:var(--grey);padding-left:40px}#acc .chg .v{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#acc .chg del{display:none}#acc .chg .cr:has(del:only-child) del{display:inline}#play .cr{animation:rin .4s calc(var(--d)*.12s + .1s) ease-out backwards}#acc .fr .dt{margin-top:6px}#acc .hi{padding:22px 10px;opacity:.6;text-align:center}
+#marks{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}#marks>div{position:absolute;left:0;top:0;display:none}#marks>div{box-sizing:border-box;border:0 solid transparent}#marks>div::before{content:'';position:absolute;inset:calc(-1*var(--b,3px));border:var(--b,3px) solid var(--c);border-radius:inherit;animation:mkin .5s cubic-bezier(.2,1.4,.4,1) both}
 #marks span{position:absolute;right:-9px;top:-9px;min-width:20px;height:20px;box-sizing:border-box;padding:0 4px;border-radius:999px;background:var(--c);color:#fff;font-size:10px;font-weight:800;display:grid;place-items:center;animation:mkin .5s .1s cubic-bezier(.2,1.4,.4,1) both}
-#marks .big::after{content:'';position:absolute;inset:-4px;border-radius:14px;border:3px solid var(--c);animation:mkw 1.7s .3s ease-out infinite}#marks .big span{right:auto;left:50%;top:-34px;height:24px;font-size:12px;padding:0 10px;white-space:nowrap;translate:-50% 0}
+#marks .tiny:not(.big) span{right:auto;left:50%;top:auto;bottom:calc(100% + 1px);translate:-50% 0}#marks .big::after{content:'';position:absolute;inset:calc(-1*var(--b,3px));border-radius:inherit;border:var(--b,3px) solid var(--c);animation:mkw 1.7s .3s ease-out infinite}#marks .big span{right:auto;left:50%;top:-34px;height:24px;font-size:12px;padding:0 10px;white-space:nowrap;translate:-50% 0}
 @keyframes mkin{from{opacity:0;transform:scale(1.35)}}@keyframes mkw{from{opacity:.8;transform:scale(1)}to{opacity:0;transform:scale(1.3)}}
 #play{position:fixed;z-index:28;left:50%;bottom:18px;transform:translateX(-50%);width:min(440px,calc(100vw - 20px));box-sizing:border-box;background:var(--panel);color:var(--text);border-radius:22px;box-shadow:0 12px 40px rgba(0,0,0,.28);padding:14px 16px;display:none;flex-direction:column;gap:12px;transition:opacity .2s}#play.on{display:flex}#play.mv>:not(.sg):not(footer){opacity:.35;transition:opacity .2s}
 #play .sg{display:flex;gap:4px}#play .sg i{flex:1;height:4px;border-radius:4px;background:var(--soft);position:relative;overflow:hidden}#play .sg i::after{content:'';position:absolute;inset:0;background:currentColor;border-radius:4px;transform:scaleX(0);transform-origin:left}#play .sg .d::after,#play .sg .n::after{transform:none}#play.run .sg .n::after{animation:sgr var(--h) linear}@keyframes sgr{from{transform:scaleX(0)}}
@@ -14704,7 +14493,7 @@ const DRV = (() => {
 #mg .shr .acc small{display:block;opacity:.55;font-size:12px}#mg .shr .acc div{display:flex;flex-wrap:wrap;gap:6px}
 #mg .shr .acc button{font:inherit;font-size:12.5px;font-weight:700;border:0;border-radius:999px;padding:6px 12px;background:var(--panel);color:var(--text);cursor:pointer}
 #pop .lk{font-size:12.5px;opacity:.65;align-self:center;line-height:1.3}
-#intro{position:fixed;z-index:30;left:0;top:0;width:min(390px,calc(100vw - 20px));box-sizing:border-box;background:var(--panel);color:var(--text);border-radius:24px;box-shadow:0 0 0 1px rgba(127,127,127,.16),0 16px 48px rgba(0,0,0,.22);padding:14px 18px 16px;display:none;flex-direction:column;gap:8px;max-height:calc(100dvh - 90px);transition:opacity .2s}#intro.away{opacity:0;pointer-events:none}#intro h3,#intro p,#intro .body{animation:nmin .25s ease-out}
+#intro{position:fixed;z-index:30;left:0;top:0;width:min(390px,calc(100vw - 20px));box-sizing:border-box;background:var(--panel);color:var(--text);border-radius:24px;box-shadow:0 0 0 1px rgba(127,127,127,.16),0 16px 48px rgba(0,0,0,.22);padding:14px 18px 16px;display:none;flex-direction:column;gap:8px;max-height:calc(100dvh - 90px);will-change:transform;transition:opacity .2s,transform .7s cubic-bezier(.45,.05,.2,1)}#intro.away{opacity:0;pointer-events:none}#intro h3,#intro p,#intro .body{animation:nmin .25s ease-out}
 #intro.on{display:flex}#intro h3{margin:4px 0 0;font-size:20px;line-height:1.2;font-weight:800;letter-spacing:-.015em;text-wrap:balance}#intro p{margin:0;font-size:15.500px;line-height:1.42;opacity:.72}
 #intro .itop{display:flex;align-items:center;gap:12px;min-height:12px}#intro .ibar{flex:1;height:4px;border-radius:9px;background:var(--soft);overflow:hidden}#intro .ibar i{display:block;height:100%;border-radius:9px;background:var(--text);transform-origin:0 0;transition:transform .4s}
 #intro .x{width:32px;height:32px;border:0;border-radius:50%;background:var(--soft);color:inherit;display:grid;place-items:center;cursor:pointer}#intro .x svg{width:14px;height:14px}
@@ -14713,12 +14502,12 @@ const DRV = (() => {
 #intro .li{font:inherit;color:inherit;text-align:left;border:0;background:var(--soft);border-radius:14px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer}#intro .li b{display:block;font-size:15.500px}#intro .li small{opacity:.6;font-size:13px}#intro .li em{font-style:normal;font-size:13px;opacity:.6;white-space:nowrap}
 #intro footer{display:flex;gap:8px;margin-top:auto;padding-top:8px}#intro footer .btn{flex:1;height:48px;border-radius:14px;font-size:16px;font-weight:700;margin:0}#intro footer .btn:disabled{opacity:.25;cursor:default}#intro .ibk{width:48px;height:48px;border:0;border-radius:14px;background:var(--soft);color:inherit;display:grid;place-items:center;cursor:pointer}#intro .ibk svg{width:20px;height:20px}
 .iring{position:fixed;z-index:29;border:3px solid #2f7de1;box-sizing:border-box;pointer-events:none;animation:iring 1.4s ease-in-out infinite}@keyframes iring{50%{box-shadow:0 0 0 7px rgba(47,125,225,.22)}}
-.menu,#find{z-index:32}body.psheet #modebar,body.pfull #who,body.pfull #gsw{display:none}body.psheet #tdbar{display:none!important}body.pside #gsw{left:386px}body:has(#relp.open) #tdbar{display:none!important}@media (max-width:720px){body:has(#intro.on) #acc{max-height:calc(100dvh - 146px - var(--ih,0px))}body:has(#intro.on) .menu,body:has(#intro.on) #find{max-height:calc(100dvh - 90px - var(--top,0px) - var(--ih,0px))}#pop.peek{bottom:max(12px,env(safe-area-inset-bottom),var(--ih,0px))}}body:has(#intro.on) #relp{bottom:max(14px,var(--ih,0px))}@media (min-width:721px){body:has(#intro.on) #acc{max-height:calc(100dvh - 132px - var(--ih,0px))}body:has(#intro.on) #find{max-height:calc(100dvh - 90px - var(--ih,0px))}}#ob{position:fixed;left:0;top:0;width:100%;height:100dvh;z-index:70;display:none;flex-direction:column;align-items:center;background:var(--bg);color:var(--text);overflow:hidden;overscroll-behavior:none}#ob.on{display:flex}#ob.bye{opacity:0;pointer-events:none;transition:opacity .4s}
+.menu,#find{z-index:32}body.psheet #modebar,body.pfull #who,body.pfull #gsw{display:none}body.psheet #tdbar{display:none!important}body.pside #gsw{left:386px}body:has(#relp.open) #tdbar{display:none!important}@media (max-width:720px){body:has(#intro.on) #acc{max-height:calc(100dvh - 146px - var(--ih,0px))}body:has(#intro.on) .menu,body:has(#intro.on) #find{max-height:calc(100dvh - 90px - var(--top,0px) - var(--ih,0px))}#pop.peek{bottom:max(12px,env(safe-area-inset-bottom),var(--ih,0px))}}body:has(#intro.on):not(.inside) #relp{bottom:max(14px,var(--ih,0px))}@media (min-width:721px){body:has(#intro.on) #acc{max-height:calc(100dvh - 132px - var(--ih,0px))}body:has(#intro.on) #find{max-height:calc(100dvh - 90px - var(--ih,0px))}}#ob{position:fixed;left:0;top:0;width:100%;height:100dvh;z-index:70;display:none;flex-direction:column;align-items:center;background:var(--bg);color:var(--text);overflow:hidden;overscroll-behavior:none}#ob.on{display:flex}#ob.bye{opacity:0;pointer-events:none;transition:opacity .4s}
 #ob .obt{flex:none;width:100%;max-width:460px;box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top)) 20px 0}#ob .obk{width:44px;height:44px;margin-left:-12px;border:0;background:none;color:inherit;display:grid;place-items:center;cursor:pointer}#ob .obk svg{width:24px;height:24px}
 #ob .obp{flex:1;height:4px;margin-right:32px;border-radius:9px;background:var(--soft);overflow:hidden}#ob .obp i{display:block;height:100%;border-radius:9px;background:var(--text);transform-origin:0 0;transform:scaleX(0);transition:transform .6s cubic-bezier(.22,1,.36,1)}#ob.start .obt{visibility:hidden}
 #ob .obh{position:relative;flex:1 1 0;width:100%;min-height:0;overflow:hidden;-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}#ob .obh>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 #obcam{transition:transform .8s cubic-bezier(.22,1,.36,1)}#ob .hl path{fill:none;stroke-linecap:round;stroke-dasharray:1;animation:obdraw .7s var(--d) cubic-bezier(.5,0,.2,1) backwards}#ob .hl circle{animation:obfade .3s var(--d) backwards}
-#ob .hl{transition:opacity .4s}#ob.near .hl{opacity:0}#ob .hc{animation:obpop .5s var(--d) cubic-bezier(.3,1.4,.5,1) backwards}#ob .lk{opacity:0;transition:opacity .25s}#ob .lk.on{opacity:1}#ob .lk circle{fill:var(--text);transition:fill .3s}#ob .lk rect{fill:var(--bg)}#ob .lk .sh{fill:none;stroke:var(--bg);stroke-width:4.500;stroke-linecap:round;transform:translateY(-9px);transition:transform .32s cubic-bezier(.3,1.5,.5,1)}#ob .lk.shut circle{fill:#2fa44f}#ob .lk.shut .sh{transform:none}
+#ob .obh{margin-top:-30px}#ob .obt{position:relative;z-index:1}#ob .hl{transition:opacity .4s}#ob.near .hl{opacity:0}#ob .hc{animation:obpop .5s var(--d) cubic-bezier(.3,1.4,.5,1) backwards}#ob .lk{opacity:0;transition:opacity .25s}#ob .lk.on{opacity:1}#ob .lk circle{fill:var(--text);transition:fill .3s}#ob .lk rect{fill:var(--bg)}#ob .lk .sh{fill:none;stroke:var(--bg);stroke-width:4.200;stroke-linecap:round;transform:translateY(-6.500px);transition:transform .32s cubic-bezier(.3,1.5,.5,1)}#ob .lk .lb{transform:translateY(1.300px);transition:transform .32s}#ob .lk.shut .lb{transform:translateY(-1.950px)}#ob .lk.shut circle{fill:#2fa44f}#ob .lk.shut .sh{transform:none}
 #ob .obf{position:absolute;left:0;top:0;margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px;width:max-content;transition:transform .8s cubic-bezier(.22,1,.36,1)}#ob .obf li{display:flex;gap:10px;align-items:flex-start;font-size:15.500px;line-height:1.32;font-weight:600;overflow-wrap:anywhere;animation:obfade .4s backwards}#ob .obf .fi{width:20px;height:20px;flex:none;opacity:.55}
 @keyframes obdraw{from{stroke-dashoffset:1}}@keyframes obfade{from{opacity:0}}@keyframes obpop{from{opacity:0;transform:scale(.6)}}@keyframes obup{from{opacity:0;transform:translateY(14px)}}
 #ob .obb{flex:0 1 auto;min-height:0;width:100%;max-width:460px;box-sizing:border-box;padding:8px 24px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;margin:0}#ob .obs{display:flex;flex-direction:column;gap:10px;min-height:0;animation:obup .45s cubic-bezier(.22,1,.36,1)}
@@ -14813,6 +14602,20 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
       if (id) go(id);
     }]))));
   }
+  /* a mark goes around the card itself, not its name: the same gap, line and corners at every zoom and in every view */
+  const markBox = (el) => {
+    const e = [...el.querySelectorAll(".fl rect,.tl>rect,.tl>path"), ...[...el.children].filter((c) => /^(rect|path)$/.test(c.tagName) && !/ring|msr/.test(c.getAttribute("class") || ""))].find((c) => {
+      const q = c.getBoundingClientRect();
+      return q.width > 1 && q.height > 1 && c.getAttribute("fill") !== "rgba(0,0,0,0)";
+    });
+    if (!e) return null;
+    const q = e.getBoundingClientRect(), side = Math.min(q.width, q.height), k = +e.getAttribute("width") ? q.width / +e.getAttribute("width") : 0;
+    return { l: q.left, t: q.top, w: q.width, h: q.height, r: Math.min(side / 2, (+e.getAttribute("rx") || 0) * k), g: Math.max(1.5, Math.min(8, side * 0.05)), b: Math.max(1.5, Math.min(4, side * 0.035)) };
+  };
+  const markCss = (m) => {
+    const o = m.g + m.b;
+    return `left:${(m.l - o).toFixed(1)}px;top:${(m.t - o).toFixed(1)}px;width:${(m.w + 2 * o).toFixed(1)}px;height:${(m.h + 2 * o).toFixed(1)}px;border-width:${m.b.toFixed(1)}px;border-radius:${(m.r + o).toFixed(1)}px`;
+  };
   let lastL = "";
   function outline() {
     raf = 0;
@@ -14820,20 +14623,20 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
       layer.innerHTML = lastL = "";
       return;
     }
-    const covered = document.querySelector("#mg,#mapv.on,#stats.on");
+    const covered = document.querySelector("#mg,#mapv.on,#stats.on"), novice = IN || !LS.get("drevo:intro");
     let h = "";
-    if (!covered) for (const p of peers) {
-      const el = p.sel && document.querySelector(`#world .card[data-id="${CSS.escape(p.sel)}"]`), r = el && el.getBoundingClientRect();
-      if (!r || r.width < 4) continue;
+    if (!covered && !novice) for (const p of peers) {
+      const el = p.sel && document.querySelector(`#world .card[data-id="${CSS.escape(p.sel)}"]`), m = el && markBox(el);
+      if (!m) continue;
       const c = hue(p.u || p.c);
-      h += `<div style="left:${r.left - 4}px;top:${r.top - 4}px;width:${r.width + 2}px;height:${r.height + 2}px;border-color:${c}">${r.width > 34 ? `<span style="background:${c}">${esc(p.name)}</span>` : ""}</div>`;
+      h += `<div style="${markCss(m)};border-color:${c}">${m.w > 34 ? `<span style="background:${c}">${esc(p.name)}</span>` : ""}</div>`;
     }
-    /* a green dot on the card of everyone who is in the app right now */
+    /* a green dot on the card of everyone who is in the app right now, on the curve of its corner */
     if (!covered) for (const p of peers) {
-      const el = p.me && document.querySelector(`#world .card[data-id="${CSS.escape(p.me)}"]`), r = el && !el.classList.contains("dim") && hovRect(el);
-      if (!r) continue;
-      const z = Math.max(r.width < 20 ? 6 : 8, Math.min(20, r.width * 0.12, r.height * 0.5)), c = Math.min(r.width, r.height) * 0.07 - z / 2;
-      h += `<i class="on2" style="left:${(r.left + c).toFixed(1)}px;top:${(r.top + c).toFixed(1)}px;width:${z.toFixed(1)}px;height:${z.toFixed(1)}px"></i>`;
+      const el = p.me && document.querySelector(`#world .card[data-id="${CSS.escape(p.me)}"]`), m = el && !el.classList.contains("dim") && markBox(el);
+      if (!m) continue;
+      const held = !novice && peers.some((q) => q.sel === p.me), g = held ? m.g + m.b / 2 : 0, z = Math.max(5, Math.min(18, m.w * 0.11, m.h * 0.42)), c = (m.r + g) * 0.293 - g - z / 2;
+      h += `<i class="on2" style="left:${(m.l + c).toFixed(1)}px;top:${(m.t + c).toFixed(1)}px;width:${z.toFixed(1)}px;height:${z.toFixed(1)}px;box-shadow:0 0 0 ${Math.max(1.2, z * 0.16).toFixed(1)}px var(--bg)"></i>`;
     }
     if (h !== lastL) layer.innerHTML = lastL = h;
     raf = requestAnimationFrame(outline);
@@ -14902,7 +14705,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     HX.forEach((row, r) => r && row.forEach((x, i) => c += `<g class="hc" data-r="${r}" data-i="${i}" style="--d:${0.25 + r * 0.5}s;transform-origin:${x}px ${r * RY + CH / 2}px"></g>`));
     return `<svg><g id="obcam"><g class="hl">${l}</g>${c}<g class="hc me" style="--d:.05s;transform-origin:0 ${CH / 2}px"></g></g></svg><ul class="obf"></ul>`;
   }
-  const LOCK = `<g class="lk" transform="translate(${CW / 2 + 3} -1)"><circle r="33"/><path class="sh" d="M-7 9V-6a7 7 0 0 1 14 0V2.500"/><rect x="-12" y="-2" width="24" height="18" rx="4.500"/></g>`;
+  const LOCK = `<g class="lk" transform="translate(${CW / 2 + 3} -1)"><circle r="33"/><g class="lb"><path class="sh" d="M-6.500 8V-2.500a6.500 6.500 0 0 1 13 0V-1"/><rect x="-12" y="0" width="24" height="15" rx="4"/></g></g>`;
   const heroCard = (g, p, extra) => {
     const key = JSON.stringify([p.nl, p.fill, p.birth, p.photo && p.photo.length, extra ? 1 : 0]);
     if (g._k === key) return;
@@ -14915,12 +14718,12 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   function obCam() {
     const h = obEl.querySelector(".obh"), g = obEl.querySelector("#obcam");
     if (!h || !g || !OB) return;
-    const w = h.clientWidth, t = h.clientHeight, me = OB.cam === "me", f = obEl.querySelector(".obf");
+    const w = h.clientWidth, t = h.clientHeight - 30, me = OB.cam === "me", f = obEl.querySelector(".obf");
     /* what is written beside the card moves it aside, so that both are in the middle */
     f.style.maxWidth = Math.min(280, w * 0.46) + "px";
     const side = me && f.childElementCount ? f.offsetWidth + 26 : 0, nl = OB.nl || ["Вы"], tall = CH + GAP + nl.length * NAME_LH + 56, nh = Math.max(CW / 2 + 20, ...nl.map((x) => tw(x) / 2 + 8));
     const k = me ? Math.max(0.13, Math.min(0.72, (t * 0.88 - 8) / tall, (w - 32 - side) / (nh + (side ? CW / 2 + 20 : nh)))) : Math.max(0.2, Math.min(0.36, (w - 20) / 2420, (t + 60) / 1500));
-    const x = side ? (w - side - (nh + CW / 2 + 20) * k) / 2 + nh * k : w / 2, y = me ? Math.max(4, (t * 0.88 - tall * k) / 2) + 40 * k : Math.max(20, t * 0.09);
+    const x = side ? (w - side - (nh + CW / 2 + 20) * k) / 2 + nh * k : w / 2, y = me ? Math.max(4, (t * 0.88 - tall * k) / 2) + 40 * k + 30 : Math.max(20, t * 0.09) + 30;
     obEl.classList.toggle("near", me);
     h.style.opacity = me && t < 84 ? 0 : "";
     g.style.transform = `translate(${x}px,${y}px) scale(${k})`;
@@ -15349,20 +15152,59 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   }
   const FN = (k) => k === "title" ? "Название" : LBL[k] || (WHAT[k] ? WHAT[k][0].toUpperCase() + WHAT[k].slice(1) : k);
   const val = (k, v) => v === 1 && /^photo/.test(k) ? "есть" : k === "sex" ? v === "m" ? "мужской" : v === "f" ? "женский" : v : v;
+  /* each change: what it is about, the new value, its kind (for the icon) and what was done to it */
   function rowsOf(g) {
     const p = P(g.pid), out = [];
-    if (g.what.has("restore")) return [["Древо", `<span class="add">восстановлено: ${esc(g.name)}</span>`]];
-    if (g.what.has("-")) out.push(["Человек", "удалён с древа"]);
-    else if (g.what.has("+")) out.push(["Человек", '<span class="add">добавлен на древо</span>']);
+    if (g.what.has("restore")) return [["Древо", `<span class="add">${esc(g.name)}</span>`, "back", "восстановлено"]];
+    if (g.what.has("-")) out.push(["Человек", "", "gone", "удалён с древа"]);
+    else if (g.what.has("+")) out.push(["Человек", "", "new", "добавлен на древо"]);
     for (const [k, [a, b0]] of g.d) {
-      const b = b0 === void 0 ? p ? /^photo/.test(k) ? p[k] ? 1 : "" : p[k] || "" : "" : b0;
+      const pic = /^photo/.test(k), b = b0 === void 0 ? p ? pic ? p[k] ? 1 : "" : p[k] || "" : "" : b0;
       if (String(a) === String(b) && a !== 1) continue;
-      out.push([FN(k), /^photo/.test(k) ? `<span class="add">${a && b ? "заменено" : b ? "добавлено" : "убрано"}</span>` : `${a !== "" ? `<del>${esc(val(k, a))}</del>` : ""}${b !== "" ? `<span class="add">${esc(val(k, b))}</span>` : '<span class="add">стёрто</span>'}`]);
+      const did = pic ? a && b ? "заменено" : b ? "добавлено" : "убрано" : a === "" ? "дописано" : b === "" ? "стёрто" : "исправлено";
+      out.push([FN(k), pic ? "" : `${a !== "" ? `<del>${esc(val(k, a))}</del>` : ""}${b !== "" ? `<span class="add">${esc(val(k, b))}</span>` : ""}`, pic ? "photo" : k === "birth" || k === "death" ? "date" : "text", did]);
     }
-    if ((g.links || g.what.has("+")) && !g.what.has("-") && p) for (const [t, a] of kinOf2(g.pid)) out.push([t, esc(a.join(", "))]);
-    if (g.what.has("geo")) out.push(["Место на карте", esc(g.name)]);
+    if ((g.links || g.what.has("+")) && !g.what.has("-") && p) for (const [t, a] of kinOf2(g.pid)) out.push([t, `<span class="add">${esc(a.join(", "))}</span>`, "kin", "связь"]);
+    if (g.what.has("geo")) out.push(["Место на карте", `<span class="add">${esc(g.name)}</span>`, "geo", "отмечено"]);
     return out;
   }
+  const CI = {
+    text: svg('<path d="M3.500 7.500V5h11v2.500M9 5v14M6.500 19h5M17 9h4M19 9v10M17 19h4"/>'),
+    date: svg('<rect x="3.500" y="5" width="17" height="15.500" rx="3.500"/><path d="M3.500 10h17M8 2.500v4M16 2.500v4"/>'),
+    photo: svg('<rect x="3" y="4" width="18" height="16" rx="4"/><circle cx="8.500" cy="9.500" r="1.600"/><path d="M4 17.500l5-4.500 3.500 3 3-2.500 5 4"/>'),
+    new: svg('<circle cx="10" cy="8" r="3.600"/><path d="M3 20.500c0-4 3-6.500 7-6.500 1.300 0 2.500.3 3.500.8M18 14v7M14.500 17.500h7"/>'),
+    gone: svg('<circle cx="10" cy="8" r="3.600"/><path d="M3 20.500c0-4 3-6.500 7-6.500 1.300 0 2.500.3 3.500.8M14.500 17.500h7"/>'),
+    kin: svg('<rect x="3" y="3" width="7" height="6" rx="2"/><rect x="14" y="3" width="7" height="6" rx="2"/><rect x="8.500" y="15" width="7" height="6" rx="2"/><path d="M6.500 9v3h11V9M12 12v3"/>'),
+    geo: svg('<path d="M12 21s7-6.200 7-11a7 7 0 1 0-14 0c0 4.800 7 11 7 11z"/><circle cx="12" cy="10" r="2.500"/>'),
+    back: svg('<path d="M4 9h10a6 6 0 0 1 0 12H8M8 4.500L3.500 9 8 13.500"/>')
+  };
+  /* the whole edit in two or three words */
+  function didWhat(rows) {
+    const K = new Set(rows.map((x) => x[2])), all = (...k) => rows.length && [...K].every((x) => k.includes(x)), D = new Set(rows.map((x) => x[3])), one = D.size === 1 ? [...D][0] : "", n = rows.length > 1;
+    const h = (k, c, t) => ({ k, c, t });
+    if (K.has("back")) return h("back", "plus", "Древо восстановлено");
+    if (K.has("gone")) return h("gone", "minus", "Человек удалён с древа");
+    if (K.has("new")) return h("new", "plus", "Новый человек на древе");
+    if (all("photo")) return one === "убрано" ? h("photo", "minus", "Фото убрано") : one === "заменено" ? h("photo", "", "Фото заменено") : h("photo", "plus", "Новое фото");
+    if (all("geo")) return h("geo", "plus", "Место на карте");
+    if (all("kin")) return h("kin", "plus", "Новая связь");
+    const dt = all("date");
+    if (all("text", "date")) {
+      if (one === "дописано") return h(dt ? "date" : "text", "plus", dt ? n ? "Вписаны даты" : "Вписана дата" : "Дописан текст");
+      if (one === "стёрто") return h(dt ? "date" : "text", "minus", dt ? n ? "Стёрты даты" : "Стёрта дата" : "Стёрт текст");
+      return h(dt ? "date" : "text", "", dt ? n ? "Исправлены даты" : "Исправлена дата" : "Исправлен текст");
+    }
+    return h("text", "", "Дополнена карточка");
+  }
+  const headHtml = (rows) => {
+    const w = didWhat(rows);
+    return `<span class="cw ${w.c}">${CI[w.k]}${w.t}</span>`;
+  };
+  const rowsHtml = (rows0, max) => {
+    const rows = rows0.filter((x) => x[2] !== "new" && x[2] !== "gone"), same = new Set(rows.map((x) => x[3])).size < 2;
+    return !rows.length ? "" : chgHtml(rows, max, same);
+  };
+  const chgHtml = (rows, max, same) => `<span class="chg">${rows.slice(0, max).map(([t, v, k, did], i) => `<span class="cr ${/^(стёрто|убрано|удалён)/.test(did) ? "minus" : /^(исправлено|заменено)/.test(did) ? "" : "plus"}" style="--d:${i}"><i>${CI[k]}</i><span><small><em>${esc(t)}</em>${same || did === "связь" ? "" : " " + esc(did)}</small>${v ? `<span class="v">${v}</span>` : ""}</span></span>`).join("")}${rows.length > max ? `<span class="cm">ещё ${rows.length - max} ${pl(rows.length - max, "изменение", "изменения", "изменений")}</span>` : ""}</span>`;
   const at = (t) => {
     const d = new Date(t), n = /* @__PURE__ */ new Date(), day = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(), k = Math.round((day(n) - day(d)) / 864e5), h = d.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
     return (k === 0 ? "сегодня" : k === 1 ? "вчера" : d.toLocaleDateString("ru-RU", __spreadValues({ day: "numeric", month: "long" }, d.getFullYear() !== n.getFullYear() ? { year: "numeric" } : {}))) + ", " + h;
@@ -15398,7 +15240,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
       const T_ = [["all", "Все"], ["mine", "Мои"], ...tab !== "all" && tab !== "mine" ? [[tab, (all.find((g) => g.uid === tab) || {}).who || "Участник"]] : []];
       body.innerHTML = `<div class="tabs">${T_.map(([k, t]) => `<button data-tab="${esc(k)}" class="${k === tab ? "on" : ""}">${esc(t)}</button>`).join("")}</div>` + (list.slice(0, 120).map((g, i) => {
         const p = P(g.pid), rows = rowsOf(g), can = !g.undone && !g.what.has("restore") && (C2.admin || g.uid === C2.uid);
-        return `<div class="edt${g.undone ? " u" : ""}" data-i="${i}"><button class="top" data-act="show"${p ? "" : " disabled"}><span class="ava s" style="background:${hue(g.uid || g.who)}">${esc(initials(g.who))}</span><span><b>${esc(nameOf(g))}</b><small>${esc(g.who)} · ${at(g.ts)}${g.undone ? " · отменено" : ""}</small></span></button>` + (rows.length ? `<dl>${rows.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${b}</dd>`).join("")}</dl>` : "") + (can ? `<div class="edo"><button data-act="undo">Отменить</button></div>` : "") + `</div>`;
+        return `<div class="edt${g.undone ? " u" : ""}" data-i="${i}"><button class="top" data-act="show"${p ? "" : " disabled"}><span class="ava s" style="background:${hue(g.uid || g.who)}">${esc(initials(g.who))}</span><span>${headHtml(rows)}<b>${esc(nameOf(g))}</b><small>${esc(g.who)} · ${at(g.ts)}${g.undone ? " · отменено" : ""}</small></span></button>` + (rows.length ? rowsHtml(rows, 99) : "") + (can ? `<div class="edo"><button data-act="undo">Отменить</button></div>` : "") + `</div>`;
       }).join("") || `<div class="hi">Изменений пока нет</div>`);
       body.querySelectorAll("[data-tab]").forEach((b) => b.onclick = () => {
         tab = b.dataset.tab;
@@ -15446,15 +15288,8 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
       FEED = true;
       play([g]);
     });
-    const txt = (g) => {
-      const r = rowsOf(g), d = document.createElement("div");
-      return r.slice(0, 2).map(([a, b]) => {
-        d.innerHTML = b.replace(/<del>.*?<\/del>/g, "");
-        return a === "Человек" ? d.textContent : `${a}: ${d.textContent}`;
-      }).join(", ") + (r.length > 2 ? ` и ещё ${r.length - 2}` : "");
-    };
-    sheet("feed", `<div class="fh"><b>Что нового</b>${list.length > 1 ? `<button class="btn" data-a="play">${IC2.play}Показать</button>` : ""}<button class="fx" data-a="x" aria-label="Закрыть">${IC2.x}</button></div>` + (list.map((g, i) => `<button class="mi2 fr" data-a="g${i}"><span class="ava s" style="background:${hue(g.uid || g.who)}">${esc(initials(g.who))}</span><span><b>${esc(nameOf(g))}</b><small class="t">${esc(txt(g))}</small><small>${esc(g.who)} · ${at(g.ts)}</small></span>${g.ts > was && g.uid !== C2.uid ? '<i class="dt"></i>' : ""}</button>`).join("") || '<div class="hi">Изменений пока нет</div>') + (log.length ? `<div class="end">${item("all", "clock", "Все изменения", "здесь их можно отменить")}</div>` : ""), acts);
-    marks(list.slice().reverse().filter((g) => P(g.pid)).map((g) => ({ id: g.pid, c: hue(g.uid || g.who), t: initials(g.who) })));
+    sheet("feed", `<div class="fh"><b>Что нового</b>${list.length > 1 ? `<button class="btn" data-a="play">${IC2.play}Показать</button>` : ""}<button class="fx" data-a="x" aria-label="Закрыть">${IC2.x}</button></div>` + (list.map((g, i) => `<button class="mi2 fr" data-a="g${i}"><span class="ava s" style="background:${hue(g.uid || g.who)}">${esc(initials(g.who))}</span><span>${headHtml(rowsOf(g))}<b>${esc(nameOf(g))}</b><small>${esc(g.who)} · ${at(g.ts)}</small>${rowsHtml(rowsOf(g), 2)}</span>${g.ts > was && g.uid !== C2.uid ? '<i class="dt"></i>' : ""}</button>`).join("") || '<div class="hi">Изменений пока нет</div>') + (log.length ? `<div class="end">${item("all", "clock", "Все изменения", "здесь их можно отменить")}</div>` : ""), acts);
+    if (!IN) marks(list.slice().reverse().filter((g) => P(g.pid)).map((g) => ({ id: g.pid, c: hue(g.uid || g.who), t: initials(g.who) })));
     markSeen();
   }
   const mk = document.createElement("div");
@@ -15471,16 +15306,15 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     if (!MK.length) return;
     if (mobile() && accEl.dataset.k === "feed" && $("#pop").classList.contains("open")) return accClose();
     MK.forEach((m, i) => {
-      const d = mk.children[i], el = document.querySelector(`#world .card[data-id="${CSS.escape(m.id)}"]`), r = el && el.getBoundingClientRect();
+      const d = mk.children[i], el = document.querySelector(`#world .card[data-id="${CSS.escape(m.id)}"]`), r = el && markBox(el);
       if (!d) return;
-      if (!r || r.width < 2) {
+      if (!r) {
         d.style.display = "none";
         return;
       }
       d.style.display = "block";
-      d.style.transform = `translate(${r.left}px,${r.top}px)`;
-      d.style.width = r.width + "px";
-      d.style.height = r.height + "px";
+      d.style.cssText = `--c:${m.c};--b:${r.b.toFixed(1)}px;display:block;${markCss(r)}`;
+      d.classList.toggle("tiny", r.w < 34);
     });
     mraf = requestAnimationFrame(mloop);
   }
@@ -15541,14 +15375,9 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     const wx = (VW / 2 - view.x) / view.k, wy = (VH / 2 - view.y) / view.k, far = Math.hypot(p.x - wx, L.rowTop[p.gen] - wy) * k > VW * 1.3;
     if (!far || view.k < 0.2) {
       camTo(k, x, y, 1e3);
-      return 1e3;
+      return CAMEND - performance.now();
     }
-    const m = Math.max(0.12, Math.min(view.k, k) * 0.42), mx = (p.x + wx) / 2, my = (L.rowTop[p.gen] + wy) / 2;
-    camTo(m, VW / 2 - mx * m, VH / 2 - my * m, 650);
-    PL.t2 = setTimeout(() => {
-      if (PL) camTo(k, x, y, 900);
-    }, 650);
-    return 1550;
+    return camArc(k, x, y);
   }
   function step() {
     if (!PL) return;
@@ -15561,8 +15390,8 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     else fit(true);
     const show = () => {
       if (!PL || PL.list[PL.i] !== g) return;
-      if (p) marks([{ id: p.id, c, t: g.who, big: 1 }]);
-      plEl.innerHTML = (n > 1 ? `<div class="sg">${PL.list.map((_, i) => `<i class="${i < PL.i ? "d" : i === PL.i ? "n" : ""}"></i>`).join("")}</div>` : "") + `<div class="ph2"><span class="ava s" style="background:${c}">${esc(initials(g.who))}</span><span><b>${esc(nameOf(g))}</b><small>${esc(g.who)} · ${at(g.ts)}</small></span><button data-x aria-label="Закрыть">${IC2.x}</button></div><dl>${rows.slice(0, 5).map(([a, b], i) => `<dt style="--d:${i}">${esc(a)}</dt><dd style="--d:${i}">${b}</dd>`).join("")}</dl>${rows.length > 5 ? `<small>и ещё ${rows.length - 5}</small>` : ""}<footer>${p ? '<button class="chip" data-o>Открыть карточку</button>' : ""}${n > 1 ? `<span></span><button class="rb" data-b aria-label="Назад"${PL.i ? "" : " disabled"}>${IC2.prev}</button><button class="rb" data-r aria-label="${PL.run ? "Пауза" : "Продолжить"}">${PL.run ? IC2.pause : IC2.play}</button><button class="rb" data-n aria-label="Дальше"${PL.i < n - 1 ? "" : " disabled"}>${IC2.next}</button>` : ""}</footer>`;
+      if (p) marks([{ id: p.id, c, t: `${g.who}: ${didWhat(rows).t.toLowerCase()}`, big: 1 }]);
+      plEl.innerHTML = (n > 1 ? `<div class="sg">${PL.list.map((_, i) => `<i class="${i < PL.i ? "d" : i === PL.i ? "n" : ""}"></i>`).join("")}</div>` : "") + `<div class="ph2"><span class="ava s" style="background:${c}">${esc(initials(g.who))}</span><span>${headHtml(rows)}<b>${esc(nameOf(g))}</b><small>${esc(g.who)} · ${at(g.ts)}</small></span><button data-x aria-label="Закрыть">${IC2.x}</button></div>${rowsHtml(rows, 4)}<footer>${p ? '<button class="chip" data-o>Открыть карточку</button>' : ""}${n > 1 ? `<span></span><button class="rb" data-b aria-label="Назад"${PL.i ? "" : " disabled"}>${IC2.prev}</button><button class="rb" data-r aria-label="${PL.run ? "Пауза" : "Продолжить"}">${PL.run ? IC2.pause : IC2.play}</button><button class="rb" data-n aria-label="Дальше"${PL.i < n - 1 ? "" : " disabled"}>${IC2.next}</button>` : ""}</footer>`;
       plEl.className = "on" + (PL.run ? " run" : "");
       plEl.style.setProperty("--h", HOLD + "ms");
       const f = (q, fn) => {
@@ -16119,15 +15948,67 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     });
     old.slice(a.length).forEach((d) => d.remove());
   }
-  /* the tour's card has one place, the bottom of the screen (the corner on a computer), and never leaves it: panels make room for it */
-  function introPlace() {
-    const w = introEl.offsetWidth, h = introEl.offsetHeight, m = mobile() ? 10 : 14, td = boxOf("#tdbar"), x = mobile() ? (VW - w) / 2 : VW - w - m;
-    if (td && td.right > x - 8 && td.left < x + w + 8 && td.top > VH / 2) IN.td = VH - td.top;
-    const b = IN.td ? IN.td + 8 : m;
-    introEl.style.left = Math.round(x) + "px";
-    introEl.style.top = Math.round(VH - h - b) + "px";
-    introEl.dataset.slot = "bottom";
+  /* The tour's card stands by the button it speaks of, and by the panel that button opens. It glides between the two and never covers either. */
+  const quiet = (q) => {   // where a panel will be once its own opening animation is over
+    const e = $(q), r = boxOf(q);
+    if (!r) return null;
+    const w = e.offsetWidth, h = e.offsetHeight, t = e.offsetTop, l = r.left + (r.width - w) / 2;
+    return { left: l, top: t, right: l + w, bottom: t + h, width: w, height: h };
+  };
+  function introSpot() {
+    const st = IN.steps[IN.i], w = introEl.offsetWidth, h = introEl.offsetHeight, ph = mobile(), m = ph ? 10 : 14, G = 12, td = boxOf("#tdbar");
+    const bx = ph ? (VW - w) / 2 : VW - w - m;
+    if (td && td.right > bx - 8 && td.left < bx + w + 8 && td.top > VH / 2) IN.td = VH - td.top;
+    const b = IN.td ? IN.td + 8 : m, low = VH - h - b, inX = (x) => Math.max(m, Math.min(VW - w - m, x)), home = [bx, low, "bottom"];
+    const clear = (x, y) => {   // below the toolbar and whatever else sits at the top there
+      for (const s of ["#bar", "#who", "#gsw.on"]) {
+        const q = boxOf(s);
+        if (q && q.top < VH / 2 && q.left < x + w + 8 && q.right > x - 8) y = Math.max(y, q.bottom + G);
+      }
+      return y;
+    };
     document.body.style.setProperty("--ih", h + b + 10 + "px");
+    const relp = quiet("#relp.open"), pop = boxOf("#pop.open");
+    /* a panel that hangs from the top: right under it, or at its side */
+    for (const s of [".menu.open", "#find.open", "#acc.on"]) {
+      const q = quiet(s);
+      if (!q) continue;
+      const x = ph ? bx : inX(q.left + q.width / 2 - w / 2), y = q.bottom + G;
+      if (y <= low + 2 || ph) return [x, Math.min(y, low), ""];
+      const sx = q.right + G + w + m <= VW ? q.right + G : q.left - G - w;
+      if (sx >= m) return [sx, Math.min(clear(sx, q.top), low), ""];
+      return [x, low, ""];
+    }
+    /* a panel at the bottom: the card goes under it on a phone, beside it on a computer */
+    if (relp) {
+      const side = !ph && (VW + relp.width) / 2 + G + w + m <= VW;
+      document.body.classList.toggle("inside", side);
+      return side ? [(VW + relp.width) / 2 + G, VH - h - m, "right"] : [ph ? bx : (VW - w) / 2, low, "bottom"];
+    }
+    if (pop && !sideMode()) return home;
+    const R = st.ring && st.el ? [].concat(st.ring()).filter(Boolean).map((e) => e.getBoundingClientRect()) : [];
+    if (!R.length) return home;
+    const l = Math.min(...R.map((r) => r.left)), r = Math.max(...R.map((q) => q.right));
+    let x = ph ? bx : inX((l + r) / 2 - w / 2), y = Math.max(...R.map((q) => q.bottom)) + G + 2;
+    if (pop && !ph) x = Math.min(VW - w - m, Math.max(x, pop.right + G));
+    return [x, clear(x, y), "top"];
+  }
+  function introPlace(now) {
+    const [x, y, slot] = introSpot(), X = Math.round(x), Y = Math.round(y), key = X + "," + Y, d = introEl.dataset;
+    if (d.at === key) return;
+    /* a panel still growing: wait until its size holds */
+    if (!now && IN.want !== key) return void (IN.want = key);
+    const first = !d.at;
+    if (first) introEl.style.transition = "opacity .2s";
+    d.at = key;
+    d.slot = slot;
+    d.x = X;
+    d.y = Y;
+    introEl.style.transform = `translate3d(${X}px,${Y}px,0)`;
+    if (first) {
+      void introEl.offsetWidth;
+      introEl.style.transition = "";
+    }
   }
   function introLoop() {
     if (!IN || !IN.steps) return;
@@ -16150,8 +16031,10 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     IN = null;
     introEl.className = "";
     introEl.innerHTML = "";
-    delete introEl.dataset.slot;
+    for (const q of ["slot", "at", "x", "y"]) delete introEl.dataset[q];
     introEl.style.minHeight = "";
+    introEl.style.transform = "";
+    document.body.classList.remove("inside");
     document.body.style.removeProperty("--ih");
     LS.set("drevo:intro", "1");
     LS.del("drevo:introAt");
@@ -16212,7 +16095,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     introEl.className = "on";
     close();
     introText();
-    introPlace();
+    introPlace(true);
     st.run();
   }
   function introText() {
