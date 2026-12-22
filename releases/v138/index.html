@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_BUILT=1797941890552;if(true)document.write('<script src="../testdrive.js?1797941890552"><\/script>');})();</script>
+window.DRV_BUILT=1797942275042;if(true)document.write('<script src="../testdrive.js?1797942275042"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -15108,7 +15108,7 @@ const DRV = (() => {
 #ob .obb{flex:0 1 auto;min-height:0;width:100%;max-width:460px;box-sizing:border-box;padding:8px 24px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;margin:0}#ob .obs{display:flex;flex-direction:column;gap:10px;min-height:0;animation:obup .45s cubic-bezier(.22,1,.36,1)}
 #ob h2{margin:0;font-size:clamp(27px,7.600vw,36px);line-height:1.08;font-weight:800;letter-spacing:-.03em;text-wrap:balance}#ob p{margin:0;font-size:17px;line-height:1.4;opacity:.62;text-wrap:pretty}
 #ob input:not(.hid){width:100%;box-sizing:border-box;height:56px;margin:4px 0 0;padding:0 18px;border:2px solid transparent;border-radius:16px;background:var(--soft);color:inherit;font:600 18px Inter,sans-serif;outline:0;user-select:text;-webkit-user-select:text}#ob input:focus{border-color:var(--text)}#ob .hid{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
-#ob .iw{position:relative;display:flex;flex-direction:column}#ob .ac{position:static;order:2;margin-top:6px;max-height:min(34vh,190px);overflow:auto}#ob.tight .ac{max-height:112px}#ob .iw:has(.ac)+.gh{display:none}#ob .gh button{display:none}#ob .obe{min-height:20px;font-size:14.500px;font-weight:600;color:#d2342b}
+#who .pg{display:flex;align-items:center;gap:6px;flex:none}#ob .iw{position:relative;display:flex;flex-direction:column}#ob .ac{position:static;order:2;margin-top:6px;max-height:min(34vh,190px);overflow:auto}#ob.tight .ac{max-height:112px}#ob .iw:has(.ac)+.gh{display:none}#ob .gh button{display:none}#ob .obe{min-height:20px;font-size:14.500px;font-weight:600;color:#d2342b}
 #ob #whol{display:flex;flex-direction:column;gap:6px;overflow:auto;height:clamp(76px,30vh,236px);overscroll-behavior:contain}#ob #whol .li{flex:none;font:inherit;color:inherit;text-align:left;border:2px solid transparent;border-radius:16px;background:var(--soft);padding:10px 16px;cursor:pointer}#ob #whol .li b{display:block;font-size:16px}#ob #whol .li small{display:block;font-size:13.500px;opacity:.6;margin-top:2px}#ob #whol .li.on{border-color:var(--text)}#ob #whol.one{height:auto}#ob #whol.one .li:not(.on){display:none}#ob #whol:empty{height:0}
 #ob .obg{flex:none;height:56px;margin-top:10px;border:0;border-radius:18px;background:var(--text);color:var(--bg);font:700 17px Inter,sans-serif;cursor:pointer;transition:opacity .25s,transform .15s}#ob .obg:active{transform:scale(.98)}#ob .obg:disabled{opacity:.22;cursor:default}#ob .oba{flex:none;height:46px;margin-top:4px;border:0;background:none;color:inherit;font:600 15.500px Inter,sans-serif;opacity:.65;cursor:pointer}
 @media (max-height:560px){#ob h2{font-size:23px}#ob p{font-size:15px}#ob .obs{gap:6px}#ob #whol{height:112px}}@media (min-width:721px){#ob .obb{padding-bottom:7vh}}
@@ -15120,6 +15120,7 @@ const DRV = (() => {
 #ob #whol:not(.one):has(.li:nth-child(3)){-webkit-mask-image:linear-gradient(#000 calc(100% - 22px),transparent);mask-image:linear-gradient(#000 calc(100% - 22px),transparent)}
 #ob.tiny{overflow-y:auto}#ob.tiny .obh{display:none}#ob.tiny .obb{flex:none;max-width:640px}#ob.tiny .obs{flex:none!important}#ob.tiny #whol:not(.one):not(:empty){flex:none!important;height:auto;max-height:140px}
 body.obon #tdtab{left:auto!important;right:0;top:6px!important;padding:8px 3px!important;border-radius:8px 0 0 8px!important}
+#intro.mini{flex-direction:row;align-items:center;gap:10px;padding:8px 8px 8px 16px}#intro.mini .itop,#intro.mini p,#intro.mini .body,#intro.mini .ibk{display:none}#intro.mini h3{flex:1;min-width:0;margin:0;font-size:15px}#intro.mini footer{margin:0;padding:0;flex:none}#intro.mini footer .btn{flex:none;height:40px;padding:0 18px;font-size:15px}
 @media (max-width:720px) and (max-height:560px){body:has(#relp input:focus) #who{display:none}}
 /* iPhone: the panels stand on the keyboard */
 #pop{margin-bottom:var(--kb,0px)}#relp{margin-bottom:var(--kb,0px)}@media (max-width:720px){#pop{max-height:calc(100dvh - 96px - var(--kb,0px))}.menu,#find{max-height:calc(100dvh - 90px - var(--kb,0px))}
@@ -15176,11 +15177,14 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   /* the portrait of someone who is online: the photo from their card, or their initials */
   const onP = (q) => q.me && P(q.me) && P(q.me).photo ? P(q.me) : null, pic = (q) => onP(q) ? `background:var(--soft) center/cover url(${photoHref(onP(q))})` : `background:${hue(q.u || q.c)}`, face = (q) => onP(q) ? "" : esc(initials(q.name));
   let lastWho = "";
+  /* a newcomer meets the people who are online at their step of the introduction, not before */
+  const met = () => IN && !IN.free ? !!IN.met : !!LS.get("drevo:intro");
+  const near2 = () => met() ? peers : [];
   function paint() {
-    const show = on();
+    const show = on(), peers = near2();
     who.classList.toggle("on", show);
     const txt = state === "login" ? "Войти" : state === "blocked" ? "Доступ закрыт" : state === "code" ? "Нет доступа" : state === "off" ? "Нет связи" : state === "save" ? "Сохраняю…" : "Сохранено";
-    const h = show ? `<div class="pill"><button class="st ${state === "ok" ? "" : state === "off" || state === "login" ? "off" : state === "save" ? "save" : "code"}" data-s title="Сохранение"><i></i>${txt}</button>` + peers.slice(0, 6).map((p, i) => `<button class="${i ? "pe" : ""}" data-p="${i}" style="${pic(p)}" title="${esc(p.name)}: в сети" aria-label="${esc(p.name)}: в сети">${face(p)}<i class="on1"></i></button>`).join("") + (peers.length > 6 ? `<b>+${peers.length - 6}</b>` : "") + `<button class="h" data-h${C2.token ? "" : " hidden"} title="Последние изменения" aria-label="Последние изменения">${IC2.clock}${fresh() ? '<i class="dt"></i>' : ""}</button></div>` + (C2.token ? `<button id="bAcc" style="${avStyle()}" title="Ваш аккаунт" aria-label="Ваш аккаунт">${avText()}</button>` : "") : "";
+    const h = show ? `<div class="pill"><button class="st ${state === "ok" ? "" : state === "off" || state === "login" ? "off" : state === "save" ? "save" : "code"}" data-s title="Сохранение"><i></i>${txt}</button>` + (peers.length ? `<span class="pg">` : "") + peers.slice(0, 6).map((p, i) => `<button class="${i ? "pe" : ""}" data-p="${i}" style="${pic(p)}" title="${esc(p.name)}: в сети" aria-label="${esc(p.name)}: в сети">${face(p)}<i class="on1"></i></button>`).join("") + (peers.length > 6 ? `<b>+${peers.length - 6}</b>` : "") + (peers.length ? "</span>" : "") + `<button class="h" data-h${C2.token ? "" : " hidden"} title="Последние изменения" aria-label="Последние изменения">${IC2.clock}${fresh() ? '<i class="dt"></i>' : ""}</button></div>` + (C2.token ? `<button id="bAcc" style="${avStyle()}" title="Ваш аккаунт" aria-label="Ваш аккаунт">${avText()}</button>` : "") : "";
     if (h !== lastWho) {
       lastWho = h;
       who.innerHTML = h;
@@ -15229,6 +15233,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   let lastL = "";
   function outline() {
     raf = 0;
+    const peers = near2();
     if (!on() || !peers.some((p) => p.sel || p.me) || document.hidden) {
       layer.innerHTML = lastL = "";
       return;
@@ -16197,7 +16202,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
       signIn();
       return;
     }
-    const here = C2.tid && T.id === C2.tid, off = state === "off";
+    const here = C2.tid && T.id === C2.tid, off = state === "off", peers = near2();
     sheet(
       "save",
       `<div class="me"><span><b>${off ? "Нет связи" : "Всё сохраняется само"}</b><small>${off ? "Правки останутся на этом устройстве и отправятся, когда появится интернет." : "Каждая правка сразу уходит на Google Диск и видна всей семье."}</small></span></div>` + (peers.length ? `<h4>Сейчас здесь</h4>` + peers.map((q, i) => `<button class="mi2" data-a="p${i}"><span class="ava s" style="background:${hue(q.u || q.c)};flex:none">${esc(initials(q.name))}</span><span>${esc(q.name)}</span></button>`).join("") : "") + `<div class="end">` + (here ? "" : item("open", "tree", "Открыть общее древо")) + item("off", "off", "Отключить это устройство", "древо останется здесь и на Диске") + `</div>`,
@@ -16586,6 +16591,9 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     ].map((s) => ({ ...s, el: [].concat(s.ring()).filter(Boolean)[0] })).filter((s) => s.el);
     const at2 = (s) => s.el.getBoundingClientRect(), row = (r) => Math.round(r.top / 40);   // in the order they stand on the screen
     btn.sort((x, y) => row(at2(x)) - row(at2(y)) || at2(x).left - at2(y).left);
+    /* beside the clock stand those who are online; with nobody there the step is passed over */
+    const li = btn.findIndex((s) => s.id === "log");
+    if (li >= 0) btn.splice(li, 0, { id: "peers", el: true, skip: () => !peers.length, ring: () => shownEl(who.querySelector(".pg")), h: () => "Кто сейчас в сети", p: "Здесь видно, кто из родных тоже открыл древо. На их карточках горит зелёная точка." });
     btn.forEach((s) => a.push({ ...s, run: () => {
       close();
       fit(true);
@@ -16619,7 +16627,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
         d.className = "iring";
         document.body.appendChild(d);
       }
-      const big = r.width > 60 && r.height > 60, g = big ? 5 : 2, rad = e.id === "bAcc" || e.classList.contains("qe") || e.hasAttribute("data-h") || e.dataset.h ? 99 : big ? r.width * 0.25 + g : 12;
+      const big = r.width > 60 && r.height > 60, g = big ? 5 : 2, rad = e.id === "bAcc" || e.matches(".qe,.pg") || e.hasAttribute("data-h") || e.dataset.h ? 99 : big ? r.width * 0.25 + g : 12;
       d.classList.toggle("ok", !!(IN && IN.hit && IN.hit.has(i)));
       d.style.cssText = `left:${r.left - g}px;top:${r.top - g}px;width:${r.width + 2 * g}px;height:${r.height + 2 * g}px;border-radius:${rad}px`;
     });
@@ -16643,12 +16651,25 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     const w = e.offsetWidth, h = e.offsetHeight, t = e.offsetTop, l = r.left + (r.width - w) / 2;
     return { left: l, top: t, right: l + w, bottom: t + h, width: w, height: h };
   };
-  const typing = () => mobile() && !!document.activeElement && document.activeElement.matches("#pop input:not([type=file]),#pop textarea,#find input,.menu input,#relp input") && (KB > 0 || VH < 620);
+  const tight = () => {
+    const e = document.activeElement, H = VH - KB;
+    if (!mobile() || !e || !e.matches("#pop input:not([type=file]),#pop textarea,#find input,.menu input,#relp input")) return false;
+    return e.closest("#find") ? H < 460 : H < 620;
+  };
+  const introMini = () => {
+    const m = tight();
+    if (introEl.classList.contains("mini") === m) return;
+    if (IN.grow) IN.grow.cancel();
+    introEl.classList.toggle("mini", m);
+    IN.h = introEl.offsetHeight;
+    introEl.dataset.h = IN.h;
+    introPlace(true);
+  };
   function introSpot() {
     const st = IN.steps[IN.i], w = introEl.offsetWidth, h = IN.h || introEl.offsetHeight, ph = mobile(), m = ph ? 10 : 14, G = 12, td = boxOf("#tdbar");
     const bx = ph ? (VW - w) / 2 : VW - w - m;
     if (td && td.right > bx - 8 && td.left < bx + w + 8 && td.top > VH / 2) IN.td = VH - td.top;
-    const b = IN.td ? IN.td + 8 : m, low = VH - h - b, inX = (x) => Math.max(m, Math.min(VW - w - m, x)), home = [bx, low, "bottom"];
+    const b = IN.td ? IN.td + 8 : m, low = VH - KB - h - b, inX = (x) => Math.max(m, Math.min(VW - w - m, x)), home = [bx, low, "bottom"];
     const clear = (x, y) => {   // below the toolbar and whatever else sits at the top there
       for (const s of ["#bar", "#who", "#gsw.on"]) {
         const q = boxOf(s);
@@ -16656,7 +16677,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
       }
       return y;
     };
-    document.body.style.setProperty("--ih", typing() ? "0px" : h + b + 10 + "px");
+    document.body.style.setProperty("--ih", h + b + 10 + "px");
     const relp = quiet("#relp.open"), pop = boxOf("#pop.open");
     /* a panel that hangs from the top: right under it, or at its side */
     for (const s of [".menu.open", "#find.open", "#acc.on"]) {
@@ -16701,9 +16722,9 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   }
   function introLoop() {
     if (!IN || !IN.steps) return;
-    const st = IN.steps[IN.i], hid = PL || typing() || document.querySelector("#mapv.on,#stats.on,#ped.open,#mg");
+    const st = IN.steps[IN.i], hid = PL || document.querySelector("#mapv.on,#stats.on,#ped.open,#mg");
     introEl.classList.toggle("away", !!hid);
-    rings(st.ring && !hid ? [].concat(st.ring()) : []);
+    rings(st.ring && !hid && !introEl.classList.contains("mini") ? [].concat(st.ring()) : []);
     if (!(IN.n++ % 6)) {
       if (typeof st.h === "function" && IN.t !== st.h()) introText();
       if (st.done && !IN.ok && st.done()) {
@@ -16721,6 +16742,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
         IN.ok = true;
         introText();
       }
+      introMini();
       introPlace();
     }
     IN.raf = requestAnimationFrame(introLoop);
@@ -16729,6 +16751,8 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     if (IN) cancelAnimationFrame(IN.raf);
     rings();
     IN = null;
+    LS.set("drevo:intro", "1");
+    paint();
     introEl.className = "";
     introEl.innerHTML = "";
     for (const q of ["slot", "at", "x", "y", "h"]) delete introEl.dataset[q];
@@ -16760,6 +16784,11 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     introLoop();
   }
   function introGo(i) {
+    while (IN.steps[i].skip && IN.steps[i].skip()) i += i < (IN.i0 || 0) ? -1 : 1;
+    if (!IN.met && i >= IN.steps.findIndex((s) => s.id === "peers")) {
+      IN.met = true;
+      paint();
+    }
     IN.i = i;
     const st = IN.steps[i], from = IN.i0, ahead = st.id === "open" && from === i - 1 && !!sel && sel !== "__title";
     IN.i0 = i;
