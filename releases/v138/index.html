@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_BUILT=1797942275042;if(true)document.write('<script src="../testdrive.js?1797942275042"><\/script>');})();</script>
+window.DRV_BUILT=1797942874525;if(true)document.write('<script src="../testdrive.js?1797942874525"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -1088,6 +1088,7 @@ body.ed #svg * {
   color: var(--grey);
 }
 
+.rcard .rnm .rpill{margin-top:4px}
 .rcard.empty small {
   color: var(--grey);
   padding: 0 2px;
@@ -6936,7 +6937,7 @@ function relScale() {
   const v = Math.max(1, Math.min(3, 15 / (54 * view.k))).toFixed(3);
   for (const id of ["relg", "relt", "kng"]) {
     const g = document.getElementById(id);
-    if (g) g.style.setProperty("--ls", id === "kng" ? Math.max(1, Math.min(6, 17 / (72 * view.k))).toFixed(3) : v);
+    if (g) g.style.setProperty("--ls", id === "kng" ? Math.max(1, Math.min(12, 17 / (72 * view.k))).toFixed(3) : v);
   }
   if (KIN && KIN.on && KIN.mw && (Math.abs(kinMw() / KIN.mw - 1) > 0.12 || KIN.sx == null || Math.abs(view.x - KIN.sx) > 40 || Math.abs(view.k / KIN.sk - 1) > 0.1)) kinPaint();
   relPlace();
@@ -7014,6 +7015,37 @@ function fit(anim) {
     view.y = y;
     applyView();
   }
+}
+/* a person with parents, brothers and sisters, spouse and children */
+function nearOf(p) {
+  const s = new Set();
+  for (const f of [...famsAsChild(p.id), ...famsAsParent(p.id)]) [...f.parents, ...f.children].forEach((i) => s.add(i));
+  s.delete(p.id);
+  return [...s].map(P).filter((q) => q && !q.ghostOf && L.rowTop[q.gen] != null);
+}
+/* these people as large as they fit into the free part of the screen; where all of them don't, the first one stays in the middle */
+function frameList(list, kmin, kmax, ms) {
+  list = list.filter((p) => p && L && L.rowTop[p.gen] != null);
+  if (!list.length || VM !== "scheme") return;
+  const A = area(), M = 15, q = list[0], x0 = Math.min(...list.map((p) => p.x - slotW(p) / 2)), x1 = Math.max(...list.map((p) => p.x + slotW(p) / 2)), y0 = Math.min(...list.map((p) => L.rowTop[p.gen])), y1 = Math.max(...list.map((p) => nameBottom(p)));
+  const k = Math.max(kmin, Math.min(kmax, (A.r - A.l - 2 * M) / (x1 - x0), (A.b - A.t - 2 * M) / (y1 - y0)));
+  const at = (a, b, lo, hi, l, h) => {
+    if ((hi - lo) * k <= b - a) return (a + b) / 2 - (lo + hi) / 2 * k;
+    const c = (l + h) / 2 * k, m = (a + b) / 2;   // as many of the others as fit, while the first one keeps to the middle
+    return Math.max(Math.min(m - (lo + hi) / 2 * k, b - M - h * k, m + (b - a) * 0.2 - c), a + M - l * k, m - (b - a) * 0.2 - c);
+  };
+  const x = at(A.l, A.r, x0, x1, q.x - slotW(q) / 2, q.x + slotW(q) / 2), y = at(A.t, A.b, y0, y1, L.rowTop[q.gen], nameBottom(q));
+  REV.home = null;
+  if (ms) return camTo(k, x, y, ms);
+  cancelAnimationFrame(camRaf);
+  Object.assign(view, { k, x, y });
+  applyView();
+}
+/* where the tree opens. On a phone a large tree would be a row of dots, so it opens at the person and those around them */
+function homeView(ms) {
+  const b = SC.view || SC.box, A = area(), me = L && (P(myCard()) || P(T.ego) || T.people[0]);
+  if (VM !== "scheme" || !mobile() || !me || !b || Math.min((A.r - A.l) / b.w, (A.b - A.t) / b.h) > 0.13) return fit(ms ? true : void 0);
+  frameList([me, ...nearOf(me)], 0.2, 0.42, ms);
 }
 function zoomBy(f) {
   REV.home = null;
@@ -7640,12 +7672,14 @@ const netHint = (k, v) => {
   const l = netLink(k, v);
   return !l ? k === "netMax" ? "Нужен номер целиком или ссылка: в MAX откройте свой QR-код и нажмите «Поделиться»" : k === "netWa" || k === "netVb" ? "Нужен номер целиком, с кодом страны" : "Не похоже на имя или ссылку" : l.copy ? "Номер скопируется, по нему вас найдут в MAX" : /^viber/.test(l.url) ? "Откроется переписка в Viber" : "Откроется " + l.url.replace(/^https:\/\/(www\.)?/, "");
 };
+const svgPlus = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
 const NETOPEN = /* @__PURE__ */ new Set();   // fields just added and still empty: "person|field"
 function netFields(p) {
   if (p.id !== myCard()) return "";   // the script refuses it too
   const f = (n) => `<div class="f nf"><span>${n[1]}</span><div class="iw">${netIc(n)}<input class="t" data-k="${n[0]}" data-net aria-label="${n[1]}" value="${esc(p[n[0]] || "")}" placeholder="${n[2]}" autocomplete="off" autocapitalize="off" spellcheck="false"${/^net(Wa|Vb)$/.test(n[0]) ? ' inputmode="tel"' : ""}><button type="button" data-ndel="${n[0]}" title="Убрать" aria-label="Убрать ${n[1]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><small class="gh">${esc(netHint(n[0], p[n[0]]))}</small></div>`;
   const has = (n) => p[n[0]] || NETOPEN.has(p.id + "|" + n[0]), a = NETS.filter(has), b = NETS.filter((n) => !has(n));
-  return `<section class="eg" data-nets><h5>Мессенджеры и соцсети <i>${a.length ? "видят все родные" : "добавьте те, где вас можно найти"}</i></h5>${a.map(f).join("")}${b.length ? `<div class="nadd">${b.map((n) => `<button type="button" data-nadd="${n[0]}" aria-label="Добавить ${n[1]}">${netIc(n)}${n[1]}</button>`).join("")}</div>` : ""}</section>`;
+  const pick = NETOPEN.has(p.id + "|*");
+  return `<section class="eg" data-nets>${a.length ? `<h5>Мессенджеры и соцсети <i>видят все родные</i></h5>` : ""}${a.map(f).join("")}${!b.length ? "" : pick ? `<div class="npick">${b.map((n) => `<button type="button" data-nadd="${n[0]}" aria-label="Добавить ${n[1]}">${netIc(n)}<span>${n[0] === "netOk" ? "ОК" : n[1]}</span></button>`).join("")}</div>` : `<button type="button" class="nopen" data-nopen>${svgPlus}${a.length ? "Ещё мессенджер" : "Добавить мессенджер или соцсеть"}</button>`}</section>`;
 }
 function netWire(el) {
   el.querySelectorAll("[data-net]").forEach((i) => i.addEventListener("input", () => i.closest(".f").querySelector(".gh").textContent = netHint(i.dataset.k, i.value)));
@@ -7659,7 +7693,15 @@ function netWire(el) {
       formTo(i);
     }
   };
+  const no = el.querySelector("[data-nopen]");
+  if (no) no.onclick = () => {
+    NETOPEN.add(sel + "|*");
+    again();
+    const n = $("#pop .npick");
+    if (n) formTo(n);
+  };
   el.querySelectorAll("[data-nadd]").forEach((b) => b.onclick = () => {
+    NETOPEN.delete(sel + "|*");
     NETOPEN.add(sel + "|" + b.dataset.nadd);
     again(b.dataset.nadd);
   });
@@ -7762,7 +7804,7 @@ function editFields(p) {
 const PEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>', EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 /* what is still unknown about a person: one tap opens that very line */
 function addRow(p) {
-  const nets = p.id === myCard() && netLive(p) && !NETS.some((n) => p[n[0]]) ? [["netMax", "MAX, Telegram, WhatsApp"]] : [];
+  const nets = p.id === myCard() && netLive(p) && !NETS.some((n) => p[n[0]]) ? [["netMax", "мессенджер"]] : [];
   const a = [["birth", "дата рождения"], ["bplace", "место рождения"], ["live", "где живёт"], ["job", "профессия"], ["edu", "образование"], ["notes", "заметка"]].filter(([k]) => !String(p[k] || "").trim());
   a.unshift(...nets);
   if (p.death) a.forEach((x) => x[0] === "live" && (x[1] = "где жили"));
@@ -8278,6 +8320,7 @@ function editP(id, key) {
   revealStop();
   cancelAnimationFrame(camRaf);
   FLY = 0;
+  NETOPEN[/^net[A-Z]/.test(key || "") && !p[key] ? "add" : "delete"](id + "|*");
   sel = id;
   selFam = null;
   mode = "edit";
@@ -8409,7 +8452,7 @@ let PE = null;
   d.innerHTML = `<div class="pcard"><div class="phd"><b>Фото</b><button class="x" data-pclose title="Закрыть">${xIcon}</button></div><div class="pst"><canvas id="pcv"></canvas><svg id="pdt" viewBox="0 0 200 270"></svg></div>
 <div class="pz"><span>Масштаб</span><input type="range" id="pzoom" min="0" max="100" value="0"></div>
 <div class="hint">Перетащите фото и приблизьте, как нужно. Так оно и будет выглядеть на карточке.</div>
-<div class="acts"><button class="chip" data-pnew>Другое фото</button><button class="chip" data-pcut>Убрать фон</button><button class="chip del" data-prm>Убрать фото</button></div>
+<div class="acts"><button class="chip" data-pnew>Другое фото</button><button class="chip" data-pcut hidden>Вернуть фон</button><button class="chip del" data-prm>Убрать фото</button></div>
 <div class="acts"><button class="btn" data-pok>Готово</button></div></div>`;
   document.body.appendChild(d);
 })();
@@ -8506,7 +8549,8 @@ async function openPhotoEditor(p, srcUrl) {
 }
 function syncCutBtn() {
   const b = pedEl.querySelector("[data-pcut]");
-  b.textContent = PE && PE.cut ? "Вернуть фон" : "Убрать фон";
+  b.textContent = "Вернуть фон";
+  b.hidden = !(PE && PE.cut);
   b.classList.toggle("on", !!(PE && PE.cut));
 }
 async function doCut(quiet) {
@@ -8521,7 +8565,7 @@ async function doCut(quiet) {
   }
   if (!e.cutImg) {
     b.disabled = true;
-    b.textContent = "Убираю фон…";
+    b.textContent = "Открываю…";
     await new Promise((r) => setTimeout(r, 30));
     try {
       e.cutImg = cutBackground(e.img);
@@ -9599,7 +9643,7 @@ function load(data, handle) {
   syncBtns();
   render();
   renderPop();
-  fit();
+  homeView();
   if (fresh) startJob({ fresh: true }, () => {
     T.arranged = true;
     dirty = true;
@@ -10738,7 +10782,7 @@ function setView(v) {
   closeMenus();
   renderPop();
   render(false);
-  fit();
+  homeView();
   readable();
   saveUi();
   const wd = $("#world");
@@ -11474,8 +11518,8 @@ function relRender() {
   const el = $("#relp"), A = P(REL.a), B = P(REL.b), res = REL.res;
   const dates = (p) => [p.birth, p.death].filter(Boolean).join(" — ");
   const card = (p, slot) => p ? `<button class="rcard" data-slot="${slot}" title="Выбрать другого человека"><div class="av" style="background-color:${cardFill(p)}">${p.photo ? `<i style="background-image:url(${photoHref(p)})"></i>` : DUMMY}</div><span class="rnm">${esc(fullName(p))}${dates(p) ? `<small>${esc(dates(p))}</small>` : ""}</span></button>` : `<div class="rcard empty" data-eslot="${slot}"><input class="rin" type="text" autocomplete="off" autocapitalize="words" enterkeyhint="search" placeholder="${slot === "a" ? "Первый человек" : "Второй человек"}" aria-label="${slot === "a" ? "Имя первого человека" : "Имя второго человека"}"><small>Введите имя или нажмите на карточку в дереве</small><div class="rsug"></div></div>`;
-  const hold = REL.hold && res, pill = (t) => t && !hold ? `<div class="rpill">${esc(cap1(t))}</div>` : "";
-  const hint = hold ? "Ищем связь…" : res ? "Кем они приходятся друг другу" : REL.act === "a" ? "Выберите первого человека" : "Теперь — второго";
+  const hold = REL.hold && res, pill = (t) => t ? `<div class="rpill${hold ? " rph" : ""}">${esc(cap1(t))}</div>` : "";
+  const hint = hold ? "Ищем связь…" : res ? "Кем они приходятся друг другу" : REL.act === "a" ? "Выберите первого" : "Выберите второго";
   const fn = (p) => esc(p.first || p.last || "?"), sum = A && B && res && res.kb && !hold ? `<div class="rsum"><span class="rp"><b>${fn(A)}</b><em>${esc(cap1(res.ka && res.ka.term || ""))}</em></span><span class="rp"><b>${fn(B)}</b><em>${esc(cap1(res.kb.term || ""))}</em></span></div>` : "";
   el.classList.toggle("min", !!REL.min);
   const chev = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${REL.min ? "m6 15 6-6 6 6" : "m6 9 6 6 6-6"}"/></svg>`;
@@ -11557,7 +11601,7 @@ function relTarget() {
     y0 = Math.min(y0, L.rowTop[p.gen]);
     y1 = Math.max(y1, nameBottom(p));
   }
-  const top = MTOP(), bot = VH - ($("#relp").offsetHeight || 220) - 26, bw = x1 - x0 + 500, bh = y1 - y0 + 380, k0 = Math.max(0.03, Math.min(1, VW * 0.96 / bw, (bot - top) / bh));
+  const A = area(), top = A.t, bot = A.b, wd = A.r - A.l, ph = mobile(), bw = x1 - x0 + (ph ? 160 : 500), bh = y1 - y0 + (ph ? 200 : 380), k0 = Math.max(0.03, Math.min(ph ? 0.5 : 1, wd / bw, (bot - top) / bh));
   const prs = [...document.querySelectorAll("#relt .rpr[data-pa]")].map((g) => ({ pa: +g.dataset.pa, pb: +g.dataset.pb, w: +g.dataset.w })), EDGE = CW / 2 + 16, GAP2 = 70, crs = [...document.querySelectorAll("#relt .rpr[data-cr]")].map((g) => ({ hl: +g.dataset.hl, tx: +g.dataset.tx, sg: +g.dataset.sg, w: +g.dataset.w }));
   let lo = x0, hi = x1;
   const need = (k2) => {
@@ -11579,7 +11623,7 @@ function relTarget() {
         hi = Math.max(hi, e, q.tx);
       }
     }
-    return (hi - lo) * k2 + 48 <= VW;
+    return (hi - lo) * k2 + 24 <= wd;
   };
   let k = k0;
   if (!need(k)) {
@@ -11593,7 +11637,7 @@ function relTarget() {
   }
   need(k);
   const cx = (lo + hi) / 2;
-  return { k, x: VW / 2 - cx * k, y: (top + bot) / 2 - (y0 + y1) / 2 * k };
+  return { k, x: (A.l + A.r) / 2 - cx * k, y: (top + bot) / 2 - (y0 + y1) / 2 * k };
 }
 function relFit() {
   const t = relTarget();
@@ -11903,6 +11947,8 @@ function relReveal() {
   if (hd) hd.textContent = "Кем они приходятся друг другу";
   const sl = el.querySelectorAll(".rslot");
   if (res.kb) [res.ka && res.ka.term, res.kb.term].forEach((t, i) => {
+    const ph = sl[i] && sl[i].querySelector(".rph");   // it kept the place, so the panel does not grow
+    if (ph) ph.remove();
     if (t && sl[i]) sl[i].insertAdjacentHTML("beforeend", `<div class="rpill pop" style="animation-delay:${180 + i * 110}ms">${esc(cap1(t))}</div>`);
   });
   const g = document.getElementById("relg"), w = document.getElementById("world");
@@ -11999,7 +12045,7 @@ const wrapTxt = (t, fs, mw) => {
   return o;
 };
 function kinMw() {
-  const ls = Math.max(1, Math.min(6, 17 / (72 * view.k)));
+  const ls = Math.max(1, Math.min(12, 17 / (72 * view.k)));
   const A = area();
   return Math.max(400, Math.min(3600, (A.r - A.l - 20) / (view.k * ls)));
 }
@@ -12023,7 +12069,7 @@ function kinPaint() {
     const y = top ? -66 - (N - 1 - i) * LH : 104 + i * LH;
     s += `<text x="0" y="${y}" font-size="${r.fs}" font-weight="${r.w}" fill="${r.c}" text-anchor="middle" font-family="Inter">${esc(r.t)}</text>`;
   });
-  const ls = Math.max(1, Math.min(6, 17 / (72 * view.k))), hw = Math.max(...rows.map((r) => txtW(r.t, r.fs))) * view.k * ls / 2, sx = view.x + n.x * view.k, A = area(), cx = hw * 2 + 8 > A.r - A.l ? (A.l + A.r) / 2 : Math.max(A.l + hw + 4, Math.min(A.r - hw - 4, sx)), nx = (cx - view.x) / view.k;
+  const ls = Math.max(1, Math.min(12, 17 / (72 * view.k))), hw = Math.max(...rows.map((r) => txtW(r.t, r.fs))) * view.k * ls / 2, sx = view.x + n.x * view.k, A = area(), cx = hw * 2 + 8 > A.r - A.l ? (A.l + A.r) / 2 : Math.max(A.l + hw + 4, Math.min(A.r - hw - 4, sx)), nx = (cx - view.x) / view.k;
   g.innerHTML = `<g transform="translate(${nx.toFixed(1)} ${y0.toFixed(1)})"><g style="transform:scale(var(--ls,1));transform-origin:0 0">${s}</g></g>`;
   let hit = false;
   {
@@ -12063,10 +12109,10 @@ function litBox() {
   }
   return x0 > x1 ? null : { x0, y0, x1, y1, down: !!fo.down };
 }
-/* the furthest view of a path. On a phone it stops while cards can still be told apart; the person stays in sight and the rest is a swipe away */
-const PHK = 0.06;
+/* the furthest view of a path: all of it, from side to side */
+const PHK = 0.018;
 function farView(b, zoomIn) {
-  const A = area(), n = noteH(0.06), t = A.t + 14 + (b.down ? n : 0), bt = Math.max(t + 100, A.b - 8 - (b.down ? 0 : n)), M = 60, p = P(sel);
+  const A = area(), n = noteH(0.03), t = A.t + 14 + (b.down ? n : 0), bt = Math.max(t + 100, A.b - 8 - (b.down ? 0 : n)), M = 60, p = P(sel);
   const fitK = Math.min((A.r - A.l) / (b.x1 - b.x0 + 2 * M), (bt - t) / (b.y1 - b.y0 + 2 * M)), k = Math.min(zoomIn ? 0.5 : view.k, Math.max(PHK, fitK));
   let x = (A.l + A.r) / 2 - (b.x0 + b.x1) / 2 * k, y = (t + bt) / 2 - (b.y0 + b.y1) / 2 * k;
   if (p && L.rowTop[p.gen] != null) {
@@ -12448,6 +12494,60 @@ function nearFirst(down) {
   if (!p || L.rowTop[p.gen] == null || k < k0 * 1.25) return null;
   const A = area(), top = L.rowTop[p.gen], bot = nameBottom(p), cy = (A.t + A.b) / 2, my = (top + bot) / 2, lean = Math.min((A.b - A.t) * 0.2, (bot - top) * k * 0.6);
   return { id: sel, k, x: (A.l + A.r) / 2 - p.x * k, y: cy + (down ? lean : -lean) - my * k };
+}
+/* When a box opens over the tree, or the tree has been pushed off the screen, it comes back into the part that is free.
+   It never moves under a finger, during another movement, or while someone is typing. */
+let KEEP = null;
+setInterval(() => {
+  if (document.hidden || !L || pts.size || FLY || REV.cam || REL.cam || performance.now() < CAMEND + 200 || performance.now() - WHEEL < 700) return;
+  if (mode === "edit" || PICKV && VM !== "scheme" || document.body.matches(".obon") || document.querySelector("#mg,#mapv.on,#stats.on,#ped.open,.menu.open")) return;
+  const e = document.activeElement;
+  if (e && e.matches("input,textarea") && !e.closest("#relp")) return;
+  const A = area(), key = [A.l, A.t, A.r, A.b].map((v) => Math.round(v / 6)).join(), v = [view.k, view.x, view.y].join(), o = KEEP || (KEEP = { key, v, g: GMOVE });
+  if (o.w !== key + v) {   // wait until everything stands still
+    o.w = key + v;
+    return;
+  }
+  const box = o.key !== key, moved = o.g !== GMOVE;
+  if (!box && o.v === v) return;
+  o.key = key;
+  o.v = v;
+  if (box && !moved && (keepLook(A) || REL.on && REL.res && (relFit(), true))) return;
+  o.g = GMOVE;
+  if (!keepSeen(A, box)) o.v = v;
+}, 300);
+/* what the introduction asks for has to be on the screen */
+function keepLook(A) {
+  const d = DRV && DRV.look && DRV.look();
+  if (!d) return false;
+  d();
+  return true;
+}
+function keepSeen(A, strict) {
+  const w = A.r - A.l, h = A.b - A.t, who = DRV && DRV.want && DRV.want();
+  if (VM !== "scheme" || !L.rowTop) {
+    const b = SC.view || SC.box;
+    if (!b) return false;
+    const x0 = view.x + b.x * view.k, x1 = x0 + b.w * view.k, y0 = view.y + b.y * view.k, y1 = y0 + b.h * view.k, mx = Math.min(w * 0.35, (x1 - x0) * 0.8), my = Math.min(h * 0.35, (y1 - y0) * 0.8);
+    const dx = x1 < A.l + mx ? A.l + mx - x1 : x0 > A.r - mx ? A.r - mx - x0 : 0, dy = y1 < A.t + my ? A.t + my - y1 : y0 > A.b - my ? A.b - my - y0 : 0;
+    if (Math.max((x1 - x0) / w, (y1 - y0) / h) < 0.45) return fit(true), true;
+    if (Math.abs(dx) + Math.abs(dy) > 1) return camTo(view.k, view.x + dx, view.y + dy, 500), true;
+    return false;
+  }
+  const b = SC.view || SC.box;
+  if (b && !who && Math.max(b.w * view.k / w, b.h * view.k / h) < 0.45) return fit(true), true;   // zoomed out until nothing can be made out
+  const near = strict || who || REL.on && !REL.res ? 0 : 0.6, ids = who ? [who] : REL.on && REL.res ? [REL.a, REL.b] : null;
+  let best = null, bd = 1e18;
+  for (const p of ids ? ids.map(P) : T.people) {
+    if (!p || p.ghostOf || L.rowTop[p.gen] == null) continue;
+    const x = view.x + p.x * view.k, y = view.y + (L.rowTop[p.gen] + CH / 2) * view.k, dx = Math.max(A.l - x, 0, x - A.r), dy = Math.max(A.t - y, 0, y - A.b);
+    if (dx <= w * near && dy <= h * near) return false;
+    if (dx * dx + dy * dy < bd) bd = dx * dx + dy * dy, best = [x, y];
+  }
+  if (!best) return false;
+  const mx = Math.min(w * 0.3, 70 + CW / 2 * view.k), my = Math.min(h * 0.35, 40 + CH / 2 * view.k), tx = Math.max(A.l + mx, Math.min(A.r - mx, best[0])), ty = Math.max(A.t + my, Math.min(A.b - my, best[1]));
+  camTo(view.k, view.x + tx - best[0], view.y + ty - best[1], 600);
+  return true;
 }
 function camAbort() {
   REV.tok++;
@@ -15072,10 +15172,10 @@ const DRV = (() => {
 #mg .hi{text-align:center;padding:26px 10px;opacity:.7}#mg .stp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#mg .stp div{background:rgba(128,128,128,.12);border-radius:14px;padding:14px 8px;text-align:center;font-size:13.5px;font-weight:600;line-height:1.3}#mg .stp svg{width:28px;height:28px;display:block;margin:0 auto 8px}
 #who .h{position:relative}.dt{width:9px;height:9px;border-radius:50%;background:#d9403a;flex:none;display:block}#who .h .dt{position:absolute;right:1px;top:1px;box-shadow:0 0 0 2px var(--panel)}
 #acc .fh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 6px 8px 10px}#acc .fh b{font-size:15.5px;white-space:nowrap}#acc .fh .btn{display:flex;align-items:center;gap:6px;padding:8px 12px;font-size:13px;flex:none;width:auto;min-height:0}#acc .fh svg{width:14px;height:14px}#acc .fh b{flex:1}#acc .fx{width:34px;height:34px;border-radius:50%;background:var(--soft);display:grid;place-items:center;flex:none}
-#acc .fr{align-items:flex-start}#acc .fr span{min-width:0}#acc .fr>.ava{flex:none}#acc .fr b{display:block;line-height:1.25}.cw{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;line-height:1.3;margin-bottom:3px;color:#2f6fd6}.cw.plus{color:#23873e}.cw.minus{color:#c8372d}.cw svg{width:17px!important;height:17px!important;flex:none;stroke-width:2.300}#play .cw{font-size:17px;margin-bottom:4px}#play .cw svg{width:20px!important;height:20px!important}#play .ph2{align-items:flex-start!important}#mg .edt .top{align-items:flex-start!important}.soc{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 2px}.soc a,.soc button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 15px 0 11px;border:0;border-radius:14px;background:var(--soft);color:var(--text);font:inherit;font-size:15px;font-weight:600;text-decoration:none;cursor:pointer}.soc .ni{width:22px;height:22px;flex:none}.iw .ni{color:var(--text)}.nf{display:block;margin-top:10px}.nf>span{display:block;margin:0 0 5px 2px;color:var(--grey);font-size:13px;font-weight:600}.nadd{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.nadd button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px 0 11px;border:1.5px dashed var(--border,#d5d5d5);border-radius:14px;background:none;color:var(--text);font:inherit;font-size:15px;font-weight:600;cursor:pointer}.nadd .ni{position:static;width:20px;height:20px;flex:none}.nf .iw input.t{padding-right:46px}.nf [data-ndel]{position:absolute;right:0;top:0;width:44px;height:42px;border:0;background:none;color:var(--grey);display:grid;place-items:center;cursor:pointer}.nf [data-ndel] svg{width:16px;height:16px}.eg h5 i{white-space:normal}.chg{display:flex;flex-direction:column;gap:8px;text-align:left}#acc .chg{margin-top:9px}.chg .cr{display:flex;gap:10px;align-items:flex-start;min-width:0}.chg .cr>i{flex:none;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:var(--soft);color:var(--text)}.chg .plus>i{background:rgba(47,164,79,.15);color:#23873e}.chg .minus>i{background:rgba(220,50,40,.13);color:#c8372d}.chg .cr>i svg{width:17px!important;height:17px!important}.chg .cr>span{flex:1;min-width:0;min-height:30px;display:flex;flex-direction:column;justify-content:center}.chg .cr small{display:block;font-size:12.500px!important;line-height:1.3;opacity:1!important;color:var(--grey)}.chg em{font-style:normal;font-weight:600}.chg .v{display:block;font-size:15px;line-height:1.35;overflow-wrap:anywhere;margin-top:1px}.chg .add{font-weight:500!important}.chg del{opacity:.5;margin-right:7px}.chg .cm{font-size:13px;color:var(--grey);padding-left:40px}#acc .chg .v{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#acc .chg del{display:none}#acc .chg .cr:has(del:only-child) del{display:inline}#play .cr{animation:rin .4s calc(var(--d)*.12s + .1s) ease-out backwards}#acc .fr .dt{margin-top:6px}#acc .hi{padding:22px 10px;opacity:.6;text-align:center}
+#acc .fr{align-items:flex-start}#acc .fr span{min-width:0}#acc .fr>.ava{flex:none}#acc .fr b{display:block;line-height:1.25}.cw{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;line-height:1.3;margin-bottom:3px;color:#2f6fd6}.cw.plus{color:#23873e}.cw.minus{color:#c8372d}.cw svg{width:17px!important;height:17px!important;flex:none;stroke-width:2.300}#play .cw{font-size:17px;margin-bottom:4px}#play .cw svg{width:20px!important;height:20px!important}#play .ph2{align-items:flex-start!important}#mg .edt .top{align-items:flex-start!important}.soc{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 2px}.soc a,.soc button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 15px 0 11px;border:0;border-radius:14px;background:var(--soft);color:var(--text);font:inherit;font-size:15px;font-weight:600;text-decoration:none;cursor:pointer}.soc .ni{width:22px;height:22px;flex:none}.iw .ni{color:var(--text)}.nopen{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 14px 0 10px;border:0;border-radius:12px;background:var(--soft);color:var(--text);font:inherit;font-size:14px;font-weight:600;cursor:pointer}.nopen svg{width:17px;height:17px;flex:none}.nf+.nopen,.nf+.npick{margin-top:8px}.npick{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}.npick button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:52px;min-width:0;padding:0;border:0;border-radius:12px;background:none;color:var(--text);font:inherit;font-size:10.500px;font-weight:600;letter-spacing:-.02em;cursor:pointer}.npick button:active{background:var(--soft)}.npick .ni{position:static;width:24px;height:24px;flex:none}.npick span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nf{display:block;margin-top:10px}.nf>span{display:block;margin:0 0 5px 2px;color:var(--grey);font-size:13px;font-weight:600}.nadd{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.nadd button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px 0 11px;border:1.5px dashed var(--border,#d5d5d5);border-radius:14px;background:none;color:var(--text);font:inherit;font-size:15px;font-weight:600;cursor:pointer}.nadd .ni{position:static;width:20px;height:20px;flex:none}.nf .iw input.t{padding-right:46px}.nf [data-ndel]{position:absolute;right:0;top:0;width:44px;height:42px;border:0;background:none;color:var(--grey);display:grid;place-items:center;cursor:pointer}.nf [data-ndel] svg{width:16px;height:16px}.eg h5 i{white-space:normal}.chg{display:flex;flex-direction:column;gap:8px;text-align:left}#acc .chg{margin-top:9px}.chg .cr{display:flex;gap:10px;align-items:flex-start;min-width:0}.chg .cr>i{flex:none;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:var(--soft);color:var(--text)}.chg .plus>i{background:rgba(47,164,79,.15);color:#23873e}.chg .minus>i{background:rgba(220,50,40,.13);color:#c8372d}.chg .cr>i svg{width:17px!important;height:17px!important}.chg .cr>span{flex:1;min-width:0;min-height:30px;display:flex;flex-direction:column;justify-content:center}.chg .cr small{display:block;font-size:12.500px!important;line-height:1.3;opacity:1!important;color:var(--grey)}.chg em{font-style:normal;font-weight:600}.chg .v{display:block;font-size:15px;line-height:1.35;overflow-wrap:anywhere;margin-top:1px}.chg .add{font-weight:500!important}.chg del{opacity:.5;margin-right:7px}.chg .cm{font-size:13px;color:var(--grey);padding-left:40px}#acc .chg .v{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#acc .chg del{display:none}#acc .chg .cr:has(del:only-child) del{display:inline}#play .cr{animation:rin .4s calc(var(--d)*.12s + .1s) ease-out backwards}#acc .fr .dt{margin-top:6px}#acc .hi{padding:22px 10px;opacity:.6;text-align:center}
 #marks{position:fixed;inset:0;pointer-events:none;z-index:2;overflow:hidden}#marks>div{position:absolute;left:0;top:0;display:none}#marks>div{box-sizing:border-box;border:0 solid transparent}#marks>div::before{content:'';position:absolute;inset:calc(-1*var(--b,3px));border:var(--b,3px) solid var(--c);border-radius:inherit;animation:mkin .5s cubic-bezier(.2,1.4,.4,1) both}
-#marks span{position:absolute;right:-9px;top:-9px;min-width:20px;height:20px;box-sizing:border-box;padding:0 4px;border-radius:999px;background:var(--c);color:#fff;font-size:10px;font-weight:800;display:grid;place-items:center;animation:mkin .5s .1s cubic-bezier(.2,1.4,.4,1) both}
-#marks .tiny:not(.big) span{right:auto;left:50%;top:auto;bottom:calc(100% + 1px);translate:-50% 0}#marks .big::after{content:'';position:absolute;inset:calc(-1*var(--b,3px));border-radius:inherit;border:var(--b,3px) solid var(--c);animation:mkw 1.7s .3s ease-out infinite}#marks .big span{right:auto;left:50%;top:-34px;height:24px;font-size:12px;padding:0 10px;white-space:nowrap;translate:-50% 0}
+#marks svg{width:13px!important;height:13px!important;flex:none;stroke-width:2.400}#marks .big svg{width:16px!important;height:16px!important}#marks span{position:absolute;right:-9px;top:-9px;min-width:22px;height:22px;box-sizing:border-box;padding:0 4px;border-radius:999px;background:var(--k,var(--c));color:#fff;font-size:10px;font-weight:800;display:grid;place-items:center;animation:mkin .5s .1s cubic-bezier(.2,1.4,.4,1) both}
+#marks .tiny:not(.big) span{right:auto;left:50%;top:auto;bottom:calc(100% + 1px);translate:-50% 0}#marks .big::after{content:'';position:absolute;inset:calc(-1*var(--b,3px));border-radius:inherit;border:var(--b,3px) solid var(--c);animation:mkw 1.7s .3s ease-out infinite}#marks .big span{display:flex;align-items:center;gap:6px;max-width:calc(100vw - 20px);right:auto;left:50%;top:-40px;height:26px;font-size:12px;padding:0 12px 0 9px;white-space:nowrap;translate:-50% 0}
 @keyframes mkin{from{opacity:0;transform:scale(1.35)}}@keyframes mkw{from{opacity:.8;transform:scale(1)}to{opacity:0;transform:scale(1.3)}}
 #play{position:fixed;z-index:28;left:50%;bottom:18px;transform:translateX(-50%);width:min(440px,calc(100vw - 20px));box-sizing:border-box;background:var(--panel);color:var(--text);border-radius:22px;box-shadow:0 12px 40px rgba(0,0,0,.28);padding:14px 16px;display:none;flex-direction:column;gap:12px;transition:opacity .2s}#play.on{display:flex}#play.mv>:not(.sg):not(footer){opacity:.35;transition:opacity .2s}
 #play .sg{display:flex;gap:4px}#play .sg i{flex:1;height:4px;border-radius:4px;background:var(--soft);position:relative;overflow:hidden}#play .sg i::after{content:'';position:absolute;inset:0;background:currentColor;border-radius:4px;transform:scaleX(0);transform-origin:left}#play .sg .d::after,#play .sg .n::after{transform:none}#play.run .sg .n::after{animation:sgr var(--h) linear}@keyframes sgr{from{transform:scaleX(0)}}
@@ -15108,7 +15208,12 @@ const DRV = (() => {
 #ob .obb{flex:0 1 auto;min-height:0;width:100%;max-width:460px;box-sizing:border-box;padding:8px 24px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;margin:0}#ob .obs{display:flex;flex-direction:column;gap:10px;min-height:0;animation:obup .45s cubic-bezier(.22,1,.36,1)}
 #ob h2{margin:0;font-size:clamp(27px,7.600vw,36px);line-height:1.08;font-weight:800;letter-spacing:-.03em;text-wrap:balance}#ob p{margin:0;font-size:17px;line-height:1.4;opacity:.62;text-wrap:pretty}
 #ob input:not(.hid){width:100%;box-sizing:border-box;height:56px;margin:4px 0 0;padding:0 18px;border:2px solid transparent;border-radius:16px;background:var(--soft);color:inherit;font:600 18px Inter,sans-serif;outline:0;user-select:text;-webkit-user-select:text}#ob input:focus{border-color:var(--text)}#ob .hid{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
-#who .pg{display:flex;align-items:center;gap:6px;flex:none}#ob .iw{position:relative;display:flex;flex-direction:column}#ob .ac{position:static;order:2;margin-top:6px;max-height:min(34vh,190px);overflow:auto}#ob.tight .ac{max-height:112px}#ob .iw:has(.ac)+.gh{display:none}#ob .gh button{display:none}#ob .obe{min-height:20px;font-size:14.500px;font-weight:600;color:#d2342b}
+@media (max-width:720px){#relp{padding:8px 10px 10px}#relp .rh{margin-bottom:6px}#relp .rrow{gap:6px 8px}.rslot{gap:0;background:var(--soft);border-radius:14px}.rslot:has(.rcard.empty){background:none}.rslot:not(:has(.empty)) .rcard{background:none}
+.rcard{flex-direction:row;align-items:center;gap:9px;padding:7px 8px}.rcard .av{width:32px;height:42px;border-radius:10px;flex:none}.rcard .rnm{font-size:13px;line-height:1.2}.rcard .rnm small{font-size:12px;margin-top:2px}.rslot:has(.rpill) .rnm small{display:none}
+.rcard.empty{min-height:0;height:100%;padding:6px}.rcard.empty small{display:none}.rpill{font-size:12px;padding:4px 10px;margin:0 8px 8px}.rph{visibility:hidden}.rmid{min-height:17px;font-size:12px}.rmid b{font-size:12.500px}.rmid span~i{display:none}
+#relp .rh button.x{width:32px;height:32px}}
+#intro.mini{gap:12px}#intro.mini h3{font-size:15.500px;line-height:1.2}#intro.mini .itx{flex:1;min-width:0}#intro.mini.kbd p{display:none}#intro.mini p{display:block;margin-top:2px;font-size:13px;line-height:1.3}#intro .itx{display:contents}#intro.mini .itx{display:block}
+#ped [data-pcut][hidden]{display:none}.rmid:empty{display:none}body.squeeze #relp{left:calc((100vw - 414px)/2);width:min(700px,calc(100vw - 446px))}#who .pg{display:flex;align-items:center;gap:6px;flex:none}#ob .iw{position:relative;display:flex;flex-direction:column}#ob .ac{position:static;order:2;margin-top:6px;max-height:min(34vh,190px);overflow:auto}#ob.tight .ac{max-height:112px}#ob .iw:has(.ac)+.gh{display:none}#ob .gh button{display:none}#ob .obe{min-height:20px;font-size:14.500px;font-weight:600;color:#d2342b}
 #ob #whol{display:flex;flex-direction:column;gap:6px;overflow:auto;height:clamp(76px,30vh,236px);overscroll-behavior:contain}#ob #whol .li{flex:none;font:inherit;color:inherit;text-align:left;border:2px solid transparent;border-radius:16px;background:var(--soft);padding:10px 16px;cursor:pointer}#ob #whol .li b{display:block;font-size:16px}#ob #whol .li small{display:block;font-size:13.500px;opacity:.6;margin-top:2px}#ob #whol .li.on{border-color:var(--text)}#ob #whol.one{height:auto}#ob #whol.one .li:not(.on){display:none}#ob #whol:empty{height:0}
 #ob .obg{flex:none;height:56px;margin-top:10px;border:0;border-radius:18px;background:var(--text);color:var(--bg);font:700 17px Inter,sans-serif;cursor:pointer;transition:opacity .25s,transform .15s}#ob .obg:active{transform:scale(.98)}#ob .obg:disabled{opacity:.22;cursor:default}#ob .oba{flex:none;height:46px;margin-top:4px;border:0;background:none;color:inherit;font:600 15.500px Inter,sans-serif;opacity:.65;cursor:pointer}
 @media (max-height:560px){#ob h2{font-size:23px}#ob p{font-size:15px}#ob .obs{gap:6px}#ob #whol{height:112px}}@media (min-width:721px){#ob .obb{padding-bottom:7vh}}
@@ -15120,7 +15225,7 @@ const DRV = (() => {
 #ob #whol:not(.one):has(.li:nth-child(3)){-webkit-mask-image:linear-gradient(#000 calc(100% - 22px),transparent);mask-image:linear-gradient(#000 calc(100% - 22px),transparent)}
 #ob.tiny{overflow-y:auto}#ob.tiny .obh{display:none}#ob.tiny .obb{flex:none;max-width:640px}#ob.tiny .obs{flex:none!important}#ob.tiny #whol:not(.one):not(:empty){flex:none!important;height:auto;max-height:140px}
 body.obon #tdtab{left:auto!important;right:0;top:6px!important;padding:8px 3px!important;border-radius:8px 0 0 8px!important}
-#intro.mini{flex-direction:row;align-items:center;gap:10px;padding:8px 8px 8px 16px}#intro.mini .itop,#intro.mini p,#intro.mini .body,#intro.mini .ibk{display:none}#intro.mini h3{flex:1;min-width:0;margin:0;font-size:15px}#intro.mini footer{margin:0;padding:0;flex:none}#intro.mini footer .btn{flex:none;height:40px;padding:0 18px;font-size:15px}
+#intro.mini{flex-direction:row;align-items:center;gap:10px;padding:8px 8px 8px 16px}#intro.mini .itop,#intro.mini .body,#intro.mini .ibk{display:none}#intro.mini h3{flex:1;min-width:0;margin:0;font-size:15px}#intro.mini footer{margin:0;padding:0;flex:none}#intro.mini footer .btn{flex:none;height:40px;padding:0 18px;font-size:15px}
 @media (max-width:720px) and (max-height:560px){body:has(#relp input:focus) #who{display:none}}
 /* iPhone: the panels stand on the keyboard */
 #pop{margin-bottom:var(--kb,0px)}#relp{margin-bottom:var(--kb,0px)}@media (max-width:720px){#pop{max-height:calc(100dvh - 96px - var(--kb,0px))}.menu,#find{max-height:calc(100dvh - 90px - var(--kb,0px))}
@@ -15911,16 +16016,17 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
       play([g]);
     });
     sheet("feed", `<div class="fh"><b>Что нового</b>${list.length > 1 ? `<button class="btn" data-a="play">${IC2.play}Показать</button>` : ""}<button class="fx" data-a="x" aria-label="Закрыть">${IC2.x}</button></div>` + (list.map((g, i) => `<button class="mi2 fr" data-a="g${i}"><span class="ava s" style="background:${hue(g.uid || g.who)}">${esc(initials(g.who))}</span><span>${headHtml(rowsOf(g))}<b>${esc(nameOf(g))}</b><small>${esc(g.who)} · ${at(g.ts)}</small>${rowsHtml(rowsOf(g), 2)}</span>${g.ts > was && g.uid !== C2.uid ? '<i class="dt"></i>' : ""}</button>`).join("") || '<div class="hi">Изменений пока нет</div>') + (log.length ? `<div class="end">${item("all", "clock", "Все изменения", "здесь их можно отменить")}</div>` : ""), acts);
-    if (!IN) marks(list.slice().reverse().filter((g) => P(g.pid)).map((g) => ({ id: g.pid, c: hue(g.uid || g.who), t: initials(g.who) })));
+    if (!IN) marks(list.slice().reverse().filter((g) => P(g.pid)).map((g) => ({ id: g.pid, c: hue(g.uid || g.who), w: didWhat(rowsOf(g)) })));
     markSeen();
   }
   const mk = document.createElement("div");
   mk.id = "marks";
   $("#stage").appendChild(mk);
   let MK = [], mraf = 0;
+  const KC = { plus: "#23873e", minus: "#c8372d", "": "#2f6fd6" };
   function marks(a) {
     MK = [...new Map(a.map((m) => [m.id, m])).values()];
-    mk.innerHTML = MK.map((m) => `<div class="${m.big ? "big" : ""}" style="--c:${m.c}"><span>${esc(m.t)}</span></div>`).join("");
+    mk.innerHTML = MK.map((m) => `<div class="${m.big ? "big" : ""}" style="--c:${m.c}"><span style="--k:${KC[m.w.c || ""]}">${CI[m.w.k] || CI.text}${m.t ? esc(m.t) : ""}</span></div>`).join("");
     if (MK.length && !mraf) mraf = requestAnimationFrame(mloop);
   }
   function mloop() {
@@ -15948,7 +16054,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
       const id = o.t === "padd" ? o.p.id : o.t === "p" && o.k !== "gen" ? o.id : null;
       if (!id) continue;
       const x = META.meta.p[id] || {}, e = x[o.t === "padd" ? "_" : o.k];
-      if (e && e[2] && e[2] !== C2.uid) m.set(id, { id, c: hue(e[2]), t: e[0], big: 1 });
+      if (e && e[2] && e[2] !== C2.uid) m.set(id, { id, c: hue(e[2]), t: e[0], big: 1, w: { c: o.t === "padd" ? "plus" : "", k: o.t === "padd" ? "new" : /^photo/.test(o.k) ? "photo" : /^(birth|death)$/.test(o.k) ? "date" : /^net[A-Z]/.test(o.k) ? "soc" : "text" } });
     }
     if (!m.size || m.size > 12) return;
     setTimeout(() => {
@@ -16012,7 +16118,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     else fit(true);
     const show = () => {
       if (!PL || PL.list[PL.i] !== g) return;
-      if (p) marks([{ id: p.id, c, t: `${g.who}: ${didWhat(rows).t.toLowerCase()}`, big: 1 }]);
+      if (p) marks([{ id: p.id, c, w: didWhat(rows), t: `${g.who}: ${didWhat(rows).t.toLowerCase()}`, big: 1 }]);
       plEl.innerHTML = (n > 1 ? `<div class="sg">${PL.list.map((_, i) => `<i class="${i < PL.i ? "d" : i === PL.i ? "n" : ""}"></i>`).join("")}</div>` : "") + `<div class="ph2"><span class="ava s" style="background:${c}">${esc(initials(g.who))}</span><span>${headHtml(rows)}<b>${esc(nameOf(g))}</b><small>${esc(g.who)} · ${at(g.ts)}</small></span><button data-x aria-label="Закрыть">${IC2.x}</button></div>${rowsHtml(rows, 4)}<footer>${p ? '<button class="chip" data-o>Открыть карточку</button>' : ""}${n > 1 ? `<span></span><button class="rb" data-b aria-label="Назад"${PL.i ? "" : " disabled"}>${IC2.prev}</button><button class="rb" data-r aria-label="${PL.run ? "Пауза" : "Продолжить"}">${PL.run ? IC2.pause : IC2.play}</button><button class="rb" data-n aria-label="Дальше"${PL.i < n - 1 ? "" : " disabled"}>${IC2.next}</button>` : ""}</footer>`;
       plEl.className = "on" + (PL.run ? " run" : "");
       plEl.style.setProperty("--h", HOLD + "ms");
@@ -16153,16 +16259,13 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   const item = (a, ic, t, sm, n) => `<button class="mi2" data-a="${a}">${IC2[ic]}<span>${t}${sm ? `<small>${esc(sm)}</small>` : ""}</span>${n ? `<b class="nb">${n}</b>` : ""}</button>`;
   function account() {
     const p = mePerson(), m = p ? missing(p) : [];
-    sheet("acc", `<div class="me"><span class="ava" style="${avStyle()}">${avText()}</span><span><b>${esc(C2.name || "")}</b><small>${C2.admin ? "Администратор" : "Участник"}</small></span></div>` + (p ? item("card", "card", "Моя карточка", m.length ? "не хватает: " + m.slice(0, 3).map((x) => x[1]).join(", ") + (m.length > 3 ? ` и ещё ${m.length - 3}` : "") : "всё заполнено") + item("nets", "chat", "Мои мессенджеры", NETS.filter((n) => p[n[0]]).map((n) => n[1]).join(", ") || "MAX, Telegram, WhatsApp и другие") : "") + item("mine", "clock", "Мои изменения") + item("intro", "help", "Как здесь всё устроено") + (C2.admin ? `<h4>Администратор</h4>` + item("members", "people", "Участники") + (web() ? item("invite", "link", "Пригласить родных") : "") + item("backups", "box", "Резервные копии") : "") + `<div class="end">` + (C2.admin ? "" : item("admin", "shield", "Я администратор")) + item("pass", "key", "Сменить пароль") + item("out", "out", "Выйти") + `</div>`, {
+    sheet("acc", `<div class="me"><span class="ava" style="${avStyle()}">${avText()}</span><span><b>${esc(C2.name || "")}</b><small>${C2.admin ? "Администратор" : "Участник"}</small></span></div>` + (p ? item("card", "card", "Моя карточка", m.length ? "не хватает: " + m.slice(0, 3).map((x) => x[1]).join(", ") + (m.length > 3 ? ` и ещё ${m.length - 3}` : "") : "всё заполнено") : "") + item("mine", "clock", "Мои изменения") + item("intro", "help", "Как здесь всё устроено") + (C2.admin ? `<h4>Администратор</h4>` + item("members", "people", "Участники") + (web() ? item("invite", "link", "Пригласить родных") : "") + item("backups", "box", "Резервные копии") : "") + `<div class="end">` + (C2.admin ? "" : item("admin", "shield", "Я администратор")) + item("pass", "key", "Сменить пароль") + item("out", "out", "Выйти") + `</div>`, {
       card() {
         select(C2.me, true);
         if (m.length) {
           mode = "edit";
           renderPop(true);
         }
-      },
-      nets() {
-        editP(C2.me, (NETS.find((n) => p[n[0]]) || NETS[0])[0]);
       },
       mine() {
         changes("mine");
@@ -16205,21 +16308,10 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     const here = C2.tid && T.id === C2.tid, off = state === "off", peers = near2();
     sheet(
       "save",
-      `<div class="me"><span><b>${off ? "Нет связи" : "Всё сохраняется само"}</b><small>${off ? "Правки останутся на этом устройстве и отправятся, когда появится интернет." : "Каждая правка сразу уходит на Google Диск и видна всей семье."}</small></span></div>` + (peers.length ? `<h4>Сейчас здесь</h4>` + peers.map((q, i) => `<button class="mi2" data-a="p${i}"><span class="ava s" style="background:${hue(q.u || q.c)};flex:none">${esc(initials(q.name))}</span><span>${esc(q.name)}</span></button>`).join("") : "") + `<div class="end">` + (here ? "" : item("open", "tree", "Открыть общее древо")) + item("off", "off", "Отключить это устройство", "древо останется здесь и на Диске") + `</div>`,
+      `<div class="me"><span><b>${off ? "Нет связи" : "Всё сохраняется само"}</b><small>${off ? "Правки останутся на этом устройстве и отправятся, когда появится интернет." : "Каждая правка сразу уходит на Google Диск и видна всей семье."}</small></span></div>` + (peers.length ? `<h4>Сейчас здесь</h4>` + peers.map((q, i) => `<button class="mi2" data-a="p${i}"><span class="ava s" style="background:${hue(q.u || q.c)};flex:none">${esc(initials(q.name))}</span><span>${esc(q.name)}</span></button>`).join("") : "") + (here ? "" : `<div class="end">` + item("open", "tree", "Открыть общее древо") + `</div>`),
       Object.assign(
         { open() {
           openTree(C2.tid);
-        }, off() {
-          if (!confirm("Отключить это устройство от общего древа? Правки отсюда больше не будут видны родным.")) return;
-          C2 = null;
-          LS.del("drevo:share");
-          base = null;
-          peers = [];
-          META = { meta: null, born: 0, claims: {} };
-          saveMeta();
-          clearTimeout(timer);
-          state = "";
-          paint();
         } },
         Object.fromEntries(peers.map((q, i) => ["p" + i, () => {
           const id = [q.sel, q.me].find((x) => x && P(x));
@@ -16548,9 +16640,11 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     const card = () => document.querySelector(`#world .card[data-id="${CSS.escape(qid)}"] .tl > rect, #world .card[data-id="${CSS.escape(qid)}"] .tl > path`);
     const seen = () => !!(sel && sel !== "__title" && P(sel)), pen = () => shownEl($("#pop .qe")) || shownEl($("#pop [data-edit]"));
     const eye = (h) => HVID === qid && HV.classList.contains("on") ? HV.querySelector(`[data-h="${h}"]`) : null;
+    const at = () => frame(q, mobile() ? 0.42 : 0.5);
     const a = [
       {
         id: "move",
+        look: at,
         h: me ? "Это вы, а вокруг ваша семья" : "Это ваша семья",
         p: pc ? "Потяните древо мышью. Колёсиком его можно приблизить." : "Подвиньте древо пальцем. Двумя его можно приблизить.",
         ok: "Так можно дойти до любого родного.",
@@ -16564,6 +16658,10 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
       {
         /* one step for the card: it opens once, stays open, and the pencil is pressed in it */
         id: "open",
+        want: () => sel ? null : qid,
+        look: () => sel ? null : at(),
+        mh: () => IN.ok ? "Так начинается правка" : "Нажмите на карандаш",
+        mp: () => IN.ok ? pc ? "Всё сохраняется само." : "Всё сохраняется само. В другой раз просто подержите палец на карточке." : "Линия ведёт к предкам, а карандаш начинает правку.",
         h: () => IN.ok || seen() ? "Чтобы дописать, берите карандаш" : me ? "Откройте свою карточку" : "Откройте карточку",
         p: () => seen() ? "Здесь всё, что о человеке известно, а линия ведёт к его предкам. Нажмите на карандаш." : pc ? "Наведите курсор на карточку: появятся глаз и карандаш. Нажмите на глаз." : "Коснитесь её один раз.",
         ok: pc ? "Пока вы пишете, древо стоит на месте. Всё сохраняется само, а ошибку можно отменить." : "Всё сохраняется само, а ошибку можно отменить. В другой раз просто подержите палец на карточке, и правка начнётся сразу.",
@@ -16584,7 +16682,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
       { id: "save", ring: () => ["bSave", "bShare"].map(shownEl), h: () => "Сохранить и Отправить", p: "Файл, картинка или PDF на память. Само древо сохраняется без кнопок." },
       { id: "view", ring: () => shownEl("bView"), h: () => nm("bView"), p: "Меняет вид: то же древо схемой, деревом, веером или по годам. Там же карта семьи и статистика." },
       { id: "find", ring: () => shownEl("bFind"), h: () => "Найти", p: "Откроет любого родного по имени, городу или профессии." },
-      { id: "rel", done: () => !!(REL.on && REL.a && REL.b && REL.res), ring: () => shownEl("bRel"), h: () => "Родство", p: "Выберите двоих, и увидите, кем они приходятся друг другу." },
+      { id: "rel", mh: () => IN.ok ? "Вот кем они приходятся" : "Выберите двоих", mp: () => IN.ok ? "Так можно сравнить любых двоих родных." : REL.a ? "Нажмите на второго человека на древе." : "Нажмите на первого человека на древе.", done: () => !!(REL.on && REL.a && REL.b && REL.res), ring: () => shownEl("bRel"), h: () => "Родство", p: "Выберите двоих, и увидите, кем они приходятся друг другу." },
       { id: "more", ring: () => shownEl("bMore"), h: () => "Ещё", p: "Сохранить файл, отправить картинку, цвета и остальные настройки." },
       { id: "log", ring: () => shownEl(who.querySelector("[data-h]")), h: () => "Часы: что нового", p: "Кто из родных что дописал. Можно посмотреть прямо на древе." },
       { id: "acc", ring: () => shownEl("bAcc"), h: () => "Кружок: это вы", p: "Ваша карточка, ваши правки, пароль и это знакомство, если захочется повторить." }
@@ -16594,9 +16692,20 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     /* beside the clock stand those who are online; with nobody there the step is passed over */
     const li = btn.findIndex((s) => s.id === "log");
     if (li >= 0) btn.splice(li, 0, { id: "peers", el: true, skip: () => !peers.length, ring: () => shownEl(who.querySelector(".pg")), h: () => "Кто сейчас в сети", p: "Здесь видно, кто из родных тоже открыл древо. На их карточках горит зелёная точка." });
-    btn.forEach((s) => a.push({ ...s, run: () => {
+    const around = () => frameList([q, ...nearOf(q)], mobile() ? 0.2 : 0.3, 0.5, 900);
+    const LOOK = {
+      save: () => fit(true),
+      view: () => homeView(900),
+      rel: () => REL.res ? relFit() : around(),
+      /* the green dots are spoken of: someone who has one is on the screen */
+      peers: () => {
+        const on2 = peers.map((x) => x.me && P(x.me)).filter(Boolean).sort((x, y) => Math.hypot(x.x - q.x, (x.gen - q.gen) * 600) - Math.hypot(y.x - q.x, (y.gen - q.gen) * 600));
+        on2.length ? frameList([on2[0], ...on2.slice(1, 4), ...on2.length === 1 ? nearOf(on2[0]) : []], mobile() ? 0.16 : 0.22, 0.42, 900) : around();
+      }
+    };
+    btn.forEach((s) => a.push({ ...s, look: LOOK[s.id] || (mobile() ? around : null), run() {
       close();
-      fit(true);
+      if (this.look) this.look();
     } }));
     const n = me ? near(me).filter(([, x]) => missing(x).length).slice(0, 4) : [];
     a.push(n.length ? {
@@ -16604,11 +16713,12 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
       h: "С кого начнёте?",
       p: "О близких вы знаете больше всех.",
       body: n.map(([t, x]) => `<button class="li" data-q="${esc(x.id)}"><span><b>${esc(shortName(x))}</b><small>${t}</small></span><em>${missing(x).length} ${pl(missing(x).length, "пробел", "пробела", "пробелов")}</em></button>`).join(""),
+      look: () => frameAll([me, ...n.map(([, x]) => x)]),
       run: () => {
         frameAll([me, ...n.map(([, x]) => x)]);
         litNear(n.map(([, x]) => x.id));
       }
-    } : { id: "end", h: "Готово", p: "Дописать можно любую карточку. Спасибо, что помогаете собрать семью.", run: () => fit(true) });
+    } : { id: "end", h: "Готово", p: "Дописать можно любую карточку. Спасибо, что помогаете собрать семью.", run: () => homeView(900) });
     return a;
   }
   const introEl = document.createElement("div");
@@ -16657,12 +16767,13 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     return e.closest("#find") ? H < 460 : H < 620;
   };
   const introMini = () => {
-    const m = tight();
-    if (introEl.classList.contains("mini") === m) return;
-    if (IN.grow) IN.grow.cancel();
+    const t = tight(), m = t || mobile() && (REL.on || !!sel && sel !== "__title"), mk = [m, t, m && REL.on && !!REL.a, IN.ok].join();
+    if (IN.mk === mk) return;
+    IN.mk = mk;
+    IN.sh = introEl.dataset.at ? introEl.getBoundingClientRect().height : 0;
     introEl.classList.toggle("mini", m);
-    IN.h = introEl.offsetHeight;
-    introEl.dataset.h = IN.h;
+    introEl.classList.toggle("kbd", t);
+    introText();
     introPlace(true);
   };
   function introSpot() {
@@ -16678,6 +16789,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
       return y;
     };
     document.body.style.setProperty("--ih", h + b + 10 + "px");
+    if (!$("#relp.open")) document.body.classList.remove("inside", "squeeze");
     const relp = quiet("#relp.open"), pop = boxOf("#pop.open");
     /* a panel that hangs from the top: right under it, or at its side */
     for (const s of [".menu.open", "#find.open", "#acc.on"]) {
@@ -16691,9 +16803,10 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     }
     /* a panel at the bottom: the card goes under it on a phone, beside it on a computer */
     if (relp) {
-      const side = !ph && (VW + relp.width) / 2 + G + w + m <= VW;
+      const side = !ph && VW >= 900, sq = side && (VW + 700) / 2 + G + w + m > VW;   // a narrower window: the panel gives up some of its width
       document.body.classList.toggle("inside", side);
-      return side ? [(VW + relp.width) / 2 + G, VH - h - m, "right"] : [ph ? bx : (VW - w) / 2, low, "bottom"];
+      document.body.classList.toggle("squeeze", sq);
+      return side ? [sq ? VW - w - m : (VW + relp.width) / 2 + G, VH - h - m, "right"] : [ph ? bx : (VW - w) / 2, low, "bottom"];
     }
     if (pop && !sideMode()) return home;
     const R = st.ring && st.el ? [].concat(st.ring()).filter(Boolean).map((e) => e.getBoundingClientRect()) : [];
@@ -16724,7 +16837,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     if (!IN || !IN.steps) return;
     const st = IN.steps[IN.i], hid = PL || document.querySelector("#mapv.on,#stats.on,#ped.open,#mg");
     introEl.classList.toggle("away", !!hid);
-    rings(st.ring && !hid && !introEl.classList.contains("mini") ? [].concat(st.ring()) : []);
+    rings(st.ring && !hid && !introEl.classList.contains("kbd") ? [].concat(st.ring()) : []);
     if (!(IN.n++ % 6)) {
       if (typeof st.h === "function" && IN.t !== st.h()) introText();
       if (st.done && !IN.ok && st.done()) {
@@ -16757,7 +16870,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     introEl.innerHTML = "";
     for (const q of ["slot", "at", "x", "y", "h"]) delete introEl.dataset[q];
     introEl.style.transform = "";
-    document.body.classList.remove("inside");
+    document.body.classList.remove("inside", "squeeze");
     document.body.style.removeProperty("--ih");
     LS.set("drevo:intro", "1");
     LS.del("drevo:introAt");
@@ -16804,6 +16917,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     if (VM !== "scheme") setView("scheme");
     hovOff();
     introEl.className = "on";
+    IN.mk = "";
     if (!ahead) close();
     introText();
     introPlace(true);
@@ -16812,8 +16926,9 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   function introText() {
     if (IN.ok) IN.done.add(IN.steps[IN.i].id);
     const st = IN.steps[IN.i], last = IN.i === IN.steps.length - 1, h = IN.t = typeof st.h === "function" ? st.h() : st.h, wait = !!st.gate && !IN.ok;
-    const shown = introEl.dataset.at && introEl.getBoundingClientRect().height;
-    introEl.innerHTML = `<div class="itop"><div class="ibar"><i style="transform:scaleX(${(IN.i + 1) / IN.steps.length})"></i></div>${IN.free ? `<button class="x" data-x aria-label="Закрыть">${xIcon}</button>` : ""}</div><h3>${IN.ok ? `<span class="ick">${svg('<path d="M5 12.500l4.500 4.500L19 7.500"/>')}</span>` : ""}${esc(h)}</h3><p>${esc(IN.ok && st.ok || (typeof st.p === "function" ? st.p() : st.p))}</p>${st.body ? `<div class="body">${st.body}</div>` : ""}<footer>${IN.i ? `<button class="ibk" data-b aria-label="Назад">${svg('<path d="M15 5l-7 7 7 7"/>')}</button>` : ""}<button class="btn" data-next${wait ? " disabled" : ""}>${last ? st.body ? "Осмотреться" : "Начать" : "Далее"}</button></footer>`;
+    const shown = IN.sh || introEl.dataset.at && introEl.getBoundingClientRect().height, mini = introEl.classList.contains("mini"), ttl = mini && st.mh ? st.mh() : h, txt = mini && st.mp ? st.mp() : IN.ok && st.ok || (typeof st.p === "function" ? st.p() : st.p);
+    IN.sh = 0;
+    introEl.innerHTML = `<div class="itop"><div class="ibar"><i style="transform:scaleX(${(IN.i + 1) / IN.steps.length})"></i></div>${IN.free ? `<button class="x" data-x aria-label="Закрыть">${xIcon}</button>` : ""}</div><div class="itx"><h3>${IN.ok ? `<span class="ick">${svg('<path d="M5 12.500l4.500 4.500L19 7.500"/>')}</span>` : ""}${esc(ttl)}</h3><p>${esc(txt)}</p></div>${st.body ? `<div class="body">${st.body}</div>` : ""}<footer>${IN.i ? `<button class="ibk" data-b aria-label="Назад">${svg('<path d="M15 5l-7 7 7 7"/>')}</button>` : ""}<button class="btn" data-next${wait ? " disabled" : ""}>${last ? st.body ? "Осмотреться" : "Начать" : "Далее"}</button></footer>`;
     if (IN.grow) IN.grow.cancel();
     IN.h = introEl.offsetHeight;
     introEl.dataset.h = IN.h;
@@ -16826,7 +16941,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
       if (last) {
         introEnd();
         close();
-        fit(true);
+        homeView(900);
       } else introGo(IN.i + 1);
     };
     if (q("[data-b]")) q("[data-b]").onclick = () => introGo(IN.i - 1);
@@ -16886,7 +17001,14 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   addEventListener("hashchange", () => {
     if (invite()) soon(0);
   });
-  return { boot, panel, framed, shared: () => mine() && !!C2.token, canDel, whoBtn, whoText, changed() {
+  const stepNow = () => IN && IN.steps && VM === "scheme" ? IN.steps[IN.i] : null;
+  return { boot, panel, framed, look: () => {
+    const s = stepNow();
+    return s && s.look && !(sel && sel !== "__title") ? s.look : null;
+  }, want: () => {
+    const s = stepNow();
+    return s && s.want ? s.want() : null;
+  }, shared: () => mine() && !!C2.token, canDel, whoBtn, whoText, changed() {
     if (C2 && !busy) soon(1200);
   } };
 })();
