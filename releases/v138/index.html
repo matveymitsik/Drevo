@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_BUILT=1797940156838;if(true)document.write('<script src="../testdrive.js?1797940156838"><\/script>');})();</script>
+window.DRV_BUILT=1797940725709;if(true)document.write('<script src="../testdrive.js?1797940725709"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -401,13 +401,17 @@ svg {
   overflow: visible;
 }
 
-.tilt .hal {
+.hve {
   opacity: 0;
   transition: opacity .18s;
 }
 
-.tilt.on .hal {
+.hve.on {
   opacity: 1;
+}
+
+.bx .dts {
+  opacity: 0;
 }
 
 .tilt .rg {
@@ -6511,15 +6515,13 @@ function cardSvg(p, ex, at) {
   if (!ex) s += "</g>";
   return s + "</g>";
 }
-/* the colour of a row, every other one is tinted */
-const bandFill = (g) => (g - T.egoGen) % 2 === 0 ? TH.band : TH.bg;
 function sceneSvg(ex) {
   const { g0, g1, x0, x1, lx, lw, tfs } = L;
   let s = "";
   const edges = [];
   for (let g = g0; g <= g1; g++) {
     const bt = L.bandTop[g], bb = L.bandBot[g];
-    if (bandFill(g) !== TH.bg) s += `<rect x="${x0}" y="${bt}" width="${x1 - x0}" height="${bb - bt}" rx="150" fill="${TH.band}"/>`;
+    if ((g - T.egoGen) % 2 === 0) s += `<rect x="${x0}" y="${bt}" width="${x1 - x0}" height="${bb - bt}" rx="150" fill="${TH.band}"/>`;
     const lb = genLabel(g), cy = (bt + bb) / 2;
     if (ex) {
       lb.t.forEach((t, i) => {
@@ -7024,7 +7026,7 @@ function area() {
   if (mb && mb.classList.contains("on")) a.b = Math.min(a.b, VH - 64);
   const c = $("#intro.on");
   if (c && c.dataset.slot) {
-    const q = { l: +c.dataset.x || 0, t: +c.dataset.y || 0, w: c.offsetWidth, h: c.offsetHeight };
+    const q = { l: +c.dataset.x || 0, t: +c.dataset.y || 0, w: c.offsetWidth, h: +c.dataset.h || c.offsetHeight };
     if (c.dataset.slot === "left") a.l = Math.max(a.l, q.l + q.w + 14);
     else if (c.dataset.slot === "right") a.r = Math.min(a.r, q.l - 14);
     else if (c.dataset.slot === "bottom") a.b = Math.min(a.b, q.t - 10);
@@ -7614,19 +7616,39 @@ const netHint = (k, v) => {
   const l = netLink(k, v);
   return !l ? k === "netMax" ? "Нужен номер целиком или ссылка: в MAX откройте свой QR-код и нажмите «Поделиться»" : k === "netWa" || k === "netVb" ? "Нужен номер целиком, с кодом страны" : "Не похоже на имя или ссылку" : l.copy ? "Номер скопируется, по нему вас найдут в MAX" : /^viber/.test(l.url) ? "Откроется переписка в Viber" : "Откроется " + l.url.replace(/^https:\/\/(www\.)?/, "");
 };
+const NETOPEN = /* @__PURE__ */ new Set();   // fields just added and still empty: "person|field"
 function netFields(p) {
   if (p.id !== myCard()) return "";   // the script refuses it too
-  const f = (n) => `<label class="f"><span>${n[1]}</span><div class="iw">${netIc(n)}<input class="t" data-k="${n[0]}" data-net value="${esc(p[n[0]] || "")}" placeholder="${n[2]}" autocomplete="off" autocapitalize="off" spellcheck="false"${/^net(Wa|Vb)$/.test(n[0]) ? ' inputmode="tel"' : ""}></div><small class="gh">${esc(netHint(n[0], p[n[0]]))}</small></label>`;
-  const a = NETS.slice(0, 6), b = NETS.slice(6), open = b.some((n) => p[n[0]]);
-  return `<section class="eg"><h5>Мессенджеры и соцсети <i>заполнить можете только вы, видят все родные</i></h5>${a.map(f).join("")}<div class="nmore"${open ? "" : " hidden"}>${b.map(f).join("")}</div>${open ? "" : `<button type="button" class="chip" data-nmore>Ещё: ${b.map((n) => n[1]).join(", ")}</button>`}</section>`;
+  const f = (n) => `<div class="f nf"><span>${n[1]}</span><div class="iw">${netIc(n)}<input class="t" data-k="${n[0]}" data-net aria-label="${n[1]}" value="${esc(p[n[0]] || "")}" placeholder="${n[2]}" autocomplete="off" autocapitalize="off" spellcheck="false"${/^net(Wa|Vb)$/.test(n[0]) ? ' inputmode="tel"' : ""}><button type="button" data-ndel="${n[0]}" title="Убрать" aria-label="Убрать ${n[1]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><small class="gh">${esc(netHint(n[0], p[n[0]]))}</small></div>`;
+  const has = (n) => p[n[0]] || NETOPEN.has(p.id + "|" + n[0]), a = NETS.filter(has), b = NETS.filter((n) => !has(n));
+  return `<section class="eg" data-nets><h5>Мессенджеры и соцсети <i>${a.length ? "видят все родные" : "добавьте те, где вас можно найти"}</i></h5>${a.map(f).join("")}${b.length ? `<div class="nadd">${b.map((n) => `<button type="button" data-nadd="${n[0]}" aria-label="Добавить ${n[1]}">${netIc(n)}${n[1]}</button>`).join("")}</div>` : ""}</section>`;
 }
 function netWire(el) {
   el.querySelectorAll("[data-net]").forEach((i) => i.addEventListener("input", () => i.closest(".f").querySelector(".gh").textContent = netHint(i.dataset.k, i.value)));
-  const m = el.querySelector("[data-nmore]");
-  if (m) m.onclick = () => {
-    el.querySelector(".nmore").hidden = false;
-    m.remove();
+  const again = (k) => {   // draw the form anew where it was, with the new field ready for typing
+    const pop = $("#pop"), y = pop.scrollTop;
+    renderPop();
+    pop.scrollTop = y;
+    const i = k && pop.querySelector(`[data-k="${k}"]`);
+    if (i) {
+      i.focus({ preventScroll: true });
+      formTo(i);
+    }
   };
+  el.querySelectorAll("[data-nadd]").forEach((b) => b.onclick = () => {
+    NETOPEN.add(sel + "|" + b.dataset.nadd);
+    again(b.dataset.nadd);
+  });
+  el.querySelectorAll("[data-ndel]").forEach((b) => b.onclick = () => {
+    const k = b.dataset.ndel, p = P(sel);
+    NETOPEN.delete(sel + "|" + k);
+    if (p && p[k]) {
+      snapshot();
+      delete p[k];
+      render(false);
+    }
+    again();
+  });
   el.querySelectorAll("[data-copy]").forEach((b) => b.onclick = async () => {
     const n = b.dataset.copy;
     try {
@@ -8247,8 +8269,11 @@ function editP(id, key) {
   if (i) {
     i.focus({ preventScroll: true });
     formTo(i);
+  } else if (/^net[A-Z]/.test(key || "")) {
+    const n = $("#pop [data-nets]");
+    if (n) $("#pop").scrollTop += n.getBoundingClientRect().top - $("#pop").getBoundingClientRect().top - 70;
   } else if (!key && fineP()) {
-    const e = [...$("#pop").querySelectorAll("input.t")].find((x) => !x.value.trim() && !["nick", "death", "dplace", "grave"].includes(x.dataset.k));
+    const e = [...$("#pop").querySelectorAll("input.t")].find((x) => !x.value.trim() && !x.dataset.net && !["nick", "death", "dplace", "grave"].includes(x.dataset.k));
     if (e) e.focus({ preventScroll: true }), formTo(e);
   }
 }
@@ -12396,7 +12421,50 @@ let TILT = null;
   const T3 = /* @__PURE__ */ new Map();
   let raf = 0, last = 0;
   const TM = 44, TW2 = CW + 2 * TM, TH2 = CH + 2 * TM;
+  /* Children stand above their parents here, so the line over a card is that of its own family. The line and the dot are really erased towards a hovered card: a mask with one smooth gradient on the lines of that family.
+     One mask per family, with a stretch for each of its cards that is up. */
+  const erase = (s, on) => {
+    if (!!s.er === on) return;
+    if (on) {
+      const p = P(s.card.dataset.id), w = $("#world"), top = p && L && VM === "scheme" ? L.rowTop[p.gen] : null;
+      if (top == null || s.host.id !== "stage") return;
+      s.er = famsAsParent(p.id).map((f) => {
+        const g = [...w.querySelectorAll(`.fam[data-fam="${CSS.escape(f.id)}"], .hlg[data-fam="${CSS.escape(f.id)}"]`)];
+        if (!g.length) return null;
+        const mid = "hvm_" + f.id;
+        let m = document.getElementById(mid);
+        if (!m) {
+          m = document.createElementNS("http://www.w3.org/2000/svg", "mask");
+          m.id = mid;
+          for (const [k, v] of Object.entries({ maskUnits: "userSpaceOnUse", x: -1e6, y: -1e6, width: 2e6, height: 2e6 })) m.setAttribute(k, v);
+          m.innerHTML = `<linearGradient id="${mid}g" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#000" stop-opacity="0"/><stop offset=".3" stop-color="#000" stop-opacity=".16"/><stop offset=".7" stop-color="#000" stop-opacity=".84"/><stop offset="1" stop-color="#000"/></linearGradient><rect x="-1000000" y="-1000000" width="2000000" height="2000000" fill="#fff"/>`;
+          w.appendChild(m);
+          g.forEach((e) => e.setAttribute("mask", `url(#${mid})`));
+        }
+        const q = document.createElementNS("http://www.w3.org/2000/svg", "g"), x = p.x - CW / 2 - 24, W = CW + 48;
+        q.setAttribute("class", "hve");
+        q.innerHTML = `<rect x="${x}" y="${top - 92}" width="${W}" height="70" fill="url(#${mid}g)"/><rect x="${x}" y="${top - 22.5}" width="${W}" height="${CH / 2}"/>`;
+        m.appendChild(q);
+        q.getBoundingClientRect();
+        q.classList.add("on");
+        return { m, q, g };
+      }).filter(Boolean);
+      return;
+    }
+    const list = s.er;
+    s.er = null;
+    list.forEach(({ m, q, g }) => {
+      q.classList.remove("on");
+      setTimeout(() => {
+        q.remove();
+        if (m.querySelector(".hve")) return;
+        g.forEach((e) => e.removeAttribute("mask"));
+        m.remove();
+      }, 200);
+    });
+  };
   const drop3 = (tl, s) => {
+    erase(s, false);
     s.el.remove();
     if (s.card) s.card.classList.remove("tlt");
     T3.delete(tl);
@@ -12410,12 +12478,7 @@ let TILT = null;
     el.className = "tilt";
     const own = (t) => t.replace(/(id="|url\(#)c_/g, "$1t3_");
     const vb = `<svg viewBox="${x - TM} ${y - TM} ${TW2} ${TH2}">`;
-    /* whatever lies under the raised card and its outline fades softly into the row's own colour */
-    const gen = (P(card.dataset.id) || {}).gen, bg = VM === "scheme" && host.id === "stage" && L && gen != null ? bandFill(gen) : TH.bg;
-    /* solid up to the outline, and upwards a long fade: the dot and its line sink behind the card. Below it stops before the name */
-    const row = VM === "scheme" && L && L.bandTop[gen] != null ? y - L.bandTop[gen] - 4 : 1e3, up = Math.max(24, Math.min(78, row)), W = CW + 44;
-    const halo = ring && host.id === "stage" ? `<g class="hal"><linearGradient id="t3_hal${gen}" x1="0" y1="1" x2="0" y2="0"><stop stop-color="${bg}"/><stop offset=".3" stop-color="${bg}" stop-opacity=".86"/><stop offset="1" stop-color="${bg}" stop-opacity="0"/></linearGradient><rect x="${x - 22}" y="${y - up}" width="${W}" height="${up - 20}" fill="url(#t3_hal${gen})"/><rect x="${x - 22}" y="${y - 22}" width="${W}" height="${CH + 44}" rx="${CR + 22}" fill="${bg}"/><path d="M${x - 22} ${y + CR}v${-CR - 20.5}h${W}v${CR + 20.5}z" fill="${bg}"/></g>` : "";
-    el.innerHTML = `${vb}${halo}${ring ? ring.outerHTML.replace('class="ring"', 'class="rg"') : ""}${own(tl.innerHTML)}</svg>`;
+    el.innerHTML = `${vb}${ring ? ring.outerHTML.replace('class="ring"', 'class="rg"') : ""}${own(tl.innerHTML)}</svg>`;
     /* the dates and the badge float above the card, each on a layer of its own. The dates grow past the card's edges,
        and the badge (or the lock) slides down the side to stay clear of them */
     const lift = [], far = tl.firstElementChild.getBoundingClientRect().width < 88 && host.id === "stage", layer = (q, z) => {
@@ -12481,10 +12544,11 @@ let TILT = null;
       const up = Math.max(0, Math.min(1.15, (s.sc - 1) / 0.03));
       for (const o of s.lift) {
         o.e.style.transform = `translate3d(0,${(o.y * up * k).toFixed(2)}px,${(o.z * up * k).toFixed(2)}px) scale(${(1 + (o.s - 1) * up).toFixed(4)})`;
-        if (o.p) o.p.setAttribute("opacity", Math.min(1, up).toFixed(2));
+        if (o.p) o.p.setAttribute("opacity", s.on ? 1 : Math.min(1, up).toFixed(2));   // the white under the dates is there at once
       }
       s.el.classList.toggle("sel", s.card.classList.contains("sel"));
       s.el.classList.toggle("on", !!s.on);
+      s.el.classList.toggle("bx", s.card.classList.contains("bx"));
       if (!still) live = true;
     }
     raf = live ? requestAnimationFrame(tick) : 0;
@@ -12508,6 +12572,7 @@ let TILT = null;
       s.ty = 0;
       s.ts = 1;
       s.on = false;
+      erase(s, false);
       go2();
     }
     cur = null;
@@ -12520,6 +12585,7 @@ let TILT = null;
       cur = tl;
       const s = stateOf(tl, host);
       s.on = true;
+      erase(s, true);
       s.ty = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width - 0.5) * 2));
       s.tx = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height - 0.5) * 2));
       s.ts = 1.03;
@@ -14237,7 +14303,7 @@ HV.id = "hv";
 HV.innerHTML = `<span></span><button type="button" data-h="v" title="Смотреть" aria-label="Смотреть">${EYE}</button><button type="button" data-h="e" title="Изменить" aria-label="Изменить">${PEN}</button>`;
 $("#stage").appendChild(HV);   // inside the tree, so that every panel and button lies above it
 ["pointerdown", "pointermove", "pointerover", "pointerup", "click", "dblclick", "contextmenu"].forEach((n) => HV.addEventListener(n, (e) => e.stopPropagation()));
-let HVID = null, HVT = 0, HVX = -1, HVY = -1, HVC = 0, HVV = 0, HVM = 0, HVS = 0, HVP = null, HVO = 0;
+let HVID = null, HVT = 0, HVX = -1, HVY = -1, HVC = 0, HVV = 0, HVM = 0, HVS = 0, HVP = null, HVO = 0, HVB = null, HVC1 = null;
 /* soft: it fades; otherwise (a click, a flight of the view) it is gone at once */
 function hovOff(soft) {
   clearTimeout(HVT);
@@ -14249,6 +14315,13 @@ function hovOff(soft) {
   HVID = null;
   HVP = null;
   HV.classList.remove("on");
+  boxOn(null);
+}
+/* the black box tells the dates, so the card under it does not repeat them */
+function boxOn(el) {
+  document.querySelectorAll("#world .card.bx").forEach((c) => c !== el && c.classList.remove("bx"));
+  if (el && !el.classList.contains("bx")) el.classList.add("bx");
+  if (TILT) TILT.sync();
 }
 const hovFade = () => hovOff(true);
 /* the box comes up from the card, or glides over from the neighbour. A racing cursor gets it at once, without motion */
@@ -14271,7 +14344,14 @@ function hovSync() {
   const el = document.querySelector(`#world .card[data-id="${CSS.escape(HVID)}"]`), r = el && hovRect(el), p = P(HVID);
   if (!r || !p) return hovOff();
   const big = r.width >= 88 && r.height >= 60, pick = REL.on || !!PICKV, key = HVID + big + pick;
-  if (pick && (big || REL.res) || !big && HVID === sel) return HV.classList.remove("on");
+  if (pick && (big || REL.res) || !big && HVID === sel) {
+    boxOn(null);
+    return HV.classList.remove("on");
+  }
+  if (TILT && HVB != null && HVB !== big && HVC1 === HVID) TILT.clear();   // zoomed across the limit: the raised copy is made anew
+  HVB = big;
+  HVC1 = HVID;
+  if (!big !== el.classList.contains("bx")) boxOn(big ? null : el);
   if (HV.dataset.k !== key) {
     HV.dataset.k = key;
     HV.classList.toggle("sm", !big);
@@ -14883,7 +14963,7 @@ const DRV = (() => {
 #mg .hi{text-align:center;padding:26px 10px;opacity:.7}#mg .stp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#mg .stp div{background:rgba(128,128,128,.12);border-radius:14px;padding:14px 8px;text-align:center;font-size:13.5px;font-weight:600;line-height:1.3}#mg .stp svg{width:28px;height:28px;display:block;margin:0 auto 8px}
 #who .h{position:relative}.dt{width:9px;height:9px;border-radius:50%;background:#d9403a;flex:none;display:block}#who .h .dt{position:absolute;right:1px;top:1px;box-shadow:0 0 0 2px var(--panel)}
 #acc .fh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 6px 8px 10px}#acc .fh b{font-size:15.5px;white-space:nowrap}#acc .fh .btn{display:flex;align-items:center;gap:6px;padding:8px 12px;font-size:13px;flex:none;width:auto;min-height:0}#acc .fh svg{width:14px;height:14px}#acc .fh b{flex:1}#acc .fx{width:34px;height:34px;border-radius:50%;background:var(--soft);display:grid;place-items:center;flex:none}
-#acc .fr{align-items:flex-start}#acc .fr span{min-width:0}#acc .fr>.ava{flex:none}#acc .fr b{display:block;line-height:1.25}.cw{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;line-height:1.3;margin-bottom:3px;color:#2f6fd6}.cw.plus{color:#23873e}.cw.minus{color:#c8372d}.cw svg{width:17px!important;height:17px!important;flex:none;stroke-width:2.300}#play .cw{font-size:17px;margin-bottom:4px}#play .cw svg{width:20px!important;height:20px!important}#play .ph2{align-items:flex-start!important}#mg .edt .top{align-items:flex-start!important}.soc{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 2px}.soc a,.soc button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 15px 0 11px;border:0;border-radius:14px;background:var(--soft);color:var(--text);font:inherit;font-size:15px;font-weight:600;text-decoration:none;cursor:pointer}.soc .ni{width:22px;height:22px;flex:none}.iw .ni{color:var(--text)}.nmore{display:contents}.nmore[hidden]{display:none}[data-nmore]{width:100%;min-height:44px;margin-top:4px}.eg h5 i{white-space:normal}.chg{display:flex;flex-direction:column;gap:8px;text-align:left}#acc .chg{margin-top:9px}.chg .cr{display:flex;gap:10px;align-items:flex-start;min-width:0}.chg .cr>i{flex:none;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:var(--soft);color:var(--text)}.chg .plus>i{background:rgba(47,164,79,.15);color:#23873e}.chg .minus>i{background:rgba(220,50,40,.13);color:#c8372d}.chg .cr>i svg{width:17px!important;height:17px!important}.chg .cr>span{flex:1;min-width:0;min-height:30px;display:flex;flex-direction:column;justify-content:center}.chg .cr small{display:block;font-size:12.500px!important;line-height:1.3;opacity:1!important;color:var(--grey)}.chg em{font-style:normal;font-weight:600}.chg .v{display:block;font-size:15px;line-height:1.35;overflow-wrap:anywhere;margin-top:1px}.chg .add{font-weight:500!important}.chg del{opacity:.5;margin-right:7px}.chg .cm{font-size:13px;color:var(--grey);padding-left:40px}#acc .chg .v{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#acc .chg del{display:none}#acc .chg .cr:has(del:only-child) del{display:inline}#play .cr{animation:rin .4s calc(var(--d)*.12s + .1s) ease-out backwards}#acc .fr .dt{margin-top:6px}#acc .hi{padding:22px 10px;opacity:.6;text-align:center}
+#acc .fr{align-items:flex-start}#acc .fr span{min-width:0}#acc .fr>.ava{flex:none}#acc .fr b{display:block;line-height:1.25}.cw{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;line-height:1.3;margin-bottom:3px;color:#2f6fd6}.cw.plus{color:#23873e}.cw.minus{color:#c8372d}.cw svg{width:17px!important;height:17px!important;flex:none;stroke-width:2.300}#play .cw{font-size:17px;margin-bottom:4px}#play .cw svg{width:20px!important;height:20px!important}#play .ph2{align-items:flex-start!important}#mg .edt .top{align-items:flex-start!important}.soc{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 2px}.soc a,.soc button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 15px 0 11px;border:0;border-radius:14px;background:var(--soft);color:var(--text);font:inherit;font-size:15px;font-weight:600;text-decoration:none;cursor:pointer}.soc .ni{width:22px;height:22px;flex:none}.iw .ni{color:var(--text)}.nf{display:block;margin-top:10px}.nf>span{display:block;margin:0 0 5px 2px;color:var(--grey);font-size:13px;font-weight:600}.nadd{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.nadd button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px 0 11px;border:1.5px dashed var(--border,#d5d5d5);border-radius:14px;background:none;color:var(--text);font:inherit;font-size:15px;font-weight:600;cursor:pointer}.nadd .ni{position:static;width:20px;height:20px;flex:none}.nf .iw input.t{padding-right:46px}.nf [data-ndel]{position:absolute;right:0;top:0;width:44px;height:42px;border:0;background:none;color:var(--grey);display:grid;place-items:center;cursor:pointer}.nf [data-ndel] svg{width:16px;height:16px}.eg h5 i{white-space:normal}.chg{display:flex;flex-direction:column;gap:8px;text-align:left}#acc .chg{margin-top:9px}.chg .cr{display:flex;gap:10px;align-items:flex-start;min-width:0}.chg .cr>i{flex:none;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:var(--soft);color:var(--text)}.chg .plus>i{background:rgba(47,164,79,.15);color:#23873e}.chg .minus>i{background:rgba(220,50,40,.13);color:#c8372d}.chg .cr>i svg{width:17px!important;height:17px!important}.chg .cr>span{flex:1;min-width:0;min-height:30px;display:flex;flex-direction:column;justify-content:center}.chg .cr small{display:block;font-size:12.500px!important;line-height:1.3;opacity:1!important;color:var(--grey)}.chg em{font-style:normal;font-weight:600}.chg .v{display:block;font-size:15px;line-height:1.35;overflow-wrap:anywhere;margin-top:1px}.chg .add{font-weight:500!important}.chg del{opacity:.5;margin-right:7px}.chg .cm{font-size:13px;color:var(--grey);padding-left:40px}#acc .chg .v{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#acc .chg del{display:none}#acc .chg .cr:has(del:only-child) del{display:inline}#play .cr{animation:rin .4s calc(var(--d)*.12s + .1s) ease-out backwards}#acc .fr .dt{margin-top:6px}#acc .hi{padding:22px 10px;opacity:.6;text-align:center}
 #marks{position:fixed;inset:0;pointer-events:none;z-index:2;overflow:hidden}#marks>div{position:absolute;left:0;top:0;display:none}#marks>div{box-sizing:border-box;border:0 solid transparent}#marks>div::before{content:'';position:absolute;inset:calc(-1*var(--b,3px));border:var(--b,3px) solid var(--c);border-radius:inherit;animation:mkin .5s cubic-bezier(.2,1.4,.4,1) both}
 #marks span{position:absolute;right:-9px;top:-9px;min-width:20px;height:20px;box-sizing:border-box;padding:0 4px;border-radius:999px;background:var(--c);color:#fff;font-size:10px;font-weight:800;display:grid;place-items:center;animation:mkin .5s .1s cubic-bezier(.2,1.4,.4,1) both}
 #marks .tiny:not(.big) span{right:auto;left:50%;top:auto;bottom:calc(100% + 1px);translate:-50% 0}#marks .big::after{content:'';position:absolute;inset:calc(-1*var(--b,3px));border-radius:inherit;border:var(--b,3px) solid var(--c);animation:mkw 1.7s .3s ease-out infinite}#marks .big span{right:auto;left:50%;top:-34px;height:24px;font-size:12px;padding:0 10px;white-space:nowrap;translate:-50% 0}
@@ -14899,7 +14979,7 @@ const DRV = (() => {
 #mg .shr .acc small{display:block;opacity:.55;font-size:12px}#mg .shr .acc div{display:flex;flex-wrap:wrap;gap:6px}
 #mg .shr .acc button{font:inherit;font-size:12.5px;font-weight:700;border:0;border-radius:999px;padding:6px 12px;background:var(--panel);color:var(--text);cursor:pointer}
 #pop .lk{font-size:12.5px;opacity:.65;align-self:center;line-height:1.3}
-#intro{position:fixed;z-index:33;left:0;top:0;width:min(390px,calc(100vw - 20px));box-sizing:border-box;background:var(--panel);color:var(--text);border-radius:24px;box-shadow:0 0 0 1px rgba(127,127,127,.16),0 16px 48px rgba(0,0,0,.22);padding:14px 18px 16px;display:none;flex-direction:column;gap:8px;max-height:calc(100dvh - 90px);will-change:transform;transition:opacity .2s,transform .7s cubic-bezier(.45,.05,.2,1)}#intro[data-slot=""]{box-shadow:0 0 0 1px rgba(127,127,127,.16),0 26px 40px -14px rgba(0,0,0,.24)}#intro.away{opacity:0;pointer-events:none}#intro h3,#intro p,#intro .body{animation:nmin .25s ease-out}
+#intro{position:fixed;z-index:33;left:0;top:0;width:min(390px,calc(100vw - 20px));box-sizing:border-box;background:var(--panel);color:var(--text);border-radius:24px;box-shadow:0 0 0 1px rgba(127,127,127,.16),0 16px 48px rgba(0,0,0,.22);padding:14px 18px 16px;display:none;flex-direction:column;gap:8px;max-height:calc(100dvh - 90px);overflow:hidden;will-change:transform;transition:opacity .2s,transform .7s cubic-bezier(.45,.05,.2,1)}#intro[data-slot=""]{box-shadow:0 0 0 1px rgba(127,127,127,.16),0 26px 40px -14px rgba(0,0,0,.24)}#intro.away{opacity:0;pointer-events:none}#intro h3,#intro p,#intro .body{animation:nmin .25s ease-out}
 #intro.on{display:flex}#intro h3{margin:4px 0 0;font-size:20px;line-height:1.2;font-weight:800;letter-spacing:-.015em;text-wrap:balance}#intro p{margin:0;font-size:15.500px;line-height:1.42;opacity:.72}
 #intro .itop{display:flex;align-items:center;gap:12px;min-height:12px}#intro .ibar{flex:1;height:4px;border-radius:9px;background:var(--soft);overflow:hidden}#intro .ibar i{display:block;height:100%;border-radius:9px;background:var(--text);transform-origin:0 0;transition:transform .4s}
 #intro .x{width:32px;height:32px;border:0;border-radius:50%;background:var(--soft);color:inherit;display:grid;place-items:center;cursor:pointer}#intro .x svg{width:14px;height:14px}
@@ -14907,7 +14987,7 @@ const DRV = (() => {
 #intro .body{overflow:auto;display:flex;flex-direction:column;gap:6px;min-height:0;margin-top:4px}
 #intro .li{font:inherit;color:inherit;text-align:left;border:0;background:var(--soft);border-radius:14px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer}#intro .li b{display:block;font-size:15.500px}#intro .li small{opacity:.6;font-size:13px}#intro .li em{font-style:normal;font-size:13px;opacity:.6;white-space:nowrap}
 #intro footer{display:flex;gap:8px;margin-top:auto;padding-top:8px}#intro footer .btn{flex:1;height:48px;border-radius:14px;font-size:16px;font-weight:700;margin:0}#intro footer .btn:disabled{opacity:.25;cursor:default}#intro .ibk{width:48px;height:48px;border:0;border-radius:14px;background:var(--soft);color:inherit;display:grid;place-items:center;cursor:pointer}#intro .ibk svg{width:20px;height:20px}
-.iring.ok{border-color:#2fa44f;animation:none}.iring{transition:border-color .25s;position:fixed;z-index:29;border:3px solid #2f7de1;box-sizing:border-box;pointer-events:none;animation:iring 1.4s ease-in-out infinite}@keyframes iring{50%{box-shadow:0 0 0 7px rgba(47,125,225,.22)}}
+.iglow{position:absolute;z-index:3;pointer-events:none;box-sizing:border-box;border:3px solid #2f7de1;opacity:0;animation:iglow 1.4s ease-in-out}@keyframes iglow{25%,60%{opacity:1;box-shadow:0 0 0 6px rgba(47,125,225,.22)}}#intro .li{transition:box-shadow .3s,background .3s}#intro .li.lit{box-shadow:inset 0 0 0 2px #2f7de1}.iring.ok{border-color:#2fa44f;animation:none}.iring{transition:border-color .25s;position:fixed;z-index:29;border:3px solid #2f7de1;box-sizing:border-box;pointer-events:none;animation:iring 1.4s ease-in-out infinite}@keyframes iring{50%{box-shadow:0 0 0 7px rgba(47,125,225,.22)}}
 .menu,#find{z-index:32}body.psheet #modebar,body.pfull #who,body.pfull #gsw{display:none}body.psheet #tdbar{display:none!important}body.pside #gsw{left:386px}body:has(#relp.open) #tdbar{display:none!important}@media (max-width:720px){body:has(#intro.on) #acc{max-height:calc(100dvh - 146px - var(--ih,0px))}body:has(#intro.on) .menu,body:has(#intro.on) #find{max-height:calc(100dvh - 90px - var(--top,0px) - var(--ih,0px))}#pop.peek{bottom:max(12px,env(safe-area-inset-bottom),var(--ih,0px))}}body:has(#intro.on):not(.inside) #relp{bottom:max(14px,var(--ih,0px))}@media (min-width:721px){body:has(#intro.on) #acc{max-height:calc(100dvh - 132px - var(--ih,0px))}body:has(#intro.on) #find{max-height:calc(100dvh - 90px - var(--ih,0px))}}#ob{position:fixed;left:0;top:0;width:100%;height:100dvh;z-index:70;display:none;flex-direction:column;align-items:center;background:var(--bg);color:var(--text);overflow:hidden;overscroll-behavior:none}#ob.on{display:flex}#ob.bye{opacity:0;pointer-events:none;transition:opacity .4s}
 #ob .obt{flex:none;width:100%;max-width:460px;box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top)) 20px 0}#ob .obk{width:44px;height:44px;margin-left:-12px;border:0;background:none;color:inherit;display:grid;place-items:center;cursor:pointer}#ob .obk svg{width:24px;height:24px}
 #ob .obp{flex:1;height:4px;margin-right:32px;border-radius:9px;background:var(--soft);overflow:hidden}#ob .obp i{display:block;height:100%;border-radius:9px;background:var(--text);transform-origin:0 0;transform:scaleX(0);transition:transform .6s cubic-bezier(.22,1,.36,1)}#ob.start .obt{visibility:hidden}
@@ -16281,10 +16361,31 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   function frameAll(list) {
     if (!L || VM !== "scheme") return;
     const x0 = Math.min(...list.map((p) => p.x - slotW(p) / 2)), x1 = Math.max(...list.map((p) => p.x + slotW(p) / 2)), y0 = Math.min(...list.map((p) => L.rowTop[p.gen])), y1 = Math.max(...list.map((p) => nameBottom(p)));
-    const A = area(), q = list[0], k = Math.max(mobile() ? 0.12 : 0.2, Math.min(0.55, (A.r - A.l - 30) / (x1 - x0), (A.b - A.t - 30) / (y1 - y0)));
+    const A = area(), q = list[0], k = Math.max(mobile() ? 0.09 : 0.2, Math.min(0.55, (A.r - A.l - 30) / (x1 - x0), (A.b - A.t - 30) / (y1 - y0)));
     const fit1 = (a, b, lo, hi, at) => (hi - lo) * k <= b - a ? (a + b) / 2 - (lo + hi) / 2 * k : (a + b) / 2 - at * k;   // too wide for the screen: the person stays in the middle
     REV.home = null;
     camTo(k, fit1(A.l, A.r, x0, x1, q.x), fit1(A.t, A.b, y0, y1, (L.rowTop[q.gen] + nameBottom(q)) / 2), 900);
+  }
+  function litNear(ids) {
+    const step = IN.i, live = () => IN && IN.i === step && introEl.querySelector("[data-q]"), gap = reduceMotion() ? 0 : 520;
+    const one = (id) => {
+      const c = live() && document.querySelector(`#world .card[data-id="${CSS.escape(id)}"]`), b = c && introEl.querySelector(`[data-q="${CSS.escape(id)}"]`), r = c && hovRect(c);
+      if (!r) return;
+      popCard(c.querySelector(".tl"), 0, 700, 1.1);
+      const d = document.createElement("div"), g = 5;
+      d.className = "iglow";
+      d.style.cssText = `left:${r.left - g}px;top:${r.top - g}px;width:${r.width + 2 * g}px;height:${r.height + 2 * g}px;border-radius:${r.width * 0.25 + g}px`;
+      $("#stage").appendChild(d);
+      d.onanimationend = () => d.remove();
+      setTimeout(() => d.remove(), 1700);
+      if (b) {
+        b.classList.add("lit");
+        setTimeout(() => b.classList.remove("lit"), 1100);
+      }
+    };
+    clearTimeout(IN.lt);
+    const at = GMOVE;
+    IN.lt = setTimeout(() => ids.forEach((id, i) => setTimeout(() => GMOVE === at && one(id), i * gap)), Math.max(0, CAMEND - performance.now()) + 150);
   }
   function near(me) {
     const seen = /* @__PURE__ */ new Set([me.id]), out = [];
@@ -16359,7 +16460,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
       { id: "save", ring: () => ["bSave", "bShare"].map(shownEl), h: () => "Сохранить и Отправить", p: "Файл, картинка или PDF на память. Само древо сохраняется без кнопок." },
       { id: "view", ring: () => shownEl("bView"), h: () => nm("bView"), p: "Меняет вид: то же древо схемой, деревом, веером или по годам. Там же карта семьи и статистика." },
       { id: "find", ring: () => shownEl("bFind"), h: () => "Найти", p: "Откроет любого родного по имени, городу или профессии." },
-      { id: "rel", ring: () => shownEl("bRel"), h: () => "Родство", p: "Выберите двоих, и увидите, кем они приходятся друг другу." },
+      { id: "rel", done: () => !!(REL.on && REL.a && REL.b && REL.res), ring: () => shownEl("bRel"), h: () => "Родство", p: "Выберите двоих, и увидите, кем они приходятся друг другу." },
       { id: "more", ring: () => shownEl("bMore"), h: () => "Ещё", p: "Сохранить файл, отправить картинку, цвета и остальные настройки." },
       { id: "log", ring: () => shownEl(who.querySelector("[data-h]")), h: () => "Часы: что нового", p: "Кто из родных что дописал. Можно посмотреть прямо на древе." },
       { id: "acc", ring: () => shownEl("bAcc"), h: () => "Кружок: это вы", p: "Ваша карточка, ваши правки, пароль и это знакомство, если захочется повторить." }
@@ -16376,7 +16477,10 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
       h: "С кого начнёте?",
       p: "О близких вы знаете больше всех.",
       body: n.map(([t, x]) => `<button class="li" data-q="${esc(x.id)}"><span><b>${esc(shortName(x))}</b><small>${t}</small></span><em>${missing(x).length} ${pl(missing(x).length, "пробел", "пробела", "пробелов")}</em></button>`).join(""),
-      run: () => frameAll([me, ...n.map(([, x]) => x)])
+      run: () => {
+        frameAll([me, ...n.map(([, x]) => x)]);
+        litNear(n.map(([, x]) => x.id));
+      }
     } : { id: "end", h: "Готово", p: "Дописать можно любую карточку. Спасибо, что помогаете собрать семью.", run: () => fit(true) });
     return a;
   }
@@ -16406,7 +16510,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   document.addEventListener("click", (e) => {
     if (!IN || !IN.steps) return;
     const st = IN.steps[IN.i], i = st.el ? [].concat(st.ring()).filter(Boolean).findIndex((x) => x.contains(e.target)) : -1;
-    if (i < 0) return;
+    if (i < 0 || st.done) return;
     IN.hit.add(i);
     if (!IN.ok) {
       IN.ok = true;
@@ -16421,7 +16525,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     return { left: l, top: t, right: l + w, bottom: t + h, width: w, height: h };
   };
   function introSpot() {
-    const st = IN.steps[IN.i], w = introEl.offsetWidth, h = introEl.offsetHeight, ph = mobile(), m = ph ? 10 : 14, G = 12, td = boxOf("#tdbar");
+    const st = IN.steps[IN.i], w = introEl.offsetWidth, h = IN.h || introEl.offsetHeight, ph = mobile(), m = ph ? 10 : 14, G = 12, td = boxOf("#tdbar");
     const bx = ph ? (VW - w) / 2 : VW - w - m;
     if (td && td.right > bx - 8 && td.left < bx + w + 8 && td.top > VH / 2) IN.td = VH - td.top;
     const b = IN.td ? IN.td + 8 : m, low = VH - h - b, inX = (x) => Math.max(m, Math.min(VW - w - m, x)), home = [bx, low, "bottom"];
@@ -16482,6 +16586,11 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     rings(st.ring && !hid ? [].concat(st.ring()) : []);
     if (!(IN.n++ % 6)) {
       if (typeof st.h === "function" && IN.t !== st.h()) introText();
+      if (st.done && !IN.ok && st.done()) {
+        IN.hit.add(0);
+        IN.ok = true;
+        introText();
+      }
       if (st.gate && !IN.ok && st.gate()) {
         IN.ok = true;
         introText();
@@ -16496,8 +16605,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     IN = null;
     introEl.className = "";
     introEl.innerHTML = "";
-    for (const q of ["slot", "at", "x", "y"]) delete introEl.dataset[q];
-    introEl.style.minHeight = "";
+    for (const q of ["slot", "at", "x", "y", "h"]) delete introEl.dataset[q];
     introEl.style.transform = "";
     document.body.classList.remove("inside");
     document.body.style.removeProperty("--ih");
@@ -16522,28 +16630,8 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     IN.steps = introSteps();
     const at2 = IN.free ? -1 : IN.steps.findIndex((s) => s.id === LS.get("drevo:introAt"));
     IN.i = Math.max(0, at2);
-    introTall();
     introGo(IN.i);
     introLoop();
-  }
-  /* one height for all steps, so the card and its buttons stay still */
-  function introTall() {
-    const i = IN.i;
-    let h = 0;
-    introEl.className = "on away";
-    introEl.style.minHeight = "";
-    IN.steps.forEach((s2, j) => {
-      if (s2.body) return;
-      IN.i = j;
-      for (const ok of s2.ok ? [false, true] : [false]) {
-        IN.ok = ok;
-        introText();
-        h = Math.max(h, introEl.offsetHeight);
-      }
-    });
-    IN.i = i;
-    IN.ok = false;
-    introEl.style.minHeight = h + "px";
   }
   function introGo(i) {
     IN.i = i;
@@ -16566,7 +16654,15 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   }
   function introText() {
     const st = IN.steps[IN.i], last = IN.i === IN.steps.length - 1, h = IN.t = typeof st.h === "function" ? st.h() : st.h, wait = !!st.gate && !IN.ok;
+    const shown = introEl.dataset.at && introEl.getBoundingClientRect().height;
     introEl.innerHTML = `<div class="itop"><div class="ibar"><i style="transform:scaleX(${(IN.i + 1) / IN.steps.length})"></i></div>${IN.free ? `<button class="x" data-x aria-label="Закрыть">${xIcon}</button>` : ""}</div><h3>${IN.ok ? `<span class="ick">${svg('<path d="M5 12.500l4.500 4.500L19 7.500"/>')}</span>` : ""}${esc(h)}</h3><p>${esc(IN.ok && st.ok || st.p)}</p>${st.body ? `<div class="body">${st.body}</div>` : ""}<footer>${IN.i ? `<button class="ibk" data-b aria-label="Назад">${svg('<path d="M15 5l-7 7 7 7"/>')}</button>` : ""}<button class="btn" data-next${wait ? " disabled" : ""}>${last ? st.body ? "Осмотреться" : "Начать" : "Далее"}</button></footer>`;
+    if (IN.grow) IN.grow.cancel();
+    IN.h = introEl.offsetHeight;
+    introEl.dataset.h = IN.h;
+    if (shown && Math.abs(shown - IN.h) > 1 && !reduceMotion()) {
+      IN.grow = introEl.animate([{ height: shown + "px" }, { height: IN.h + "px" }], { duration: 700, easing: "cubic-bezier(.45,.05,.2,1)" });
+      introPlace(true);
+    }
     const q = (x) => introEl.querySelector(x);
     q("[data-next]").onclick = () => {
       if (last) {
