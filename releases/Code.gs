@@ -142,6 +142,20 @@ function handle(q){
     if(q.act==='logout'){u.tok=u.tok.filter(function(t){return t!==th;});A.save();return {ok:true};}
     var res={ok:true},meta=st.tree?metaOf(st,H):null;
     if(meta&&!st.metaSaved){st.metaSaved=1;changed=true;}
+    if(q.act==='slim'){   // the administrator's app sends the same photos made smaller: no history line, nobody's name changes
+      if(!u.admin)return {err:'admin'};
+      var small=0,img=/^data:image\/(webp|jpeg|png);base64,/;
+      if(st.tree)(q.photos||[]).slice(0,20).forEach(function(o){
+        var sp=st.tree.people.filter(function(y){return y.id===o.id;})[0],now=sp&&sp.photo;
+        if(!now||!o.was||now.length!==o.was[0]||now.slice(-60)!==o.was[1])return;   // changed in the meantime: left alone
+        var src=sp.photoSrc||'',ns=src?String(o.photoSrc||''):'',np=String(o.photo||'');
+        if(!img.test(np)||(src&&!img.test(ns))||np.length+ns.length>=now.length+src.length)return;
+        if(!small)backup(props,file);
+        sp.photo=np;if(src)sp.photoSrc=ns;
+        if(sp.photoEd)sp.photoEd.s=1;small++;});
+      if(small){st.rev++;changed=true;save();}
+      return {ok:true,slimmed:small,rev:st.rev};
+    }
     if(q.act==='log'){
       if(q.hello){res.since=u.read||u.created||Date.now();u.read=Date.now();A.save();}
       res.log=H().slice(-300).reverse().map(line);res.you=you(u);save();return res;
