@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_BUILT=1797951100439;if(true)document.write('<script src="../testdrive.js?1797951100439"><\/script>');})();</script>
+window.DRV_BUILT=1797951379012;if(true)document.write('<script src="../testdrive.js?1797951379012"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -9685,18 +9685,29 @@ function wheelKind(e) {
   if (pz) return whole(dy * pz / 40, 1e-4) ? "" : "pad";
   return zs.some((z) => whole(dy * z * 1638.4, 0.02)) || w >= 120 && w % 120 === 0 ? "mouse" : "pad";
 }
-let WKIND = "", WMODE = "";   // "" the app works it out, or the person's own choice: "mouse", "pad"
+let WKIND = "", WFRESH = true, PADSEEN = -1e9, WMODE = "";   // "" the app works it out, or the person's own choice: "mouse", "pad"
 function wheelPans(e) {
   if (WMODE) return WMODE === "pad" || !e.deltaY;
-  const now = performance.now(), fresh = now - PADT > 400, k = wheelKind(e);
+  const now = performance.now(), gap = now - PADT, k = wheelKind(e);
   PADT = now;
-  if (MACW) WKIND = k || (fresh ? "mouse" : WKIND);   // a touchpad never starts with a jump of whole lines
-  else if (fresh || k === "pad") WKIND = k;   // the rest of the same glide, its run-out too
+  WFRESH = gap > 120;
+  if (!MACW) {
+    if (gap > 400 || k === "pad") WKIND = k;   // the rest of the same glide, its run-out too
+    return WKIND !== "mouse";
+  }
+  /* on a Mac many mice send the same whole pixels as a touchpad. A wheel is what zooms, unless there are fingers:
+     they drift sideways, pinch, and start with a pixel or two */
+  if (e.deltaX) WKIND = "pad", PADSEEN = now;
+  else if (k === "mouse") WKIND = "mouse";
+  else if (WFRESH) WKIND = Math.abs(e.deltaY) < 4 && now - PADSEEN < 6e4 ? "pad" : "mouse";
   return WKIND !== "mouse";
 }
 /* one notch is always a clear step, a fast spin never a leap */
 function wheelStep(e) {
-  if (wheelKind(e) === "pad") return Math.max(-0.22, Math.min(0.22, -e.deltaY * 25e-4));   // a wheel that turns smoothly sends many small steps
+  if (wheelKind(e) !== "mouse") {   // a wheel that turns smoothly sends many small steps, the first of them has to be felt
+    const q = Math.min(0.22, Math.abs(e.deltaY) * 25e-4);
+    return -Math.sign(e.deltaY) * (WFRESH ? Math.max(0.06, q) : q);
+  }
   const d = -(e.deltaY || e.deltaX) * (e.deltaMode === 1 ? 0.035 : 11e-4);
   return Math.sign(d) * Math.max(0.08, Math.min(0.22, Math.abs(d)));
 }
@@ -9707,6 +9718,7 @@ stage.addEventListener("wheel", (e) => {
   GMOVE++;
   cancelAnimationFrame(camRaf);
   if (e.ctrlKey) {
+    PADSEEN = performance.now();
     WHEEL = performance.now();
     treeZ.wheel(e.clientX, e.clientY, -e.deltaY * 0.01);
     return;
