@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_BUILT=1797966476977;if(true)document.write('<script src="../testdrive.js?1797966476977"><\/script>');})();</script>
+window.DRV_BUILT=1797967064788;if(true)document.write('<script src="../testdrive.js?1797967064788"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -5768,7 +5768,7 @@ function* decSearch(dec, ms, opt = {}) {
     PROG.d++;
     mut();
     const c = ev();
-    if (c < best - 1e-6) {
+    if (c < best - (opt.only ? 20 : 1e-6)) {
       best = c;
       return true;
     }
@@ -6134,6 +6134,34 @@ const PROG = { d: 0, t: 0 };
 const busyTxt = () => {
   busyEl.querySelector("span").textContent = PROG.t ? `Раскладываю… ${Math.min(99, Math.round(100 * PROG.d / PROG.t))}%` : "Раскладываю…";
 };
+/* everything a search changes while it tries places */
+const layTake = () => ({ x: T.people.map((p) => [p, p.x, p.dx, p.gx]), dec: T.dec, seps: T.seps, splits: T.splits, g: [FAST, SMODE, FAST_HARD, PIN, SIDES, ARR_RES, FLANK_BAD] });
+const layPut = (s) => {
+  const put = (o, k, v) => {
+    if (v === void 0) delete o[k];
+    else o[k] = v;
+  };
+  s.x.forEach(([p, x, dx, gx]) => {
+    p.x = x;
+    put(p, "dx", dx);
+    put(p, "gx", gx);
+  });
+  ["dec", "seps", "splits"].forEach((k) => put(T, k, s[k]));
+  [FAST, SMODE, FAST_HARD, PIN, SIDES, ARR_RES, FLANK_BAD] = s.g;
+};
+const bonds = () => T.id + "|" + T.people.map((q) => q.id + ":" + q.gen).sort().join() + "|" + T.families.map((f) => f.parents.join("+") + ">" + f.children.join("+")).sort().join(";");
+/* a search that was interrupted by typing or a look elsewhere starts again a little later, as long as the family is still the same */
+let LATER = null;
+function later(j) {
+  clearTimeout(LATER && LATER.t);
+  const l = LATER = { t: 0 }, go = () => {
+    if (LATER !== l) return;
+    if (JOB || VM !== "scheme" || bonds() !== j.key) return void (LATER = null);
+    PIN = j.pin;
+    startJob(j.o, j.done);
+  };
+  l.t = setTimeout(go, 900);
+}
 function abortJob() {
   if (!JOB) return;
   const j = JOB;
@@ -6143,15 +6171,33 @@ function abortJob() {
   veilEl.classList.remove("on");
   PROG.t = 0;
   busyTxt();
-  if (j.st) restore(j.st.keep);
+  if (!j.fresh) return later(j);
+  if (j.st && j.T === T) {
+    restore(j.st.keep);
+    arrange();
+  }
+}
+/* what was found is taken only if it is really better than what is on the screen */
+function* jobGen(o) {
+  if (o.fresh) return yield* optimizeGen(o);
   FAST = false;
+  arrange(o.anchor);
+  const base = layTake(), c0 = cost();
+  yield;
+  yield* optimizeGen(o);
+  yield;
   PIN = null;
-  arrange();
+  FAST = false;
+  arrange(o.anchor);
+  if (!(cost() < c0 - 120)) layPut(base);
 }
 function startJob(o, done) {
   abortJob();
-  const gen = optimizeGen(o), j = { st: null, t: 0, fresh: !!o.fresh };
+  clearTimeout(LATER && LATER.t);
+  LATER = null;
+  const gen = jobGen(o), j = { st: null, t: 0, fresh: !!o.fresh, o, done, T, key: bonds(), own: layTake(), pin: PIN };
   JOB = j;
+  PIN = null;
   CLKB = 0;
   SYNC = false;
   busyEl.classList.add("on");
@@ -6159,40 +6205,75 @@ function startJob(o, done) {
   PROG.d = 0;
   PROG.t = 0;
   busyTxt();
+  const end = () => {
+    JOB = null;
+    busyEl.classList.remove("on");
+    veilEl.classList.remove("on");
+    PROG.t = 0;
+    busyTxt();
+  };
   const step = () => {
     if (JOB !== j) return;
+    if (T !== j.T || bonds() !== j.key) return end();
     if (pts.size || performance.now() - WHEEL < 250 || PE) {
       j.t = setTimeout(step, 90);
       return;
     }
     SYNC = false;
+    const real = layTake();
+    layPut(j.own);
     SL0 = performance.now();
     let r;
     try {
       r = gen.next();
     } catch (e) {
-      JOB = null;
-      busyEl.classList.remove("on");
-      veilEl.classList.remove("on");
-      FAST = false;
-      PIN = null;
+      layPut(real);
+      end();
       throw e;
     }
     CLKB += performance.now() - SL0;
     if (r.done) {
-      JOB = null;
-      busyEl.classList.remove("on");
-      veilEl.classList.remove("on");
-      PROG.t = 0;
-      busyTxt();
+      end();
       PIN = null;
       done && done();
     } else {
+      j.own = layTake();
+      layPut(real);
       if (j.fresh) busyTxt();
       j.t = setTimeout(step, 0);
     }
   };
   j.t = setTimeout(step, 60);
+}
+const TIDY = { t: 0, up: false };
+function tidySoon(n = 0) {
+  clearTimeout(TIDY.t);
+  TIDY.t = setTimeout(() => {
+    if (JOB || LATER || sel || mode === "edit" || PE || pts.size || /h-(map|rel|intro|one|hits)/.test(document.body.className) || VM !== "scheme") return n < 40 && tidySoon(n + 1);
+    tidy();
+  }, n ? 4e3 : 2500);
+}
+/* places left behind by an interrupted search (before v140) are put right: the family's saved order is compared with what is on the screen */
+function tidy() {
+  if (JOB || LATER || PE || pts.size || VM !== "scheme" || !T.dec || !T.arranged) return false;
+  const real = layTake(), a = centreAnchor();
+  SIDES = computeSides();
+  FAST = false;
+  arrange(a);
+  const c0 = cost(), dec = mergeDec(T.dec);
+  treeApply2(dec);
+  arrange(a);
+  if (!(cost() < c0 - 1400)) {
+    layPut(real);
+    return false;
+  }
+  T.dec = dec;
+  TIDY.up = dirty = true;
+  settle(a);
+  render(false, null, false, true);
+  homeView();
+  refine(a, { anneal: 1500, budget: 3e3 });
+  return true;
 }
 function placeBest(list, anchor) {
   SIDES = computeSides();
@@ -6764,7 +6845,6 @@ function flip(prev) {
 }
 function render(doArrange = true, anchor, keep = true, anim = false) {
   const aid = anchor || sel !== "__title" && sel || null, was = keep ? (JOB ? shown(aid) : null) || screenOf(aid) : null, onlyY = keep === "y";
-  if (!(JOB && JOB.fresh)) abortJob();
   const prev = anim && VM === "scheme" ? LASTPOS : null;
   if (doArrange) arrange(aid);
   L = layout();
@@ -10157,6 +10237,7 @@ function load(data, handle) {
     render(false, null, false, true);
     fit(true);
   });
+  else tidySoon();
 }
 async function openFile() {
   if ("showOpenFilePicker" in window && window.self === window.top) {
@@ -16605,7 +16686,11 @@ const DRV = (() => {
     const sent = base ? SYNCORE.copy(T) : null;
     let ops = base ? SYNCORE.diff(base, sent) : [];
     if (ops.some((o) => SYNCORE.STRUCT[o.t])) layDirty = true;
-    const lay = layDirty && !JOB && !ops.some((o) => SYNCORE.STRUCT[o.t]);
+    if (TIDY.up) {
+      TIDY.up = false;
+      layDirty = true;
+    }
+    const lay = layDirty && !JOB && !LATER && !ops.some((o) => SYNCORE.STRUCT[o.t]);
     if (lay) ops.push({ t: "lay", v: { x: Object.fromEntries(sent.people.map((p) => [p.id, p.x])), dec: sent.dec, splits: sent.splits, seps: sent.seps } });
     const u = undoQ.slice(), k = claimKey, token = C2.token;
     if (ops.length && state === "ok") {
@@ -16695,7 +16780,7 @@ const DRV = (() => {
     paint();
     landed();
     /* somebody came through the other link, or the tree has just been cut out: whoever is here first arranges it for all */
-    if (res.relay && !JOB && T.arranged !== false && mine() && !busyHand()) layDirty = true;
+    if (res.relay && !JOB && !LATER && T.arranged !== false && mine() && !busyHand()) layDirty = true;
   }
   async function first(res) {
     const d = SYNCORE.copy(res.tree), quick = res.relay && !(res.you && res.you.admin && !res.branch);   // the administrator's own first look at the cut-out tree arranges it at length, everyone else gets the quick way
@@ -16731,7 +16816,8 @@ const DRV = (() => {
     landed();
   }
   async function take(res, sent) {
-    const S = res.tree, mine2 = SYNCORE.diff(sent, T), M = SYNCORE.apply(SYNCORE.copy(S), mine2), newLay = res.layRev !== C2.layRev;
+    const S = res.tree, mine2 = SYNCORE.diff(sent, T), M0 = SYNCORE.apply(SYNCORE.copy(S), mine2), was0 = SYNCORE.copy(T), newLay = res.layRev !== C2.layRev;
+    let M = M0;
     M.id = T.id;
     M.ego = T.ego;
     M.egoGen = T.egoGen;
@@ -16769,6 +16855,15 @@ const DRV = (() => {
     }
     const structural = change.some((o) => SYNCORE.STRUCT[o.t]);
     const fresh2 = change.filter((o) => o.t === "padd").map((o) => o.p.id);
+    const typed = SYNCORE.diff(was0, T);
+    if (typed.length) {
+      const at = new Map(T.people.map((p) => [p.id, p.x]));
+      M = SYNCORE.apply(M, typed);
+      M.people.forEach((p) => {
+        if (!newLay && at.has(p.id)) p.x = at.get(p.id);
+      });
+    }
+    abortJob();
     T = M;
     clean();
     saveBase();
@@ -16781,6 +16876,7 @@ const DRV = (() => {
       render(false, null, false, true);
       refine(anchor, { anneal: 2500, budget: 5e3 });
     } else render(!newLay, null, true, true);
+    if (newLay) tidySoon();
     if (!(document.activeElement && $("#pop").contains(document.activeElement) && /INPUT|TEXTAREA/.test(document.activeElement.tagName))) renderPop();
   }
   const css = document.createElement("style");
