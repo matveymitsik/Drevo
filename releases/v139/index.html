@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_BUILT=1797961568134;if(true)document.write('<script src="../testdrive.js?1797961568134"><\/script>');})();</script>
+window.DRV_BUILT=1797962769420;if(true)document.write('<script src="../testdrive.js?1797962769420"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -129,6 +129,12 @@ setTimeout(function(){if(!B.ready)B.fail('timeout','не запустилось 
 #mapv .mm{margin-top:10px}#mapv .mm summary{cursor:pointer;font-size:13.5px;font-weight:700}#mapv .mi2{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:14px;font-weight:600}#mapv .mi2 small{display:block;font-size:12px;color:var(--grey)}
 #mapv .mi2 button,#mapv .mb{font:inherit;font-size:13px;font-weight:700;border:0;border-radius:999px;padding:6px 12px;background:var(--text);color:var(--bg);cursor:pointer}#mapv .mb{margin-top:10px}
 #mapv .ma{position:absolute;left:12px;bottom:16px;width:min(360px,calc(100% - 80px));background:var(--panel);border-radius:18px;box-shadow:var(--sh2);padding:12px 14px 14px;display:grid;grid-template-columns:auto 1fr auto;column-gap:14px;align-items:center;opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity .35s,transform .35s}
+#mapv{overflow:hidden}#mapv .mpo{position:absolute;inset:0;overflow:hidden;pointer-events:none;transition:opacity .5s}#mapv .mpo>svg{position:absolute;inset:0;width:100%;height:100%;display:block}#mapv .mpo .geo{transition:opacity .28s;will-change:opacity}#mapv .mpo.fly .geo{opacity:0}
+#mapv .mdot{position:absolute;left:-8px;top:-8px;width:16px;height:16px;box-sizing:border-box;border-radius:50%;background:var(--text);border:2.5px solid var(--bg);box-shadow:0 0 0 1.5px var(--text);will-change:transform}
+#mapv .mpill{position:absolute;left:0;top:0;will-change:transform}
+#mapv .mpill>div{display:flex;align-items:center;gap:9px;box-sizing:border-box;max-width:min(330px,calc(100vw - 24px));padding:5px 15px 5px 5px;border-radius:999px;background:var(--panel);color:var(--text);box-shadow:var(--sh2)}
+#mapv .mpill .avs{display:flex;flex:none}#mapv .mpill .avs i{display:block;width:34px;height:34px;box-sizing:border-box;border-radius:50%;overflow:hidden;background:var(--m) 50% 25%/cover}#mapv .mpill .avs i.f{background-color:var(--f)}#mapv .mpill .avs i+i{margin-left:-14px;box-shadow:0 0 0 2px var(--panel)}#mapv .mpill .avs svg{width:100%;height:100%;display:block}
+#mapv .mpill .tx{min-width:0;display:grid}#mapv .mpill b,#mapv .mpill small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#mapv .mpill b{font-size:14.5px;font-weight:700;line-height:1.25}#mapv .mpill small{font-size:12.5px;font-weight:600;line-height:1.3;color:var(--grey)}
 #mapv.ply .ma{opacity:1;transform:none;pointer-events:auto}
 #mapv .ma .yr{font-size:42px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1}
 #mapv .ma .who{min-width:0}#mapv .ma .who b{display:flex;align-items:center;gap:8px;font-size:14.5px;font-weight:700;white-space:nowrap}#mapv .ma .who b span{overflow:hidden;text-overflow:ellipsis}#mapv .ma .who b i{flex:none;width:8px;height:16px;border-radius:3px;background:var(--m)}#mapv .ma .who b i.f{background:var(--f)}
@@ -14922,181 +14928,366 @@ function mapLegs(D, pr) {
   }
   return legs.sort((x, y) => x.y - y.y);
 }
+/* people who moved together, in the same year and by the same way, go as one */
+function mapGroups(legs) {
+  const out = [];
+  for (const l of legs) {
+    const g = out.find((q) => q.a.sk === l.a.sk && q.b.sk === l.b.sk && Math.abs(q.y - l.y) <= 1 && !q.ps.includes(l.p));
+    if (g) g.ps.push(l.p), g.sure = g.sure && l.b.y;
+    else out.push(__spreadProps(__spreadValues({}, l), { ps: [l.p], sure: l.b.y }));
+  }
+  return out;
+}
 function mapPlay() {
-  if (!MV || !MV.legs.length) return;
-  if (MV.anim) return;
-  const M = MV, root2 = $("#mapv"), svg = root2.querySelector("svg"), mb = svg.querySelector("#mvb"), legs = M.legs, N = legs.length;
-  const ease = (u) => u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2, cl = (v, a, b) => Math.max(a, Math.min(b, v));
+  if (!MV || !MV.legs.length || MV.anim) return;
+  const M = MV, root2 = $("#mapv"), svg = root2.querySelector("svg"), mb = svg.querySelector("#mvb"), G = mapGroups(M.legs), N = G.length, NSV = "http://www.w3.org/2000/svg";
+  const cl = (v, a, b) => Math.max(a, Math.min(b, v)), soft = (u) => u * u * u * (u * (u * 6 - 15) + 10);
   const bySk = new Map(M.D.spots.map((sp) => [sp.lat.toFixed(2) + "," + sp.lon.toFixed(2), sp]));
-  const T0 = 1.3, span = cl(N * 0.4, 8, 25), dur = legs.map((l) => cl(0.8 + l.km / 6500, 0.9, 2.1)), st = legs.map((_, i) => T0 + (N > 1 ? i / (N - 1) : 0) * span), total = st[N - 1] + dur[N - 1] + 2.2;
+  const still = reduceMotion();
   M.sel = null;
   M.pin = null;
-  M.anim = { vis: /* @__PURE__ */ new Map() };
-  const ink = TH.text;
-  const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
-  g.id = "mva";
-  g.style.transition = "opacity .6s";
-  g.innerHTML = legs.map((l) => `<path d="${l.d}" fill="none" stroke="${ink}" stroke-linecap="round" stroke-width="1" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1" opacity="0"/><path d="M0 0h.01" fill="none" stroke="${ink}" stroke-linecap="round" stroke-width="9" vector-effect="non-scaling-stroke" opacity="0"/><circle cx="${l.pb[0].toFixed(1)}" cy="${l.pb[1].toFixed(1)}" r="1" fill="none" stroke="${ink}" stroke-width="1.5" vector-effect="non-scaling-stroke" opacity="0"/>`).join("");
-  mb.appendChild(g);
-  const E = [...g.children], lens = legs.map((_, i) => E[i * 3].getTotalLength()), ye = root2.querySelector(".ma .yr"), nm = root2.querySelector(".ma .who b"), sm = root2.querySelector(".ma .who small"), bar = root2.querySelector(".ma .bar i");
-  const S = { dep: new Array(N).fill(false), arr: new Array(N).fill(false), fin: new Array(N).fill(false) };
-  let last = -1, raf = 0, over = false, repaint = false, pt2 = 0;
-  const box = { x0: 1e9, x1: -1e9, y0: 1e9, y1: -1e9 }, grow2 = (q) => {
-    box.x0 = Math.min(box.x0, q[0]);
-    box.x1 = Math.max(box.x1, q[0]);
-    box.y0 = Math.min(box.y0, q[1]);
-    box.y1 = Math.max(box.y1, q[1]);
+  const box = document.createElement("div");
+  box.className = "mpo";
+  box.innerHTML = '<svg class="geo"></svg><svg class="act"><g class="cam"></g><g class="sps"></g></svg><div class="mpl"></div>';
+  svg.after(box);
+  const geo = box.querySelector(".geo"), cam = box.querySelector(".cam"), sps = box.querySelector(".sps"), pills = box.querySelector(".mpl");
+  const past = document.createElementNS(NSV, "g");   // the ways already gone, a part of the map itself
+  past.id = "mva";
+  mb.appendChild(past);
+  let marks = [], names = [];
+  M.anim = { vis: /* @__PURE__ */ new Map(), draw(sp, nm, g) {
+    geo.innerHTML = g;
+    names = nm;
+    marks = sp;
+    sps.innerHTML = sp.map((q) => `<g>${q.h}</g>`).join("");
+    place();
+  } };
+  const S = (q) => [q[0] * M.k + M.x, q[1] * M.k + M.y];
+  const place = () => {
+    [...sps.children].forEach((e, i) => {
+      const q = S(marks[i].w);
+      e.setAttribute("transform", `translate(${q[0].toFixed(1)} ${q[1].toFixed(1)})`);
+    });
+    cam.setAttribute("transform", `translate(${M.x} ${M.y}) scale(${M.k})`);
   };
-  const yearAt = (t) => {
-    if (t <= st[0]) return legs[0].y;
-    for (let i = 1; i < N; i++) if (t < st[i]) return legs[i - 1].y + (legs[i].y - legs[i - 1].y) * (t - st[i - 1]) / (st[i] - st[i - 1]);
-    return legs[N - 1].y;
+  /* while the view flies, the drawn map is one picture that only slides and grows */
+  const MG = Math.round(Math.max(M.W, M.H) * 0.3);
+  let C = null;
+  const wide = (on) => {
+    const m = on ? MG : 0;
+    Object.assign(svg.style, on ? { inset: "auto", left: -m + "px", top: -m + "px", width: M.W + 2 * m + "px", height: M.H + 2 * m + "px", transformOrigin: `${m}px ${m}px`, willChange: "transform" } : { inset: "", left: "", top: "", width: "", height: "", transformOrigin: "", willChange: "", transform: "" });
+    svg.setAttribute("viewBox", `${-m} ${-m} ${M.W + 2 * m} ${M.H + 2 * m}`);
   };
-  const see = (sp, p) => {
+  const draw = (all) => {
+    C = { k: M.k, x: M.x, y: M.y };
+    svg.style.transform = "";
+    past.setAttribute("stroke-width", (1.4 / M.k).toFixed(4));
+    mapPaint(!all);
+    C = { k: M.k, x: M.x, y: M.y };
+    place();
+  };
+  const slide = () => {
+    mapClamp(M);
+    const f = M.k / C.k, x = M.x - f * C.x, y = M.y - f * C.y;
+    if (f < 0.55 || f > 2 || x > f * MG || y > f * MG || x < M.W - f * (M.W + MG) || y < M.H - f * (M.H + MG)) return draw(false);
+    svg.style.transform = `translate(${x}px,${y}px) scale(${f})`;
+    place();
+  };
+  const ma = root2.querySelector(".ma"), ye = ma.querySelector(".yr"), nm = ma.querySelector(".who b"), sm = ma.querySelector(".who small"), bar = ma.querySelector(".bar i"), clb = ma.querySelector(".cl");
+  const first = (p) => p.first && p.first !== "--" ? p.first : "Без имени", whole = (p) => [p.first, mainLast(p)].filter((x) => x && x !== "--").join(" ") || "Без имени";
+  const title = (g) => g.ps.length === 1 ? whole(g.ps[0]) : g.ps.length === 2 ? g.ps.map(first).join(" и ") : first(g.ps[0]) + " и ещё " + (g.ps.length - 1);
+  const face = (p) => `<i class="${p.sex}"${p.photo ? ` style="background-image:url(${photoHref(p)})"` : ""}>${p.photo ? "" : '<svg viewBox="0 0 34 34" fill="#fff"><circle cx="17" cy="13.500" r="5.800"/><path d="M5.500 34a11.500 11.500 0 0 1 23 0z"/></svg>'}</i>`;
+  const say = (g) => {
+    nm.innerHTML = `<i class="${g.ps[0].sex}"></i><span>${esc(g.ps.length === 1 ? fullName(g.ps[0]) : title(g))}</span>`;
+    sm.textContent = `${g.a.name} → ${g.b.name}`;
+  };
+  say(G[0]);
+  ye.textContent = Math.floor(G[0].y);
+  ma.classList.remove("min");
+  root2.classList.add("ply");
+  /* the free part of the screen */
+  const area = () => {
+    const R2 = root2.getBoundingClientRect(), hd = document.getElementById("pgs"), top = hd && hd.classList.contains("on") ? hd.getBoundingClientRect().bottom - R2.top : 60, st = getComputedStyle(ma);
+    return { t: top + 10, b: R2.height - (parseFloat(st.bottom) || 0) - ma.offsetHeight - 10 };
+  };
+  let ar = area();
+  /* a view of these moves, with room for the pills above and the town names beside them */
+  const grow2 = (b, g) => {
+    const c = /Q(-?[\d.]+) (-?[\d.]+)/.exec(g.d);
+    for (const q of [g.pa, g.pb, [0.25 * g.pa[0] + 0.5 * c[1] + 0.25 * g.pb[0], 0.25 * g.pa[1] + 0.5 * c[2] + 0.25 * g.pb[1]]]) b = [Math.min(b[0], q[0]), Math.min(b[1], q[1]), Math.max(b[2], q[0]), Math.max(b[3], q[1])];
+    return b;
+  }, none = [1e9, 1e9, -1e9, -1e9], small = (M.bb[1][0] - M.bb[0][0]) * 0.0035;
+  const L0 = Math.min(56, M.W * 0.13), R0 = Math.min(130, M.W * 0.26);
+  const viewOf = (b) => {
+    const w = M.W - L0 - R0, t = ar.t + 70, h = Math.max(80, ar.b - 40 - t), k = cl(Math.min(w / Math.max(b[2] - b[0], small), h / Math.max(b[3] - b[1], small)), M.kmin, 44);
+    return mapClamp({ k, x: L0 + w / 2 - (b[0] + b[2]) / 2 * k, y: t + h / 2 - (b[1] + b[3]) / 2 * k, bb: M.bb, W: M.W, H: M.H });
+  };
+  const len = (g) => Math.hypot(g.pb[0] - g.pa[0], g.pb[1] - g.pa[1]);
+  const clear = (g, v) => len(g) * v.k >= Math.min(M.W * 0.24, 0.5 * len(g) * viewOf(grow2(none, g)).k);   // long enough on the screen to be followed
+  const inside = (b, v) => b[0] * v.k + v.x > L0 * 0.6 && b[2] * v.k + v.x < M.W - R0 * 0.6 && b[1] * v.k + v.y > ar.t + 50 && b[3] * v.k + v.y < ar.b - 20;
+  /* the plan: one view for as many moves in a row as can be followed in it, and inside a view one move after another */
+  const plan = [], free = /* @__PURE__ */ new Map();
+  let now = 0.3, v = { k: M.k, x: M.x, y: M.y };
+  for (let i = 0; i < N; ) {
+    let b = grow2(none, G[i]), j = i + 1;
+    for (; j < N && j - i < 6; j++) {
+      const nb = grow2(b, G[j]), q = viewOf(nb);
+      if (!G.slice(i, j + 1).every((g) => clear(g, q))) break;
+      b = nb;
+    }
+    const own = G.slice(i, j), stay = inside(b, v) && own.every((g) => clear(g, v)), to = stay ? v : viewOf(b);
+    const way = stay ? 0 : cl(0.9 + 0.3 * Math.abs(Math.log(to.k / v.k)) + 0.5 * Math.hypot((M.W / 2 - to.x) / to.k - (M.W / 2 - v.x) / v.k, (M.H / 2 - to.y) / to.k - (M.H / 2 - v.y) / v.k) * Math.sqrt(v.k * to.k) / M.W, 1.1, 2.4);
+    if (!stay) plan.push({ at: now, ms: way, to });
+    let t = now + Math.max(0, way - 0.25), end = t;
+    for (const g of own) {
+      g.st = Math.max(t, ...g.ps.map((p) => free.get(p.id) || 0));
+      g.go = g.st + 0.9;
+      g.ar = g.go + cl(2.2 + g.km / 2600, 2.4, 4.2);
+      g.end = g.ar + 1.5;
+      g.ps.forEach((p) => free.set(p.id, g.ar + 0.5));
+      t = g.st + 2.5;
+      end = Math.max(end, g.end);
+    }
+    now = end;
+    v = to;
+    i = j;
+  }
+  plan.push({ at: now, ms: 1.8, to: viewOf(G.reduce(grow2, none)) });
+  const total = now + 3.6, pace = cl(total / 170, 1, 1.5);   // a very long story goes a little faster
+  let t = 0, last = 0, raf = 0, over = false, n = 0, seg = null, lastY = "", said = -1, look = 0;
+  const on = [];
+  const see = (sp, ps) => {
     if (!sp) return;
     let q = M.anim.vis.get(sp);
     if (!q) M.anim.vis.set(sp, q = /* @__PURE__ */ new Set());
-    if (!q.has(p.id)) {
-      q.add(p.id);
-      repaint = true;
+    ps.forEach((p) => q.add(p.id));
+    draw(true);
+  };
+  const path = (g, w, o) => {
+    const e = document.createElementNS(NSV, "path");
+    for (const [k, x] of Object.entries({ d: g.d, fill: "none", stroke: TH.text, "stroke-linecap": "round", "stroke-width": w, opacity: o })) e.setAttribute(k, x);
+    return e;
+  };
+  const start = (g, i) => {
+    g.on = true;
+    g.line = path(g, 0, 0);
+    /* where these people had been before comes forward again */
+    g.old = G.slice(0, i).filter((q) => q.gone && q.ps.some((p) => g.ps.includes(p))).map((q) => path(q, 0, 0));
+    cam.append(...g.old, g.line);
+    g.len = g.line.getTotalLength();
+    g.line.setAttribute("stroke-dasharray", `${g.len} ${g.len}`);
+    g.dot = document.createElement("div");
+    g.dot.className = "mdot";
+    g.pill = document.createElement("div");
+    g.pill.className = "mpill on";
+    g.pill.innerHTML = `<div><span class="avs">${g.ps.slice(0, 3).map(face).join("")}</span><span class="tx"><b>${esc(title(g))}</b><small>${esc(g.a.name)} → ${esc(g.b.name)}${g.sure ? ", " + g.sure : ""}</small></span></div>`;
+    pills.append(g.dot, g.pill);
+    g.w = g.pill.offsetWidth;
+    g.h = g.pill.offsetHeight;
+    if (!still) {
+      g.pill.firstChild.animate([{ opacity: 0, transform: "scale(.86)" }, { opacity: 1, transform: "scale(1)" }], { duration: 320, easing: "cubic-bezier(.22,.8,.3,1)" });
+      g.dot.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220 });
+    }
+    on.push(g);
+    see(bySk.get(g.a.sk), g.ps);
+  };
+  const leave = (g) => {
+    g.off = true;
+    g.pill.classList.remove("on");
+    [g.pill.firstChild, g.dot].forEach((e) => e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: "forwards" }));
+    setTimeout(() => (g.pill.remove(), g.dot.remove()), 300);
+  };
+  const drop = (g) => {
+    g.gone = true;
+    on.splice(on.indexOf(g), 1);
+    past.append(path(g, "", 0.24));
+    past.lastChild.removeAttribute("stroke-width");
+    g.line.remove();
+    g.old.forEach((e) => e.remove());
+  };
+  /* the pill stands above its dot, or on another side where it covers nobody */
+  const side = (g, x, y, calm) => {
+    const w = g.w, h = g.h, spot = (i) => {
+      const o = [[0, -h / 2 - 16], [0, h / 2 + 16], [w / 2 + 18, 0], [-w / 2 - 18, 0], [w / 2 - 20, -h / 2 - 16], [20 - w / 2, -h / 2 - 16], [w / 2 - 20, h / 2 + 16], [20 - w / 2, h / 2 + 16]][i], X = cl(x + o[0], 8 + w / 2, Math.max(8 + w / 2, M.W - 8 - w / 2)), Y = cl(y + o[1], ar.t + h / 2, ar.b - h / 2);
+      return [X, Y];
+    }, hit = (c, r2, p = 0) => Math.max(0, Math.min(c[0] + w / 2, r2[2]) - Math.max(c[0] - w / 2, r2[0]) + p) * Math.max(0, Math.min(c[1] + h / 2, r2[3]) - Math.max(c[1] - h / 2, r2[1]) + p);
+    let best = 0, bc = 1e18;
+    for (let i = 0; i < 8; i++) {
+      const c = spot(i);
+      let n2 = i * 40 + (i === g.sd ? -700 : 0) + 30 * hit(c, [x - 9, y - 9, x + 9, y + 9]);
+      for (const q of on) if (q !== g && !q.off && q.px != null) n2 += 20 * hit(c, [q.px - q.w / 2, q.py - q.h / 2, q.px + q.w / 2, q.py + q.h / 2], 6) + 8 * hit(c, [q.dx - 9, q.dy - 9, q.dx + 9, q.dy + 9]);
+      for (const r2 of names) n2 += (r2.sp === bySk.get(g.a.sk) || r2.sp === bySk.get(g.b.sk) ? 3 : 0.6) * hit(c, r2.b);
+      /* the town it is coming to gets its name on arrival: that place is kept free beforehand */
+      const e = g.end || (g.end = g.line.getPointAtLength(g.len)), [ex, ey] = S([e.x, e.y]);
+      n2 += 6 * hit(c, [ex - 12, ey - 11, ex + 20 + 8 * g.b.name.length, ey + 11]);
+      if (n2 < bc) bc = n2, best = i;
+    }
+    if (calm || g.sd == null) g.sd = best;
+    return spot(g.sd);
+  };
+  const follow = (dt) => {
+    const calm = t - look > 0.3;
+    if (calm) look = t;
+    for (const g of on) {
+      if (g.off) continue;
+      const u = soft(cl((t - g.go) / (g.ar - g.go), 0, 1)), q = g.line.getPointAtLength(u * g.len), [x, y] = S([q.x, q.y]), [X, Y] = side(g, x, y, calm);
+      /* the pill keeps its place at the dot; only a change of side is a glide */
+      const a = g.ox == null || still ? 1 : 1 - Math.exp(-dt / 0.16);
+      g.ox = (g.ox || 0) + (X - x - (g.ox || 0)) * a;
+      g.oy = (g.oy || 0) + (Y - y - (g.oy || 0)) * a;
+      g.dx = x;
+      g.dy = y;
+      g.px = cl(x + g.ox, 8 + g.w / 2, Math.max(8 + g.w / 2, M.W - 8 - g.w / 2));
+      g.py = cl(y + g.oy, ar.t + g.h / 2, ar.b - g.h / 2);
+      g.dot.style.transform = `translate(${x.toFixed(2)}px,${y.toFixed(2)}px)`;
+      const done = cl((t - g.ar) / 1.2, 0, 1), o = cl((t - g.st) / 0.4, 0, 1);
+      g.line.setAttribute("stroke-dashoffset", (g.len * (1 - u)).toFixed(2));
+      g.line.setAttribute("stroke-width", ((2.6 - 1.2 * done) / M.k).toFixed(4));
+      g.line.setAttribute("opacity", u > 0 ? (0.9 - 0.5 * done).toFixed(3) : 0);
+      g.old.forEach((e) => {
+        e.setAttribute("stroke-width", (2 / M.k).toFixed(4));
+        e.setAttribute("opacity", (0.45 * o * (1 - done)).toFixed(3));
+      });
+      if (u >= 1 && !g.hit) {
+        g.hit = true;
+        see(bySk.get(g.b.sk), g.ps);
+        if (!still) {
+          const e = document.createElement("div");
+          e.className = "mdot";
+          e.style.cssText = "background:none;border-color:transparent";
+          pills.prepend(e);
+          const p = `translate(${x}px,${y}px)`;
+          e.animate([{ transform: p + " scale(1)", opacity: 0.6 }, { transform: p + " scale(3.4)", opacity: 0 }], { duration: 900, easing: "cubic-bezier(.2,.7,.3,1)" }).onfinish = () => e.remove();
+        }
+      }
     }
   };
-  const key = (a) => bySk.get(a.sk);
-  const finish = (fast) => {
+  /* to the end at once: everybody has arrived, and the view goes to the whole way of the family */
+  const skip = () => {
+    if (M.anim.free || still || n >= plan.length) return finish();
+    on.slice().forEach((g) => g.off || leave(g));
+    G.forEach((g) => {
+      if (g.gone) return;
+      if (on.includes(g)) drop(g);
+      else past.append(path(g, "", 0.24)), past.lastChild.removeAttribute("stroke-width"), g.gone = true;
+      [g.a, g.b].forEach((q) => {
+        const sp = bySk.get(q.sk);
+        if (sp) M.anim.vis.has(sp) ? g.ps.forEach((p) => M.anim.vis.get(sp).add(p.id)) : M.anim.vis.set(sp, new Set(g.ps.map((p) => p.id)));
+      });
+    });
+    draw(true);
+    say(G[N - 1]);
+    n = plan.length - 1;
+    t = plan[n].at;
+  };
+  const finish = () => {
     if (over) return;
     over = true;
     cancelAnimationFrame(raf);
-    svg.removeEventListener("pointerdown", freeH, true);
-    svg.removeEventListener("wheel", freeH, true);
-    root2.querySelector(".ma .sk").onclick = null;
-    root2.querySelector(".ma .cl").onclick = null;
-    g.style.opacity = "0";
-    root2.classList.remove("ply");
-    setTimeout(() => {
-      g.remove();
-      if (MV === M) {
-        M.anim = null;
-        mapPaint();
-        mapPanel();
-      }
-    }, fast ? 250 : 600);
-  };
-  const stop = () => finish(true), freeH = () => {
-    M.anim && (M.anim.free = true);
-  };
-  const area = () => {
-    const R2 = root2.getBoundingClientRect(), rb = (e) => e.getBoundingClientRect().bottom - R2.top, vis = (e) => e && getComputedStyle(e).display !== "none";
-    let top = 0;
-    for (const e of [root2.querySelector(".mx"), root2.querySelector(".mtop>b"), ...root2.querySelectorAll(".mf button")]) if (vis(e)) top = Math.max(top, rb(e));
-    let bot = R2.height;
-    for (const e of [root2.querySelector(".ma"), root2.querySelector(".mp")]) {
-      if (!vis(e)) continue;
-      const h = e.offsetHeight;
-      if (h) bot = Math.min(bot, R2.height - (parseFloat(getComputedStyle(e).bottom) || 0) - h);
+    svg.removeEventListener("pointerdown", hand, true);
+    svg.removeEventListener("wheel", hand, true);
+    if (MV !== M) {
+      wide(false);
+      box.remove();
+      return;
     }
-    const z = root2.querySelector(".mz"), side = z && vis(z) && matchMedia("(max-width:720px)").matches ? R2.width - (z.getBoundingClientRect().left - R2.left) + 8 : 0;
-    return { top: top + 14, bot: bot - 14, side };
+    root2.classList.remove("ply");
+    ma.querySelector(".sk").onclick = clb.onclick = null;
+    wide(false);
+    past.remove();
+    M.anim = null;
+    mapPaint();
+    mapPanel();
+    box.style.opacity = 0;
+    setTimeout(() => box.remove(), 500);
   };
-  let ar = { top: 100, bot: M.H - 150, side: 0 }, fn = 0;
-  const begin = () => {
-    root2.classList.add("ply");
-    svg.addEventListener("pointerdown", freeH, true);
-    svg.addEventListener("wheel", freeH, { capture: true, passive: true });
-    root2.querySelector(".ma .sk").onclick = stop;
-    const ma = root2.querySelector(".ma"), clb = ma.querySelector(".cl");
-    ma.classList.remove("min");
-    clb.onclick = () => {
-      ma.classList.toggle("min");
-      clb.setAttribute("aria-label", ma.classList.contains("min") ? "Развернуть" : "Свернуть");
-      setTimeout(() => {
-        ar = area();
-      }, 300);
-    };
-    const t0 = performance.now();
-    const frame = (now) => {
-      if (over) return;
-      if (MV !== M) {
-        finish(true);
-        return;
+  /* two pills never lie on each other, not even while one of them changes its side */
+  const apart = () => {
+    const a = on.filter((g) => !g.off);
+    for (let i = 0; i < a.length; i++) for (let j = i + 1; j < a.length; j++) {
+      const p = a[i], q = a[j], w = (p.w + q.w) / 2 - Math.abs(p.px - q.px), h = (p.h + q.h) / 2 + 5 - Math.abs(p.py - q.py);
+      if (w <= 0 || h <= 0) continue;
+      const d = h * Math.min(1, w / 22), up = p.py <= q.py ? p : q, dn = up === p ? q : p, lo = ar.t + up.h / 2, hi = ar.b - dn.h / 2, e = Math.min(d / 2, up.py - lo), f = Math.min(d - e, hi - dn.py);
+      up.py -= d - f;
+      dn.py += f;
+    }
+    a.forEach((g) => g.pill.style.transform = `translate(${(g.px - g.w / 2).toFixed(2)}px,${(g.py - g.h / 2).toFixed(2)}px)`);
+  };
+  /* the person took the map: the moves go on, the view is theirs */
+  const hand = () => {
+    if (M.anim.free) return;
+    M.anim.free = true;
+    seg = null;
+    wide(false);
+    box.classList.remove("fly");
+    draw(true);
+  };
+  svg.addEventListener("pointerdown", hand, true);
+  svg.addEventListener("wheel", hand, { capture: true, passive: true });
+  ma.querySelector(".sk").onclick = skip;
+  clb.onclick = () => {
+    const m = ma.classList.toggle("min");
+    clb.setAttribute("aria-label", m ? "Развернуть" : "Свернуть");
+    setTimeout(() => ar = area(), 300);
+  };
+  const frame = (at) => {
+    if (over) return;
+    if (MV !== M) return finish();
+    const dt = last ? Math.min(0.06, (at - last) / 1e3) * pace : 0;   // a slow phone sees every move whole
+    last = at;
+    t += dt;
+    if (n < plan.length && t >= plan[n].at) {
+      const q = plan[n++];
+      if (!M.anim.free) {
+        /* across the map at the level of the middle of the screen; a long way is taken from a little higher */
+        const cx = M.W / 2, cy = (ar.t + ar.b) / 2, w = (c) => [(cx - c.x) / c.k, (cy - c.y) / c.k];
+        seg = { q, k0: M.k, a: w(M), b: w(q.to), cx, cy };
+        seg.dip = cl(Math.hypot(seg.b[0] - seg.a[0], seg.b[1] - seg.a[1]) * Math.sqrt(M.k * q.to.k) / M.W - 0.5, 0, 1.2);
+        box.classList.add("fly");
       }
-      const t = (now - t0) / 1e3;
-      for (let i = 0; i < N; i++) {
-        const u = (t - st[i]) / dur[i];
-        if (u < -0.05 || S.fin[i] && t > st[i] + dur[i] + 2.3) continue;
-        const l = E[i * 3], h = E[i * 3 + 1], r = E[i * 3 + 2];
-        if (u >= 0 && !S.dep[i]) {
-          S.dep[i] = true;
-          see(key(legs[i].a), legs[i].p);
-          grow2(legs[i].pa);
-          grow2(legs[i].pb);
-          {
-            const c2 = /Q(-?[\d.]+) (-?[\d.]+)/.exec(legs[i].d);
-            if (c2) grow2([0.25 * legs[i].pa[0] + 0.5 * c2[1] + 0.25 * legs[i].pb[0], 0.25 * legs[i].pa[1] + 0.5 * c2[2] + 0.25 * legs[i].pb[1]]);
-          }
-        }
-        if (u < 1) {
-          const p = ease(cl(u, 0, 1));
-          l.setAttribute("stroke-dashoffset", (1 - p).toFixed(4));
-          l.setAttribute("opacity", ".9");
-          l.setAttribute("stroke-width", (2.2 / M.k).toFixed(4));
-          const q = l.getPointAtLength(p * lens[i]);
-          h.setAttribute("d", `M${q.x.toFixed(1)} ${q.y.toFixed(1)}h.01`);
-          h.setAttribute("opacity", cl(u * 6, 0, 1).toFixed(2));
-        } else {
-          if (!S.arr[i]) {
-            S.arr[i] = true;
-            l.setAttribute("stroke-dashoffset", "0");
-            see(key(legs[i].b), legs[i].p);
-          }
-          const a = t - st[i] - dur[i];
-          l.setAttribute("opacity", (0.9 - 0.66 * cl(a / 1.6, 0, 1)).toFixed(3));
-          l.setAttribute("stroke-width", ((2.2 - 0.8 * cl(a / 1.6, 0, 1)) / M.k).toFixed(4));
-          h.setAttribute("opacity", (1 - cl(a / 0.25, 0, 1)).toFixed(2));
-          const rp = cl(a / 0.9, 0, 1);
-          r.setAttribute("r", ((6 + 34 * (1 - Math.pow(1 - rp, 3))) / M.k).toFixed(2));
-          r.setAttribute("opacity", (0.55 * (1 - rp)).toFixed(3));
-          if (a > 2.2) S.fin[i] = true;
-        }
+    }
+    if (seg) {
+      const u = still ? 1 : cl((t - seg.q.at) / seg.q.ms, 0, 1), e = soft(u);
+      M.k = Math.max(M.kmin, seg.k0 * Math.pow(seg.q.to.k / seg.k0, e) / (1 + seg.dip * Math.sin(Math.PI * e)));
+      M.x = seg.cx - (seg.a[0] + (seg.b[0] - seg.a[0]) * e) * M.k;
+      M.y = seg.cy - (seg.a[1] + (seg.b[1] - seg.a[1]) * e) * M.k;
+      if (u < 1) slide();
+      else {
+        Object.assign(M, { k: seg.q.to.k, x: seg.q.to.x, y: seg.q.to.y });
+        seg = null;
+        box.classList.remove("fly");
+        draw(true);
       }
-      {
-        const dt = Math.min(0.05, pt2 ? t - pt2 : 0.016);
-        pt2 = t;
-        if (!(fn++ % 20)) ar = area();
-        if (box.x1 >= box.x0 && !M.anim.free) {
-          const W = M.W, Hf = Math.max(120, ar.bot - ar.top), pad = Math.max(36, Math.min(W, Hf) * 0.1), bm = Math.max(40, (M.bb[1][0] - M.bb[0][0]) * 0.045), bw = Math.max(box.x1 - box.x0, bm), bh = Math.max(box.y1 - box.y0, bm), LB = 100, tk2 = cl(Math.min((W - 2 * Math.max(pad + 16, ar.side) - LB) / bw, (Hf - 2 * pad) / bh), M.kmin, 16), cy = ar.top + Hf / 2, a = 1 - Math.exp(-dt / 0.6), cx0 = (W / 2 - M.x) / M.k, cy0 = (cy - M.y) / M.k, cx1 = (box.x0 + box.x1) / 2 + LB / 2 / tk2, cy1 = (box.y0 + box.y1) / 2, k = Math.exp(Math.log(M.k) + (Math.log(tk2) - Math.log(M.k)) * a), mx = cx0 + (cx1 - cx0) * a, my = cy0 + (cy1 - cy0) * a;
-          M.k = k;
-          M.x = W / 2 - mx * k;
-          M.y = cy - my * k;
-        }
-      }
-      mapPaint();
-      repaint = false;
-      const yr = yearAt(t);
-      let ci = 0;
-      for (let i = 0; i < N; i++) if (st[i] <= t) ci = i;
-      const Y = Math.floor(yr);
-      if (Y !== last) {
-        last = Y;
-        ye.textContent = Y;
-      }
-      const c = legs[ci];
-      if (nm.dataset.i !== String(ci)) {
-        nm.dataset.i = ci;
-        nm.innerHTML = `<i class="${c.p.sex}"></i><span>${esc(fullName(c.p))}</span>`;
-        sm.textContent = `${c.a.name} → ${c.b.name}`;
-      }
-      bar.style.transform = `scaleX(${cl(t / total, 0, 1).toFixed(4)})`;
-      if (t >= total) {
-        finish(false);
-        return;
-      }
-      raf = requestAnimationFrame(frame);
-    };
+    }
+    for (let i = 0; i < N; i++) {
+      const g = G[i];
+      if (g.gone || t < g.st) continue;
+      if (!g.on) start(g, i);
+      if (t >= g.go - 0.5 && i > said) say(g), said = i;
+      if (t >= g.end - 0.3 && !g.off) leave(g);
+      if (t >= g.end) drop(g);
+    }
+    follow(dt);
+    apart();
+    /* the year runs on to the next move while its people get ready */
+    let y = G[0].y;
+    for (let i = 1; i < N; i++) if (t > G[i].st - 0.6) y = G[i - 1].y + (G[i].y - G[i - 1].y) * soft(cl((t - G[i].st + 0.6) / 1.3, 0, 1));
+    const Y = String(Math.floor(y + 1e-6));
+    if (Y !== lastY) ye.textContent = lastY = Y;
+    bar.style.transform = `scaleX(${cl(t / total, 0, 1).toFixed(4)})`;
+    if (t >= total) return finish();
     raf = requestAnimationFrame(frame);
   };
-  mapPaint();
-  begin();
-  ar = area();
+  wide(true);
+  draw(true);
+  raf = requestAnimationFrame(frame);
+}
+/* the map can't be pushed off the screen */
+function mapClamp(v) {
+  const bb = v.bb, m = 90, ax = -v.k * bb[0][0], bx = v.W - v.k * bb[1][0], ay = -v.k * bb[0][1], by = v.H - v.k * bb[1][1];
+  v.x = Math.max(Math.min(ax, bx) - m, Math.min(Math.max(ax, bx) + m, v.x));
+  v.y = Math.max(Math.min(ay, by) - m, Math.min(Math.max(ay, by) + m, v.y));
+  return v;
 }
 function mapClose() {
   const r = $("#mapv");
@@ -15104,16 +15295,14 @@ function mapClose() {
   MV = null;
   PG.off("map");
 }
-function mapPaint() {
+/* base: only the land itself, for a picture in the middle of a flight */
+function mapPaint(base) {
   if (!MV) return;
   const { D, pr, W, H } = MV, svg = $("#mapv svg");
-  {
-    const bb = MV.bb, m = 90, k2 = MV.k, ax = -k2 * bb[0][0], bx = W - k2 * bb[1][0], ay = -k2 * bb[0][1], by = H - k2 * bb[1][1];
-    MV.x = Math.max(Math.min(ax, bx) - m, Math.min(Math.max(ax, bx) + m, MV.x));
-    MV.y = Math.max(Math.min(ay, by) - m, Math.min(Math.max(ay, by) + m, MV.y));
-  }
+  mapClamp(MV);
   const k = MV.k;
-  svg.querySelector("#mvb").setAttribute("transform", `translate(${MV.x} ${MV.y}) scale(${k})`);
+  const tf = `translate(${MV.x} ${MV.y}) scale(${k})`, mvb = svg.querySelector("#mvb");
+  if (mvb.getAttribute("transform") !== tf) mvb.setAttribute("transform", tf);
   const rr = svg.querySelector("#mvr");
   rr.style.opacity = Math.max(0, Math.min(1, (k - 1.3) / 1.2)) * 0.9 + 0.1;
   const zl = k / MV.kmin;
@@ -15126,6 +15315,7 @@ function mapPaint() {
   });
   const ru = svg.querySelector("#mvu");
   if (ru) ru.style.opacity = (Math.max(0, Math.min(1, (zl - 4) / 8)) * 0.9).toFixed(3);
+  if (base) return;
   const S = ([lon, lat]) => {
     const q = pr([lon, lat]);
     return q && [q[0] * k + MV.x, q[1] * k + MV.y];
@@ -15146,13 +15336,15 @@ function mapPaint() {
     const cx = mx - dy / L2 * bend, cy = my + dx / L2 * bend, ld = MV.sel && MV.sel.items.some((i) => i.p === m.p);
     s += `<path d="M${a[0].toFixed(1)} ${a[1].toFixed(1)}Q${cx.toFixed(1)} ${cy.toFixed(1)} ${b[0].toFixed(1)} ${b[1].toFixed(1)}" fill="none" stroke="${TH.text}" stroke-opacity="${ld ? 0.85 : 0.26}" stroke-width="${ld ? 2.2 : 1.4}" stroke-linecap="round"/>`;
   });
-  const lab = [], mk = [];
+  const lab = [], mk = [], AM = [], AN = [];   // AM, AN: the places and their names while the moves are played
   spots.sort((a, b) => a.items.length - b.items.length).forEach(({ sp, items }) => {
     const q = S([sp.lon, sp.lat]);
-    if (!q || q[0] < -40 || q[1] < -40 || q[0] > W + 40 || q[1] > H + 40) return;
+    if (!q || !an && (q[0] < -40 || q[1] < -40 || q[0] > W + 40 || q[1] > H + 40)) return;
     const n = new Set(items.map((i) => i.p.id)).size, r = 7 + 3.2 * Math.sqrt(n - 1), on2 = MV.sel === sp;
-    s += `<g class="mk" data-s="${D.spots.indexOf(sp)}" style="cursor:pointer"><circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="${(r + (on2 ? 3 : 0)).toFixed(1)}" fill="${TH.text}" stroke="${on2 ? TH.text : TH.bg}" stroke-width="${on2 ? 5 : 2}" paint-order="stroke"/>${n > 1 ? `<text x="${q[0].toFixed(1)}" y="${(q[1] + 4.3).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="700" fill="${TH.bg}" font-family="Inter">${n}</text>` : ""}</g>`;
-    lab.push({ x: q[0] + r + 5, y: q[1], t: sp.name, n: 1e3 + n, k: "f" });
+    const X0 = an ? 0 : q[0], Y0 = an ? 0 : q[1], h = `<g class="mk" data-s="${D.spots.indexOf(sp)}" style="cursor:pointer"><circle cx="${X0.toFixed(1)}" cy="${Y0.toFixed(1)}" r="${(r + (on2 ? 3 : 0)).toFixed(1)}" fill="${TH.text}" stroke="${on2 ? TH.text : TH.bg}" stroke-width="${on2 ? 5 : 2}" paint-order="stroke"/>${n > 1 ? `<text x="${X0.toFixed(1)}" y="${(Y0 + 4.3).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="700" fill="${TH.bg}" font-family="Inter">${n}</text>` : ""}</g>`;
+    const am = an && { sp, w: pr([sp.lon, sp.lat]), h };
+    an ? AM.push(am) : s += h;
+    lab.push({ am, r, x: q[0] + r + 5, y: q[1], t: sp.name, n: 1e3 + n, k: "f" });
     mk.push({ x0: q[0] - r - 5, x1: q[0] + r + 5, y0: q[1] - r - 5, y1: q[1] + r + 5 });
   });
   const NM = MV.N, z = Math.log2(Math.max(1e-6, (MV.bb[1][0] - MV.bb[0][0]) * k) / 256), fd = (v, lo, hi) => Math.max(0, Math.min(1, (v - lo) / (hi - lo))), on = (x, y) => x > -50 && y > -30 && x < W + 50 && y < H + 30;
@@ -15209,7 +15401,7 @@ function mapPaint() {
     svg.querySelector("#mvv").style.opacity = (fd(z, 3, 4.2) * 0.9).toFixed(2);
   }
   if (!MV.ui) {
-    const r0 = svg.getBoundingClientRect();
+    const r0 = svg.parentNode.getBoundingClientRect();
     MV.ui = [".mf", ".mp", ".mz", ".mx"].map((q) => {
       const e = svg.parentNode.querySelector(q);
       if (!e) return null;
@@ -15223,7 +15415,10 @@ function mapPaint() {
     const w = txtW(l.t, 13) + 6, bx = { x0: l.x - 2, x1: l.x + w, y0: l.y - 9, y1: l.y + 9 };
     if (hit(bx)) return;
     put.push(bx);
-    s += `<text x="${l.x.toFixed(1)}" y="${(l.y + 4.5).toFixed(1)}" font-size="13" font-weight="600" fill="${TH.text}" font-family="Inter" paint-order="stroke" stroke="${TH.bg}" stroke-width="3.5" stroke-linejoin="round" style="pointer-events:none">${esc(l.t)}</text>`;
+    if (l.am) AN.push({ sp: l.am.sp, b: [bx.x0, bx.y0, bx.x1, bx.y1] });
+    const h = `<text x="${(l.am ? l.r + 5 : l.x).toFixed(1)}" y="${(l.am ? 4.5 : l.y + 4.5).toFixed(1)}" font-size="13" font-weight="600" fill="${TH.text}" font-family="Inter" paint-order="stroke" stroke="${TH.bg}" stroke-width="3.5" stroke-linejoin="round" style="pointer-events:none">${esc(l.t)}</text>`;
+    if (l.am) l.am.h += h;
+    else s += h;
   });
   mk.forEach((b) => put.push(b));
   au.sort((a, b) => b.n - a.n);
@@ -15255,7 +15450,8 @@ function mapPaint() {
     else if (l.k === "v") s += `<text x="${X}" y="${Y}" font-size="11.5" font-style="italic" font-weight="500" text-anchor="middle" fill="${ink}" ${base} transform="rotate(${l.a.toFixed(1)} ${X} ${l.y.toFixed(1)})">${esc(l.t)}</text>`;
     else s += `<text x="${X}" y="${Y}" font-size="12.5" font-style="italic" font-weight="500" text-anchor="middle" fill="${ink}" ${base}>${esc(l.t)}</text>`;
   }
-  svg.querySelector("#mvm").innerHTML = s;
+  svg.querySelector("#mvm").innerHTML = an ? "" : s;
+  if (an) an.draw(AM, AN, s);
 }
 function mapPanel() {
   if (!MV) return;
