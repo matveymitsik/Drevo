@@ -4,8 +4,8 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_BUILT=1797940725709;if(true)document.write('<script src="../testdrive.js?1797940725709"><\/script>');})();</script>
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+window.DRV_BUILT=1797941890552;if(true)document.write('<script src="../testdrive.js?1797941890552"><\/script>');})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
 #boot{position:fixed;left:0;top:0;right:0;bottom:0;z-index:99;background:#fff;color:#000;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;display:-webkit-box;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;padding:24px;text-align:center;-webkit-transition:opacity .25s;transition:opacity .25s}
@@ -3621,7 +3621,31 @@ const vpSize = () => {
   MTOPv = null;
 };
 addEventListener("resize", vpSize);
-if (window.visualViewport) visualViewport.addEventListener("resize", vpSize);
+/* where the page keeps its height under the keyboard (iPhone), the panels are told how much of it is covered */
+let KB = 0;
+const kbSize = () => {
+  const v = window.visualViewport, h = v && v.scale < 1.05 ? Math.round(innerHeight - v.height - v.offsetTop) : 0, k = h > 80 ? h : 0;
+  if (k === KB) return;
+  KB = k;
+  document.documentElement.style.setProperty("--kb", k + "px");
+};
+if (window.visualViewport) {
+  visualViewport.addEventListener("resize", vpSize);
+  ["resize", "scroll"].forEach((n) => visualViewport.addEventListener(n, kbSize));
+}
+/* the field being typed in stays in sight when the keyboard takes half of the screen */
+addEventListener("resize", () => {
+  const e = document.activeElement;
+  if (!e || !e.matches("input,textarea") || !e.closest("#pop,#relp,.menu,#find,#mg,#acc")) return;
+  requestAnimationFrame(() => {
+    for (let b = e.parentElement; b && b !== document.body; b = b.parentElement) {
+      if (b.scrollHeight <= b.clientHeight + 1 || !/auto|scroll/.test(getComputedStyle(b).overflowY)) continue;
+      const q = e.getBoundingClientRect(), z = b.getBoundingClientRect();
+      if (q.top < z.top + 50 || q.bottom > z.bottom - 50) b.scrollTop += (q.top + q.bottom) / 2 - (z.top + z.bottom) / 2;
+      break;
+    }
+  });
+});
 const PRELOAD = (
   /*PRELOAD*/
   null
@@ -8071,7 +8095,7 @@ function renderPop(focusName) {
     if (e.button > 0 || !sel || g || e.target.closest && e.target.closest(".fact,.dir")) return;
     const peek = POPS === "peek", edit = mode === "edit" || sel === "__title";
     if (!peek && (edit || !e.target.closest(".grab,.ph") || e.target.closest("button,input,textarea,a"))) return;
-    g = { id: e.pointerId, y0: e.clientY, t0: performance.now(), peek, drag: false, dy: 0, z: sizes() };
+    g = { id: e.pointerId, y0: e.clientY, t0: performance.now(), peek, drag: false, dy: 0, z: sizes(), btn: !!(e.target.closest && e.target.closest("button:not(.tg),[data-ek]")) };
   });
   el.addEventListener("pointermove", (e) => {
     if (!g || e.pointerId !== g.id || sideMode()) return;
@@ -8110,7 +8134,7 @@ function renderPop(focusName) {
     const { hp, hf, cur } = g.z, dy = g.dy, v = dy / Math.max(1, performance.now() - g.t0), was = g;
     g = null;
     if (!was.drag) {
-      popToggle();
+      if (!was.btn) popToggle();
       return;
     }
     el.classList.remove("dragging");
@@ -11484,6 +11508,8 @@ function relRender() {
       const r = list();
       box.innerHTML = r.map((q, i) => `<button class="hitrow${i ? "" : " cur"}" data-pk="${q.id}"><i style="background:${cardFill(q)}"></i><span>${esc(fullName(q))}${q.birth || q.death ? `<small>${esc([q.birth, q.death].filter(Boolean).join(" — "))}</small>` : ""}</span></button>`).join("") || (inp.value.trim() ? '<div class="empty">Никого не нашлось</div>' : "");
       box.classList.toggle("on", !!box.innerHTML);
+      const pn = el.getBoundingClientRect(), wb = boxOf("#who") || boxOf("#bar");
+      if (getComputedStyle(box).bottom !== "auto" && box.getBoundingClientRect().top < pn.top) box.style.maxHeight = Math.max(110, pn.top - (wb ? wb.bottom : 0) - 14) + "px";
       box.querySelectorAll("[data-pk]").forEach((b) => b.onclick = () => take(b.dataset.pk));
     };
     inp.oninput = show;
@@ -12037,16 +12063,96 @@ function litBox() {
   }
   return x0 > x1 ? null : { x0, y0, x1, y1, down: !!fo.down };
 }
+/* the furthest view of a path. On a phone it stops while cards can still be told apart; the person stays in sight and the rest is a swipe away */
+const PHK = 0.06;
+function farView(b, zoomIn) {
+  const A = area(), n = noteH(0.06), t = A.t + 14 + (b.down ? n : 0), bt = Math.max(t + 100, A.b - 8 - (b.down ? 0 : n)), M = 60, p = P(sel);
+  const fitK = Math.min((A.r - A.l) / (b.x1 - b.x0 + 2 * M), (bt - t) / (b.y1 - b.y0 + 2 * M)), k = Math.min(zoomIn ? 0.5 : view.k, Math.max(PHK, fitK));
+  let x = (A.l + A.r) / 2 - (b.x0 + b.x1) / 2 * k, y = (t + bt) / 2 - (b.y0 + b.y1) / 2 * k;
+  if (p && L.rowTop[p.gen] != null) {
+    const w = CW * k * 0.8, wide = (b.x1 - b.x0) * k > A.r - A.l;
+    if (wide) x = Math.max(x, A.l + w - p.x * k), x = Math.min(x, A.r - w - p.x * k);
+    if ((b.y1 - b.y0) * k > bt - t) y = b.down ? bt - nameBottom(p) * k : t - L.rowTop[p.gen] * k;
+  }
+  return { k, x, y, l: A.l, r: A.r, t, b: bt };
+}
+/* the camera's way to that view, as one smooth run: at every moment as close as the lines drawn so far allow */
+function followPhone(tok, T0, boxAt, tEnd, HOLD) {
+  const p = P(sel), DT = 33, box = litBox();
+  if (!p || !box) return;
+  let u = null, a = null, last = null, N = 0;
+  const wx = p.x, wy = (L.rowTop[p.gen] + nameBottom(p)) / 2;
+  const plan = () => {
+    const F = farView(box), k0 = view.k, D = Math.log(k0 / F.k);
+    a = { l0: Math.log(k0), l1: Math.log(F.k), x0: view.x + wx * k0, y0: view.y + wy * k0, x1: F.x + wx * F.k, y1: F.y + wy * F.k };
+    /* what the last view shows of the path: the part that has to be in sight on the way as well */
+    const w = [(F.l - F.x) / F.k, (F.t - F.y) / F.k, (F.r - F.x) / F.k, (F.b - F.y) / F.k], rate = DT / 1e3 * Math.min(0.9, 1 / Math.max(0.6, D)), n0 = Math.ceil(tEnd / DT) + 2;
+    N = n0 + Math.ceil(3 / rate * 0.4) + 60;
+    const need = [];
+    let v = 0;
+    for (let i = 0; i < n0; i++) {
+      const q = boxAt(i * DT), x0 = Math.max(q[0], w[0]), y0 = Math.max(q[1], w[1]), x1 = Math.min(q[2], w[2]), y1 = Math.min(q[3], w[3]);
+      for (; v < 1; v += 0.01) {
+        const k = Math.exp(a.l0 + (a.l1 - a.l0) * v), X = a.x0 + (a.x1 - a.x0) * v - wx * k, Y = a.y0 + (a.y1 - a.y0) * v - wy * k;
+        if (X + x0 * k >= F.l - 1 && X + x1 * k <= F.r + 1 && Y + y0 * k >= F.t - 1 && Y + y1 * k <= F.b + 1) break;
+      }
+      need.push(Math.min(1, v));
+    }
+    if (D > 0.02) need[n0 - 1] = 1;
+    while (need.length < N) need.push(need[need.length - 1]);
+    for (let i = N - 2; i >= 0; i--) need[i] = Math.max(need[i], need[i + 1] - rate);
+    const go = [0], i0 = Math.max(performance.now() - T0, HOLD) / DT;
+    for (let i = 1; i < N; i++) go.push(i < i0 ? 0 : Math.min(Math.max(need[i], go[i - 1]), go[i - 1] + rate));
+    const sg = 420 / DT, h = Math.ceil(sg * 2.6), g = [];
+    let sw = 0;
+    for (let j = -h; j <= h; j++) sw += g[g.push(Math.exp(-0.5 * (j / sg) ** 2)) - 1];
+    u = go.map((_, i) => {
+      let t = 0;
+      for (let j = -h; j <= h; j++) t += g[j + h] * go[Math.max(0, Math.min(N - 1, i + j))];
+      return t / sw;
+    });
+    const s = u[Math.min(N - 1, Math.floor((performance.now() - T0) / DT))] || 0;   // start from exactly where the view is
+    if (s < 1) u = u.map((x) => Math.max(0, (x - s) / (1 - s)));
+  };
+  const stop = () => {
+    if (REV.tok === tok) REV.cam = false;
+    FLY = 0;
+  };
+  REV.cam = true;
+  const step = (now) => {
+    if (REV.tok !== tok) return;
+    const t = now - T0;
+    if (now < CAMEND || t < 420) return void (REV.raf = requestAnimationFrame(step));
+    if (last && Math.abs(view.k - last.k) / last.k + Math.abs(view.x - last.x) + Math.abs(view.y - last.y) > 1e-6) return stop();
+    if (!u) plan();
+    const f = Math.max(0, Math.min(N - 1.001, t / DT)), i = Math.floor(f), w = u[i] + (u[i + 1] - u[i]) * (f - i), k = Math.exp(a.l0 + (a.l1 - a.l0) * w);
+    view.k = k;
+    view.x = a.x0 + (a.x1 - a.x0) * w - wx * k;
+    view.y = a.y0 + (a.y1 - a.y0) * w - wy * k;
+    last = { k: view.k, x: view.x, y: view.y };
+    FLY = 1;
+    applyView(true);
+    if (f < N - 1.01 && w < 0.9995) return void (REV.raf = requestAnimationFrame(step));
+    stop();
+    commitView();
+  };
+  REV.raf = requestAnimationFrame(step);
+}
 function litCentre(ms, zoomIn) {
   const b = litBox();
   if (!b || VM !== "scheme" || REL.on) return;
+  if (mobile()) {
+    const F = farView(b, zoomIn);
+    camTo(F.k, F.x, F.y, ms);
+    return;
+  }
   const A = area(), n = noteH(view.k), t = A.t + 14 + (b.down ? n : 0), bt = A.b - 8 - (b.down ? 0 : n), M = 60;
   const k = Math.max(0.02, Math.min(zoomIn ? 0.5 : view.k, (A.r - A.l) / (b.x1 - b.x0 + 2 * M), (bt - t) / (b.y1 - b.y0 + 2 * M)));
   camTo(k, (A.l + A.r) / 2 - (b.x0 + b.x1) / 2 * k, (t + bt) / 2 - (b.y0 + b.y1) / 2 * k, ms);
 }
 function kinFit() {
   const b = litBox();
-  if (!b || !KIN || !KIN.on || REV.cam || performance.now() < CAMEND) return;
+  if (!b || !KIN || !KIN.on || REV.cam || performance.now() < CAMEND || mobile()) return;
   const A = area(), n = noteH(view.k), Y = (y) => view.y + y * view.k, X = (x) => view.x + x * view.k;
   if (X(b.x0) < A.l - 2 || X(b.x1) > A.r + 2 || Y(b.y0) - (b.down ? n : 0) < A.t - 2 || Y(b.y1) + (b.down ? 0 : n) > A.b + 2) litCentre(520);
 }
@@ -12239,6 +12345,7 @@ function revealAncestry() {
       }
       return [x0 - M, y0 - M, x1 + M, y1 + M];
     };
+    if (mobile()) return followPhone(tok, T0, boxAt, endT, HOLD);
     const bx = [], kn = [];
     for (let i = 0; i < N; i++) {
       const b = boxAt(i * DT);
@@ -13399,6 +13506,8 @@ function geoWire(el, p) {
       }
       box.innerHTML = list.map((x, j) => `<button type="button" data-j="${j}">${esc(x.t)}${x.s ? `<small>${esc(x.s)}</small>` : ""}</button>`).join("");
       box.classList.add("on");
+      const pb = box.closest("#pop"), z = pb && pb.getBoundingClientRect(), dn = z ? box.getBoundingClientRect().bottom - z.bottom + 78 : 0;
+      if (dn > 0) pb.scrollTop += Math.min(dn, Math.max(0, i.getBoundingClientRect().top - z.top - 44));
       box.querySelectorAll("button").forEach((b) => b.onmousedown = (e) => {
         e.preventDefault();
         pick(list[+b.dataset.j]);
@@ -14999,11 +15108,24 @@ const DRV = (() => {
 #ob .obb{flex:0 1 auto;min-height:0;width:100%;max-width:460px;box-sizing:border-box;padding:8px 24px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;margin:0}#ob .obs{display:flex;flex-direction:column;gap:10px;min-height:0;animation:obup .45s cubic-bezier(.22,1,.36,1)}
 #ob h2{margin:0;font-size:clamp(27px,7.600vw,36px);line-height:1.08;font-weight:800;letter-spacing:-.03em;text-wrap:balance}#ob p{margin:0;font-size:17px;line-height:1.4;opacity:.62;text-wrap:pretty}
 #ob input:not(.hid){width:100%;box-sizing:border-box;height:56px;margin:4px 0 0;padding:0 18px;border:2px solid transparent;border-radius:16px;background:var(--soft);color:inherit;font:600 18px Inter,sans-serif;outline:0;user-select:text;-webkit-user-select:text}#ob input:focus{border-color:var(--text)}#ob .hid{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
-#ob .iw{position:relative}#ob .ac{top:auto;bottom:calc(100% + 4px);max-height:34vh;overflow:auto}#ob .gh button{display:none}#ob .obe{min-height:20px;font-size:14.500px;font-weight:600;color:#d2342b}
+#ob .iw{position:relative;display:flex;flex-direction:column}#ob .ac{position:static;order:2;margin-top:6px;max-height:min(34vh,190px);overflow:auto}#ob.tight .ac{max-height:112px}#ob .iw:has(.ac)+.gh{display:none}#ob .gh button{display:none}#ob .obe{min-height:20px;font-size:14.500px;font-weight:600;color:#d2342b}
 #ob #whol{display:flex;flex-direction:column;gap:6px;overflow:auto;height:clamp(76px,30vh,236px);overscroll-behavior:contain}#ob #whol .li{flex:none;font:inherit;color:inherit;text-align:left;border:2px solid transparent;border-radius:16px;background:var(--soft);padding:10px 16px;cursor:pointer}#ob #whol .li b{display:block;font-size:16px}#ob #whol .li small{display:block;font-size:13.500px;opacity:.6;margin-top:2px}#ob #whol .li.on{border-color:var(--text)}#ob #whol.one{height:auto}#ob #whol.one .li:not(.on){display:none}#ob #whol:empty{height:0}
 #ob .obg{flex:none;height:56px;margin-top:10px;border:0;border-radius:18px;background:var(--text);color:var(--bg);font:700 17px Inter,sans-serif;cursor:pointer;transition:opacity .25s,transform .15s}#ob .obg:active{transform:scale(.98)}#ob .obg:disabled{opacity:.22;cursor:default}#ob .oba{flex:none;height:46px;margin-top:4px;border:0;background:none;color:inherit;font:600 15.500px Inter,sans-serif;opacity:.65;cursor:pointer}
 @media (max-height:560px){#ob h2{font-size:23px}#ob p{font-size:15px}#ob .obs{gap:6px}#ob #whol{height:112px}}@media (min-width:721px){#ob .obb{padding-bottom:7vh}}
-body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env(safe-area-inset-bottom),var(--ih,0px));max-height:calc(100dvh - 96px - var(--ih,0px))}}@media (min-width:900px) and (min-aspect-ratio:3/2){body:has(#tdbar) #pop{max-height:calc(100dvh - 128px)}}
+/* the page beneath never shows, not even for a moment while the keyboard slides */
+#ob{box-shadow:0 0 0 100vmax var(--bg)}#ob .obs>*{flex:none}#ob .obs>#whol{flex:0 1 auto}#ob.bye{box-shadow:none}
+@media (max-width:720px){#ob h2{font-size:clamp(24px,6.600vw,30px)}#ob p{font-size:16px}#ob input:not(.hid){height:52px;font-size:17px}#ob .obg{height:52px;border-radius:16px}#ob .oba{height:44px}}
+#ob.tight .obt{padding-top:calc(4px + env(safe-area-inset-top))}#ob.tight .obh{margin-top:0}#ob.tight h2{font-size:23px}#ob.tight p{font-size:15px;line-height:1.35}#ob.tight .obs{gap:7px}#ob.tight .obb{padding:4px 20px calc(10px + env(safe-area-inset-bottom))}#ob.tight input:not(.hid){height:48px;margin-top:2px;border-radius:14px}#ob.tight .obg{height:48px;margin-top:8px}#ob.tight .oba{height:40px;margin-top:2px}#ob.tight .obe:empty{display:none}
+#ob.tight:has(#whol .li):not(:has(#whol.one)) .obh{flex:0 0 0}#ob.tight:has(#whol .li):not(:has(#whol.one)) .obb{flex:1 1 auto}#ob.tight:has(#whol .li):not(:has(#whol.one)) .obs{flex:1 1 auto}#ob.tight #whol:not(.one):not(:empty){flex:1 1 0;height:auto;min-height:62px}#ob.tight:has(#whol .li):not(:has(#whol.one)) .obs p{display:none}
+#ob #whol:not(.one):has(.li:nth-child(3)){-webkit-mask-image:linear-gradient(#000 calc(100% - 22px),transparent);mask-image:linear-gradient(#000 calc(100% - 22px),transparent)}
+#ob.tiny{overflow-y:auto}#ob.tiny .obh{display:none}#ob.tiny .obb{flex:none;max-width:640px}#ob.tiny .obs{flex:none!important}#ob.tiny #whol:not(.one):not(:empty){flex:none!important;height:auto;max-height:140px}
+body.obon #tdtab{left:auto!important;right:0;top:6px!important;padding:8px 3px!important;border-radius:8px 0 0 8px!important}
+@media (max-width:720px) and (max-height:560px){body:has(#relp input:focus) #who{display:none}}
+/* iPhone: the panels stand on the keyboard */
+#pop{margin-bottom:var(--kb,0px)}#relp{margin-bottom:var(--kb,0px)}@media (max-width:720px){#pop{max-height:calc(100dvh - 96px - var(--kb,0px))}.menu,#find{max-height:calc(100dvh - 90px - var(--kb,0px))}
+#intro{padding:12px 16px 14px;border-radius:22px;gap:6px}#intro h3{font-size:18px;margin-top:2px}#intro p{font-size:14.500px;line-height:1.38}#intro footer .btn{height:44px;font-size:15.500px}#intro .ibk{width:44px;height:44px}#intro .ick{width:22px;height:22px;vertical-align:-4px}#intro .li{padding:8px 13px}#intro .li b{font-size:15px}}
+@media (max-height:460px){#intro{max-height:calc(100dvh - 20px)}#intro .body{min-height:52px}}
+body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env(safe-area-inset-bottom),var(--ih,0px));max-height:calc(100dvh - 96px - var(--ih,0px) - var(--kb,0px))}}@media (min-width:900px) and (min-aspect-ratio:3/2){body:has(#tdbar) #pop{max-height:calc(100dvh - 128px)}}
 @media (prefers-reduced-motion:reduce){#ob *,#intro *,.iring{animation:none!important;transition:none!important}}
 @media (max-width:720px){#who{top:84px;right:10px}#acc{right:10px;top:136px;max-height:calc(100dvh - 150px)}}`;
   document.head.appendChild(css);
@@ -15167,6 +15289,8 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     if (!OB || !v) return;
     obEl.style.height = v.height + "px";
     obEl.style.top = v.offsetTop + "px";
+    obEl.classList.toggle("tight", v.height < 600);
+    obEl.classList.toggle("tiny", v.height < 360);
     obCam();
   }
   if (window.visualViewport) ["resize", "scroll"].forEach((n) => visualViewport.addEventListener(n, obFit));
@@ -15206,14 +15330,17 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   function obCam() {
     const h = obEl.querySelector(".obh"), g = obEl.querySelector("#obcam");
     if (!h || !g || !OB) return;
-    const w = h.clientWidth, t = h.clientHeight - 30, me = OB.cam === "me", f = obEl.querySelector(".obf");
+    const w = h.clientWidth, t = h.clientHeight - (obEl.classList.contains("tight") ? 6 : 30), me = OB.cam === "me", f = obEl.querySelector(".obf");
     /* what is written beside the card moves it aside, so that both are in the middle */
     f.style.maxWidth = Math.min(280, w * 0.46) + "px";
-    const side = me && f.childElementCount ? f.offsetWidth + 26 : 0, nl = OB.nl || ["Вы"], tall = CH + GAP + nl.length * NAME_LH + 56, nh = Math.max(CW / 2 + 20, ...nl.map((x) => tw(x) / 2 + 8));
+    const li = [...f.children];
+    li.forEach((e) => e.style.display = "");
+    for (let i = 0; i < li.length && f.offsetHeight > h.clientHeight - 16; i++) li[i].style.display = "none";
+    const side = me && f.offsetHeight ? f.offsetWidth + 26 : 0, nl = OB.nl || ["Вы"], tall = CH + GAP + nl.length * NAME_LH + 56, nh = Math.max(CW / 2 + 20, ...nl.map((x) => tw(x) / 2 + 8));
     const k = me ? Math.max(0.13, Math.min(0.72, (t * 0.88 - 8) / tall, (w - 32 - side) / (nh + (side ? CW / 2 + 20 : nh)))) : Math.max(0.2, Math.min(0.36, (w - 20) / 2420, (t + 60) / 1500));
-    const x = side ? (w - side - (nh + CW / 2 + 20) * k) / 2 + nh * k : w / 2, y = me ? Math.max(4, (t * 0.88 - tall * k) / 2) + 40 * k + 30 : Math.max(20, t * 0.09) + 30;
+    const x = side ? (w - side - (nh + CW / 2 + 20) * k) / 2 + nh * k : w / 2, y = me ? Math.max(4, (t * 0.88 - tall * k) / 2) + 40 * k + (obEl.classList.contains("tight") ? 6 : 30) : Math.max(20, t * 0.09) + 30;
     obEl.classList.toggle("near", me);
-    h.style.opacity = me && t < 84 ? 0 : "";
+    h.style.opacity = me && t < 96 ? 0 : "";
     g.style.transform = `translate(${x}px,${y}px) scale(${k})`;
     f.style.transform = `translate(${x + (CW / 2 + 20) * k + 26}px,${y + CH / 2 * k}px) translateY(-50%)`;
   }
@@ -16414,6 +16541,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   function introSteps() {
     const me = C2 && C2.me && P(C2.me), q = me || T.people.find((x) => famsAsChild(x.id).length) || T.people[0], pc = fineP(), qid = q.id;
     const card = () => document.querySelector(`#world .card[data-id="${CSS.escape(qid)}"] .tl > rect, #world .card[data-id="${CSS.escape(qid)}"] .tl > path`);
+    const seen = () => !!(sel && sel !== "__title" && P(sel)), pen = () => shownEl($("#pop .qe")) || shownEl($("#pop [data-edit]"));
     const eye = (h) => HVID === qid && HV.classList.contains("on") ? HV.querySelector(`[data-h="${h}"]`) : null;
     const a = [
       {
@@ -16421,32 +16549,23 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
         h: me ? "Это вы, а вокруг ваша семья" : "Это ваша семья",
         p: pc ? "Потяните древо мышью. Колёсиком его можно приблизить." : "Подвиньте древо пальцем. Двумя его можно приблизить.",
         ok: "Так можно дойти до любого родного.",
-        gate: () => GMOVE > IN.m0,
+        gate: () => GMOVE > IN.m0 || !!sel,
+        keep: true,
         run: () => {
           close();
           frame(q, mobile() ? 0.42 : 0.5);
         }
       },
       {
+        /* one step for the card: it opens once, stays open, and the pencil is pressed in it */
         id: "open",
-        h: me ? "Откройте свою карточку" : "Откройте карточку",
-        p: pc ? "Наведите курсор на карточку: появятся глаз и карандаш. Глаз показывает карточку. Нажмите на глаз." : "Коснитесь её один раз.",
-        ok: "Здесь всё, что о человеке известно, а линия ведёт к его предкам. Закроете карточку, и древо вернётся туда, где было.",
-        ring: () => sel ? null : eye("v") || card(),
-        gate: () => sel && sel !== "__title" && mode === "view",
-        run: () => {
-          close();
-          frame(q, mobile() ? 0.42 : 0.5);
-        }
-      },
-      {
-        id: "edit",
-        h: "Чтобы дописать, берите карандаш",
-        p: pc ? "Снова наведите курсор на карточку. Рядом с глазом есть карандаш, он сразу начинает правку. Нажмите на него." : "Подержите палец на карточке, и сразу начнётся правка. Или откройте её и нажмите на карандаш.",
-        ok: "Пока вы пишете, древо стоит на месте. Всё сохраняется само, а ошибку можно отменить.",
-        ring: () => sel ? null : eye("e") || card(),
+        h: () => IN.ok || seen() ? "Чтобы дописать, берите карандаш" : me ? "Откройте свою карточку" : "Откройте карточку",
+        p: () => seen() ? "Здесь всё, что о человеке известно, а линия ведёт к его предкам. Нажмите на карандаш." : pc ? "Наведите курсор на карточку: появятся глаз и карандаш. Нажмите на глаз." : "Коснитесь её один раз.",
+        ok: pc ? "Пока вы пишете, древо стоит на месте. Всё сохраняется само, а ошибку можно отменить." : "Всё сохраняется само, а ошибку можно отменить. В другой раз просто подержите палец на карточке, и правка начнётся сразу.",
+        ring: () => IN.ok ? null : seen() ? pen() : sel ? null : eye("v") || card(),
         gate: () => sel && sel !== "__title" && mode === "edit",
         run: () => {
+          if (seen()) return;
           close();
           frame(q, mobile() ? 0.42 : 0.5);
         }
@@ -16500,7 +16619,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
         d.className = "iring";
         document.body.appendChild(d);
       }
-      const big = r.width > 60 && r.height > 60, g = big ? 5 : 2, rad = e.id === "bAcc" || e.hasAttribute("data-h") || e.dataset.h ? 99 : big ? r.width * 0.25 + g : 12;
+      const big = r.width > 60 && r.height > 60, g = big ? 5 : 2, rad = e.id === "bAcc" || e.classList.contains("qe") || e.hasAttribute("data-h") || e.dataset.h ? 99 : big ? r.width * 0.25 + g : 12;
       d.classList.toggle("ok", !!(IN && IN.hit && IN.hit.has(i)));
       d.style.cssText = `left:${r.left - g}px;top:${r.top - g}px;width:${r.width + 2 * g}px;height:${r.height + 2 * g}px;border-radius:${rad}px`;
     });
@@ -16524,6 +16643,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     const w = e.offsetWidth, h = e.offsetHeight, t = e.offsetTop, l = r.left + (r.width - w) / 2;
     return { left: l, top: t, right: l + w, bottom: t + h, width: w, height: h };
   };
+  const typing = () => mobile() && !!document.activeElement && document.activeElement.matches("#pop input:not([type=file]),#pop textarea,#find input,.menu input,#relp input") && (KB > 0 || VH < 620);
   function introSpot() {
     const st = IN.steps[IN.i], w = introEl.offsetWidth, h = IN.h || introEl.offsetHeight, ph = mobile(), m = ph ? 10 : 14, G = 12, td = boxOf("#tdbar");
     const bx = ph ? (VW - w) / 2 : VW - w - m;
@@ -16536,7 +16656,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
       }
       return y;
     };
-    document.body.style.setProperty("--ih", h + b + 10 + "px");
+    document.body.style.setProperty("--ih", typing() ? "0px" : h + b + 10 + "px");
     const relp = quiet("#relp.open"), pop = boxOf("#pop.open");
     /* a panel that hangs from the top: right under it, or at its side */
     for (const s of [".menu.open", "#find.open", "#acc.on"]) {
@@ -16581,7 +16701,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   }
   function introLoop() {
     if (!IN || !IN.steps) return;
-    const st = IN.steps[IN.i], hid = PL || document.querySelector("#mapv.on,#stats.on,#ped.open,#mg");
+    const st = IN.steps[IN.i], hid = PL || typing() || document.querySelector("#mapv.on,#stats.on,#ped.open,#mg");
     introEl.classList.toggle("away", !!hid);
     rings(st.ring && !hid ? [].concat(st.ring()) : []);
     if (!(IN.n++ % 6)) {
@@ -16590,6 +16710,12 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
         IN.hit.add(0);
         IN.ok = true;
         introText();
+      }
+      if (st.id === "move" && sel && sel !== "__title") {
+        IN.done.add(st.id);
+        introGo(IN.i + 1);
+        IN.raf = requestAnimationFrame(introLoop);
+        return;
       }
       if (st.gate && !IN.ok && st.gate()) {
         IN.ok = true;
@@ -16635,10 +16761,12 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   }
   function introGo(i) {
     IN.i = i;
-    IN.ok = false;
+    const st = IN.steps[i], from = IN.i0, ahead = st.id === "open" && from === i - 1 && !!sel && sel !== "__title";
+    IN.i0 = i;
+    IN.done = IN.done || /* @__PURE__ */ new Set();
+    IN.ok = IN.done.has(st.id);
     IN.hit = /* @__PURE__ */ new Set();
     IN.m0 = GMOVE;
-    const st = IN.steps[i];
     if (!IN.free) LS.set("drevo:introAt", st.id);
     closeMenus();
     closeFind();
@@ -16647,15 +16775,16 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     if (VM !== "scheme") setView("scheme");
     hovOff();
     introEl.className = "on";
-    close();
+    if (!ahead) close();
     introText();
     introPlace(true);
     st.run();
   }
   function introText() {
+    if (IN.ok) IN.done.add(IN.steps[IN.i].id);
     const st = IN.steps[IN.i], last = IN.i === IN.steps.length - 1, h = IN.t = typeof st.h === "function" ? st.h() : st.h, wait = !!st.gate && !IN.ok;
     const shown = introEl.dataset.at && introEl.getBoundingClientRect().height;
-    introEl.innerHTML = `<div class="itop"><div class="ibar"><i style="transform:scaleX(${(IN.i + 1) / IN.steps.length})"></i></div>${IN.free ? `<button class="x" data-x aria-label="Закрыть">${xIcon}</button>` : ""}</div><h3>${IN.ok ? `<span class="ick">${svg('<path d="M5 12.500l4.500 4.500L19 7.500"/>')}</span>` : ""}${esc(h)}</h3><p>${esc(IN.ok && st.ok || st.p)}</p>${st.body ? `<div class="body">${st.body}</div>` : ""}<footer>${IN.i ? `<button class="ibk" data-b aria-label="Назад">${svg('<path d="M15 5l-7 7 7 7"/>')}</button>` : ""}<button class="btn" data-next${wait ? " disabled" : ""}>${last ? st.body ? "Осмотреться" : "Начать" : "Далее"}</button></footer>`;
+    introEl.innerHTML = `<div class="itop"><div class="ibar"><i style="transform:scaleX(${(IN.i + 1) / IN.steps.length})"></i></div>${IN.free ? `<button class="x" data-x aria-label="Закрыть">${xIcon}</button>` : ""}</div><h3>${IN.ok ? `<span class="ick">${svg('<path d="M5 12.500l4.500 4.500L19 7.500"/>')}</span>` : ""}${esc(h)}</h3><p>${esc(IN.ok && st.ok || (typeof st.p === "function" ? st.p() : st.p))}</p>${st.body ? `<div class="body">${st.body}</div>` : ""}<footer>${IN.i ? `<button class="ibk" data-b aria-label="Назад">${svg('<path d="M15 5l-7 7 7 7"/>')}</button>` : ""}<button class="btn" data-next${wait ? " disabled" : ""}>${last ? st.body ? "Осмотреться" : "Начать" : "Далее"}</button></footer>`;
     if (IN.grow) IN.grow.cancel();
     IN.h = introEl.offsetHeight;
     introEl.dataset.h = IN.h;

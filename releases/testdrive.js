@@ -104,7 +104,7 @@ addEventListener('DOMContentLoaded',()=>{
   document.body.appendChild(bar);
   if(innerWidth<=720){   // on a phone: a tab on the edge, so it covers nothing
     const full=bar.style.cssText,small='position:fixed;left:0;top:46%;z-index:99;background:#c2410c;color:#fff;border:0;font:700 11px sans-serif;padding:10px 4px;border-radius:0 8px 8px 0;writing-mode:vertical-rl';
-    const tab=document.createElement('button');tab.textContent='Проба';tabEl=tab;tab.style.cssText=small;bar.style.cssText=full+';display:none;top:46%;bottom:auto';document.body.appendChild(tab);
+    const tab=document.createElement('button');tab.id='tdtab';tab.textContent='Проба';tabEl=tab;tab.style.cssText=small;bar.style.cssText=full+';display:none;top:46%;bottom:auto';document.body.appendChild(tab);
     tab.onclick=()=>{tab.style.display='none';bar.style.display='flex';};
     addEventListener('pointerdown',e=>{if(!bar.contains(e.target)&&e.target!==tab){bar.style.display='none';tab.style.display='';}},true);
   }
