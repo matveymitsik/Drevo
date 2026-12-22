@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_BUILT=1797951379012;if(true)document.write('<script src="../testdrive.js?1797951379012"><\/script>');})();</script>
+window.DRV_BUILT=1797951661339;if(true)document.write('<script src="../testdrive.js?1797951661339"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -656,7 +656,7 @@ body.ed #svg * {
     padding: 0;
   }
 
-  #bModeV, #bar .sp, #bTheme, #bRail, #bOut, #bIn, #bWheel, #bShare, #bSave, #bAlive, #bUndo, #bRedo, #bFit, .tb .chev, #bView > svg:last-child {
+  #bModeV, #bar .sp, #bTheme, #bRail, #bOut, #bIn, #bShare, #bSave, #bAlive, #bUndo, #bRedo, #bFit, .tb .chev, #bView > svg:last-child {
     display: none !important;
   }
 
@@ -2988,7 +2988,7 @@ textarea.t {
 
 #hv.out {
   visibility: visible;
-  transition: opacity .15s ease-out;
+  transition: opacity .09s ease-out;
 }
 
 #hv.on {
@@ -2998,8 +2998,8 @@ textarea.t {
 }
 
 #hv button {
-  width: 38px;
-  height: 38px;
+  width: 54px;
+  height: 54px;
   border-radius: 50%;
   display: grid;
   place-items: center;
@@ -3015,8 +3015,8 @@ textarea.t {
 }
 
 #hv button svg {
-  width: 19px;
-  height: 19px;
+  width: 27px;
+  height: 27px;
 }
 
 #hv.sm {
@@ -3601,7 +3601,6 @@ textarea.t {
     <button class="tb" id="bRedo" title="Повторить (Ctrl+Shift+Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 7 5 5-5 5"/><path d="M20 12H10a6 6 0 0 0 0 12"/></svg><span class="lbl mo">Вперёд</span></button>
   </div>
   <div class="grp">
-    <button class="tb" id="bWheel" title="Мышь или тачпад"></button>
     <button class="tb" id="bOut" title="Отдалить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 12h12"/></svg></button>
     <button class="tb" id="bIn" title="Приблизить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 6v12M6 12h12"/></svg></button>
     <button class="tb" id="bFit" title="Показать всё древо"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="lbl mo">Всё</span></button>
@@ -6488,11 +6487,13 @@ function layout() {
 const kidYp = (p) => L.rowTop[p.gen] + CH + GAP + nameLines(p).length * NAME_LH + GAP;
 const nameBottom = (p) => L.rowTop[p.gen] + CH + GAP + L.lines[p.gen] * NAME_LH;
 const busY = (o) => (L.kidY[o.ch] + L.parY[o.ch + 1]) / 2 + (o.off || 0) * LANE;
+/* where a line meets a dot it stops inside the ring, never in the middle */
+const dotEnd = (y, to) => y + Math.sign(to - y) * Math.min(Math.abs(to - y) / 2, DOT + SW / 2 - 1);
 function famPath(o, yb) {
   const E = [...o.kids.map((k, i) => ({ x: o.kx[i], y: kidYp(k), up: 1 })), ...o.pars.map((p, i) => ({ x: o.px[i], y: L.parY[p.gen], up: 0 }))];
   const cols = [...new Set(E.map((e) => e.x))].sort((a, b) => a - b);
   if (cols.length === 1) {
-    const ys = E.map((e) => e.y), d = `M${cols[0]} ${Math.min(...ys)}V${Math.max(...ys)}`;
+    const ys = E.map((e) => e.y), y0 = Math.min(...ys), y1 = Math.max(...ys), d = `M${cols[0]} ${dotEnd(y0, y1)}V${dotEnd(y1, y0)}`;
     return { v: d, h: "", E, cols, gaps: [], vc: [{ x: cols[0], d }] };
   }
   const nUp = E.filter((e) => e.up).length, nDn = E.length - nUp, v = [], gaps = [], vc = [];
@@ -6502,18 +6503,21 @@ function famPath(o, yb) {
     const ce = E.filter((e2) => e2.x === x), isL = i === 0, isR = i === cols.length - 1;
     const left = i > 0 ? x - cols[i - 1] : Infinity, right = i < cols.length - 1 ? cols[i + 1] - x : Infinity;
     if (ce.length === 2) {
-      v.push(`M${x} ${Math.min(ce[0].y, ce[1].y)}V${Math.max(ce[0].y, ce[1].y)}`);
+      {
+        const y0 = Math.min(ce[0].y, ce[1].y), y1 = Math.max(ce[0].y, ce[1].y);
+        v.push(`M${x} ${dotEnd(y0, y1)}V${dotEnd(y1, y0)}`);
+      }
       return;
     }
     const e = ce[0], s = e.y > yb ? 1 : -1, side = e.up ? nUp : nDn;
     if (isL || isR) {
       const r = Math.min(RL, (isL ? right : left) / 2), dir = isL ? 1 : -1;
-      v.push(`M${x} ${e.y}V${yb + s * r}${arc(x, yb, r, dir, s)}`);
+      v.push(`M${x} ${dotEnd(e.y, yb)}V${yb + s * r}${arc(x, yb, r, dir, s)}`);
       if (isL) barL = x + r;
       else barR = x - r;
     } else {
       const r = Math.min(RL, left / 2, right / 2);
-      v.push(`M${x} ${e.y}V${yb + s * r}${arc(x, yb, r, -1, s)}M${x} ${yb + s * r}${arc(x, yb, r, 1, s)}`);
+      v.push(`M${x} ${dotEnd(e.y, yb)}V${yb + s * r}${arc(x, yb, r, -1, s)}M${x} ${yb + s * r}${arc(x, yb, r, 1, s)}`);
       gaps.push([x - r, x + r]);
     }
   });
@@ -8888,7 +8892,7 @@ $("#pzoom").oninput = (e) => {
     if (!PE) return;
     e.preventDefault();
     const r = pcv.getBoundingClientRect();
-    pedZoomTo(PE.z * Math.exp(e.ctrlKey || wheelPans(e) ? -e.deltaY * 15e-4 : wheelStep(e)), e.clientX - r.left, e.clientY - r.top);
+    pedZoomTo(PE.z * Math.exp(-e.deltaY * 15e-4), e.clientX - r.left, e.clientY - r.top);
   }, { passive: false });
 })();
 addEventListener("keydown", (e) => {
@@ -9671,46 +9675,6 @@ const up = (e) => {
 };
 stage.addEventListener("pointerup", up);
 stage.addEventListener("pointercancel", up);
-let PADT = -1e9;
-const MACW = /Mac/.test(navigator.platform || "");
-/* "pad", "mouse", or "" when one event alone can't tell */
-function wheelKind(e) {
-  const w = Math.abs(e.wheelDeltaY || 0), dy = Math.abs(e.deltaY), whole = (v, t) => Math.abs(v - Math.round(v)) < t;
-  if (e.deltaMode === 1) return "mouse";
-  if (e.deltaX || !dy) return "pad";
-  if (!MACW) return w >= 120 && w % 120 === 0 && Math.abs(w - 3 * dy) > 1 ? "mouse" : "pad";
-  /* on a Mac a touchpad counts whole pixels; a mouse wheel counts parts of a 40 px line, as little as a tenth for a slow notch */
-  const zs = [1, devicePixelRatio, devicePixelRatio / 2];
-  const pz = zs.find((z) => whole(dy * z, 5e-5) && Math.abs(w - 3 * dy * z) <= 1.5);
-  if (pz) return whole(dy * pz / 40, 1e-4) ? "" : "pad";
-  return zs.some((z) => whole(dy * z * 1638.4, 0.02)) || w >= 120 && w % 120 === 0 ? "mouse" : "pad";
-}
-let WKIND = "", WFRESH = true, PADSEEN = -1e9, WMODE = "";   // "" the app works it out, or the person's own choice: "mouse", "pad"
-function wheelPans(e) {
-  if (WMODE) return WMODE === "pad" || !e.deltaY;
-  const now = performance.now(), gap = now - PADT, k = wheelKind(e);
-  PADT = now;
-  WFRESH = gap > 120;
-  if (!MACW) {
-    if (gap > 400 || k === "pad") WKIND = k;   // the rest of the same glide, its run-out too
-    return WKIND !== "mouse";
-  }
-  /* on a Mac many mice send the same whole pixels as a touchpad. A wheel is what zooms, unless there are fingers:
-     they drift sideways, pinch, and start with a pixel or two */
-  if (e.deltaX) WKIND = "pad", PADSEEN = now;
-  else if (k === "mouse") WKIND = "mouse";
-  else if (WFRESH) WKIND = Math.abs(e.deltaY) < 4 && now - PADSEEN < 6e4 ? "pad" : "mouse";
-  return WKIND !== "mouse";
-}
-/* one notch is always a clear step, a fast spin never a leap */
-function wheelStep(e) {
-  if (wheelKind(e) !== "mouse") {   // a wheel that turns smoothly sends many small steps, the first of them has to be felt
-    const q = Math.min(0.22, Math.abs(e.deltaY) * 25e-4);
-    return -Math.sign(e.deltaY) * (WFRESH ? Math.max(0.06, q) : q);
-  }
-  const d = -(e.deltaY || e.deltaX) * (e.deltaMode === 1 ? 0.035 : 11e-4);
-  return Math.sign(d) * Math.max(0.08, Math.min(0.22, Math.abs(d)));
-}
 stage.addEventListener("wheel", (e) => {
   if (e.target.closest("#pop")) return;
   e.preventDefault();
@@ -9718,21 +9682,24 @@ stage.addEventListener("wheel", (e) => {
   GMOVE++;
   cancelAnimationFrame(camRaf);
   if (e.ctrlKey) {
-    PADSEEN = performance.now();
     WHEEL = performance.now();
     treeZ.wheel(e.clientX, e.clientY, -e.deltaY * 0.01);
     return;
   }
-  const pan = wheelPans(e);
+  treeZ.stop();
+  const pan = !e.ctrlKey && (e.deltaX !== 0 || e.deltaMode === 0 && Math.abs(e.deltaY) < 40 && !Number.isInteger(e.deltaY));
   WHEEL = performance.now();
   if (pan) {
-    treeZ.stop();
     view.x -= e.deltaX;
     view.y -= e.deltaY;
     applyView(true);
     return;
   }
-  treeZ.wheel(e.clientX, e.clientY, wheelStep(e));
+  const f = Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 15e-4)), k = Math.max(0.02, Math.min(3, view.k * f));
+  view.x = e.clientX - (e.clientX - view.x) * k / view.k;
+  view.y = e.clientY - (e.clientY - view.y) * k / view.k;
+  view.k = k;
+  applyView(true);
 }, { passive: false });
 (() => {
   let ps = 1;
@@ -10636,7 +10603,8 @@ function bracket(E, yb) {
   const cols = [...new Set(E.map((e) => e.x))].sort((a, b) => a - b);
   if (cols.length === 1) {
     const ys = E.map((e) => e.y);
-    return `M${cols[0]} ${Math.min(...ys)}V${Math.max(...ys)}`;
+    const y0 = Math.min(...ys), y1 = Math.max(...ys);
+    return `M${cols[0]} ${dotEnd(y0, y1)}V${dotEnd(y1, y0)}`;
   }
   const nUp = E.filter((e) => e.up).length, nDn = E.length - nUp, v = [], gaps = [];
   let barL = cols[0], barR = cols[cols.length - 1];
@@ -10644,20 +10612,23 @@ function bracket(E, yb) {
   cols.forEach((x, i) => {
     const ce = E.filter((e2) => e2.x === x), isL = i === 0, isR = i === cols.length - 1, left = i > 0 ? x - cols[i - 1] : Infinity, right = i < cols.length - 1 ? cols[i + 1] - x : Infinity;
     if (ce.length > 1) {
-      v.push(`M${x} ${Math.min(...ce.map((e2) => e2.y))}V${Math.max(...ce.map((e2) => e2.y))}`);
+      {
+        const y0 = Math.min(...ce.map((e2) => e2.y)), y1 = Math.max(...ce.map((e2) => e2.y));
+        v.push(`M${x} ${dotEnd(y0, y1)}V${dotEnd(y1, y0)}`);
+      }
       return;
     }
     const e = ce[0], s = e.y > yb ? 1 : -1, side = e.up ? nUp : nDn;
     if (isL || isR) {
       const r = Math.min(RL, (isL ? right : left) / 2), dir = isL ? 1 : -1;
-      v.push(`M${x} ${e.y}V${yb + s * r}${arc(x, yb, r, dir, s)}`);
+      v.push(`M${x} ${dotEnd(e.y, yb)}V${yb + s * r}${arc(x, yb, r, dir, s)}`);
       if (isL) barL = x + r;
       else barR = x - r;
     } else if (side === 1) {
       const r = Math.min(RL, left / 2, right / 2);
-      v.push(`M${x} ${e.y}V${yb + s * r}${arc(x, yb, r, -1, s)}M${x} ${yb + s * r}${arc(x, yb, r, 1, s)}`);
+      v.push(`M${x} ${dotEnd(e.y, yb)}V${yb + s * r}${arc(x, yb, r, -1, s)}M${x} ${yb + s * r}${arc(x, yb, r, 1, s)}`);
       gaps.push([x - r, x + r]);
-    } else v.push(`M${x} ${e.y}V${yb}`);
+    } else v.push(`M${x} ${dotEnd(e.y, yb)}V${yb}`);
   });
   let h = "", cur = barL;
   gaps.sort((a, b) => a[0] - b[0]).forEach(([a, b]) => {
@@ -12533,7 +12504,7 @@ function rcOps(g, out = [], dt = false) {
     } else if (n === "path") {
       const m = (e.getAttribute("transform") || "").match(/translate\(([-\d.]+) ([-\d.]+)\) scale\(([-\d.]+)\)/);
       out.push({ p: new Path2D(e.getAttribute("d")), m: m && m.slice(1).map(Number), eo: e.getAttribute("fill-rule") === "evenodd" ? "evenodd" : "nonzero", f, al, dt });
-    } else if (n === "text") out.push({ t: e.textContent, x: rcNum(e, "x"), y: rcNum(e, "y"), fs: rcNum(e, "font-size", 16), w: e.getAttribute("font-weight") || 400, an: e.getAttribute("text-anchor") === "middle" ? "center" : "left", f, al, dt });
+    } else if (n === "text") out.push({ t: e.textContent, x: rcNum(e, "x"), y: rcNum(e, "y"), fs: rcNum(e, "font-size", 16), w: e.isConnected && getComputedStyle(e).fontWeight || e.getAttribute("font-weight") || 400, an: e.getAttribute("text-anchor") === "middle" ? "center" : "left", f, al, dt });
     else if (n === "image") {
       const x = rcNum(e, "x"), y = rcNum(e, "y"), w = rcNum(e, "width"), h = rcNum(e, "height");
       out.push({ i: rcPhoto(e.getAttribute("href")), x, y, w, h, p: rcRound(x, y, w, h, LK.make === "mat" ? CRI : CR), al, dt });
@@ -12542,8 +12513,8 @@ function rcOps(g, out = [], dt = false) {
   return out;
 }
 let rcTo = RCX, rcF = "";
-function rcPaint(ops, al, bx) {
-  const c = rcTo, k = view.k;
+function rcPaint(ops, al, bx, k = view.k) {
+  const c = rcTo;
   rcF = "";
   for (const o of ops) {
     if (o.dt && (bx || k < 0.05)) continue;
@@ -12582,17 +12553,20 @@ function rcPaint(ops, al, bx) {
 }
 /* far out a card is a small picture of itself, made once */
 function rcSprite(q) {
-  const z = 0.16 * RC.d, w = 330, y0 = q.y0 + 6, h = q.y1 - y0, c = document.createElement("canvas"), keep = RCX, k = view.k;
+  const z = 0.16 * RC.d, w = 330, y0 = q.y0 + 6, h = q.y1 - y0, c = document.createElement("canvas"), keep = RCX;
   c.width = Math.ceil(w * z);
   c.height = Math.ceil(h * z);
+  c.style.cssText = "position:fixed;left:-9999px";
+  document.getElementById("stage").appendChild(c);   // a canvas outside the page would smooth its letters its own way
   const g = c.getContext("2d");
   g.setTransform(z, 0, 0, z, -(q.x - w / 2) * z, -y0 * z);
   rcTo = g;
   try {
-    rcPaint(q.ops, 1, q.el.classList.contains("bx"));
-    rcPaint(q.nm, 1);
+    rcPaint(q.ops, 1, false, 0.16);
+    rcPaint(q.nm, 1, false, 0.16);
   } finally {
     rcTo = keep;
+    c.remove();
   }
   return { c, x: q.x - w / 2, y: y0, w: c.width / z, h: c.height / z };
 }
@@ -13478,7 +13452,7 @@ function svDraw() {
           for (const p of q.dots) c.fill(p), c.stroke(p);
         }
       } else if (q.kind === 2) {
-        if (k < 0.15 || q.a < 0.3 && k < 0.35) {
+        if (!cl.contains("bx") && (k < (mobile() ? 0.15 : 0.08) || q.a < 0.3 && k < 0.35)) {
           if (!q.im && made < 6) made++, svPic(q);
           if (q.im) {
             c.globalAlpha = q.a;
@@ -15398,15 +15372,16 @@ function mapPanel() {
       mapZ.wheel(x, y, -e.deltaY * 0.01);
       return;
     }
-    const pan = wheelPans(e);
+    mapZ.stop();
+    const pan = e.deltaX !== 0 || e.deltaMode === 0 && Math.abs(e.deltaY) < 40 && !Number.isInteger(e.deltaY);
     if (pan) {
-      mapZ.stop();
       MV.x -= e.deltaX;
       MV.y -= e.deltaY;
       paintSoon();
       return;
     }
-    mapZ.wheel(x, y, wheelStep(e));
+    zoomAt(Math.exp(-e.deltaY * 22e-4), x, y);
+    paintSoon();
   }, { passive: false });
   (() => {
     let ps = 1;
@@ -15551,22 +15526,6 @@ $("#bAlive").onclick = () => {
 $("#bUndo").onclick = undo;
 $("#bRedo").onclick = redo;
 $("#bFit").onclick = () => fit(true);
-{
-  const wi = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
-  const MOUSE = wi('<rect x="6.500" y="3" width="11" height="18" rx="5.500"/><path d="M12 7v3.500"/>'), PAD = wi('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M9.500 9v5M14.500 9v5"/>'), AUTO = wi('<rect x="3" y="6.500" width="6.500" height="11" rx="3.250"/><path d="M6.250 9v2"/><rect x="13" y="7.500" width="8.500" height="9" rx="2"/>');
-  const OPT = [["mouse", MOUSE, "Мышь", "Колесо приближает и отдаляет"], ["pad", PAD, "Тачпад", "Два пальца двигают, щипок приближает"], ["", AUTO, "Автоматически", "Древо само узнаёт, чем вы двигаете"]];
-  WMODE = LS.get("drevo:wheel") || "";
-  const show = () => $("#bWheel").innerHTML = (OPT.find((q) => q[0] === WMODE) || OPT[2])[1];
-  show();
-  $("#bWheel").onclick = () => toolMenu("bWheel", "<h4>Чем двигаете древо</h4>" + OPT.map(([k, ic, t, n]) => `<button class="mi${k === WMODE ? " on" : ""}" data-wm="${k}"><span class="ic">${ic}</span><span><b>${t}</b><small>${n}</small></span></button>`).join(""), (m) => {
-    m.querySelectorAll("[data-wm]").forEach((x) => x.onclick = () => {
-      WMODE = x.dataset.wm;
-      LS.set("drevo:wheel", WMODE);
-      show();
-      closeMenus();
-    });
-  });
-}
 $("#bIn").onclick = () => zoomBy(1.4);
 $("#bOut").onclick = () => zoomBy(1 / 1.4);
 $("#bFind").onclick = () => {
@@ -15675,10 +15634,10 @@ function hovSync() {
     HV.firstChild.innerHTML = big ? "" : `<b>${esc([p.first, mainLast(p)].filter((x) => x && x !== "--").join(" ") || "Без имени")}</b>${p.birth || p.death ? `<small>${datesHtml(p)}</small>` : ""}`;
     MIDW = MID ? HV.firstChild.offsetWidth : 0;
   }
-  const z = big ? Math.max(0.8, Math.min(1.9, r.width / 150)) : Math.max(0.86, Math.min(1.1, 0.8 + r.width / 300));
+  const z = big ? Math.max(0.58, Math.min(1.7, r.width / 150)) : Math.max(0.86, Math.min(1.1, 0.8 + r.width / 300));
   const own = MID && HVID === sel && !big, under = own && FLIP;
-  const y = under ? Math.max(nameBottom(p) * view.k + view.y + 8, DIRB ? r.top + DIRB.low + 6 : 0) + (HV.firstChild.offsetHeight + 16) * z : own && DIRB && DIRB.up < 0 ? r.top + DIRB.up + 2 : big ? VM === "fan" ? r.top + r.height / 2 + 22 : Math.min(r.bottom - 4 * z, r.top + 420) : r.top - 4 - 30 * r.width / CW;   // clear of the outline and the notes count
-  const hw = Math.max(70, MIDW * z / 2 + 8), hx = Math.max(hw, Math.min(VW - hw, r.left + r.width / 2)), hy = Math.max(big ? 60 : MID && MIDA ? MIDA.t + 44 : 78, Math.min(VH - 8, y));
+  const y = under ? Math.max(nameBottom(p) * view.k + view.y + 8, DIRB ? r.top + DIRB.low + 6 : 0) + (HV.firstChild.offsetHeight + 16) * z : own && DIRB && DIRB.up < 0 ? r.top + DIRB.up + 2 : big ? VM === "fan" ? r.top + r.height / 2 + 22 : r.bottom - 2 * z : r.top - 4 - 30 * r.width / CW;   // clear of the outline and the notes count
+  const edge = big && VM !== "fan", hw = Math.max(70, MIDW * z / 2 + 8), hx = edge ? r.left + r.width / 2 : Math.max(hw, Math.min(VW - hw, r.left + r.width / 2)), hy = edge ? y : Math.max(big ? 60 : MID && MIDA ? MIDA.t + 44 : 78, Math.min(VH - 8, y));
   HVP = { x: hx, y: hy };
   HV.style.transform = `translate(${hx.toFixed(1)}px,${hy.toFixed(1)}px) scale(${z.toFixed(3)}) translate(-50%,-100%)`;
   HV.classList.add("on");
@@ -15719,7 +15678,8 @@ function hovAt(t) {
     else hovOn(id);
   } else if (HVID) {
     clearTimeout(HVT);
-    HVT = setTimeout(hovFade, 260);
+    if (HVB) hovFade();
+    else HVT = setTimeout(hovFade, 260);
   }
 }
 /* Phones have no cursor. Far out, where the cards can't be read, one box names the opened person, or else whoever is nearest the middle. */
@@ -15838,7 +15798,10 @@ stage.addEventListener("pointerleave", (e) => {
   }
 });
 HV.addEventListener("pointerenter", () => clearTimeout(HVT));
-HV.addEventListener("pointerleave", () => HVT = setTimeout(hovFade, 200));
+HV.addEventListener("pointerleave", (e) => {
+  const c = e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest("#world .card");
+  if (!(c && c.dataset.id === HVID)) hovFade();
+});
 HV.querySelectorAll("button").forEach((b) => b.onclick = () => {
   const id = HVID;
   hovOff();
@@ -16497,6 +16460,7 @@ svg text{font-family:var(--fn,Inter)}svg text.title{font-family:var(--ft,Inter)}
 .lkg{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 10px}.lkg button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:center;min-width:0}.lkg svg{display:block;width:100%;border-radius:12px;box-shadow:0 0 0 1px var(--line);overflow:hidden}.lkg b{display:block;margin-top:6px;font-size:13px;font-weight:600;line-height:1.2}.lkg .on svg{box-shadow:0 0 0 2px var(--panel),0 0 0 5px var(--text)}.lkg .on b{font-weight:800}.lko{display:none}.own .lkg{display:none}.own .lko{display:flex;flex-direction:column;gap:14px}
 .lkr>span{display:block;font-size:13px;font-weight:600;color:var(--grey);margin-bottom:7px}.lkr>div{display:flex;flex-wrap:wrap;gap:6px}.lkr button{font-size:14.5px;font-weight:600;border:0;border-radius:12px;background:var(--soft);color:inherit;min-height:40px;padding:0 13px;cursor:pointer}.lkr button.on{background:var(--text);color:var(--bg)}.lkc{gap:8px!important}.lkr .lkc button{position:relative;width:44px;height:44px;min-height:0;padding:0;border-radius:50%!important;overflow:hidden;box-shadow:inset 0 0 0 1px var(--line);display:flex;align-items:center;justify-content:center;gap:2px}.lkc i{width:13px;height:18px;border-radius:4px}.lkc u{position:absolute;left:11px;right:11px;bottom:8px;height:2px}.lkc button.on{box-shadow:0 0 0 2px var(--panel),0 0 0 5px var(--text)}.lko .lkz{align-self:flex-start;min-height:40px}
 @media (max-width:720px){#themeMenu.lkm{top:auto;bottom:max(8px,env(safe-area-inset-bottom));left:8px!important;right:8px;width:auto;max-width:none;max-height:54dvh;border-radius:22px;transform-origin:bottom}.lkg{gap:12px 9px}.lkg b{font-size:12.5px}body:has(#themeMenu.open) :is(#pop,#intro,#bNames){visibility:hidden}}
+#world .nm{letter-spacing:normal}
 @media (max-height:460px){#intro{max-height:calc(100dvh - 20px)}#intro .body{min-height:52px}}
 body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env(safe-area-inset-bottom),var(--ih,0px));max-height:calc(100dvh - 96px - var(--ih,0px) - var(--kb,0px))}}@media (min-width:900px) and (min-aspect-ratio:3/2){body:has(#tdbar) #pop{max-height:calc(100dvh - 128px)}}
 @media (prefers-reduced-motion:reduce){#ob *,#intro *,.iring{animation:none!important;transition:none!important}}
