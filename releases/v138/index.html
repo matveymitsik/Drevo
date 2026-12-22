@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_BUILT=1797954785531;if(true)document.write('<script src="../testdrive.js?1797954785531"><\/script>');})();</script>
+window.DRV_BUILT=1797954917290;if(true)document.write('<script src="../testdrive.js?1797954917290"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -12852,7 +12852,7 @@ function rcPiece(id, html, routes) {
 const rcShow = () => SV.on ? svDraw() : rcDraw();
 function rcDraw(now = performance.now()) {
   if (!RC.on) return;
-  const c = SV.on ? SCX : RCX, t = now - RC.T0, d = SV.on ? SV.d : RC.d, k = view.k, X0 = -view.x / k, X1 = (VW - view.x) / k, Y0 = -view.y / k, Y1 = (VH - view.y) / k;
+  const c = SV.on ? SCX : RCX, t = RC.warp ? RC.warp(now - RC.T0) : now - RC.T0, d = SV.on ? SV.d : RC.d, k = view.k, X0 = -view.x / k, X1 = (VW - view.x) / k, Y0 = -view.y / k, Y1 = (VH - view.y) / k;
   RC.at = now;
   rcTo = c;
   c.setTransform(1, 0, 0, 1, 0, 0);
@@ -12965,6 +12965,7 @@ function rcStart(cards, pieces, end, fams = [], hls = [], solid) {
   fams.forEach((e) => (e.classList.add("wt"), RC.els.push(e)));
   hls.forEach((e) => (e.classList.add("wh"), RC.els.push(e)));
   RC.pieces = pieces;
+  RC.warp = null;
   RC.T0 = performance.now();
   RC.on = RC.rail = true;
   rcSize();
@@ -13404,9 +13405,11 @@ function revealAncestry() {
   }, r.end + 400);
   if (NEAR) camTo(NEAR.k, NEAR.x, NEAR.y, 900);
   const sp = P(sel), tok = ++REV.tok, T0 = performance.now(), HOLD = NEAR ? CAMEND - T0 + 500 : CUT ? 1300 : 600, endT = r.end - 700 + 300, M = 70, DT = 33, R2 = 1.05;
+  let camEnd = endT;
   if (sp && L) {
     const wx = sp.x, wy = (L.rowTop[sp.gen] + nameBottom(sp)) / 2, rect = (q) => [q.x - slotW(q) / 2, L.rowTop[q.gen], q.x + slotW(q) / 2, nameBottom(q)];
-    const A = area(), NH = noteH(Math.min(view.k, 0.12)), L0 = A.l, R0 = A.r, T0y = A.t + 14 + (down ? NH : 0), B0 = Math.max(T0y + 100, A.b - 8 - (down ? 0 : NH)), k0 = NEAR ? NEAR.k : view.k, N = Math.ceil(endT / DT) + 2;
+    const A = area(), NH = noteH(Math.min(view.k, 0.12)), L0 = A.l, R0 = A.r, T0y = A.t + 14 + (down ? NH : 0), B0 = Math.max(T0y + 100, A.b - 8 - (down ? 0 : NH)), k0 = NEAR ? NEAR.k : view.k;
+    let N = Math.ceil(endT / DT) + 2;
     const boxAt = (tt2) => {
       let [x0, y0, x1, y1] = rect(sp);
       const add = (x, y) => {
@@ -13444,9 +13447,38 @@ function revealAncestry() {
       return [x0 - M, y0 - M, x1 + M, y1 + M];
     };
     if (mobile()) return followPhone(tok, T0, boxAt, endT, HOLD);
+    /* wall[i]: when the drawing may reach its i-th step, so that the view, widening no faster than it should, already has it in sight */
+    let at = (w2) => w2;
+    if (!NEAR && !CUT) {
+      const wall = [0];
+      for (let i = 1; i < N; i++) {
+        const b = boxAt(i * DT), k = Math.max(0.02, Math.min(k0, 0.96 * (R0 - L0) / (b[2] - b[0]), 0.96 * (B0 - T0y) / (b[3] - b[1])));
+        wall.push(Math.max(wall[i - 1] + DT, 350 + Math.log(k0 / k) / 1 * 1e3));
+      }
+      const late = wall[N - 1] - (N - 1) * DT;
+      if (late > 1) {
+        at = (w2) => {
+          let lo = 0, hi = wall.length - 1;
+          if (w2 >= wall[hi]) return hi * DT + w2 - wall[hi];
+          while (hi - lo > 1) {
+            const mid = lo + hi >> 1;
+            wall[mid] <= w2 ? lo = mid : hi = mid;
+          }
+          return (lo + Math.max(0, w2 - wall[lo]) / (wall[hi] - wall[lo])) * DT;
+        };
+        RC.warp = at;
+        camEnd = endT + late;
+        N = Math.ceil(camEnd / DT) + 2;
+        clearTimeout(REV.t);
+        REV.t = setTimeout(() => {
+          REV.an = [];
+        }, r.end + late + 400);
+        noteShow(r.end + late - 500);
+      }
+    }
     const bx = [], kn = [];
     for (let i = 0; i < N; i++) {
-      const b = boxAt(i * DT);
+      const b = boxAt(at(i * DT));
       bx.push(b);
       kn.push(Math.max(0.02, Math.min(k0, 0.96 * (R0 - L0) / (b[2] - b[0]), 0.96 * (B0 - T0y) / (b[3] - b[1]))));
     }
@@ -13530,7 +13562,7 @@ function revealAncestry() {
       FLY = 1;
       applyView(true);
       last = { k: view.k, x: view.x, y: view.y };
-      if (t < endT) REV.raf = requestAnimationFrame(frame);
+      if (t < camEnd) REV.raf = requestAnimationFrame(frame);
       else {
         stop();
         commitView();
