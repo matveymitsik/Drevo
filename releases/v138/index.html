@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_BUILT=1797952972956;if(true)document.write('<script src="../testdrive.js?1797952972956"><\/script>');})();</script>
+window.DRV_BUILT=1797953309402;if(true)document.write('<script src="../testdrive.js?1797953309402"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -12221,7 +12221,16 @@ function relPaint(anim) {
   if (pairBus && lastB.to !== nodes[i2]) arms[1][arms[1].length - 1] = __spreadProps(__spreadValues({}, lastB), { to: nodes[i2] });
   const V = 1.4, DOTT = 0.12, LAG = 0.08, POP = 0.22, NEXT = 0.1, PAIR = 0.5;
   const F0 = anim && !reduceMotion() ? relTarget() : null, ST = arms.map((a, i) => [i ? hops[hops.length - 1].to : hops[0].from, a.length]).sort((a, b) => b[1] - a[1]).map((a) => a[0]).filter((id, i, a) => P(id) && a.indexOf(id) === i);
-  const NR = F0 && ST.length ? relNear(ST, F0) : null, W = NR ? Math.max(900, camMs(NR.k, NR.x, NR.y)) / 1e3 + 0.35 : 0.75;
+  /* these people as close as they fit into the free part of the screen */
+  const frame = (ids) => {
+    const A = area(), wd = A.r - A.l, ht = A.b - A.t;
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    for (const q of ids.map(P)) x0 = Math.min(x0, q.x - slotW(q) / 2), x1 = Math.max(x1, q.x + slotW(q) / 2), y0 = Math.min(y0, L.rowTop[q.gen]), y1 = Math.max(y1, nameBottom(q));
+    const k = Math.max(F0.k, Math.min(0.55, wd / (x1 - x0 + 160), ht / (y1 - y0 + 420)));
+    return { k, x: (A.l + A.r) / 2 - (x0 + x1) / 2 * k, y: (A.t + A.b) / 2 - (y0 + y1) / 2 * k };
+  };
+  const ENDS = [hops[0].from, hops[hops.length - 1].to].filter((id, i, a) => P(id) && a.indexOf(id) === i);
+  const NR = F0 && ENDS.length ? frame(ENDS) : null, W = NR ? Math.min(1500, camMs(NR.k, NR.x, NR.y)) / 1e3 + 0.6 : 0.75;
   const lines = [], dots = [], when = /* @__PURE__ */ new Map([[hops[0].from, 0], [hops[hops.length - 1].to, 0]]), seen = /* @__PURE__ */ new Map();
   const dot = (p, t) => {
     if (!p) return -1;
@@ -12254,9 +12263,39 @@ function relPaint(anim) {
     for (let i = 1; i < lg.length - sh.length; i++) extras.push({ a: sh[0], b: lg[i] });
   }
   const pairAt = (ai, ix) => pairs.some((p) => p.a === nodeArms[ai][ix] || p.b === nodeArms[ai][ix]);
-  const plans = arms.map(plan), lastTe = Math.max(0, ...plans.map((p) => p[p.length - 1].te));
+  const plans = arms.map(plan);
+  /* a step for each generation: both sides climb to it together, then the view rests on the two reached */
+  const gmin = Math.min(...arms.map((a) => P(a[0].from).gen));
   plans.forEach((p) => {
-    const off = W + lastTe - p[p.length - 1].te;
+    let s = 1;
+    p.forEach((r) => r.stage = s = Math.max(s, P(r.h.to).gen - gmin));
+  });
+  const STAGES = [...new Set(plans.flatMap((p) => p.map((r) => r.stage)))].sort((a, b) => a - b), STEPS = [];
+  const RUSH = Math.max(0.75, Math.min(1, 6 / STAGES.length));   // a very long path goes a little quicker
+  let clock = W;
+  for (const s of STAGES) {
+    let longest = 0;
+    plans.forEach((p) => {
+      let t = 0.25;
+      p.filter((r) => r.stage === s).forEach((r) => {
+        r.up = clock + t;
+        r.tl = r.up + DOTT + LAG;
+        r.te = r.tl + r.dur;
+        r.card = r.te + DOTT * 0.6;
+        t = r.card + NEXT - clock;
+      });
+      longest = Math.max(longest, t);
+    });
+    const ids = arms.map((a, i) => {
+      const done = plans[i].filter((r) => r.stage <= s);
+      return done.length ? done[done.length - 1].h.to : a[0].from;
+    });
+    STEPS.push({ at: clock, ids: [...new Set(ids)] });
+    clock += Math.max(1.55 * RUSH, longest + 0.55 * RUSH);
+  }
+  const lastTe = Math.max(0, ...plans.map((p) => p[p.length - 1].te)) - W;
+  plans.forEach((p) => {
+    const off = 0;
     p.forEach((r) => {
       r.up += off;
       r.tl += off;
@@ -12438,29 +12477,59 @@ function relPaint(anim) {
   const RCC = /* @__PURE__ */ new Map([...REL.res.lit].map((id) => [id, { t: (when.get(id) || 0) * 1e3, dur: 660, sc: 1.05, pulse: PU.get(id) }]));
   rcStart(RCC, [], end * 1e3 + 500);
   if (!NR) return;
-  /* the camera: everything drawn so far stays in sight, and the whole path at the end */
-  camTo(NR.k, NR.x, NR.y, 900);
-  const T0 = performance.now(), M = 90, first = when.get(ST[0]) || 0;
-  const tm = [...when].map(([id, t]) => [P(id), (id === ST[0] ? 0 : t || Math.max(0, ...lines.length ? [Math.min(...lines.filter((l) => Math.abs(l.a.x - P(id).x) < CW).map((l) => l.t)) - 0.5] : [0])) * 1e3]).filter((q) => q[0] && isFinite(q[1]));
-  const boxAt = (t) => {
-    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
-    const add = (x, y) => {
-      x0 = Math.min(x0, x);
-      x1 = Math.max(x1, x);
-      y0 = Math.min(y0, y);
-      y1 = Math.max(y1, y);
-    };
-    for (const [q, at] of tm) if (at <= t) add(q.x - slotW(q) / 2, L.rowTop[q.gen]), add(q.x + slotW(q) / 2, nameBottom(q));
-    for (const l of lines) {
-      const u = Math.max(0, Math.min(1, (t / 1e3 - l.t) / l.dur));
-      if (u) add(l.a.x, l.a.y), add(l.a.x + (l.b.x - l.a.x) * u, l.a.y + (l.b.y - l.a.y) * u);
-    }
-    return [x0 - M, y0 - M, x1 + M, y1 + M];
+  /* the camera: the two chosen, then the two reached at each step, then away to the whole path */
+  const way = [{ at: 0, ms: (W - 0.6) * 1e3, to: () => NR }];
+  for (const st of STEPS) way.push({ at: st.at * 1e3, ms: 1100 * RUSH, to: () => frame(st.ids) });
+  const bridged = br.length && !pairBus, out = (bridged ? labT + 0.3 : Math.max(clock, apexT + 0.6)) * 1e3;
+  if (bridged) way.push({ at: clock * 1e3, ms: 900, to: () => frame([...new Set(br.flatMap((h) => [h.from, h.to]))]) });
+  way.push({ at: Math.max(out, way[way.length - 1].at + way[way.length - 1].ms), ms: 1500, to: () => relTarget() || F0 });
+  REL.way = way;
+  clearTimeout(REL.rt);
+  REL.rt = setTimeout(relReveal, Math.max(end * 1e3, way[way.length - 1].at + 900));
+  relWay(way, REL.ctok);
+}
+function relWay(way, tok) {
+  const T0 = performance.now();
+  let n = 0, seg = null, last = null;
+  cancelAnimationFrame(camRaf);
+  cancelAnimationFrame(REL.craf);
+  treeZ.stop();
+  REL.cam = true;
+  const stop = () => {
+    if (REL.ctok === tok) REL.cam = false;
+    FLY = 0;
   };
-  followPhone(REL.ctok, T0, boxAt, Math.max(2600, (apexT + 0.5) * 1e3), (W + 0.25) * 1e3, { wx: NR.wx, wy: NR.wy, far: () => {
-    const A = area();
-    return { ...(relTarget() || F0), l: A.l, r: A.r, t: A.t, b: A.b };
-  } });
+  const step = () => {
+    if (REL.ctok !== tok) return;
+    const t = performance.now() - T0;
+    if (last && Math.abs(view.k - last.k) / last.k + Math.abs(view.x - last.x) + Math.abs(view.y - last.y) > 1e-6) return stop();   // the person took over
+    while (n < way.length && t >= way[n].at) {
+      const w = way[n++], A = area(), ax = (A.l + A.r) / 2, ay = (A.t + A.b) / 2, to = w.to(), k0 = view.k;
+      const x0 = (ax - view.x) / k0, y0 = (ay - view.y) / k0, x1 = (ax - to.x) / to.k, y1 = (ay - to.y) / to.k;
+      /* a long way across is taken from a little higher up */
+      const far = Math.hypot(x1 - x0, y1 - y0) * Math.sqrt(k0 * to.k) / Math.max(1, A.r - A.l);
+      seg = { at: w.at, ms: w.ms, ax, ay, k0, k1: to.k, x0, y0, x1, y1, dip: Math.max(0, Math.min(1.2, far - 0.45)) };
+    }
+    if (seg) {
+      const u = Math.max(0, Math.min(1, (t - seg.at) / seg.ms)), e = u * u * u * (u * (u * 6 - 15) + 10), k = seg.k0 * Math.pow(seg.k1 / seg.k0, e) / (1 + seg.dip * Math.sin(Math.PI * e));
+      view.k = k;
+      view.x = seg.ax - (seg.x0 + (seg.x1 - seg.x0) * e) * k;
+      view.y = seg.ay - (seg.y0 + (seg.y1 - seg.y0) * e) * k;
+      last = { k: view.k, x: view.x, y: view.y };
+      FLY = u < 1 ? 1 : 0;
+      applyView(u < 1);
+      if (u >= 1) {
+        seg = null;
+        if (n >= way.length) {
+          stop();
+          commitView();
+          return;
+        }
+      }
+    }
+    REL.craf = requestAnimationFrame(step);
+  };
+  REL.craf = requestAnimationFrame(step);
 }
 function pairLabel(a, b) {
   const A = P(a), B = P(b), k1 = kinOf(a, b), k2 = kinOf(b, a);
@@ -14003,7 +14072,7 @@ let TILT = null;
     el.innerHTML = `${vb}${ring ? ring.outerHTML.replace('class="ring"', 'class="rg"') : ""}${own(tl.innerHTML)}</svg>`;
     /* the dates and the badge float above the card, each on a layer of its own. The dates grow past the card's edges,
        and the badge (or the lock) slides down the side to stay clear of them */
-    const lift = [], far = tl.firstElementChild.getBoundingClientRect().width < 88 && host.id === "stage", layer = (q, z) => {
+    const lift = [], far = host.id === "stage" && hovRect(card).width < 88, layer = (q, z) => {
       const g = el.firstElementChild.querySelector(q);
       if (!g || !g.childElementCount) return null;
       el.insertAdjacentHTML("beforeend", vb + "</svg>");
@@ -14029,7 +14098,7 @@ let TILT = null;
     if (op < 1) el.style.opacity = op;
     (host.id === "stage" ? $("#rcv") : host.lastElementChild).insertAdjacentElement("afterend", el);
     card.classList.add("tlt");
-    s = { el, lift, card, host, ax: 0, ay: 0, sc: 1, vx: 0, vy: 0, vs: 0, tx: 0, ty: 0, ts: 1 };
+    s = { el, lift, card, host, far, ax: 0, ay: 0, sc: 1, vx: 0, vy: 0, vs: 0, tx: 0, ty: 0, ts: 1 };
     T3.set(tl, s);
     return s;
   };
@@ -14104,6 +14173,8 @@ let TILT = null;
     if (!r || r.width < 44 || host.id === "stage" && !hovIn(r, x, y)) return release();
     if (cur && cur !== tl) release();
     cur = tl;
+    const old = T3.get(tl);
+    if (old && host.id === "stage" && old.far !== r.width < 88) drop3(tl, old);   // built at another size: made anew
     const s = stateOf(tl, host);
     s.on = true;
     erase(s, true);
@@ -15889,7 +15960,6 @@ function hovSync() {
     boxOn(null);
     return HV.classList.remove("on");
   }
-  if (TILT && HVB != null && HVB !== big && HVC1 === HVID) TILT.clear();   // zoomed across the limit: the raised copy is made anew
   HVB = big;
   HVC1 = HVID;
   if (!big !== el.classList.contains("bx")) boxOn(big ? null : el);
@@ -16057,7 +16127,10 @@ function hovMoved() {
     if (SV.on) svUnder();
     const t = document.elementFromPoint(HVX, HVY);
     if (t && HV.contains(t)) return;
-    if (performance.now() - WHEEL < 900) return hovAt(t);
+    if (performance.now() - WHEEL < 1500) {
+      if (TILT && VM === "scheme" && !msel.size) TILT.at(cardEl(hovHit(HVX, HVY) || ""), HVX, HVY);
+      return hovAt(t);
+    }
     const c = t && t.closest("#world .card");   // the view flew by itself: only what is still under the cursor stays
     if (HVID && !(c && c.dataset.id === HVID)) hovOff();
   }, 160);
