@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_BUILT=1797937354527;if(true)document.write('<script src="../testdrive.js?1797937354527"><\/script>');})();</script>
+window.DRV_BUILT=1797937617963;if(true)document.write('<script src="../testdrive.js?1797937617963"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -3671,7 +3671,7 @@ function clean() {
       if (!g.ghostOf) return true;
       const o = T.people.find((q) => q.id === g.ghostOf);
       if (!o) return false;
-      ["last", "first", "middle", "sex", "birth", "death", "notes", "job", "nick", "bplace", "dplace", "live", "serve", "edu", "nat", "faith", "grave"].forEach((k) => {
+      ["last", "first", "middle", "sex", "birth", "death", "notes", "job", "nick", "bplace", "dplace", "live", "serve", "edu", "nat", "faith", "grave", ...NETS.map((n) => n[0])].forEach((k) => {
         if (o[k] === void 0) delete g[k];
         else g[k] = o[k];
       });
@@ -7527,6 +7527,67 @@ const FI = {
   faith: '<path d="M9 21h6M10 21V11h4v10M12 11V8.5"/><path d="M12 8.5c-1.4-1-1.4-3 0-5 1.4 2 1.4 4 0 5z"/>',
   note: '<path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7M9 19h4"/>'
 };
+const NETS = [["netMax", "MAX", "номер или ссылка из MAX", "M12 1.500C6.200 1.500 1.500 6.100 1.500 12c0 3.500.4 6.600 1 9.200.2.900.8 1.300 1.600 1.300 1.500 0 2.700-.7 3.700-1.600 1.300.7 2.700 1.100 4.200 1.100 5.900 0 10.500-4.500 10.500-10.250S17.900 1.500 12 1.500zm0 5.300a5 5 0 0 1 0 10c-1.200 0-2.100-.4-2.900-1-.5.600-1.100 1.100-1.700 1.200-.3-1.300-.6-3-.6-5A5.100 5.100 0 0 1 12 6.800z", "#5b48f0"], ["netTg", "Telegram", "имя или номер", "M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z", "#26a5e4"], ["netWa", "WhatsApp", "номер телефона", "M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z", "#1fb457"], ["netVb", "Viber", "номер телефона", "M11.4 0C9.473.028 5.333.344 3.02 2.467 1.302 4.187.696 6.7.633 9.817.57 12.933.488 18.776 6.12 20.36h.003l-.004 2.416s-.037.977.61 1.177c.777.242 1.234-.5 1.98-1.302.407-.44.972-1.084 1.397-1.58 3.85.326 6.812-.416 7.15-.525.776-.252 5.176-.816 5.892-6.657.74-6.02-.36-9.83-2.34-11.546-.596-.55-3.006-2.3-8.375-2.323 0 0-.395-.025-1.037-.017zm.058 1.693c.545-.004.88.017.88.017 4.542.02 6.717 1.388 7.222 1.846 1.675 1.435 2.53 4.868 1.906 9.897v.002c-.604 4.878-4.174 5.184-4.832 5.395-.28.09-2.882.737-6.153.524 0 0-2.436 2.94-3.197 3.704-.12.12-.26.167-.352.144-.13-.033-.166-.188-.165-.414l.02-4.018c-4.762-1.32-4.485-6.292-4.43-8.895.054-2.604.543-4.738 1.996-6.173 1.96-1.773 5.474-2.018 7.11-2.03zm.38 2.602c-.167 0-.303.135-.304.302 0 .167.133.303.3.305 1.624.01 2.946.537 4.028 1.592 1.073 1.046 1.62 2.468 1.633 4.334.002.167.14.3.307.3.166-.002.3-.138.3-.304-.014-1.984-.618-3.596-1.816-4.764-1.19-1.16-2.692-1.753-4.447-1.765zm-3.96.695c-.19-.032-.4.005-.616.117l-.01.002c-.43.247-.816.562-1.146.932-.002.004-.006.004-.008.008-.267.323-.42.638-.46.948-.008.046-.01.093-.007.14 0 .136.022.27.065.4l.013.01c.135.48.473 1.276 1.205 2.604.42.768.903 1.5 1.446 2.186.27.344.56.673.87.984l.132.132c.31.308.64.6.984.87.686.543 1.418 1.027 2.186 1.447 1.328.733 2.126 1.07 2.604 1.206l.01.014c.13.042.265.064.402.063.046.002.092 0 .138-.008.31-.036.627-.19.948-.46.004 0 .003-.002.008-.005.37-.33.683-.72.93-1.148l.003-.01c.225-.432.15-.842-.18-1.12-.004 0-.698-.58-1.037-.83-.36-.255-.73-.492-1.113-.71-.51-.285-1.032-.106-1.248.174l-.447.564c-.23.283-.657.246-.657.246-3.12-.796-3.955-3.955-3.955-3.955s-.037-.426.248-.656l.563-.448c.277-.215.456-.737.17-1.248-.217-.383-.454-.756-.71-1.115-.25-.34-.826-1.033-.83-1.035-.137-.165-.31-.265-.502-.297zm4.49.88c-.158.002-.29.124-.3.282-.01.167.115.312.282.324 1.16.085 2.017.466 2.645 1.15.63.688.93 1.524.906 2.57-.002.168.13.306.3.31.166.003.305-.13.31-.297.025-1.175-.334-2.193-1.067-2.994-.74-.81-1.777-1.253-3.05-1.346h-.024zm.463 1.63c-.16.002-.29.127-.3.287-.008.167.12.31.288.32.523.028.875.175 1.113.422.24.245.388.62.416 1.164.01.167.15.295.318.287.167-.008.295-.15.287-.317-.03-.644-.215-1.178-.58-1.557-.367-.378-.893-.574-1.52-.607h-.018z", "#7360f2"], ["netVk", "ВКонтакте", "ссылка или имя страницы", "m9.489.004.729-.003h3.564l.73.003.914.01.433.007.418.011.403.014.388.016.374.021.36.025.345.03.333.033c1.74.196 2.933.616 3.833 1.516.9.9 1.32 2.092 1.516 3.833l.034.333.029.346.025.36.02.373.025.588.012.41.013.644.009.915.004.98-.001 3.313-.003.73-.01.914-.007.433-.011.418-.014.403-.016.388-.021.374-.025.36-.03.345-.033.333c-.196 1.74-.616 2.933-1.516 3.833-.9.9-2.092 1.32-3.833 1.516l-.333.034-.346.029-.36.025-.373.02-.588.025-.41.012-.644.013-.915.009-.98.004-3.313-.001-.73-.003-.914-.01-.433-.007-.418-.011-.403-.014-.388-.016-.374-.021-.36-.025-.345-.03-.333-.033c-1.74-.196-2.933-.616-3.833-1.516-.9-.9-1.32-2.092-1.516-3.833l-.034-.333-.029-.346-.025-.36-.02-.373-.025-.588-.012-.41-.013-.644-.009-.915-.004-.98.001-3.313.003-.73.01-.914.007-.433.011-.418.014-.403.016-.388.021-.374.025-.36.03-.345.033-.333c.196-1.74.616-2.933 1.516-3.833.9-.9 2.092-1.32 3.833-1.516l.333-.034.346-.029.36-.025.373-.02.588-.025.41-.012.644-.013.915-.009ZM6.79 7.3H4.05c.13 6.24 3.25 9.99 8.72 9.99h.31v-3.57c2.01.2 3.53 1.67 4.14 3.57h2.84c-.78-2.84-2.83-4.41-4.11-5.01 1.28-.74 3.08-2.54 3.51-4.98h-2.58c-.56 1.98-2.22 3.78-3.8 3.95V7.3H10.5v6.92c-1.6-.4-3.62-2.34-3.71-6.92Z", "#0077ff"], ["netOk", "Одноклассники", "ссылка на страницу", "M12 0a6.2 6.2 0 0 0-6.194 6.195 6.2 6.2 0 0 0 6.195 6.192 6.2 6.2 0 0 0 6.193-6.192A6.2 6.2 0 0 0 12.001 0zm0 3.63a2.567 2.567 0 0 1 2.565 2.565 2.568 2.568 0 0 1-2.564 2.564 2.568 2.568 0 0 1-2.565-2.564 2.567 2.567 0 0 1 2.565-2.564zM6.807 12.6a1.814 1.814 0 0 0-.91 3.35 11.611 11.611 0 0 0 3.597 1.49l-3.462 3.463a1.815 1.815 0 0 0 2.567 2.566L12 20.066l3.405 3.403a1.813 1.813 0 0 0 2.564 0c.71-.709.71-1.858 0-2.566l-3.462-3.462a11.593 11.593 0 0 0 3.596-1.49 1.814 1.814 0 1 0-1.932-3.073 7.867 7.867 0 0 1-8.34 0c-.318-.2-.674-.29-1.024-.278z", "#ee8208"], ["netIg", "Instagram", "имя или ссылка", "M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077", "#e1306c"], ["netFb", "Facebook", "имя или ссылка", "M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z", "#0866ff"], ["netTt", "TikTok", "имя или ссылка", "M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z", "currentColor"], ["netYt", "YouTube", "имя или ссылка", "M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z", "#ff0000"]];
+const NETHOST = { netMax: /^(www\.)?max\.ru$/, netTg: /^(www\.)?(t|telegram)\.me$/, netWa: /^((www|api)\.)?(wa\.me|whatsapp\.com)$/, netVk: /^((www|m)\.)?vk\.(com|ru)$/, netOk: /^((www|m)\.)?(ok|odnoklassniki)\.ru$/, netIg: /^(www\.)?instagram\.com$/, netFb: /^((www|m)\.)?(facebook|fb)\.com$/, netTt: /^((www|vm|vt)\.)?tiktok\.com$/, netYt: /^((www|m)\.)?(youtube\.com|youtu\.be)$/ };
+/* a phone as people write it, in the international form: 8 916… and 916… are Russia or Kazakhstan, 80 29… is Belarus */
+function netPhone(v) {
+  if (/[^\d\s()+.\-]/.test(v)) return "";
+  let d = v.replace(/\D/g, "");
+  if (!v.trim().startsWith("+")) {
+    if (/^80\d{9}$/.test(d)) d = "375" + d.slice(2);
+    else if (/^8\d{10}$/.test(d)) d = "7" + d.slice(1);
+    else if (/^[79]\d{9}$/.test(d)) d = "7" + d;
+  }
+  return /^\d{11,15}$/.test(d) ? d : "";
+}
+/* what a line opens: a safe link only to that very service, or a number to copy; null when it can't be understood */
+function netLink(k, raw) {
+  const v = String(raw || "").trim();
+  if (!v) return null;
+  const u = /^(?:https?:\/\/)?([a-z\d.-]+\.[a-z]{2,})(\/[^\s"'<>]*)?$/i.exec(v), host = u && u[1].toLowerCase();
+  if (host && NETHOST[k] && NETHOST[k].test(host)) return u[2] && u[2].length > 1 ? { url: "https://" + host + u[2] } : null;
+  const ph = netPhone(v), h = (/^@?([\w.\-]{2,60})$/.exec(v) || [])[1];
+  if (k === "netMax") return ph ? { copy: "+" + ph } : null;
+  if (k === "netWa") return ph ? { url: "https://wa.me/" + ph } : null;
+  if (k === "netVb") return ph ? { url: "viber://chat?number=%2B" + ph } : null;
+  if (k === "netTg" && ph) return { url: "https://t.me/+" + ph };
+  if (!h) return null;
+  return { url: { netTg: "https://t.me/", netVk: "https://vk.com/", netOk: /^\d+$/.test(h) ? "https://ok.ru/profile/" : "https://ok.ru/", netIg: "https://www.instagram.com/", netFb: "https://www.facebook.com/", netTt: "https://www.tiktok.com/@", netYt: "https://www.youtube.com/@" }[k] + h };
+}
+const netIc = (n) => `<svg class="fi ni" viewBox="0 0 24 24" fill="${n[4]}" aria-hidden="true"><path fill-rule="evenodd" d="${n[3]}"/></svg>`;
+const netLive = (p) => !p.death && !(+(/\d{4}/.exec(p.birth || "") || [])[0] < new Date().getFullYear() - 110);
+function netRow(p) {
+  const a = NETS.map((n) => [n, netLink(n[0], p[n[0]])]).filter((x) => x[1]);
+  return a.length ? `<div class="soc">${a.map(([n, l]) => l.url ? `<a href="${esc(l.url)}"${/^https/.test(l.url) ? ' target="_blank" rel="noopener noreferrer"' : ""}>${netIc(n)}${n[1]}</a>` : `<button type="button" data-copy="${esc(l.copy)}">${netIc(n)}${n[1]}</button>`).join("")}</div>` : "";
+}
+const netHint = (k, v) => {
+  if (!String(v || "").trim()) return "";
+  const l = netLink(k, v);
+  return !l ? k === "netMax" ? "Нужен номер целиком или ссылка: в MAX откройте свой QR-код и нажмите «Поделиться»" : k === "netWa" || k === "netVb" ? "Нужен номер целиком, с кодом страны" : "Не похоже на имя или ссылку" : l.copy ? "Номер скопируется, по нему вас найдут в MAX" : /^viber/.test(l.url) ? "Откроется переписка в Viber" : "Откроется " + l.url.replace(/^https:\/\/(www\.)?/, "");
+};
+function netFields(p) {
+  if (!netLive(p) && !NETS.some((n) => p[n[0]])) return "";
+  const f = (n) => `<label class="f"><span>${n[1]}</span><div class="iw">${netIc(n)}<input class="t" data-k="${n[0]}" data-net value="${esc(p[n[0]] || "")}" placeholder="${n[2]}" autocomplete="off" autocapitalize="off" spellcheck="false"${/^net(Wa|Vb)$/.test(n[0]) ? ' inputmode="tel"' : ""}></div><small class="gh">${esc(netHint(n[0], p[n[0]]))}</small></label>`;
+  const a = NETS.slice(0, 6), b = NETS.slice(6), open = b.some((n) => p[n[0]]);
+  return `<section class="eg"><h5>Мессенджеры и соцсети <i>видят все, кто открывает древо</i></h5>${a.map(f).join("")}<div class="nmore"${open ? "" : " hidden"}>${b.map(f).join("")}</div>${open ? "" : `<button type="button" class="chip" data-nmore>Ещё: ${b.map((n) => n[1]).join(", ")}</button>`}</section>`;
+}
+function netWire(el) {
+  el.querySelectorAll("[data-net]").forEach((i) => i.addEventListener("input", () => i.closest(".f").querySelector(".gh").textContent = netHint(i.dataset.k, i.value)));
+  const m = el.querySelector("[data-nmore]");
+  if (m) m.onclick = () => {
+    el.querySelector(".nmore").hidden = false;
+    m.remove();
+  };
+  el.querySelectorAll("[data-copy]").forEach((b) => b.onclick = async () => {
+    const n = b.dataset.copy;
+    try {
+      await navigator.clipboard.writeText(n);
+      toast(`Номер ${n} скопирован. В MAX нажмите «Найти по номеру»`);
+    } catch (e) {
+      toast(`Номер для MAX: ${n}`);
+    }
+  });
+}
 const fic = (k) => `<svg class="fi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${FI[k]}</svg>`;
 const infoOf = (p) => INFO.map(([k, l]) => [k, l, String(p[k] || "").trim()]).filter((x) => x[2] && x[2] !== "--");
 const infoNorm = (v) => String(v || "").trim().toLowerCase().replace(/ё/g, "е");
@@ -7597,6 +7658,7 @@ function editFields(p) {
   };
   return `<section class="eg"><h5>Имя</h5>${inp("last", "Фамилия", "", "user")}${inp("first", "Имя", "", "user")}${inp("middle", "Отчество", "", "user")}${f("nick")}</section>
   <section class="eg"><h5>Даты</h5><div class="row2">${inp("birth", "Рождение", "дд.мм.гггг", "born")}${inp("death", "Смерть", "дд.мм.гггг", "died")}</div></section>
+  ${netFields(p)}
   <section class="eg"><h5>Места <i>— попадут на карту</i></h5>${f("bplace")}${f("live")}${f("dplace")}${f("grave")}</section>
   <section class="eg"><h5>Жизнь</h5>${f("job")}${f("edu")}${f("serve")}</section>
   <section class="eg"><h5>Происхождение</h5><div class="row2">${f("nat")}${f("faith")}</div></section>
@@ -7605,7 +7667,9 @@ function editFields(p) {
 const PEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>', EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 /* what is still unknown about a person: one tap opens that very line */
 function addRow(p) {
+  const nets = netLive(p) && !NETS.some((n) => p[n[0]]) ? [["netMax", "MAX, Telegram, WhatsApp"]] : [];
   const a = [["birth", "дата рождения"], ["bplace", "место рождения"], ["live", "где живёт"], ["job", "профессия"], ["edu", "образование"], ["notes", "заметка"]].filter(([k]) => !String(p[k] || "").trim());
+  a.unshift(...nets);
   if (p.death) a.forEach((x) => x[0] === "live" && (x[1] = "где жили"));
   return a.length ? `<div class="adds">${a.map(([k, t]) => `<button type="button" data-ek="${k}">+ ${t}</button>`).join("")}</div>` : "";
 }
@@ -7640,7 +7704,7 @@ function popHtml() {
     const sideUi = splitUi(p);
     return `<div class="ph">${avHtml(p, col)}
       <div class="nm"><span>${nameLines(p).map(esc).join(" <br>")}</span>${`<small>${dates}${DRV.whoBtn("_")}</small>`}</div><button class="qe" type="button" data-ek="" aria-label="Изменить" title="Изменить">${PEN}</button><button class="tg" type="button" aria-label="Открыть или свернуть карточку"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button></div>
-      ${factRow(p)}${infoRows(p)}${notes.map((n, i) => `<div class="note" data-ek="notes" title="Изменить">${esc(n)}${i ? "" : DRV.whoBtn("notes")}</div>`).join("")}${addRow(p)}${sideUi}
+      ${netRow(p)}${factRow(p)}${infoRows(p)}${notes.map((n, i) => `<div class="note" data-ek="notes" title="Изменить">${esc(n)}${i ? "" : DRV.whoBtn("notes")}</div>`).join("")}${addRow(p)}${sideUi}
       ${(VM === "tree" || VM === "fan") && sel !== (VM === "tree" ? trunkId() : rootId()) ? `<div class="acts"><button class="chip" data-grow>${VM === "tree" ? "Вырастить дерево отсюда" : "Показать предков этого человека"}</button></div>` : ""}
       <div class="acts two"><button class="chip ego${T.ego === p.id ? " on" : ""}" data-ego title="Подписи поколений считаются от этого человека">Это я</button><button class="btn" data-edit><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Изменить</button></div>`;
   }
@@ -7732,6 +7796,7 @@ function renderPop(focusName) {
     };
     q("[data-done]").onclick = () => q("[data-close]").click();
   } else if (mode === "view") {
+    netWire(el);
     const eb = q("[data-edit]");
     if (eb) eb.onclick = () => editP(p.id);
     el.querySelectorAll("[data-ek]").forEach((b) => b.onclick = (e) => {
@@ -7843,6 +7908,7 @@ function renderPop(focusName) {
       flushLayout();
     };
     geoWire(el, p);
+    netWire(el);
     if (focusName && VW > 720) q('[data-k="first"]').focus();
   }
   const pb = q("[data-photo]");
@@ -9324,7 +9390,7 @@ function svHide() {
 }
 function gapFilled() {
   gapN++;
-  if (gapN < 3 || !FS || AUTO || fileHandle || SVP && SVP.classList.contains("on")) return;
+  if (gapN < 3 || !FS || (LS.get("drevo:share") || "").includes('"token"') || AUTO || fileHandle || SVP && SVP.classList.contains("on")) return;
   const no = +(LS.get("drevo:svno:" + T.id) || 0);
   if (no && Date.now() - no < 3 * 864e5) return;
   svShow("ask");
@@ -9496,8 +9562,8 @@ if ("launchQueue" in window) launchQueue.setConsumer(async (lp) => {
     }
   }
 });
-const MF = ["last", "first", "middle", "sex", "birth", "death", "nick", "bplace", "live", "dplace", "grave", "job", "edu", "serve", "nat", "faith", "notes", "photo"];
-const MFL = Object.assign({ last: "Фамилия", first: "Имя", middle: "Отчество", sex: "Пол", birth: "Рождение", death: "Смерть", notes: "Заметки", photo: "Фото" }, Object.fromEntries(INFO.map((x) => [x[0], x[1]])));
+const MF = ["last", "first", "middle", "sex", "birth", "death", "nick", "bplace", "live", "dplace", "grave", "job", "edu", "serve", "nat", "faith", ...NETS.map((n) => n[0]), "notes", "photo"];
+const MFL = Object.assign({ last: "Фамилия", first: "Имя", middle: "Отчество", sex: "Пол", birth: "Рождение", death: "Смерть", notes: "Заметки", photo: "Фото" }, Object.fromEntries([...INFO, ...NETS].map((x) => [x[0], x[1]])));
 const nz = (v) => String(v || "").toLowerCase().replace(/ё/g, "е").replace(/[^a-zа-я0-9]/g, ""), yr4 = (v) => (String(v || "").match(/\d{4}/) || [""])[0], tv = (p, k) => k === "photo" ? p.photo ? "1" : "" : String(p[k] == null ? "" : p[k]).trim();
 function mergePlan(I) {
   const same = !!I.id && I.id === T.id, byId = new Map(T.people.map((p) => [p.id, p])), map = /* @__PURE__ */ new Map(), used = /* @__PURE__ */ new Set(), dups = [], news = [];
@@ -14456,7 +14522,7 @@ const DRV = (() => {
 #who.on{display:flex}#who button{font:inherit;border:0;cursor:pointer;border-radius:999px;height:32px;min-width:32px;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:800;padding:0}
 #who .st{background:none;color:var(--text);padding:0 8px 0 11px;display:flex;gap:6px;font-weight:600}#who .st i{width:8px;height:8px;border-radius:50%;background:#2fae5e}#who .st.off i{background:#d9a316}#who .st.code i{background:#d9403a}
 #who [hidden]{display:none}#who .h{background:var(--soft);color:var(--text)}#who .h svg{width:18px;height:18px}#who .pe{margin-left:-10px;box-shadow:0 0 0 2px var(--panel)}
-#who button{position:relative}.on1{position:absolute;right:-1px;bottom:-1px;width:10px;height:10px;border-radius:50%;background:#2fae5e;box-shadow:0 0 0 2px var(--panel)}.ava{position:relative}#acc .mi2 b{display:block}#peers .on2{position:absolute;border-radius:50%;background:#2fae5e;box-shadow:0 0 0 2px var(--bg)}#peers{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}#peers div{position:absolute;box-sizing:border-box;border:0 solid}#peers span{position:absolute;left:50%;bottom:calc(100% + 7px);transform:translateX(-50%);color:#fff;font-size:11.500px;font-weight:700;padding:3px 9px;border-radius:9px;white-space:nowrap}
+#who button{position:relative}.on1{position:absolute;right:-1px;bottom:-1px;width:10px;height:10px;border-radius:50%;background:#2fae5e;box-shadow:0 0 0 2px var(--panel)}.ava{position:relative}#acc .mi2 b{display:block}#peers .on2{position:absolute;border-radius:50%;background:#2fae5e;box-shadow:0 0 0 2px var(--bg)}#peers{position:fixed;inset:0;pointer-events:none;z-index:2;overflow:hidden}#peers div{position:absolute;box-sizing:border-box;border:0 solid}#peers span{position:absolute;left:50%;bottom:calc(100% + 7px);transform:translateX(-50%);color:#fff;font-size:11.500px;font-weight:700;padding:3px 9px;border-radius:9px;white-space:nowrap}
 #mg .shr input{font:inherit;width:100%;box-sizing:border-box;padding:11px 12px;border-radius:12px;border:1px solid rgba(128,128,128,.35);background:transparent;color:inherit}
 #mg .shr .li{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;font:inherit;color:inherit;border:0;background:rgba(128,128,128,.12);border-radius:12px;padding:10px 12px}
 #mg .shr button.li{cursor:pointer}#mg .shr .li small{display:block;opacity:.55;font-size:12px}#mg .shr .li.u{opacity:.45}
@@ -14477,7 +14543,7 @@ const DRV = (() => {
 #mg .hi{text-align:center;padding:26px 10px;opacity:.7}#mg .stp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#mg .stp div{background:rgba(128,128,128,.12);border-radius:14px;padding:14px 8px;text-align:center;font-size:13.5px;font-weight:600;line-height:1.3}#mg .stp svg{width:28px;height:28px;display:block;margin:0 auto 8px}
 #who .h{position:relative}.dt{width:9px;height:9px;border-radius:50%;background:#d9403a;flex:none;display:block}#who .h .dt{position:absolute;right:1px;top:1px;box-shadow:0 0 0 2px var(--panel)}
 #acc .fh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 6px 8px 10px}#acc .fh b{font-size:15.5px;white-space:nowrap}#acc .fh .btn{display:flex;align-items:center;gap:6px;padding:8px 12px;font-size:13px;flex:none;width:auto;min-height:0}#acc .fh svg{width:14px;height:14px}#acc .fh b{flex:1}#acc .fx{width:34px;height:34px;border-radius:50%;background:var(--soft);display:grid;place-items:center;flex:none}
-#acc .fr{align-items:flex-start}#acc .fr span{min-width:0}#acc .fr>.ava{flex:none}#acc .fr b{display:block;line-height:1.25}.cw{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;line-height:1.3;margin-bottom:3px;color:#2f6fd6}.cw.plus{color:#23873e}.cw.minus{color:#c8372d}.cw svg{width:17px!important;height:17px!important;flex:none;stroke-width:2.300}#play .cw{font-size:17px;margin-bottom:4px}#play .cw svg{width:20px!important;height:20px!important}#play .ph2{align-items:flex-start!important}#mg .edt .top{align-items:flex-start!important}.chg{display:flex;flex-direction:column;gap:8px;text-align:left}#acc .chg{margin-top:9px}.chg .cr{display:flex;gap:10px;align-items:flex-start;min-width:0}.chg .cr>i{flex:none;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:var(--soft);color:var(--text)}.chg .plus>i{background:rgba(47,164,79,.15);color:#23873e}.chg .minus>i{background:rgba(220,50,40,.13);color:#c8372d}.chg .cr>i svg{width:17px!important;height:17px!important}.chg .cr>span{flex:1;min-width:0;min-height:30px;display:flex;flex-direction:column;justify-content:center}.chg .cr small{display:block;font-size:12.500px!important;line-height:1.3;opacity:1!important;color:var(--grey)}.chg em{font-style:normal;font-weight:600}.chg .v{display:block;font-size:15px;line-height:1.35;overflow-wrap:anywhere;margin-top:1px}.chg .add{font-weight:500!important}.chg del{opacity:.5;margin-right:7px}.chg .cm{font-size:13px;color:var(--grey);padding-left:40px}#acc .chg .v{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#acc .chg del{display:none}#acc .chg .cr:has(del:only-child) del{display:inline}#play .cr{animation:rin .4s calc(var(--d)*.12s + .1s) ease-out backwards}#acc .fr .dt{margin-top:6px}#acc .hi{padding:22px 10px;opacity:.6;text-align:center}
+#acc .fr{align-items:flex-start}#acc .fr span{min-width:0}#acc .fr>.ava{flex:none}#acc .fr b{display:block;line-height:1.25}.cw{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;line-height:1.3;margin-bottom:3px;color:#2f6fd6}.cw.plus{color:#23873e}.cw.minus{color:#c8372d}.cw svg{width:17px!important;height:17px!important;flex:none;stroke-width:2.300}#play .cw{font-size:17px;margin-bottom:4px}#play .cw svg{width:20px!important;height:20px!important}#play .ph2{align-items:flex-start!important}#mg .edt .top{align-items:flex-start!important}.soc{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 2px}.soc a,.soc button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 15px 0 11px;border:0;border-radius:14px;background:var(--soft);color:var(--text);font:inherit;font-size:15px;font-weight:600;text-decoration:none;cursor:pointer}.soc .ni{width:22px;height:22px;flex:none}.iw .ni{color:var(--text)}.nmore{display:contents}.nmore[hidden]{display:none}[data-nmore]{width:100%;min-height:44px;margin-top:4px}.eg h5 i{white-space:normal}.chg{display:flex;flex-direction:column;gap:8px;text-align:left}#acc .chg{margin-top:9px}.chg .cr{display:flex;gap:10px;align-items:flex-start;min-width:0}.chg .cr>i{flex:none;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:var(--soft);color:var(--text)}.chg .plus>i{background:rgba(47,164,79,.15);color:#23873e}.chg .minus>i{background:rgba(220,50,40,.13);color:#c8372d}.chg .cr>i svg{width:17px!important;height:17px!important}.chg .cr>span{flex:1;min-width:0;min-height:30px;display:flex;flex-direction:column;justify-content:center}.chg .cr small{display:block;font-size:12.500px!important;line-height:1.3;opacity:1!important;color:var(--grey)}.chg em{font-style:normal;font-weight:600}.chg .v{display:block;font-size:15px;line-height:1.35;overflow-wrap:anywhere;margin-top:1px}.chg .add{font-weight:500!important}.chg del{opacity:.5;margin-right:7px}.chg .cm{font-size:13px;color:var(--grey);padding-left:40px}#acc .chg .v{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#acc .chg del{display:none}#acc .chg .cr:has(del:only-child) del{display:inline}#play .cr{animation:rin .4s calc(var(--d)*.12s + .1s) ease-out backwards}#acc .fr .dt{margin-top:6px}#acc .hi{padding:22px 10px;opacity:.6;text-align:center}
 #marks{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}#marks>div{position:absolute;left:0;top:0;display:none}#marks>div{box-sizing:border-box;border:0 solid transparent}#marks>div::before{content:'';position:absolute;inset:calc(-1*var(--b,3px));border:var(--b,3px) solid var(--c);border-radius:inherit;animation:mkin .5s cubic-bezier(.2,1.4,.4,1) both}
 #marks span{position:absolute;right:-9px;top:-9px;min-width:20px;height:20px;box-sizing:border-box;padding:0 4px;border-radius:999px;background:var(--c);color:#fff;font-size:10px;font-weight:800;display:grid;place-items:center;animation:mkin .5s .1s cubic-bezier(.2,1.4,.4,1) both}
 #marks .tiny:not(.big) span{right:auto;left:50%;top:auto;bottom:calc(100% + 1px);translate:-50% 0}#marks .big::after{content:'';position:absolute;inset:calc(-1*var(--b,3px));border-radius:inherit;border:var(--b,3px) solid var(--c);animation:mkw 1.7s .3s ease-out infinite}#marks .big span{right:auto;left:50%;top:-34px;height:24px;font-size:12px;padding:0 10px;white-space:nowrap;translate:-50% 0}
@@ -14529,6 +14595,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   $("#hudsvg").insertAdjacentElement("beforebegin", layer);
   const svg = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
   const IC2 = {
+    chat: svg('<path d="M4 5.500h16a1.500 1.500 0 0 1 1.500 1.500v9a1.500 1.500 0 0 1-1.500 1.500h-8L7 21v-3.500H4A1.500 1.500 0 0 1 2.500 16V7A1.500 1.500 0 0 1 4 5.500zM8 11.500h.1M12 11.500h.1M16 11.500h.1"/>'),
     clock: svg('<path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 8v4l3 2"/>'),
     card: svg('<rect x="4" y="3" width="16" height="18" rx="4"/><circle cx="12" cy="10" r="3"/><path d="M8 17c1-2 7-2 8 0"/>'),
     help: svg('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.8-.9 1.7M12 16.8v.1"/>'),
@@ -15162,13 +15229,14 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
       const pic = /^photo/.test(k), b = b0 === void 0 ? p ? pic ? p[k] ? 1 : "" : p[k] || "" : "" : b0;
       if (String(a) === String(b) && a !== 1) continue;
       const did = pic ? a && b ? "заменено" : b ? "добавлено" : "убрано" : a === "" ? "дописано" : b === "" ? "стёрто" : "исправлено";
-      out.push([FN(k), pic ? "" : `${a !== "" ? `<del>${esc(val(k, a))}</del>` : ""}${b !== "" ? `<span class="add">${esc(val(k, b))}</span>` : ""}`, pic ? "photo" : k === "birth" || k === "death" ? "date" : "text", did]);
+      out.push([FN(k), pic ? "" : `${a !== "" ? `<del>${esc(val(k, a))}</del>` : ""}${b !== "" ? `<span class="add">${esc(val(k, b))}</span>` : ""}`, pic ? "photo" : k === "birth" || k === "death" ? "date" : /^net[A-Z]/.test(k) ? "soc" : "text", did]);
     }
     if ((g.links || g.what.has("+")) && !g.what.has("-") && p) for (const [t, a] of kinOf2(g.pid)) out.push([t, `<span class="add">${esc(a.join(", "))}</span>`, "kin", "связь"]);
     if (g.what.has("geo")) out.push(["Место на карте", `<span class="add">${esc(g.name)}</span>`, "geo", "отмечено"]);
     return out;
   }
   const CI = {
+    soc: svg('<path d="M4 5.500h16a1.500 1.500 0 0 1 1.500 1.500v9a1.500 1.500 0 0 1-1.500 1.500h-8L7 21v-3.500H4A1.500 1.500 0 0 1 2.500 16V7A1.500 1.500 0 0 1 4 5.500zM8 11.500h.1M12 11.500h.1M16 11.500h.1"/>'),
     text: svg('<path d="M3.500 7.500V5h11v2.500M9 5v14M6.500 19h5M17 9h4M19 9v10M17 19h4"/>'),
     date: svg('<rect x="3.500" y="5" width="17" height="15.500" rx="3.500"/><path d="M3.500 10h17M8 2.500v4M16 2.500v4"/>'),
     photo: svg('<rect x="3" y="4" width="18" height="16" rx="4"/><circle cx="8.500" cy="9.500" r="1.600"/><path d="M4 17.500l5-4.500 3.500 3 3-2.500 5 4"/>'),
@@ -15187,6 +15255,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     if (K.has("new")) return h("new", "plus", "Новый человек на древе");
     if (all("photo")) return one === "убрано" ? h("photo", "minus", "Фото убрано") : one === "заменено" ? h("photo", "", "Фото заменено") : h("photo", "plus", "Новое фото");
     if (all("geo")) return h("geo", "plus", "Место на карте");
+    if (all("soc")) return one === "стёрто" ? h("soc", "minus", "Убраны контакты") : one === "дописано" ? h("soc", "plus", "Новые контакты") : h("soc", "", "Исправлены контакты");
     if (all("kin")) return h("kin", "plus", "Новая связь");
     const dt = all("date");
     if (all("text", "date")) {
@@ -15531,13 +15600,16 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   const item = (a, ic, t, sm, n) => `<button class="mi2" data-a="${a}">${IC2[ic]}<span>${t}${sm ? `<small>${esc(sm)}</small>` : ""}</span>${n ? `<b class="nb">${n}</b>` : ""}</button>`;
   function account() {
     const p = mePerson(), m = p ? missing(p) : [];
-    sheet("acc", `<div class="me"><span class="ava" style="${avStyle()}">${avText()}</span><span><b>${esc(C2.name || "")}</b><small>${C2.admin ? "Администратор" : "Участник"}</small></span></div>` + (p ? item("card", "card", "Моя карточка", m.length ? "не хватает: " + m.slice(0, 3).map((x) => x[1]).join(", ") + (m.length > 3 ? ` и ещё ${m.length - 3}` : "") : "всё заполнено") : "") + item("mine", "clock", "Мои изменения") + item("intro", "help", "Как здесь всё устроено") + (C2.admin ? `<h4>Администратор</h4>` + item("members", "people", "Участники") + (web() ? item("invite", "link", "Пригласить родных") : "") + item("backups", "box", "Резервные копии") : "") + `<div class="end">` + (C2.admin ? "" : item("admin", "shield", "Я администратор")) + item("pass", "key", "Сменить пароль") + item("out", "out", "Выйти") + `</div>`, {
+    sheet("acc", `<div class="me"><span class="ava" style="${avStyle()}">${avText()}</span><span><b>${esc(C2.name || "")}</b><small>${C2.admin ? "Администратор" : "Участник"}</small></span></div>` + (p ? item("card", "card", "Моя карточка", m.length ? "не хватает: " + m.slice(0, 3).map((x) => x[1]).join(", ") + (m.length > 3 ? ` и ещё ${m.length - 3}` : "") : "всё заполнено") + item("nets", "chat", "Мои мессенджеры", NETS.filter((n) => p[n[0]]).map((n) => n[1]).join(", ") || "MAX, Telegram, WhatsApp и другие") : "") + item("mine", "clock", "Мои изменения") + item("intro", "help", "Как здесь всё устроено") + (C2.admin ? `<h4>Администратор</h4>` + item("members", "people", "Участники") + (web() ? item("invite", "link", "Пригласить родных") : "") + item("backups", "box", "Резервные копии") : "") + `<div class="end">` + (C2.admin ? "" : item("admin", "shield", "Я администратор")) + item("pass", "key", "Сменить пароль") + item("out", "out", "Выйти") + `</div>`, {
       card() {
         select(C2.me, true);
         if (m.length) {
           mode = "edit";
           renderPop(true);
         }
+      },
+      nets() {
+        editP(C2.me, (NETS.find((n) => p[n[0]]) || NETS[0])[0]);
       },
       mine() {
         changes("mine");
@@ -15802,7 +15874,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     const e = ((META.meta || { p: {} }).p[id] || {})._;
     return !!(e && e[2] === C2.uid);
   };
-  const LBL = __spreadValues({ last: "Фамилия", first: "Имя", middle: "Отчество", birth: "Рождение", death: "Смерть", notes: "Заметки", photo: "Фото" }, Object.fromEntries(INFO.map((x) => [x[0], x[1]])));
+  const LBL = __spreadValues({ last: "Фамилия", first: "Имя", middle: "Отчество", birth: "Рождение", death: "Смерть", notes: "Заметки", photo: "Фото" }, Object.fromEntries([...INFO, ...NETS].map((x) => [x[0], x[1]])));
   /* who filled a line and when: a small clock beside that very line */
   const whoBtn = (k) => mine() && META.meta ? `<button type="button" class="wb" data-wf="${k}" title="Кто и когда заполнил" aria-label="Кто и когда заполнил">${IC2.clock}</button>` : "";
   function whoText(p, k) {
