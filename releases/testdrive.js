@@ -1,0 +1,64 @@
+/* Trial versions only: a stand-in for the Google Drive script, running in this browser on the preview's own storage */
+(()=>{
+const URL_='https://testdrive.invalid/exec',ls=localStorage;
+function sha(str){const K=[],H=[];let n=2,c=0;const fr=x=>((x-Math.floor(x))*4294967296)|0;
+  while(c<64){let p=true;for(let i=2;i*i<=n;i++)if(n%i===0){p=false;break;}if(p){if(c<8)H[c]=fr(Math.sqrt(n));K[c++]=fr(Math.cbrt(n));}n++;}
+  const b=Array.from(new TextEncoder().encode(str)),len=b.length*8;b.push(128);while(b.length%64!==56)b.push(0);
+  for(let i=7;i>=0;i--)b.push(i>3?0:(len>>>(i*8))&255);
+  const R=(x,s)=>(x>>>s)|(x<<(32-s));
+  for(let o=0;o<b.length;o+=64){const w=[];for(let i=0;i<64;i++)w[i]=i<16?(b[o+4*i]<<24)|(b[o+4*i+1]<<16)|(b[o+4*i+2]<<8)|b[o+4*i+3]:(((R(w[i-2],17)^R(w[i-2],19)^(w[i-2]>>>10))+w[i-7]+(R(w[i-15],7)^R(w[i-15],18)^(w[i-15]>>>3))+w[i-16])|0);
+    let [a,bb,cc,d,e,f,g,h]=H;
+    for(let i=0;i<64;i++){const t1=(h+(R(e,6)^R(e,11)^R(e,25))+((e&f)^(~e&g))+K[i]+w[i])|0,t2=((R(a,2)^R(a,13)^R(a,22))+((a&bb)^(a&cc)^(bb&cc)))|0;h=g;g=f;f=e;e=(d+t1)|0;d=cc;cc=bb;bb=a;a=(t1+t2)|0;}
+    [a,bb,cc,d,e,f,g,h].forEach((v,i)=>H[i]=(H[i]+v)|0);}
+  const out=[];H.forEach(v=>{for(let s=24;s>=0;s-=8){const x=(v>>>s)&255;out.push(x>127?x-256:x);}});return out;}
+const hex=s=>sha(s).map(x=>(x&255).toString(16).padStart(2,'0')).join('');
+let S={files:{},props:{},cache:{},n:0};
+const api=id=>({getId:()=>id,getName:()=>S.files[id].name,setContent:s=>{S.files[id].body=s;},getBlob:()=>({getDataAsString:()=>S.files[id].body}),makeCopy:nm=>mk(nm,S.files[id].body),setTrashed:()=>{delete S.files[id];}});
+const mk=(name,body)=>{const id='f'+(++S.n);S.files[id]={name,body};return api(id);};
+const folder={getId:()=>'dir',createFile:mk,getFiles:()=>{const a=Object.keys(S.files).map(api);let i=0;return{hasNext:()=>i<a.length,next:()=>a[i++]};}};
+const env={PropertiesService:{getScriptProperties:()=>({getProperty:k=>S.props[k]||null,setProperty:(k,v)=>{S.props[k]=v;}})},
+  DriveApp:{createFolder:()=>folder,getFolderById:()=>folder,getFileById:api},
+  CacheService:{getScriptCache:()=>({get:k=>S.cache[k]||null,put:(k,v)=>{S.cache[k]=v;}})},
+  LockService:{getScriptLock:()=>({waitLock(){},releaseLock(){}})},
+  Utilities:{getUuid:()=>crypto.randomUUID(),DigestAlgorithm:{SHA_256:1},Charset:{UTF_8:1},computeDigest:(a,s)=>sha(s)},
+  Logger:{log(){}},ContentService:{MimeType:{JSON:1},createTextOutput:s=>({s,setMimeType(){return this;}})}};
+const fresh=!ls.getItem('drevo:share');
+const session=role=>ls.setItem('drevo:share',JSON.stringify({url:URL_,code:'test',client:'c-'+role+Math.random().toString(36).slice(2,8),token:'t-'+role,rev:0}));
+if(fresh){session('admin');ls.setItem('drevo:intro','1');}
+const role=()=>(JSON.parse(ls.getItem('drevo:share')||'{}').token==='t-rel'?'rel':'admin');
+const open_=(name,up)=>new Promise((ok,no)=>{const r=indexedDB.open(name,1);if(up)r.onupgradeneeded=()=>up(r.result);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});
+const req=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});
+const store=()=>open_('drevo-testdrive',d=>d.createObjectStore('s'));
+const save=async()=>{const d=await store();d.transaction('s','readwrite').objectStore('s').put(JSON.stringify(S),'state');d.close();};
+async function localTree(){
+  try{const d=await open_('drevo-lib',d=>{d.createObjectStore('m',{keyPath:'id'});d.createObjectStore('d',{keyPath:'id'});});
+    const all=await req(d.transaction('d').objectStore('d').getAll());d.close();
+    const trees=all.map(r=>{try{return JSON.parse(r.data);}catch(e){return null;}}).filter(t=>t&&t.people&&t.families);
+    return trees.find(t=>t.id===ls.getItem('drevo:cur'))||trees.sort((a,b)=>b.people.length-a.people.length)[0];}catch(e){return null;}
+}
+let server;
+const ready=(async()=>{
+  const code=await (await fetch('Code.gs',{cache:'no-store'})).text();
+  server=new Function(...Object.keys(env),code+';return {setup:setup,post:doPost};')(...Object.values(env));
+  if(!fresh){const d=await store(),s=await req(d.transaction('s').objectStore('s').get('state'));d.close();if(s){S=JSON.parse(s);return;}}
+  server.setup();S.props.CODE='test';S.props.ADMIN='test';
+  const tree=await localTree()||{id:'shtest',app:'drevo',title:'Пробное древо',people:[{id:'p0',first:'Я',last:'',sex:'m',gen:1,x:0},{id:'p1',first:'Мама',last:'',sex:'f',gen:2,x:0}],families:[{id:'f0',parents:['p1'],children:['p0']}]};
+  delete tree.ego;delete tree.egoGen;
+  server.post({postData:{contents:JSON.stringify({code:'test',init:tree})}});
+  const living=tree.people.filter(p=>!p.death&&!p.ghostOf&&p.first);
+  const user=(id,p,name,admin)=>({id,me:p?p.id:'',name,hash:'x',salt:'x',tok:[hex('t-'+id)],admin,created:Date.now()});
+  const acc=env.DriveApp.getFolderById().createFile('accounts.json',JSON.stringify({users:[user('admin',living[0],'Вы (админ)',true),user('rel',living[1],'Тестовый родственник',false)]}));
+  S.props.ACC=acc.getId();await save();
+})();
+const real=window.fetch.bind(window);
+window.fetch=async(u,o)=>{if(u!==URL_)return real(u,o);await ready;const out=server.post({postData:{contents:o.body}});await save();return new Response(out.s,{headers:{'Content-Type':'application/json'}});};
+addEventListener('DOMContentLoaded',()=>{
+  const bar=document.createElement('div');bar.id='tdbar';
+  bar.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;display:flex;gap:4px;align-items:center;background:#c2410c;color:#fff;font:700 12px sans-serif;padding:4px 4px 4px 10px;border-radius:99px';
+  const btn=(t,on,f)=>{const b=document.createElement('button');b.textContent=t;b.style.cssText=`font:inherit;border:0;border-radius:99px;padding:6px 10px;cursor:pointer;background:${on?'#fff':'rgba(255,255,255,.2)'};color:${on?'#c2410c':'#fff'}`;b.onclick=f;bar.appendChild(b);};
+  bar.append('Проба');
+  for(const [r,t] of [['admin','Админ'],['rel','Родственник']])btn(t,role()===r,()=>{session(r);location.reload();});
+  btn('Сброс',false,()=>{ls.removeItem('drevo:share');location.reload();});
+  document.body.appendChild(bar);
+});
+})();
