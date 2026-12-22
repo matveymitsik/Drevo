@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_BUILT=1797962769420;if(true)document.write('<script src="../testdrive.js?1797962769420"><\/script>');})();</script>
+window.DRV_BUILT=1797967064788;if(true)document.write('<script src="../testdrive.js?1797967064788"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -131,7 +131,7 @@ setTimeout(function(){if(!B.ready)B.fail('timeout','не запустилось 
 #mapv .ma{position:absolute;left:12px;bottom:16px;width:min(360px,calc(100% - 80px));background:var(--panel);border-radius:18px;box-shadow:var(--sh2);padding:12px 14px 14px;display:grid;grid-template-columns:auto 1fr auto;column-gap:14px;align-items:center;opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity .35s,transform .35s}
 #mapv{overflow:hidden}#mapv .mpo{position:absolute;inset:0;overflow:hidden;pointer-events:none;transition:opacity .5s}#mapv .mpo>svg{position:absolute;inset:0;width:100%;height:100%;display:block}#mapv .mpo .geo{transition:opacity .28s;will-change:opacity}#mapv .mpo.fly .geo{opacity:0}
 #mapv .mdot{position:absolute;left:-8px;top:-8px;width:16px;height:16px;box-sizing:border-box;border-radius:50%;background:var(--text);border:2.5px solid var(--bg);box-shadow:0 0 0 1.5px var(--text);will-change:transform}
-#mapv .mpill{position:absolute;left:0;top:0;will-change:transform}
+#mapv .mpill small i{font-style:normal;display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:top}#mapv .mpill small i.ln,#mapv .mpill small i.ln+i{display:block}#mapv .mpill .tx small{white-space:normal}#mapv .mpill{position:absolute;left:0;top:0;will-change:transform}
 #mapv .mpill>div{display:flex;align-items:center;gap:9px;box-sizing:border-box;max-width:min(330px,calc(100vw - 24px));padding:5px 15px 5px 5px;border-radius:999px;background:var(--panel);color:var(--text);box-shadow:var(--sh2)}
 #mapv .mpill .avs{display:flex;flex:none}#mapv .mpill .avs i{display:block;width:34px;height:34px;box-sizing:border-box;border-radius:50%;overflow:hidden;background:var(--m) 50% 25%/cover}#mapv .mpill .avs i.f{background-color:var(--f)}#mapv .mpill .avs i+i{margin-left:-14px;box-shadow:0 0 0 2px var(--panel)}#mapv .mpill .avs svg{width:100%;height:100%;display:block}
 #mapv .mpill .tx{min-width:0;display:grid}#mapv .mpill b,#mapv .mpill small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#mapv .mpill b{font-size:14.5px;font-weight:700;line-height:1.25}#mapv .mpill small{font-size:12.5px;font-weight:600;line-height:1.3;color:var(--grey)}
@@ -292,15 +292,16 @@ html, body {
 }
 
 #hudsvg .pl {
-  transition: transform .18s var(--ease);
+  transform: scale(var(--as, 1));
+  transition: --as .18s var(--ease);
 }
 
 #hudsvg .handle:hover .pl {
-  transform: scale(1.07);
+  --as: 1.07;
 }
 
 #hudsvg .handle:active .pl {
-  transform: scale(.95);
+  --as: .95;
 }
 
 #rvl.on {
@@ -333,12 +334,8 @@ svg {
   opacity: .62;
 }
 
-.card, .fam {
-  transition: opacity .2s var(--ease);
-}
-
 .ring {
-  transition: opacity .25s var(--ease);
+  transition: stroke-opacity .25s var(--ease);
 }
 
 .fam .ln {
@@ -369,7 +366,7 @@ svg {
 }
 
 .card.fh .ring {
-  opacity: .13;
+  stroke-opacity: .13;
 }
 
 .rv {
@@ -386,15 +383,35 @@ svg {
 }
 
 .tl {
-  transition: transform .22s var(--ease);
+  transform: scale(var(--as, 1));
+  transition: --as .22s var(--ease);
 }
 
 .card.psh > .tl {
-  transform: scale(1.03);
+  --as: 1.03;
 }
 
 .card.tlt > .tl, .card.tlt > .ring {
   visibility: hidden;
+}
+
+/* Parts of the drawing are animated only through these numbers. Animating their opacity or transform directly makes each of them,
+   and everything that lies above, a layer of its own: hundreds of pictures larger than the screen, and a tablet starts to blink */
+@property --ao {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+
+@property --as {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+
+.sa {
+  opacity: var(--ao, 1);
+  transform: scale(var(--as, 1));
 }
 
 /* the turned copy of a card: photo, dates, badge and ring in one piece */
@@ -434,11 +451,12 @@ svg {
 }
 
 .card .dts, .tilt .dts {
-  transition: opacity .2s ease-out;
+  opacity: var(--ao, 1);
+  transition: --ao .2s ease-out;
 }
 
 .bx .dts {
-  opacity: 0;
+  --ao: 0;
 }
 
 .tilt .rg {
@@ -474,22 +492,43 @@ svg {
   opacity: .12;
 }
 
-.ring, .msr {
+#world .pale .dim {
+  opacity: 1;
+}
+
+#world .veil {
+  pointer-events: none;
+}
+
+#world.hold .veil {
+  display: none;
+}
+
+.msr {
   opacity: 0;
   pointer-events: none;
 }
 
-.card.sel .ring, .card.ms .msr {
+.ring {
+  stroke-opacity: 0;
+  pointer-events: none;
+}
+
+.card.ms .msr {
   opacity: 1;
+}
+
+.card.sel .ring {
+  stroke-opacity: 1;
 }
 
 @media (hover: hover) {
   .card:hover .ring {
-    opacity: .13;
+    stroke-opacity: .13;
   }
 
   .card.sel:hover .ring {
-    opacity: 1;
+    stroke-opacity: 1;
   }
 }
 
@@ -1438,12 +1477,9 @@ body.ed #svg * {
   }
 }
 
-.rpr .pc.mv {
-  transition: transform .22s cubic-bezier(.3, .9, .3, 1);
-}
-
 .rpr {
-  opacity: 0;
+  opacity: var(--ao, 1);
+  transform: scale(var(--as, 1));
   animation: rprin .55s cubic-bezier(.2,1.2,.4,1) var(--rp, 0s) both;
 }
 
@@ -1454,37 +1490,27 @@ body.ed #svg * {
 
 @keyframes rprin {
   from {
-    opacity: 0;
-    transform: scale(.82);
-  }
-
-  to {
-    opacity: 1;
-    transform: none;
+    visibility: hidden;
+    --ao: 0;
+    --as: .82;
   }
 }
 
 .rdot {
-  opacity: 0;
+  opacity: var(--ao, 1);
+  transform: scale(var(--as, 1));
   transform-box: fill-box;
   transform-origin: center;
   animation: rldot .3s cubic-bezier(.3,1.5,.5,1) var(--rt, 0s) both;
 }
 
 .rdot.done {
-  opacity: 1;
   animation: none;
 }
 
 @keyframes rldot {
   from {
-    opacity: 0;
-    transform: scale(.3);
-  }
-
-  to {
-    opacity: 1;
-    transform: none;
+    --as: 0;
   }
 }
 
@@ -2905,12 +2931,9 @@ textarea.t {
 }
 
 #kng {
-  opacity: 0;
-  transition: opacity 1.4s;
-}
-
-#world .title {
-  transition: opacity .7s;
+  --ao: 0;
+  opacity: var(--ao, 1);
+  transition: --ao 1.4s;
 }
 
 #world.fn.ft .fl {
@@ -2935,41 +2958,8 @@ textarea.t {
   opacity: 1;
 }
 
-#world .br path {
-  transition: fill .3s;
-}
-
 #world .br.dim path {
   fill: var(--brd);
-}
-
-#world.sw .fl, #world.sw .card > text {
-  animation: nmin .28s ease-out;
-}
-
-/* opening Дерево: it grows from the trunk outwards */
-#world.grow .br {
-  animation: grbr .5s calc(var(--d) * 90ms) cubic-bezier(.3, 0, .2, 1) backwards;
-}
-
-#world.grow .card {
-  animation: nmin .4s calc(var(--d) * 90ms + 160ms) ease-out backwards;
-}
-
-#world.grow .crown {
-  animation: nmin .8s .25s ease-out backwards;
-}
-
-@keyframes nmin {
-  from {
-    opacity: 0;
-  }
-}
-
-@keyframes grbr {
-  from {
-    opacity: 0;
-  }
 }
 
 .fl {
@@ -3274,7 +3264,7 @@ textarea.t {
 }
 
 #kng.on {
-  opacity: 1;
+  --ao: 1;
 }
 
 .dir {
@@ -3442,18 +3432,24 @@ textarea.t {
   box-shadow: 0 1px 3px #0000001f;
 }
 
-#world .card.mv {
-  transition: transform .6s var(--ease),opacity .4s;
+#world.hold .dim, #world.hold .title.off, #world .pale .title.off {
+  opacity: 1;
 }
 
-#world .card.wt > .tl, #world .card.wt > .nm, #world .fam.wt {
-  opacity: .12;
-  transition: none;
+#und {
+  position: absolute;
+  pointer-events: none;
+  display: none;
+  overflow: hidden;
 }
 
-#world .hlg.wh {
-  opacity: 0 !important;
-  transition: none;
+#und.on {
+  display: block;
+  will-change: transform;
+}
+
+#world .hlg.wh, .rvc.off {
+  visibility: hidden;
 }
 
 #rvl {
@@ -3463,12 +3459,8 @@ textarea.t {
   overflow: hidden;
 }
 
-#world .fam, #world .hlg {
-  transition: opacity .35s;
-}
-
 #world.anim .fam, #world.anim .hlg {
-  opacity: 0 !important;
+  visibility: hidden;
 }
 
 #print {
@@ -3584,7 +3576,7 @@ textarea.t {
 <div id="boot"><div class="bx" id="bootbox"><div class="sp"></div><h1>Семейное древо</h1><p>Загрузка…</p>
 <p class="late"><b>Если дерево не появляется</b>, файл открыт в программе, которая не запускает сайты: так бывает в «Файлах» и «Сообщениях» на iPhone (там такие файлы не работают вообще), во встроенных просмотрщиках Android и в браузерах мессенджеров. Откройте приложение по ссылке в Safari или Chrome.</p>
 <noscript><style>#boot .sp{display:none}#boot .late{-webkit-animation:none;animation:none;opacity:1}</style><p>В этом браузере отключён JavaScript — приложение без него не работает. Включите его в настройках браузера.</p></noscript></div></div>
-<div id="stage"><svg id="svg"><defs><linearGradient id="rfade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--text);stop-opacity:0"/><stop offset=".02" style="stop-color:var(--text);stop-opacity:0"/><stop offset=".2" style="stop-color:var(--text)"/></linearGradient><linearGradient id="fade"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#2e2e2e"/><stop offset="1" stop-color="#fff"/></linearGradient><linearGradient id="fadeV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#2e2e2e"/><stop offset="1" stop-color="#fff"/></linearGradient></defs><g id="world"></g></svg><svg id="rvl"><g id="rvw"></g></svg><svg id="ovsvg"><g id="ovw"><g id="kng" style="pointer-events:none"></g><g id="relt" style="pointer-events:none"></g></g></svg><div id="pop"></div><svg id="hudsvg"><g id="hud"></g></svg></div>
+<div id="stage"><svg id="und" aria-hidden="true"><g></g></svg><svg id="svg"><defs><linearGradient id="rfade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--text);stop-opacity:0"/><stop offset=".02" style="stop-color:var(--text);stop-opacity:0"/><stop offset=".2" style="stop-color:var(--text)"/></linearGradient><linearGradient id="fade"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#2e2e2e"/><stop offset="1" stop-color="#fff"/></linearGradient><linearGradient id="fadeV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#2e2e2e"/><stop offset="1" stop-color="#fff"/></linearGradient></defs><g id="world"></g></svg><svg id="rvl"><g id="rvw"><g id="rvf"></g><g id="rvr"></g></g></svg><svg id="ovsvg"><g id="ovw"><g id="kng" style="pointer-events:none"></g><g id="relt" style="pointer-events:none"></g></g></svg><div id="pop"></div><svg id="hudsvg"><g id="hud"></g></svg></div>
 
 <div id="bar">
   <div class="grp">
@@ -5776,7 +5768,7 @@ function* decSearch(dec, ms, opt = {}) {
     PROG.d++;
     mut();
     const c = ev();
-    if (c < best - 1e-6) {
+    if (c < best - (opt.only ? 20 : 1e-6)) {
       best = c;
       return true;
     }
@@ -6142,6 +6134,34 @@ const PROG = { d: 0, t: 0 };
 const busyTxt = () => {
   busyEl.querySelector("span").textContent = PROG.t ? `Раскладываю… ${Math.min(99, Math.round(100 * PROG.d / PROG.t))}%` : "Раскладываю…";
 };
+/* everything a search changes while it tries places */
+const layTake = () => ({ x: T.people.map((p) => [p, p.x, p.dx, p.gx]), dec: T.dec, seps: T.seps, splits: T.splits, g: [FAST, SMODE, FAST_HARD, PIN, SIDES, ARR_RES, FLANK_BAD] });
+const layPut = (s) => {
+  const put = (o, k, v) => {
+    if (v === void 0) delete o[k];
+    else o[k] = v;
+  };
+  s.x.forEach(([p, x, dx, gx]) => {
+    p.x = x;
+    put(p, "dx", dx);
+    put(p, "gx", gx);
+  });
+  ["dec", "seps", "splits"].forEach((k) => put(T, k, s[k]));
+  [FAST, SMODE, FAST_HARD, PIN, SIDES, ARR_RES, FLANK_BAD] = s.g;
+};
+const bonds = () => T.id + "|" + T.people.map((q) => q.id + ":" + q.gen).sort().join() + "|" + T.families.map((f) => f.parents.join("+") + ">" + f.children.join("+")).sort().join(";");
+/* a search that was interrupted by typing or a look elsewhere starts again a little later, as long as the family is still the same */
+let LATER = null;
+function later(j) {
+  clearTimeout(LATER && LATER.t);
+  const l = LATER = { t: 0 }, go = () => {
+    if (LATER !== l) return;
+    if (JOB || VM !== "scheme" || bonds() !== j.key) return void (LATER = null);
+    PIN = j.pin;
+    startJob(j.o, j.done);
+  };
+  l.t = setTimeout(go, 900);
+}
 function abortJob() {
   if (!JOB) return;
   const j = JOB;
@@ -6151,15 +6171,33 @@ function abortJob() {
   veilEl.classList.remove("on");
   PROG.t = 0;
   busyTxt();
-  if (j.st) restore(j.st.keep);
+  if (!j.fresh) return later(j);
+  if (j.st && j.T === T) {
+    restore(j.st.keep);
+    arrange();
+  }
+}
+/* what was found is taken only if it is really better than what is on the screen */
+function* jobGen(o) {
+  if (o.fresh) return yield* optimizeGen(o);
   FAST = false;
+  arrange(o.anchor);
+  const base = layTake(), c0 = cost();
+  yield;
+  yield* optimizeGen(o);
+  yield;
   PIN = null;
-  arrange();
+  FAST = false;
+  arrange(o.anchor);
+  if (!(cost() < c0 - 120)) layPut(base);
 }
 function startJob(o, done) {
   abortJob();
-  const gen = optimizeGen(o), j = { st: null, t: 0, fresh: !!o.fresh };
+  clearTimeout(LATER && LATER.t);
+  LATER = null;
+  const gen = jobGen(o), j = { st: null, t: 0, fresh: !!o.fresh, o, done, T, key: bonds(), own: layTake(), pin: PIN };
   JOB = j;
+  PIN = null;
   CLKB = 0;
   SYNC = false;
   busyEl.classList.add("on");
@@ -6167,40 +6205,75 @@ function startJob(o, done) {
   PROG.d = 0;
   PROG.t = 0;
   busyTxt();
+  const end = () => {
+    JOB = null;
+    busyEl.classList.remove("on");
+    veilEl.classList.remove("on");
+    PROG.t = 0;
+    busyTxt();
+  };
   const step = () => {
     if (JOB !== j) return;
+    if (T !== j.T || bonds() !== j.key) return end();
     if (pts.size || performance.now() - WHEEL < 250 || PE) {
       j.t = setTimeout(step, 90);
       return;
     }
     SYNC = false;
+    const real = layTake();
+    layPut(j.own);
     SL0 = performance.now();
     let r;
     try {
       r = gen.next();
     } catch (e) {
-      JOB = null;
-      busyEl.classList.remove("on");
-      veilEl.classList.remove("on");
-      FAST = false;
-      PIN = null;
+      layPut(real);
+      end();
       throw e;
     }
     CLKB += performance.now() - SL0;
     if (r.done) {
-      JOB = null;
-      busyEl.classList.remove("on");
-      veilEl.classList.remove("on");
-      PROG.t = 0;
-      busyTxt();
+      end();
       PIN = null;
       done && done();
     } else {
+      j.own = layTake();
+      layPut(real);
       if (j.fresh) busyTxt();
       j.t = setTimeout(step, 0);
     }
   };
   j.t = setTimeout(step, 60);
+}
+const TIDY = { t: 0, up: false };
+function tidySoon(n = 0) {
+  clearTimeout(TIDY.t);
+  TIDY.t = setTimeout(() => {
+    if (JOB || LATER || sel || mode === "edit" || PE || pts.size || /h-(map|rel|intro|one|hits)/.test(document.body.className) || VM !== "scheme") return n < 40 && tidySoon(n + 1);
+    tidy();
+  }, n ? 4e3 : 2500);
+}
+/* places left behind by an interrupted search (before v140) are put right: the family's saved order is compared with what is on the screen */
+function tidy() {
+  if (JOB || LATER || PE || pts.size || VM !== "scheme" || !T.dec || !T.arranged) return false;
+  const real = layTake(), a = centreAnchor();
+  SIDES = computeSides();
+  FAST = false;
+  arrange(a);
+  const c0 = cost(), dec = mergeDec(T.dec);
+  treeApply2(dec);
+  arrange(a);
+  if (!(cost() < c0 - 1400)) {
+    layPut(real);
+    return false;
+  }
+  T.dec = dec;
+  TIDY.up = dirty = true;
+  settle(a);
+  render(false, null, false, true);
+  homeView();
+  refine(a, { anneal: 1500, budget: 3e3 });
+  return true;
 }
 function placeBest(list, anchor) {
   SIDES = computeSides();
@@ -6741,35 +6814,37 @@ function flip(prev) {
     if (!o) {
       if (vis(nx, ny)) {
         el.style.opacity = 0;
-        mv.push(el);
+        mv.push([el]);
       }
       return;
     }
     const dx = o[0] - nx, dy = o[1] - ny;
     if (Math.abs(dx) + Math.abs(dy) < 1.5 || !vis(nx, ny) && !vis(o[0], o[1])) return;
-    el.style.transform = `translate(${dx}px,${dy}px)`;
-    mv.push(el);
+    mv.push([el, dx, dy]);
   });
+  cancelAnimationFrame(flip.r);
   if (!mv.length) return;
+  if (mv.length > 24) {   // a whole new arrangement: the picture comes anew as one piece
+    mv.forEach(([el]) => el.style.opacity = "");
+    if (!reduceMotion()) WSVG.animate([{ opacity: 0.2 }, { opacity: 1 }], { duration: 320, easing: "ease-out" });
+    return;
+  }
+  /* a few cards: they walk to their places. Written frame by frame, so that they stay parts of the one picture */
   w.classList.add("anim");
-  w.getBoundingClientRect();
-  requestAnimationFrame(() => {
-    w.classList.remove("nt");
-    mv.forEach((el) => {
-      el.classList.add("mv");
-      el.style.transform = "";
-      el.style.opacity = "";
-    });
-  });
-  clearTimeout(flip.t);
-  flip.t = setTimeout(() => {
-    w.classList.remove("anim");
-    w.querySelectorAll(".mv").forEach((e) => e.classList.remove("mv"));
-  }, 750);
+  const T0 = performance.now(), D = reduceMotion() ? 0 : 600, step = () => {
+    const u = D ? Math.min(1, (performance.now() - T0) / D) : 1, e = (1 - u) ** 4;
+    for (const [el, dx, dy] of mv) {
+      el.classList.toggle("mv", u < 1);
+      if (dx == null) el.style.opacity = u < 1 ? Math.min(1, u * 1.5) : "";
+      else el.style.transform = u < 1 ? `translate(${dx * e}px,${dy * e}px)` : "";
+    }
+    if (u < 1) flip.r = requestAnimationFrame(step);
+    else w.classList.remove("anim");
+  };
+  step();
 }
 function render(doArrange = true, anchor, keep = true, anim = false) {
   const aid = anchor || sel !== "__title" && sel || null, was = keep ? (JOB ? shown(aid) : null) || screenOf(aid) : null, onlyY = keep === "y";
-  if (!(JOB && JOB.fresh)) abortJob();
   const prev = anim && VM === "scheme" ? LASTPOS : null;
   if (doArrange) arrange(aid);
   L = layout();
@@ -6891,6 +6966,11 @@ function applyFocus() {
     fo = { people: ppl, fams: new Set(T.families.filter((f) => [...f.parents, ...f.children].some((i) => ppl.has(i))).map((f) => f.id)) };
   }
   $("#bAlive").classList.toggle("on", ALIVE);
+  const wd = $("#world"), key = fo ? [...fo.people].sort().join() + "|" + [...fo.fams].sort().join() + "|" + (fo.pk ? [...fo.pk].map(([f, k]) => f + ":" + [...k].sort()).sort().join() : "") : "", was = PAL.key;
+  const soft = key !== was && VM === "scheme" && !REV.cut && !reduceMotion() && !wd.classList.contains("nt") && !wd.classList.contains("anim");
+  const from = soft ? +getComputedStyle(WSVG).opacity * (was && !PAL.on ? PALEK : 1) : 1, old = soft && was ? litCopy(litEls()) : null;
+  PAL.key = key;
+  if (key !== was) palStop();
   document.querySelectorAll("#world .card").forEach((el) => {
     const id = el.dataset.id;
     el.classList.toggle("dim", !!fo && !fo.people.has(id));
@@ -6908,6 +6988,8 @@ function applyFocus() {
   });
   const tt = document.querySelector("#world .title");
   if (tt) tt.classList.toggle("off", !!fo && sel !== "__title");
+  if (soft) palTo(old, !!key, from);
+  paleSync();
   const n = msel.size;
   $("#selbar").classList.toggle("on", n > 0);
   $("#selN").textContent = "Выбрано: " + n + " · перетащите любую карточку";
@@ -6934,16 +7016,128 @@ function applyFocus() {
   addEventListener("focusout", () => setTimeout(set));
   look();
 }
-const WSVG = $("#svg"), RVL = $("#rvl"), RVW = $("#rvw");
+const WSVG = $("#svg"), RVL = $("#rvl"), RVW = $("#rvw"), RVF = $("#rvf"), RVR = $("#rvr"), UND = $("#und");
+const rvOn = () => RVL.classList.toggle("on", !!(RVF.firstChild || RVR.firstChild));
+/* The rest of the tree fades when somebody is lit. Not card by card: the whole layer fades as one, over a copy of its bands and
+   under copies of what stays lit. Then the real cards take their paleness in the very same picture */
+const PAL = { on: false, an: null, key: "", tok: 0 }, PALEK = 0.12;
+const litEls = () => [...document.querySelectorAll("#world .fam:not(.dim), #world .hlg, #world .card:not(.dim)")].filter((e) => e.firstChild);
+const litCopy = (els) => {
+  const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+  g.append(...els.map((e) => e.cloneNode(true)));
+  g.querySelectorAll(".wt,.wh").forEach((e) => e.classList.remove("wt", "wh"));
+  return g;
+};
+/* Puts every pale card and line into its group, and back to where it was drawn once it is lit. A pale one has no opacity of its own:
+   over all of them lies one veil in the colours of the ground, bands and all. For the eye it is the same, for the browser it is one flat picture */
+function veilSvg(w) {
+  const b = [...w.querySelectorAll(":scope>rect")].map((e) => ["x", "y", "width", "height", "rx"].map((a) => +e.getAttribute(a) || 0)), M = 1e5;
+  const hole = b.map(([x, y, a, h, r0]) => {
+    const r = Math.min(r0, a / 2, h / 2);
+    return `M${x + r} ${y}h${a - 2 * r}a${r} ${r} 0 0 1 ${r} ${r}v${h - 2 * r}a${r} ${r} 0 0 1 ${-r} ${r}h${2 * r - a}a${r} ${r} 0 0 1 ${-r} ${-r}v${2 * r - h}a${r} ${r} 0 0 1 ${r} ${-r}z`;
+  });
+  return `<path fill-rule="evenodd" d="M${-M} ${-M}H${M}V${M}H${-M}z${hole.join("")}" fill="${TH.bg}" fill-opacity="${1 - PALEK}"/>` + (b.length ? `<path d="${hole.join("")}" fill="${w.querySelector(":scope>rect").getAttribute("fill")}" fill-opacity="${1 - PALEK}"/>` : "");
+}
+function paleSync() {
+  const w = $("#world");
+  if (VM !== "scheme" || w.classList.contains("hold")) return;
+  let gs = [...w.querySelectorAll(":scope>.pale,:scope>.veil")];
+  const all = (q) => [...w.querySelectorAll(`:scope>${q},:scope>.pale>${q}`)], off = (e) => e.classList.contains("dim") || e.classList.contains("wt") || e.classList.contains("off");
+  const cards = all(".card"), fams = all(".fam"), tt = all(".title");
+  if (!gs.length && ![...cards, ...fams].some(off)) return;
+  if (!gs.length) {
+    all(".card").forEach((e, i) => e._z = i);
+    fams.forEach((e, i) => e._z = i);
+    const f = fams[0] || cards[0];
+    gs = [0, 1, 2].map((n) => {
+      const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      g.setAttribute("class", n < 2 ? "pale" : "veil");
+      f ? f.before(g) : w.append(g);
+      return g;
+    });
+    gs[2].innerHTML = veilSvg(w);
+  }
+  const place = (els, g, at) => {
+    const lit = els.filter((e) => !off(e)).sort((a, b) => a._z - b._z);
+    for (const e of els) if (off(e) && e.parentNode !== g) g.append(e);
+    for (const e of lit) {
+      if (at.nextSibling !== e) at.after(e);
+      at = e;
+    }
+  };
+  place(fams, gs[0], gs[2]);
+  place(cards, gs[1], w.querySelector(":scope>#relg") || [...w.querySelectorAll(":scope>.hlg")].pop() || gs[2]);
+  tt.forEach((e) => off(e) ? e.parentNode === gs[0] || gs[0].prepend(e) : e.parentNode === w || gs[0].before(e));
+  if (!gs[0].firstChild && !gs[1].firstChild) gs.forEach((g) => g.remove());
+}
+const isPale = (e) => !!e.closest(".pale") && !$("#world").classList.contains("hold");
+function palStop() {
+  if (!PAL.on) return;
+  PAL.on = false;
+  PAL.tok++;
+  $("#world").classList.remove("hold");
+  if (PAL.an) PAL.an.cancel();
+  PAL.an = null;
+  UND.classList.remove("on");
+  UND.firstElementChild.replaceChildren();
+  RVF.replaceChildren();
+  rvOn();
+  paleSync();
+}
+/* old: what was lit until now, or null; lit: is anybody lit now; from: how pale the tree is at this moment */
+function palTo(old, lit, from) {
+  const w = $("#world"), tok = ++PAL.tok, NS = "http://www.w3.org/2000/svg";
+  PAL.on = true;
+  w.classList.toggle("hold", lit);
+  const ug = UND.firstElementChild;
+  ug.replaceChildren(...[...w.children].filter((e) => e.tagName === "rect").map((e) => e.cloneNode()));
+  ug.setAttribute("transform", w.getAttribute("transform"));
+  UND.style.transform = WSVG.style.transform;
+  UND.classList.add("on");
+  RVF.replaceChildren(...old ? [old] : []);
+  rvOn();
+  const to = lit ? PALEK : 1, D = 340;
+  PAL.an = WSVG.animate([{ opacity: from }, { opacity: to }], { duration: D, easing: "ease-out", fill: "forwards" });
+  PAL.an.onfinish = () => PAL.tok === tok && palStop();
+  if (!lit) return;
+  requestAnimationFrame(() => {   // by now it is known whether an animation lights them up one by one
+    if (PAL.tok !== tok) return;
+    const g = RC.on ? document.createElementNS(NS, "g") : litCopy(litEls());
+    if (RC.on) document.querySelectorAll("#world .card.sel>.ring").forEach((e) => {
+      const c = document.createElementNS(NS, "g");
+      c.setAttribute("class", "card sel");
+      c.append(e.cloneNode());
+      g.append(c);
+    });
+    if (old) {
+      sAnim(old, [{ opacity: 1 }, { opacity: 0 }], { duration: 240, easing: "ease-out", fill: "forwards" });
+      sAnim(g, [{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: "ease-out", fill: "backwards" });
+    }
+    RVF.append(g);
+    rvOn();
+  });
+}
+/* Element.animate for a part of the drawing: opacity and scale go through --ao and --as */
+const SAOK = !!(window.CSS && CSS.registerProperty);
+function sAnim(e, kf, opt) {
+  if (!SAOK) return e.animate(kf, opt);
+  e.classList.add("sa");
+  return e.animate(kf.map((k) => {
+    const n = {};
+    for (const p in k) p === "opacity" ? n["--ao"] = k[p] : p === "transform" ? n["--as"] = k[p] === "none" ? 1 : +/scale\(([\d.]+)\)/.exec(k[p])[1] : n[p] = k[p];
+    return n;
+  }), opt);
+}
 /* both layers of the tree always lie exactly on each other */
 const layT = (t) => {
   WSVG.style.transform = t;
   RVL.style.transform = t;
+  if (PAL.on) UND.style.transform = t;
 };
 let VC = null, MRG = 0, commitT = 0, hudReq = 0, LIVE = 0;
 function layerSize() {
   MRG = Math.round(Math.min(480, Math.max(VW, VH) * 0.35));
-  for (const e of [WSVG, RVL]) Object.assign(e.style, { left: -MRG + "px", top: -MRG + "px", width: VW + 2 * MRG + "px", height: VH + 2 * MRG + "px", transformOrigin: `${MRG}px ${MRG}px` });
+  for (const e of [WSVG, RVL, UND]) Object.assign(e.style, { left: -MRG + "px", top: -MRG + "px", width: VW + 2 * MRG + "px", height: VH + 2 * MRG + "px", transformOrigin: `${MRG}px ${MRG}px` });
   VC = null;
 }
 const OVW = document.getElementById("ovw");
@@ -6977,6 +7171,7 @@ function commitView() {
   w.classList.toggle("far", view.k < 0.16);
   w.setAttribute("transform", `translate(${view.x + MRG} ${view.y + MRG}) scale(${view.k})`);
   RVW.setAttribute("transform", w.getAttribute("transform"));
+  if (PAL.on) UND.firstElementChild.setAttribute("transform", w.getAttribute("transform"));
   layT("");
   farNames();
 }
@@ -6985,16 +7180,13 @@ let FARK = "";
 function farNames() {
   const far = SC.far, k = view.k, w = $("#world");
   if (!far || VM !== "tree" && VM !== "time") {
-    w.classList.remove("fn", "ft", "sw");
+    w.classList.remove("fn", "ft");
     FARK = "";
     return;
   }
   const on = VM === "tree" ? k < 0.17 : k * 34 < 8.5, key = on ? VM + k.toFixed(5) + far.length + T.id : "";
   if (w.classList.contains("fn") !== on) {
     w.classList.toggle("fn", on);
-    w.classList.add("sw");
-    clearTimeout(farNames.t);
-    farNames.t = setTimeout(() => w.classList.remove("sw"), 320);
   }
   if (key === FARK && w.querySelector(".fl:not(:empty)")) return;
   FARK = key;
@@ -7116,10 +7308,27 @@ function applyView2(live) {
   } else commitView();
   aboveSync();
 }
-function slide(pc) {
-  pc.classList.add("mv");
-  clearTimeout(pc._mt);
-  pc._mt = setTimeout(() => pc.classList.remove("mv"), 280);
+/* a label that changes its side drifts there: what is left of the way is in _o, and shrinks */
+const SLIDES = /* @__PURE__ */ new Set();
+function putLab(pc, x, y, drift) {
+  const now = performance.now(), rest = (q) => {
+    const u = Math.min(1, (now - q._t) / 240);
+    return u >= 1 ? 0 : (1 - u) ** 3;
+  }, o = pc._o ? [pc._o[0] * rest(pc), pc._o[1] * rest(pc)] : [0, 0];
+  if (drift && pc._x != null && !reduceMotion()) {
+    pc._o = [pc._x + o[0] - x, pc._y + o[1] - y];
+    pc._t = now;
+    SLIDES.add(pc);
+    if (!putLab.r) putLab.r = requestAnimationFrame(function go() {
+      putLab.r = 0;
+      SLIDES.forEach((q) => q.isConnected && q._o ? putLab(q, q._x, q._y) : SLIDES.delete(q));
+      if (SLIDES.size) putLab.r = requestAnimationFrame(go);
+    });
+    o[0] = pc._o[0], o[1] = pc._o[1];
+  } else if (pc._o && !rest(pc)) pc._o = null;
+  pc._x = x;
+  pc._y = y;
+  pc.style.transform = `translate(${x + o[0]}px,${y + o[1]}px)`;
 }
 function relPlace() {
   const gt = document.getElementById("relt");
@@ -7130,8 +7339,7 @@ function relPlace() {
     d.h = hor ? "1" : "0";
     const sg = +d.sg, px = hor ? +d.hx : +d.tx - sg * (wl / 2 + 14);
     if (pc) {
-      if (wasH != null && wasH !== d.h) slide(pc);
-      pc.style.transform = `translate(${px}px,${d.hy}px)`;
+      putLab(pc, px, +d.hy, wasH != null && wasH !== d.h);
     }
   });
   gt.querySelectorAll(".rpr[data-pa]").forEach((g) => {
@@ -7142,8 +7350,7 @@ function relPlace() {
     const left = pa - EDGE - GAP2 - wl >= (REL.box || -1e9), d = left ? -1 : 1, bc = left ? pa - EDGE - GAP2 - wl / 2 : pb + EDGE + GAP2 + wl / 2, cx = mid + (bc - mid) * t;
     const pc = g.querySelector(".pc");
     if (pc) {
-      if (flip2) slide(pc);
-      pc.style.transform = `translate(${cx}px,${y}px)`;
+      putLab(pc, cx, y, flip2);
     }
     const pl2 = g.querySelector(".pl"), e = left ? pa - EDGE : pb + EDGE, f = cx - d * wl / 2;
     if (pl2) pl2.setAttribute("d", t > 0 && (f - e) * d > 0 ? `M${e} ${y}H${f}` : "");
@@ -7958,7 +8165,7 @@ function netWire(el) {
   });
 }
 const fic = (k) => `<svg class="fi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${FI[k]}</svg>`;
-const infoOf = (p) => INFO.map(([k, l]) => [k, l, String(p[k] || "").trim()]).filter((x) => x[2] && x[2] !== "--");
+const infoOf = (p) => INFO.map(([k, l]) => [k, l, /^(bplace|live|dplace|grave)$/.test(k) ? townOld(p[k]).trim() : String(p[k] || "").trim()]).filter((x) => x[2] && x[2] !== "--");
 const infoNorm = (v) => String(v || "").trim().toLowerCase().replace(/ё/g, "е");
 function splitUi(p) {
   return "";
@@ -10030,6 +10237,7 @@ function load(data, handle) {
     render(false, null, false, true);
     fit(true);
   });
+  else tidySoon();
 }
 async function openFile() {
   if ("showOpenFilePicker" in window && window.self === window.top) {
@@ -11338,16 +11546,12 @@ function setView(v) {
   homeView();
   readable();
   saveUi();
-  const wd = $("#world");
+  if (TILT && v !== "tree") TILT.clear();
+  /* the whole picture comes as one piece; Дерево rises from its trunk */
   if (v === "tree" && !reduceMotion()) {
-    wd.classList.add("grow");
-    clearTimeout(setView.t);
-    setView.t = setTimeout(() => wd.classList.remove("grow"), 1900);
-  } else {
-    wd.classList.remove("grow");
-    if (TILT) TILT.clear();
-    wd.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 280, easing: "ease-out" });
-  }
+    const A = area(), x = (A.l + A.r) / 2, y = A.b, f = 0.9;
+    WSVG.animate([{ opacity: 0, translate: `${x * (1 - f)}px ${y * (1 - f)}px`, scale: f }, { opacity: 1, translate: "0px 0px", scale: 1 }], { duration: 620, easing: "cubic-bezier(.2,.8,.25,1)" });
+  } else WSVG.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 280, easing: "ease-out" });
 }
 function gswSync() {
   const g = $("#gsw");
@@ -12558,7 +12762,7 @@ function relPaint(anim) {
   const ch = g.children, nL = lines.length, E = "cubic-bezier(.3,1.4,.4,1)";
   const pulse = (el, kf, T2, d) => {
     if (el && el.animate) {
-      const a = el.animate(kf, { duration: d, delay: T2 * 1e3, easing: E });
+      const a = sAnim(el, kf, { duration: d, delay: T2 * 1e3, easing: E });
       REL.pops.push(a);
     }
   };
@@ -12573,6 +12777,11 @@ function relPaint(anim) {
   }
   const RCC = /* @__PURE__ */ new Map([...REL.res.lit].map((id) => [id, { t: (when.get(id) || 0) * 1e3, dur: 660, sc: 1.05, pulse: PU.get(id) }]));
   rcStart(RCC, [], end * 1e3 + 500);
+  if (RC.on) {   // the lines grow on the small layer too: in the tree each step would paint all of it again
+    const next = g.nextSibling, par = g.parentNode;
+    RVR.prepend(g);
+    RC.home = () => par.isConnected && !document.querySelector("#world #relg") ? par.insertBefore(g, next && next.parentNode === par ? next : null) : g.remove();
+  }
   if (!NR) return;
   /* the camera: the two chosen, then the two reached at each step, then away to the whole path */
   const way = [{ at: 0, ms: (W - 0.6) * 1e3, to: () => NR }];
@@ -12662,6 +12871,7 @@ function relReveal() {
     if (t && sl[i]) sl[i].insertAdjacentHTML("beforeend", `<div class="rpill pop" style="animation-delay:${180 + i * 110}ms">${esc(cap1(t))}</div>`);
   });
   const g = document.getElementById("relg"), w = document.getElementById("world");
+  document.querySelectorAll("#relg .rl, #relg .rdot, #relt .rpr").forEach((e) => e.classList.add("done"));   // they stand: nothing is left of their animation
   (REL.apex || []).forEach((id, k) => {
     const p = P(id);
     if (!p || !g || L.rowTop[p.gen] == null) return;
@@ -12672,25 +12882,14 @@ function relReveal() {
       c.setAttribute("cx", p.x);
       c.setAttribute("cy", cy);
       c.setAttribute("r", CW * 0.62);
-      g.appendChild(c);
-      if (c.animate) c.animate([{ transform: "scale(.45)", opacity: 0.55 }, { transform: "scale(1.7)", opacity: 0 }], { duration: 900, delay: n * 220, easing: "cubic-bezier(.2,.7,.2,1)", fill: "both" }).onfinish = () => c.remove();
-      else c.remove();
+      RVF.appendChild(c);
+      rvOn();
+      if (c.animate) sAnim(c, [{ transform: "scale(.45)", opacity: 0.55 }, { transform: "scale(1.7)", opacity: 0 }], { duration: 900, delay: n * 220, easing: "cubic-bezier(.2,.7,.2,1)", fill: "both" }).onfinish = () => (c.remove(), rvOn());
+      else c.remove(), rvOn();
     }
     const tl = w && w.querySelector(`.card[data-id="${id}"] .tl`);
-    if (tl && tl.animate) tl.animate([{ transform: "scale(1)" }, { transform: "scale(1.08)", offset: 0.4 }, { transform: "scale(1)" }], { duration: 650, easing: "cubic-bezier(.3,1.4,.4,1)" });
+    if (tl && tl.animate) sAnim(tl, [{ transform: "scale(1)" }, { transform: "scale(1.08)", offset: 0.4 }, { transform: "scale(1)" }], { duration: 650, easing: "cubic-bezier(.3,1.4,.4,1)" });
   });
-}
-function popCard(el, delay, dur, sc) {
-  if (!el || !el.animate || reduceMotion()) return null;
-  const tot = delay + dur, o = (t) => Math.min(1, t / tot), dim = Math.min(140, delay), E = "cubic-bezier(.3,1.3,.5,1)", kf = [];
-  if (delay > 0) {
-    kf.push({ opacity: 1, transform: "scale(1)", offset: 0 }, { opacity: 0.12, transform: "scale(.92)", offset: o(dim) });
-    kf.push({ opacity: 0.12, transform: "scale(.92)", offset: o(delay), easing: E });
-  } else kf.push({ opacity: 0.35, transform: "scale(.92)", offset: 0, easing: E });
-  kf.push({ opacity: 1, transform: `scale(${sc})`, offset: o(delay + dur * 0.55) }, { opacity: 1, transform: "scale(1)", offset: 1 });
-  const a = el.animate(kf, { duration: tot, easing: "linear" }), nm = el.parentNode && el.parentNode.querySelector(":scope>.nm");
-  if (nm) a._n = nm.animate(kf.map((k) => ({ opacity: k.opacity, offset: k.offset })), { duration: tot, easing: "linear" });
-  return a;
 }
 const RC = { on: false, els: [], an: [], T0: 0, raf: 0, inv: (t) => t };
 /* ---- what an animation lights up stands on the small layer: copies of its cards, and its lines, each opened by a mask that grows along the way ---- */
@@ -12711,23 +12910,28 @@ function rcStart(cards, pieces, end, fams = [], hls = [], solid) {
     g.setAttribute("class", "rvc");
     g.appendChild(tl.cloneNode(true));
     if (nm) g.appendChild(nm.cloneNode(true));
-    g.style.opacity = o.t > 0 && !solid ? 1 : 0;
+    g.classList.add("sa");
+    if (!(o.t > 0) || solid) g.classList.add("off");
     box.push([g, o]);
     if (!solid) hide(el, "wt");
   }
   fams.forEach((e) => hide(e, "wt"));
   hls.forEach((e) => hide(e, "wh"));
+  paleSync();
   RVW.setAttribute("transform", w.getAttribute("transform"));
-  RVW.replaceChildren(...box.map((q) => q[0]));
-  RVL.classList.add("on");
+  const first = document.createElementNS(RCS, "g"), wait = solid ? [] : box.filter((q) => q[1].t > 0).map((q) => q[0]);
+  first.append(...wait);
+  RVR.replaceChildren(first, ...box.map((q) => q[0]).filter((g) => !wait.includes(g)));
+  rvOn();
   /* the camera may still ask for more time (RC.inv), so everything is timed at the end of this step */
   queueMicrotask(() => {
     if (RC.tok !== tok) return;
     /* an animation is made only when its moment comes: one that waits would be looked through in every frame */
-    const add = (e, t, kf, opt, fin) => {
+    const add = (e, t, kf, opt, fin, pre) => {
       const go = () => {
         if (RC.tok !== tok) return;
-        const a = e.animate(kf, opt);
+        if (pre) pre();
+        const a = sAnim(e, kf, opt);
         RC.an.push(a);
         if (fin) a.onfinish = () => RC.tok === tok && fin(a);
       };
@@ -12736,17 +12940,14 @@ function rcStart(cards, pieces, end, fams = [], hls = [], solid) {
     }, E = "cubic-bezier(.3,1.3,.5,1)", past = performance.now() - RC.T0;
     const lines = document.createDocumentFragment();
     for (const p of pieces) lines.appendChild(rcLine(p, add, past));
-    RVW.prepend(lines);
+    RVR.prepend(lines);
+    if (wait.length) add(first, 0, [{ opacity: 1 }, { opacity: 0 }], { duration: Math.min(140, ...box.filter((q) => q[1].t > 0).map((q) => Math.max(1, RC.inv(q[1].t)))), fill: "forwards" }, (a) => {
+      wait.forEach((g) => g.classList.contains("up") || g.classList.add("off"));
+      a.cancel();
+    });
     for (const [g, o] of box) {
       const t = o.t > 0 ? RC.inv(o.t) : 0, tl = g.firstElementChild;
-      if (t && !solid) add(g, 0, [{ opacity: 1 }, { opacity: 0 }], { duration: Math.min(140, t), fill: "forwards" }, (a) => {
-        g.style.opacity = 0;
-        a.cancel();
-      });
-      add(g, t - past, [{ opacity: t ? 0 : 0.27, easing: E }, { opacity: 1, offset: 0.55 }, { opacity: 1 }], { duration: o.dur, fill: "forwards" }, (a) => {
-        g.style.opacity = 1;
-        a.cancel();
-      });
+      add(g, t - past, [{ opacity: t ? 0 : 0.27, easing: E }, { opacity: 1, offset: 0.55 }, { opacity: 1 }], { duration: o.dur }, null, () => (g.classList.add("up"), g.classList.remove("off")));
       add(tl, t - past, [{ transform: "scale(.92)", easing: E }, { transform: `scale(${o.sc})`, offset: 0.55, easing: "ease-in-out" }, { transform: "scale(1)" }], { duration: o.dur });
       for (const m of o.pulse || []) add(tl, RC.inv(m) - past, [{ transform: "scale(1)", easing: "ease-out" }, { transform: "scale(1.07)", offset: 0.4, easing: "ease-in-out" }, { transform: "scale(1)" }], { duration: 420 });
     }
@@ -12792,12 +12993,14 @@ function rcStop() {
   const w = document.getElementById("world");
   w.classList.add("nt");
   RC.els.forEach((e) => e.classList.remove("wt", "wh"));
-  RC.els.forEach((e) => getComputedStyle(e).opacity);
   RC.els = [];
+  paleSync();
   RC.an.forEach((a) => a.cancel());
   RC.an = [];
-  RVW.replaceChildren();
-  RVL.classList.remove("on");
+  if (RC.home) RC.home();
+  RC.home = null;
+  RVR.replaceChildren();
+  rvOn();
   requestAnimationFrame(() => w.classList.remove("nt"));
 }
 /* a few cards come forward one after another over a faded tree, and the tree comes back */
@@ -13726,7 +13929,7 @@ let TILT = null;
     }
     const b = layer(".bdg,.lk", 58);
     if (b && pill) b.y = low + 46;
-    const op = +getComputedStyle(card).opacity;
+    const op = isPale(card) ? PALEK : +getComputedStyle(card).opacity;
     if (op < 1) el.style.opacity = op;
     (host.id === "stage" ? $("#rvl") : host.lastElementChild).insertAdjacentElement("afterend", el);
     card.classList.add("tlt");
@@ -14007,7 +14210,7 @@ function statsData() {
   };
   D.last = tally(ppl, (p) => known(p.last) ? sk(p.last) : "", (p) => String(p.last).split("(")[0].trim());
   D.job = tally(ppl, (p) => known(p.job) ? infoNorm(p.job) : "", (p) => cap1(String(p.job).trim()));
-  D.place = tally(ppl, (p) => known(p.bplace) ? infoNorm(p.bplace) : "", (p) => cap1(String(p.bplace).trim()));
+  D.place = tally(ppl, (p) => known(p.bplace) ? infoNorm(townOld(p.bplace).replace(/ \([^)]*\)/g, "")) : "", (p) => cap1(townOld(p.bplace).trim()));
   if (D.job.length) D.facts.push({ ic: "job", k: "Самая частая профессия", v: D.job[0].d, s: D.job[0].n + " " + pl(D.job[0].n, "человек", "человека", "человек") });
   if (D.place.length) D.facts.push({ ic: "pin", k: "Чаще всего рождались в", v: D.place[0].d, s: D.place[0].n + " " + pl(D.place[0].n, "человек", "человека", "человек") });
   D.first = tally(ppl, (p) => known(p.first) ? String(p.first).trim().toLowerCase().replace(/ё/g, "е") : "", (p) => String(p.first).trim());
@@ -14199,17 +14402,17 @@ function personData(id) {
     F.push({ ic: "job", k: "Профессия", v: cap1(j), s: withN(ns, "такая же у"), p: ns[0] && ns[0].id, t: "Профессия: " + j });
   }
   if (known(p.bplace)) {
-    const ns = peers("bplace"), b = String(p.bplace).trim();
+    const ns = peers("bplace"), b = townOld(p.bplace).trim();
     F.push({ ic: "pin", k: "Место рождения", v: cap1(b), s: withN(ns, "здесь же родились"), p: ns[0] && ns[0].id, t: "Место рождения: " + b });
   }
-  if (known(p.bplace) && known(p.dplace) && infoNorm(p.bplace) !== infoNorm(p.dplace)) F.push({ ic: "pin", k: "Путь", v: cap1(String(p.bplace).trim()) + " → " + cap1(String(p.dplace).trim()), s: "от рождения до смерти", t: "Путь: " + String(p.bplace).trim() + " → " + String(p.dplace).trim() });
+  if (known(p.bplace) && known(p.dplace) && infoNorm(p.bplace) !== infoNorm(p.dplace)) F.push({ ic: "pin", k: "Путь", v: cap1(townOld(p.bplace).trim()) + " → " + cap1(townOld(p.dplace).trim()), s: "от рождения до смерти", t: "Путь: " + townOld(p.bplace).trim() + " → " + townOld(p.dplace).trim() });
   else if (known(p.dplace)) {
     const ns = peers("dplace");
-    F.push({ ic: "pin", k: "Место смерти", v: cap1(String(p.dplace).trim()), s: withN(ns, "здесь же умерли"), p: ns[0] && ns[0].id, t: "Место смерти: " + String(p.dplace).trim() });
+    F.push({ ic: "pin", k: "Место смерти", v: cap1(townOld(p.dplace).trim()), s: withN(ns, "здесь же умерли"), p: ns[0] && ns[0].id, t: "Место смерти: " + townOld(p.dplace).trim() });
   }
   if (known(p.live)) {
     const n = String(p.live).split(/[,;]/).map((x) => x.trim()).filter(Boolean).length;
-    F.push({ ic: "pin", k: "Места жизни", v: String(p.live).trim(), s: n > 1 ? n + " " + pl(n, "место", "места", "мест") : "", t: "Места жизни: " + String(p.live).trim() });
+    F.push({ ic: "pin", k: "Места жизни", v: townOld(p.live).trim(), s: n > 1 ? n + " " + pl(n, "место", "места", "мест") : "", t: "Места жизни: " + townOld(p.live).trim() });
   }
   if (known(p.serve)) F.push({ ic: "star", k: "Служба и награды", v: String(p.serve).trim(), s: "", t: "Служба и награды: " + String(p.serve).trim() });
   if (known(p.nick)) F.push({ ic: "tag", k: "Прозвище", v: "«" + String(p.nick).trim() + "»", s: "", t: "Прозвище: «" + String(p.nick).trim() + "»" });
@@ -14325,10 +14528,10 @@ async function geoStats(host) {
     });
     return [...m].map(([l, e]) => ({ l, n: e.size })).sort((a, b) => b.n - a.n);
   };
-  const cn = by((sp) => sp.c != null ? GZ.C[sp.c].ru : null), towns = by((sp) => sp.level === "city" || sp.level === "pin" ? sp.name : null).slice(0, 6);
+  const cn = by((sp) => sp.c != null ? GZ.C[sp.c].ru : null), towns = by((sp) => sp.level === "city" || sp.level === "pin" ? spotT(sp) : null).slice(0, 6);
   let h = `<div class="ss"><h3>Карта семьи</h3><button type="button" class="smap" data-map>${svg}<span>${D.spots.length ? `${D.spots.length} ${pl(D.spots.length, "место", "места", "мест")} · ${ppl.size} ${pl(ppl.size, "человек", "человека", "человек")}` : "Впишите места в карточках — они появятся на карте"}<b>Открыть карту</b></span></button></div>`;
   const far = D.moves.slice().sort((a, b) => b.km - a.km)[0];
-  if (far && far.km >= 50) h += `<div class="ss"><h3>Переезды</h3><button type="button" class="sf" data-p="${far.p.id}"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ST_IC.pin}</svg></span><span><small>${far.p.sex === "f" ? "Дальше всех уехала" : "Дальше всех уехал"} от места рождения</small><b>${esc(nm(far.p))}</b><i>${far.km.toLocaleString("ru")} км · ${esc(far.a.name)} → ${esc(far.b.name)}</i></span></button>${D.moves.length > 1 ? `<p class="sp">Переехали: ${D.moves.length} ${pl(D.moves.length, "человек", "человека", "человек")}, в среднем на ${Math.round(D.moves.reduce((m, x) => m + x.km, 0) / D.moves.length).toLocaleString("ru")} км</p>` : ""}</div>`;
+  if (far && far.km >= 50) h += `<div class="ss"><h3>Переезды</h3><button type="button" class="sf" data-p="${far.p.id}"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ST_IC.pin}</svg></span><span><small>${far.p.sex === "f" ? "Дальше всех уехала" : "Дальше всех уехал"} от места рождения</small><b>${esc(nm(far.p))}</b><i>${far.km.toLocaleString("ru")} км · ${esc(placeT(far.a))} → ${esc(placeT(far.b))}</i></span></button>${D.moves.length > 1 ? `<p class="sp">Переехали: ${D.moves.length} ${pl(D.moves.length, "человек", "человека", "человек")}, в среднем на ${Math.round(D.moves.reduce((m, x) => m + x.km, 0) / D.moves.length).toLocaleString("ru")} км</p>` : ""}</div>`;
   if (cn.length > 1) h += `<div class="ss"><h3>Страны</h3>${bars(cn.slice(0, 6), cn[0].n)}</div>`;
   if (towns.length > 1) h += `<div class="ss"><h3>Города</h3>${bars(towns, towns[0].n)}</div>`;
   host.innerHTML = h;
@@ -14422,6 +14625,73 @@ const gN = (s) => String(s || "").toLowerCase().replace(/ё/g, "е").replace(/[�
 const G_PRE = /^(г|гор|город|с|село|д|дер|деревня|п|пос|поселок|пгт|ст|станица|станция|х|хутор|аул|мкр|рп|нп|сл|слобода)\.?\s+/;
 const G_RW = "(^|\\s)(обл|область|край|респ|республика|ао|автономный округ|автономная область|р-н|район|губ|губерния|уезд|волость)\\.?(?=\\s|$)", G_REGW = new RegExp(G_RW), G_REGG = new RegExp(G_RW, "g");
 const gReg = (t) => t.replace(G_REGG, " ").replace(/\s+/g, " ").trim();
+/* Towns that had other names. Country: today's name (region) = names it had, the best known first.
+   ! today's name, or ~ an old one, belongs to another town too: only together with the region;
+   - a short-lived name, shown only where the family wrote it; . another spelling, never shown as an old name */
+const OLD_TOWNS = {
+  KAZ: "Астана(Акмолинская область)=Целиноград,Акмолинск,Акмола,.Нур-Султан|Алматы(Алматинская область)=Алма-Ата,Верный|Кызылорда(Кызылординская область)=Кзыл-Орда,Перовск,Ак-Мечеть|Актау(Мангистауская область)=Шевченко|Атырау(Атырауская область)=Гурьев|Актобе(Актюбинская область)=Актюбинск|Тараз(Жамбылская область)=Джамбул,Аулие-Ата,Мирзоян,.Жамбыл|Шымкент(Туркестанская область)=Чимкент,Черняев|Семей(Восточно-Казахстанская область)=Семипалатинск|Костанай(Костанайская область)=Кустанай|Кокшетау(Акмолинская область)=Кокчетав|Талдыкорган(Алматинская область)=Талды-Курган|Риддер(Восточно-Казахстанская область)=~Лениногорск|!Алтай(Восточно-Казахстанская область)=Зыряновск|!Аксу(Павлодарская область)=Ермак|Жезказган(Карагандинская область)=Джезказган|Байконур(Кызылординская область)=~Ленинск|Жанаозен(Мангистауская область)=Новый Узень|Жаркент(Алматинская область)=Панфилов,Джаркент|Форт-Шевченко(Мангистауская область)=Форт-Александровский|Шалкар=Челкар|Хромтау(Актюбинская область)=-Хром-Тау|Жосалы(Кызылординская область)=Джусалы|Есик(Алматинская область)=Иссык|Кандыагаш(Актюбинская область)=~Октябрьск|Уральск(Западно-Казахстанская область)=.Орал|Конаев(Алматинская область)=Капчагай|Шу(Жамбылская область)=.Чу|Аягуз(Восточно-Казахстанская область)=Сергиополь",
+  RUS: "Санкт-Петербург(Санкт-Петербург)=Ленинград,Петроград,.Петербург,.Питер,.СПб|Волгоград(Волгоградская область)=Сталинград,Царицын|Екатеринбург(Свердловская область)=Свердловск|Нижний Новгород(Нижегородская область)=Горький|Самара(Самарская область)=Куйбышев|Тверь(Тверская область)=Калинин|Пермь(Пермский край)=Молотов|Владикавказ(Республика Северная Осетия-Алания)=Орджоникидзе|Краснодар(Краснодарский край)=Екатеринодар|Киров(Кировская область)=Вятка|Ульяновск(Ульяновская область)=Симбирск|Новосибирск(Новосибирская область)=Новониколаевск,.Ново-Николаевск|Тольятти(Самарская область)=Ставрополь-на-Волге,.Ставрополь-Волжский|Набережные Челны(Татарстан)=-Брежнев|Рыбинск(Ярославская область)=-Андропов,-Щербаков|Ижевск(Удмуртия)=-Устинов|Ставрополь(Ставропольский край)=Ворошиловск|Новокузнецк(Кемеровская область)=Сталинск,Кузнецк-Сибирский|Кемерово(Кемеровская область)=Щегловск|Калининград(Калининградская область)=Кёнигсберг,.Кенигсберг|Советск(Калининградская область)=Тильзит|Черняховск(Калининградская область)=Инстербург|Балтийск(Калининградская область)=Пиллау|Гусев(Калининградская область)=Гумбиннен|Зеленоградск(Калининградская область)=Кранц|Светлогорск(Калининградская область)=Раушен|Махачкала(Дагестан)=Петровск-Порт,Порт-Петровск|Буйнакск(Дагестан)=Темир-Хан-Шура|Улан-Удэ(Бурятия)=Верхнеудинск|Йошкар-Ола(Марий Эл)=Царевококшайск,Краснококшайск|Сыктывкар(Республика Коми)=Усть-Сысольск|Кызыл(Тыва)=Белоцарск|Абакан(Хакасия)=Усть-Абаканское,Хакасск|Черкесск(Карачаево-Черкесия)=Баталпашинск,Сулимов,Ежово-Черкесск|Маркс(Саратовская область)=Екатериненштадт,Баронск,Марксштадт|Энгельс(Саратовская область)=Покровская Слобода,Покровск-на-Волге|Лиски(Воронежская область)=Георгиу-Деж|Чапаевск(Самарская область)=-Троцк,Иващенково|Гатчина(Ленинградская область)=-Красногвардейск|Пушкин=Царское Село,Детское Село|Ломоносов=Ораниенбаум|Петергоф=Петродворец|!Кировск(Ленинградская область)=Невдубстрой|Шлиссельбург(Ленинградская область)=Петрокрепость|Выборг(Ленинградская область)=Виипури|Приозерск(Ленинградская область)=Кексгольм|Сергиев Посад(Московская область)=Загорск|Ногинск(Московская область)=~Богородск|!Красноармейск(Саратовская область)=Бальцер,Голый Карамыш|Мурманск(Мурманская область)=-Романов-на-Мурмане|Полярный(Мурманская область)=Александровск-на-Мурмане|Кировск(Мурманская область)=Хибиногорск|Северодвинск(Архангельская область)=Молотовск,Судострой|Иваново(Ивановская область)=Иваново-Вознесенск|Серов(Свердловская область)=Надеждинск,Кабаковск|Тутаев(Ярославская область)=Романов-Борисоглебск|Дзержинск(Нижегородская область)=Растяпино|Саров(Нижегородская область)=Арзамас-16,Арзамас-75|Снежинск(Челябинская область)=Челябинск-70|Озёрск(Челябинская область)=Челябинск-40,Челябинск-65|Северск(Томская область)=Томск-7|!Железногорск(Красноярский край)=Красноярск-26|Зеленогорск(Красноярский край)=Красноярск-45|Лесной(Свердловская область)=Свердловск-45|Новоуральск(Свердловская область)=Свердловск-44|Заречный(Пензенская область)=Пенза-19|Трёхгорный(Челябинская область)=Златоуст-36|Оренбург(Оренбургская область)=Чкалов|Белогорск(Амурская область)=Краснопартизанск,Куйбышевка-Восточная|Уссурийск(Приморский край)=Никольск-Уссурийский,Ворошилов|Южно-Сахалинск(Сахалинская область)=Тоёхара|Корсаков(Сахалинская область)=Отомари|Холмск(Сахалинская область)=Маока|Поронайск(Сахалинская область)=Сикука|Хабаровск(Хабаровский край)=Хабаровка|Анадырь(Чукотский автономный округ)=Ново-Мариинск|Ленинск-Кузнецкий(Кемеровская область)=~Кольчугино|Салехард(Ямало-Ненецкий автономный округ)=Обдорск|Ханты-Мансийск(Ханты-Мансийский автономный округ — Югра)=Остяко-Вогульск,Самарово|Димитровград(Ульяновская область)=Мелекесс|Новомосковск(Тульская область)=Сталиногорск,Бобрики|Шахты(Ростовская область)=Александровск-Грушевский|!Донецк(Ростовская область)=Гундоровка|Сочи(Краснодарский край)=Даховский Посад|Будённовск(Ставропольский край)=Прикумск,Святой Крест|Карачаевск(Карачаево-Черкесия)=Клухори,Микоян-Шахар|Каспийск(Дагестан)=Двигательстрой|Белинский(Пензенская область)=Чембар|Советская Гавань(Хабаровский край)=Императорская Гавань|Мичуринск(Тамбовская область)=Козлов|Чаплыгин(Липецкая область)=Раненбург|Касимов(Рязанская область)=Городец-Мещерский|Великий Новгород(Новгородская область)=.Новгород|Гвардейск(Калининградская область)=Тапиау|Нестеров(Калининградская область)=Шталлупёнен|Неман(Калининградская область)=Рагнит|!Краснознаменск(Калининградская область)=Лазденен|Багратионовск(Калининградская область)=Прейсиш-Эйлау|Светлый(Калининградская область)=Циммербуде|Полесск(Калининградская область)=Лабиау|Правдинск(Калининградская область)=Фридланд|!Озёрск(Калининградская область)=Даркемен,Ангерапп|Славск(Калининградская область)=Хайнрихсвальде|!Белогорск(Автономная Республика Крым)=Карасубазар",
+  UKR: "Днепр(Днепропетровская область)=Днепропетровск,Екатеринослав,.Днипро|Донецк(Донецкая область)=Сталино,Юзовка|Луганск(Луганская область)=Ворошиловград|Мариуполь(Донецкая область)=Жданов|Кропивницкий(Кировоградская область)=Кировоград,Елисаветград,Зиновьевск|Ивано-Франковск(Ивано-Франковская область)=Станислав,-Станиславов|Хмельницкий(Хмельницкая область)=Проскуров|Каменское=Днепродзержинск|Енакиево=Рыково|Кадиевка=Стаханов|Алчевск=Коммунарск|Бахмут=~Артёмовск|!Покровск=Гришино|!Лиман=Красный Лиман|Черноморск(Одесская область)=Ильичёвск|Берегово=Берегсас|Львов(Львовская область)=-Лемберг|Тернополь(Тернопольская область)=-Тарнополь|Белгород-Днестровский=Аккерман|Переяслав-Хмельницкий=.Переяслав|!Первомайск(Николаевская)=Ольвиополь|Хрустальный=Красный Луч|Бердянск(Запорожская область)=Осипенко",
+  BLR: "Минск(Минская область)=.Менск|!Дзержинск=Койданово|Брест(Брестская область)=Брест-Литовск,Брест-над-Бугом",
+  KGZ: "Бишкек(Бишкек)=Фрунзе,Пишпек|Каракол(Иссык-Кульская область)=Пржевальск|Балыкчи(Иссык-Кульская область)=Рыбачье",
+  UZB: "Фергана(Ферганская область)=Скобелев,Новый Маргелан|Навои(Навоийская область)=Кермине|Гулистан(Сырдарьинская область)=Мирзачуль|Ургенч(Хорезмская область)=Новый Ургенч",
+  TJK: "Душанбе(РПП)=Сталинабад,Дюшамбе|Худжанд(Худжанд)=Ленинабад,Ходжент|Истаравшан(Худжанд)=Ура-Тюбе|Бохтар(Хатлонская область)=Курган-Тюбе|Вахдат=Орджоникидзеабад",
+  TKM: "Ашхабад(Ахалский велаят)=Полторацк,.Асхабад,.Ашгабат|Туркменбаши=Красноводск|Туркменабад(Лебапский велаят)=Чарджоу,.Чарджуй|Дашогуз(Дашогуз)=Ташауз|Балканабад(Балканский велаят)=Небит-Даг|Мары(Марыйский велаят)=Мерв",
+  GEO: "Тбилиси(Тбилиси)=Тифлис|Сухум(Абхазия)=.Сухуми|Кутаиси(Имеретия)=Кутаис|Батуми(Аджария)=Батум|Озургети=Махарадзе|Цхинвал(Шида-Картли)=Сталинири,.Цхинвали",
+  ARM: "Ереван(Ереван)=Эривань|Гюмри(Ширакская область)=Ленинакан,Александрополь|Ванадзор(Лорийская область)=Кировакан,Караклис|Вагаршапат=Эчмиадзин|Капан=Кафан",
+  AZE: "Гянджа=Кировабад,Елизаветполь|Сумгаит=.Сумгайыт|Ширван=Али-Байрамлы|Степанакерт=.Ханкенди,.Ханкенды|Нахичевань=.Нахичеван",
+  LVA: "Даугавпилс(Даугавпилс)=Двинск,Динабург|Лиепая=Либава|Вентспилс(Вентспилс)=Виндава|Елгава(Елгава)=Митава|Резекне=Режица|Валмиера=Вольмар|Цесис=Венден|Екабпилс=Якобштадт|Лудза=Люцин",
+  LTU: "Вильнюс(Вильнюсский уезд)=Вильна,Вильно|Каунас(Каунасский уезд)=Ковно,.Ковна|Шяуляй(Шяуляйский уезд)=Шавли|Клайпеда(Клайпедский уезд)=Мемель|Паневежис(Паневежский уезд)=Поневеж|Мариямполе=Капсукас",
+  EST: "Таллин(Харьюмаа)=Ревель|Тарту(Тартумаа)=Юрьев,Дерпт|Пярну(Пярнумаа)=Пернов|Вильянди(Вильяндимаа)=Феллин|Курессааре=Аренсбург|Хаапсалу(Ляэнемаа)=Гапсаль",
+  POL: "Гданьск(Поморское воеводство)=Данциг|Вроцлав(Нижнесилезское воеводство)=Бреслау|Познань(Великопольское воеводство)=Позен|Щецин(Западно-Поморское воеводство)=Штеттин|Ольштын(Варминско-Мазурское воеводство)=Алленштайн|Лодзь=-Лицманштадт|Эльблонг(Варминско-Мазурское воеводство)=Эльбинг|Катовице(Силезское воеводство)=-Сталиногруд|Быдгощ(Куявско-Поморское воеводство)=Бромберг",
+  DEU: "Хемниц(Саксония)=Карл-Маркс-Штадт",
+  TUR: "Стамбул(Стамбул)=Константинополь,Царьград|Измир(Измир)=Смирна|Анкара(Анкара)=Ангора|Трабзон(Трабзон)=Трапезунд|Эдирне(Эдирне)=Адрианополь|Эрзурум(Эрзурум)=Эрзерум",
+  CHN: "Шэньян(Ляонин)=Мукден|Далянь(Ляонин)=Дальний,Дайрен|Люйшунь=Порт-Артур|Урумчи=Дихуа",
+  MNG: "Улан-Батор(Улан-Батор)=Урга",
+  SVK: "Братислава(Братиславский край)=Прессбург",
+  NOR: "Осло(Осло)=Христиания",
+  FIN: "Хельсинки=Гельсингфорс|Турку(Варсинайс-Суоми)=Або|Тампере(Пирканмаа)=Таммерфорс",
+  MNE: "Подгорица(Подгорица)=Титоград",
+  VNM: "Хошимин=Сайгон",
+  MMR: "Янгон(Янгон)=Рангун",
+  IND: "Мумбаи(Махараштра)=Бомбей|Ченнаи(Тамилнад)=Мадрас|Калькутта(Западная Бенгалия)=.Колката"
+};
+const OLDT = Object.entries(OLD_TOWNS).flatMap(([c, v]) => v.split("|").map((x) => {
+  const m = /^(!?)([^(=]+)(?:\(([^)]+)\))?=(.+)$/.exec(x), was = m[4].split(",").map((w) => {
+    const f = /^[-.~]*/.exec(w)[0];
+    return { n: w.slice(f.length), alt: f.includes("."), rare: f.includes("-"), need: f.includes("~") };
+  });
+  return { c, n: m[2], r: m[3] || "", need: !!m[1], was, main: (was.find((w) => !w.alt && !w.rare) || { n: "" }).n };
+}));
+const OLDN = /* @__PURE__ */ new Map();   // any of the names -> [town, the old name it is, or null]
+OLDT.forEach((o) => [[o.n, null], ...o.was.map((w) => [w.n, w])].forEach(([n, w]) => {
+  const k = gN(n);
+  OLDN.has(k) ? OLDN.get(k).some((q) => q[0] === o) || OLDN.get(k).push([o, w]) : OLDN.set(k, [[o, w]]);
+}));
+const OLDC = { KAZ: "казах", RUS: "росси рсфср рф", UKR: "украин усср", BLR: "беларус белорус бсср", KGZ: "киргиз кыргыз", UZB: "узбек", TJK: "таджик", TKM: "туркмен", GEO: "грузи", ARM: "армен армян", AZE: "азербайджан", LVA: "латви", LTU: "литв литов", EST: "эстон", POL: "польш", DEU: "герман гдр фрг", TUR: "турци", CHN: "кита", MNG: "монголи", SVK: "словаки", NOR: "норвеги", FIN: "финлянди", MNE: "черногори", VNM: "вьетнам", MMR: "мьянм бирм", IND: "инди", "": "сша америк канад израил болгари чехи молдав молдов румын франци англи австрали" };
+/* "Целиноград, Казахстан" and "Астана, Казахстан" both read "Астана (Целиноград), Казахстан". Only for showing: what the family wrote stays as it is.
+   Works without the big list of towns, so a card opens at once */
+function townOld(raw) {
+  return String(raw || "").split(/([;\n])/).map((seg) => {
+    const parts = seg.split(","), L = parts.map((x) => gN(liveYear(x).v)), five = (x) => gN(x).replace(/^(республика|автономная республика) /, "").slice(0, 5);
+    return parts.map((x, i) => {
+      const lead = /^\s*/.exec(x)[0], pre = (G_PRE.exec(x.slice(lead.length).toLowerCase()) || [""])[0], body = x.slice(lead.length + pre.length), core = liveYear(body).v, a = OLDN.get(gN(core));
+      if (!a || !core) return x;
+      const ctx = L.filter((_, j) => j !== i), regs = ctx.filter((t) => G_REGW.test(t)), land = Object.keys(OLDC).filter((c) => ctx.some((t) => !G_REGW.test(t) && OLDC[c].split(" ").some((w) => t.split(" ").some((q) => w.length < 5 ? q === w || w.length > 3 && q.startsWith(w) : q.startsWith(w)))));
+      const fit = a.map(([o, w]) => {
+        const rg = regs.some((t) => [o.r, o.n, ...o.was.map((q) => q.n)].some((n) => n && five(n) === five(gReg(t))));
+        if (land.length && !land.includes(o.c) || regs.length && !rg) return null;
+        if ((w ? w.need : o.need) && !rg && !(land.includes(o.c) && o.c !== "RUS")) return null;
+        return { o, w, rg };
+      }).filter(Boolean), best = fit.length > 1 ? fit.filter((f) => f.rg) : fit;
+      if (best.length !== 1) return x;
+      const { o, w } = best[0], old = w && !w.alt ? w.n : o.main;
+      return old ? lead + x.slice(lead.length, lead.length + pre.length) + o.n + " (" + old + ")" + body.slice(core.length) : x;
+    }).join(",");
+  }).join("");
+}
+const placeT = (g) => g.prev ? `${g.name} (${g.prev})` : g.name;                     // one place of one person
+const spotT = (sp) => sp.old ? `${sp.name} (${sp.old.slice(0, 2).join(", ")})` : placeT(sp);   // a place on the map: the names the family used come first
 function gazBuild(z) {
   const C2 = z.c.map(([a3, ru, en, lat, lon], i) => ({ i, a3, ru, en, lat, lon, kind: "country" }));
   const R2 = z.r.map(([ru, en, c, lat, lon], i) => ({ i, ru, c, lat, lon, kind: "region" }));
@@ -14468,49 +14738,32 @@ function gazBuild(z) {
     put(idx, gN(e.ru), e);
     if (e.en) put(idx, gN(e.en), e);
   });
-  /* towns that had other names. Country: today's name = names it had; a region in brackets tells namesakes apart */
-  const OLD = {
-    KAZ: "Астана=Акмолинск,Акмола,Целиноград,Нур-Султан|Алма-Ата=Верный,Алматы|Кызылорда=Перовск,Ак-Мечеть,Кзыл-Орда|Актау=Шевченко|Атырау=Гурьев|Актобе=Актюбинск|Тараз=Аулие-Ата,Мирзоян,Джамбул,Жамбыл|Шымкент=Чимкент,Черняев|Семей=Семипалатинск|Костанай=Кустанай|Кокшетау=Кокчетав|Талдыкорган=Талды-Курган|Риддер=Лениногорск|Алтай=Зыряновск|Аксу=Ермак|Жезказган=Джезказган|Байконур=Ленинск|Жанаозен=Новый Узень|Жаркент=Панфилов,Джаркент|Форт-Шевченко=Форт-Александровский|Шалкар=Челкар|Хромтау=Хром-Тау|Жосалы=Джусалы|Есик=Иссык|Кандыагаш=Октябрьск|Уральск=Орал|Капчагай=Конаев|Шу=Чу|Аягуз=Сергиополь",
-    RUS: "Санкт-Петербург=Ленинград,Петроград,Петербург,Питер,СПб|Волгоград=Сталинград,Царицын|Екатеринбург=Свердловск|Нижний Новгород=Горький|Самара=Куйбышев|Тверь=Калинин|Пермь=Молотов|Владикавказ=Орджоникидзе|Краснодар=Екатеринодар|Киров(Кировская)=Вятка|Ульяновск=Симбирск|Новосибирск=Новониколаевск,Ново-Николаевск|Тольятти=Ставрополь-на-Волге,Ставрополь-Волжский|Набережные Челны=Брежнев|Рыбинск=Андропов,Щербаков|Ижевск=Устинов|Ставрополь=Ворошиловск|Новокузнецк=Сталинск,Кузнецк-Сибирский|Кемерово=Щегловск|Калининград=Кёнигсберг,Кенигсберг|Советск(Калининградская)=Тильзит|Черняховск=Инстербург|Балтийск=Пиллау|Гусев=Гумбиннен|Зеленоградск=Кранц|Светлогорск(Калининградская)=Раушен|Махачкала=Петровск-Порт,Порт-Петровск|Буйнакск=Темир-Хан-Шура|Улан-Удэ=Верхнеудинск|Йошкар-Ола=Царевококшайск,Краснококшайск|Сыктывкар=Усть-Сысольск|Кызыл=Белоцарск|Абакан=Усть-Абаканское,Хакасск|Черкесск=Баталпашинск,Сулимов,Ежово-Черкесск|Маркс=Екатериненштадт,Баронск,Марксштадт|Энгельс=Покровская Слобода,Покровск-на-Волге|Лиски=Георгиу-Деж|Чапаевск=Троцк,Иващенково|Гатчина=Красногвардейск|Пушкин=Царское Село,Детское Село|Ломоносов=Ораниенбаум|Петергоф=Петродворец|Кировск(Ленинградская)=Невдубстрой|Шлиссельбург=Петрокрепость|Выборг=Виипури|Приозерск=Кексгольм|Сергиев Посад=Загорск|Ногинск=Богородск|Красноармейск(Саратовская)=Бальцер,Голый Карамыш|Мурманск=Романов-на-Мурмане|Полярный=Александровск-на-Мурмане|Кировск(Мурманская)=Хибиногорск|Северодвинск=Молотовск,Судострой|Иваново=Иваново-Вознесенск|Серов=Надеждинск,Кабаковск|Тутаев=Романов-Борисоглебск|Дзержинск(Нижегородская)=Растяпино|Саров=Арзамас-16,Арзамас-75|Снежинск=Челябинск-70|Озёрск(Челябинская)=Челябинск-40,Челябинск-65|Северск=Томск-7|Железногорск(Красноярский)=Красноярск-26|Зеленогорск(Красноярский)=Красноярск-45|Лесной=Свердловск-45|Новоуральск=Свердловск-44|Заречный(Пензенская)=Пенза-19|Трёхгорный=Златоуст-36|Оренбург=Чкалов|Белогорск(Амурская)=Краснопартизанск,Куйбышевка-Восточная|Уссурийск=Никольск-Уссурийский,Ворошилов|Южно-Сахалинск=Тоёхара|Корсаков=Отомари|Холмск=Маока|Поронайск=Сикука|Хабаровск=Хабаровка|Анадырь=Ново-Мариинск|Ленинск-Кузнецкий=Кольчугино|Салехард=Обдорск|Ханты-Мансийск=Остяко-Вогульск,Самарово|Димитровград=Мелекесс|Новомосковск=Бобрики,Сталиногорск|Шахты=Александровск-Грушевский|Донецк(Ростовская)=Гундоровка|Сочи=Даховский Посад|Будённовск=Прикумск,Святой Крест|Карачаевск=Клухори,Микоян-Шахар|Каспийск=Двигательстрой|Белинский=Чембар|Советская Гавань=Императорская Гавань|Мичуринск=Козлов|Чаплыгин=Раненбург|Касимов=Городец-Мещерский|Великий Новгород=Новгород|Гвардейск=Тапиау|Нестеров=Шталлупёнен|Неман=Рагнит|Краснознаменск(Калининградская)=Лазденен|Багратионовск=Прейсиш-Эйлау|Светлый(Калининградская)=Циммербуде|Полесск=Лабиау|Правдинск=Фридланд|Озёрск(Калининградская)=Даркемен,Ангерапп|Славск=Хайнрихсвальде|Белогорск(Крым)=Карасубазар",
-    UKR: "Днепр=Днепропетровск,Екатеринослав,Днипро|Донецк=Сталино,Юзовка|Луганск=Ворошиловград|Мариуполь=Жданов|Кропивницкий=Кировоград,Елисаветград,Зиновьевск|Кировоград=Елисаветград,Зиновьевск,Кропивницкий|Ивано-Франковск=Станислав,Станиславов|Хмельницкий=Проскуров|Каменское=Днепродзержинск|Днепродзержинск=Каменское|Енакиево=Рыково|Кадиевка=Стаханов|Стаханов=Кадиевка|Алчевск=Коммунарск|Коммунарск=Алчевск|Бахмут=Артёмовск|Артёмовск=Бахмут|Покровск=Гришино|Лиман=Красный Лиман|Черноморск=Ильичёвск|Берегово=Берегсас|Львов=Лемберг|Тернополь=Тарнополь|Белгород-Днестровский=Аккерман|Переяслав-Хмельницкий=Переяслав|Первомайск(Николаевская)=Ольвиополь|Хрустальный=Красный Луч|Красный Луч=Криндачёвка|Бердянск=Осипенко",
-    BLR: "Минск=Менск|Дзержинск=Койданово|Брест=Брест-Литовск,Брест-над-Бугом",
-    KGZ: "Бишкек=Фрунзе,Пишпек|Каракол=Пржевальск|Балыкчи=Рыбачье",
-    UZB: "Фергана=Скобелев,Новый Маргелан|Навои=Кермине|Гулистан=Мирзачуль|Ургенч=Новый Ургенч",
-    TJK: "Душанбе=Сталинабад,Дюшамбе|Худжанд=Ленинабад,Ходжент|Истаравшан=Ура-Тюбе|Бохтар=Курган-Тюбе|Курган-Тюбе=Бохтар|Вахдат=Орджоникидзеабад",
-    TKM: "Ашхабад=Полторацк,Асхабад,Ашгабат|Туркменбаши=Красноводск|Туркменабад=Чарджоу,Чарджуй|Дашогуз=Ташауз|Балканабад=Небит-Даг|Мары=Мерв",
-    GEO: "Тбилиси=Тифлис|Сухум=Сухуми|Сухуми=Сухум|Кутаиси=Кутаис|Батуми=Батум|Озургети=Махарадзе|Цхинвал=Сталинири,Цхинвали|Цхинвали=Цхинвал,Сталинири",
-    ARM: "Ереван=Эривань|Гюмри=Ленинакан,Александрополь|Ванадзор=Кировакан,Караклис|Вагаршапат=Эчмиадзин|Капан=Кафан",
-    AZE: "Гянджа=Кировабад,Елизаветполь|Сумгаит=Сумгайыт|Ширван=Али-Байрамлы|Степанакерт=Ханкенди,Ханкенды|Нахичевань=Нахичеван",
-    LVA: "Даугавпилс=Двинск,Динабург|Лиепая=Либава|Вентспилс=Виндава|Елгава=Митава|Резекне=Режица|Валмиера=Вольмар|Цесис=Венден|Екабпилс=Якобштадт|Лудза=Люцин",
-    LTU: "Вильнюс=Вильна,Вильно|Каунас=Ковно,Ковна|Шяуляй=Шавли|Клайпеда=Мемель|Паневежис=Поневеж|Мариямполе=Капсукас",
-    EST: "Таллин=Ревель|Тарту=Юрьев,Дерпт|Пярну=Пернов|Вильянди=Феллин|Курессааре=Аренсбург|Хаапсалу=Гапсаль",
-    POL: "Гданьск=Данциг|Вроцлав=Бреслау|Познань=Позен|Щецин=Штеттин|Ольштын=Алленштайн|Лодзь=Лицманштадт|Эльблонг=Эльбинг|Катовице=Сталиногруд|Быдгощ=Бромберг",
-    DEU: "Хемниц=Карл-Маркс-Штадт",
-    TUR: "Стамбул=Константинополь,Царьград|Измир=Смирна|Анкара=Ангора|Трабзон=Трапезунд|Эдирне=Адрианополь|Эрзурум=Эрзерум",
-    CHN: "Шэньян=Мукден|Далянь=Дальний,Дайрен|Люйшунь=Порт-Артур|Урумчи=Дихуа",
-    MNG: "Улан-Батор=Урга", SVK: "Братислава=Прессбург", NOR: "Осло=Христиания", FIN: "Хельсинки=Гельсингфорс|Турку=Або|Тампере=Таммерфорс", MNE: "Подгорица=Титоград", VNM: "Хошимин=Сайгон", MMR: "Янгон=Рангун", IND: "Мумбаи=Бомбей|Ченнаи=Мадрас|Калькутта=Колката"
-  };
-  Pl.forEach((e) => {
-    if (e.ru === "Нур-Султан") e.ru = "Астана", e.en = "Astana";
+  Pl.forEach((e) => {   // the source still has these under a name they no longer bear
+    const n = { "Нур-Султан": "Астана", "Алма-Ата": "Алматы", "Капчагай": "Конаев" }[e.ru];
+    if (!n) return;
+    const a = idx.get(gN(e.ru));
+    a && a.splice(a.indexOf(e), 1);
+    e.ru = n;
+    if (n === "Астана") e.en = "Astana";
+    put(idx, gN(n), e);
   });
   R2.forEach((e) => {
     if (e.ru === "Нур-Султан") e.ru = "Астана";
   });
   const old = /* @__PURE__ */ new Map(), was = [];
-  for (const c in OLD) for (const s of OLD[c].split("|")) {
-    const m = /^([^(=]+)(?:\(([^)]+)\))?=(.+)$/.exec(s);
-    if (!m) continue;
-    const e = Pl.filter((x) => C2[x.c].a3 === c && gN(x.ru) === gN(m[1]) && (!m[2] || x.r >= 0 && R2[x.r].ru.includes(m[2]))).sort((a, b) => b.pop - a.pop)[0];
-    if (e) m[3].split(",").forEach((n) => was.push([n, e]));
+  for (const o of OLDT) {
+    const e = Pl.filter((x) => C2[x.c].a3 === o.c && gN(x.ru) === gN(o.n) && (!o.r || x.r < 0 || R2[x.r].ru === o.r)).sort((a, b) => b.pop - a.pop)[0];
+    if (!e) continue;
+    e.ru = o.n;   // with its ё
+    e.prev = o.main;
+    e.olds = o.was.filter((w) => !w.alt).map((w) => w.n);
+    o.was.forEach((w) => was.push([w.n, e, w.alt]));
   }
-  Pl.forEach((e) => {
-    if (e.ru === "Астана") put(idx, gN(e.ru), e), put(idx, gN(e.en), e);
-  });
-  for (const [n, e] of was) {
+  for (const [n, e, alt] of was) {
     const k = gN(n);
     if ((idx.get(k) || []).includes(e)) continue;
     put(idx, k, e);
-    put(old, k, { n, e });
+    put(old, k, { n, e, alt });
   }
   const rIdx = /* @__PURE__ */ new Map(), cIdx = /* @__PURE__ */ new Map();
   R2.forEach((e) => put(rIdx, gReg(gN(e.ru)), e));
@@ -14536,6 +14789,10 @@ function gazBuild(z) {
 const gCountry = (e) => GZ.C[e.c], gRegion = (e) => e.r >= 0 ? GZ.R[e.r] : null;
 function geoOne(raw) {
   raw = liveYear(raw).v;
+  if (/\([^)]*\)/.test(raw) && !(T.geo && T.geo[gN(raw)])) {   // "Астана (Целиноград)", as we show it ourselves
+    const g = geoOne(raw.replace(/\s*\([^)]*\)/g, ""));
+    if (g) return g;
+  }
   const key = gN(raw);
   if (!key) return null;
   const pin = T.geo && T.geo[key];
@@ -14565,7 +14822,8 @@ function geoOne(raw) {
     const od = GZ.old.get(t) || [], wt = (x) => od.some((q) => q.e === x) ? x.pop / 10 : x.pop;   // a town that has this name today comes first, unless the old bearer is far larger
     const e = a.reduce((m, x) => wt(x) > wt(m) ? x : m, a[0]);
     const o = od.find((x) => x.e === e);
-    return { lat: e.lat, lon: e.lon, name: e.ru, was: o ? o.n : "", label: gLabel(e), level: "city", c: e.c, key };
+    const w = o && !o.alt ? o.n : "";
+    return { lat: e.lat, lon: e.lon, name: e.ru, was: w, prev: w || e.prev || "", olds: e.olds || [], label: gLabel(e), level: "city", c: e.c, key };
   }
   if (R2 && !towns.length) {
     const r = C2 ? R2.find((x) => x.c === C2.i) || R2[0] : R2[0];
@@ -14618,7 +14876,7 @@ function geoSuggest(q, n = 6) {
   out.sort((a, b) => (gN(nm(b)) === q) - (gN(nm(a)) === q) || b.pop - a.pop);
   const lab = /* @__PURE__ */ new Set(), res = out.filter((e) => !lab.has(gLabel(e)) && lab.add(gLabel(e))).slice(0, n).map((e) => {
     const rest = gLabel(e).split(", ").slice(1).join(", ");
-    return by.has(e) ? { v: [by.get(e), rest].filter(Boolean).join(", "), t: by.get(e), s: "сейчас " + gLabel(e) } : { v: gLabel(e), t: e.ru, s: rest };
+    return by.has(e) ? { v: [by.get(e), rest].filter(Boolean).join(", "), t: by.get(e), s: "сейчас " + gLabel(e) } : { v: gLabel(e), t: e.ru, s: [rest, e.prev && "раньше " + e.prev].filter(Boolean).join(" · ") };
   });
   if (res.length < n) {
     for (const [k, a] of GZ.rIdx) if (k.startsWith(q) && !res.some((x) => x.t === a[0].ru)) {
@@ -14642,7 +14900,7 @@ function geoWire(el, p) {
     }
     const r = ps.map((x) => [x, geoOne(x)]), ok = r.filter((x) => x[1]), miss = r.filter((x) => !x[1]);
     h.className = "gh" + (ok.length ? " ok" : "");
-    h.innerHTML = (ok.length ? esc(ok.map((x) => (x[1].was ? x[1].was + ", сейчас " : "") + x[1].label).join(" · ")) : "") + (miss.length ? `${ok.length ? " · " : ""}Не нашлось: ${esc(miss.map((x) => x[0]).join(", "))} — <button type="button" data-pinmap>отметить на карте</button>` : "");
+    h.innerHTML = (ok.length ? esc(ok.map((x) => x[1].label.replace(x[1].name, () => placeT(x[1]))).join(" · ")) : "") + (miss.length ? `${ok.length ? " · " : ""}Не нашлось: ${esc(miss.map((x) => x[0]).join(", "))} — <button type="button" data-pinmap>отметить на карте</button>` : "");
     const b = h.querySelector("[data-pinmap]");
     if (b) b.onclick = (e) => {
       e.preventDefault();
@@ -14817,7 +15075,7 @@ function mapNames(B, pr) {
   }
   for (const e of GZ.Pl.slice().sort((a, b) => b.pop - a.pop)) {
     const q = pr([e.lon, e.lat]);
-    if (ok(q)) N.p.push({ t: e.ru, x: q[0], y: q[1], lp: Math.log10(e.pop || 1e4) });
+    if (ok(q)) N.p.push({ t: placeT({ name: e.ru, prev: e.prev }), x: q[0], y: q[1], lp: Math.log10(e.pop || 1e4) });
   }
   for (const [t, cls, sr, z0, z1, lon, lat] of GZ.W ? GZ.W.m : []) {
     const q = pr([lon, lat]);
@@ -15017,14 +15275,14 @@ function mapPlay() {
     for (const q of [g.pa, g.pb, [0.25 * g.pa[0] + 0.5 * c[1] + 0.25 * g.pb[0], 0.25 * g.pa[1] + 0.5 * c[2] + 0.25 * g.pb[1]]]) b = [Math.min(b[0], q[0]), Math.min(b[1], q[1]), Math.max(b[2], q[0]), Math.max(b[3], q[1])];
     return b;
   }, none = [1e9, 1e9, -1e9, -1e9], small = (M.bb[1][0] - M.bb[0][0]) * 0.0035;
-  const L0 = Math.min(56, M.W * 0.13), R0 = Math.min(130, M.W * 0.26);
+  const L0 = Math.min(56, M.W * 0.13), R0 = Math.max(Math.min(130, M.W * 0.26), Math.min(M.W * 0.46, 34 + 7.4 * Math.max(...G.flatMap((g) => [placeT(g.a).length, placeT(g.b).length]))));   // room for the longest name at the right
   const viewOf = (b) => {
     const w = M.W - L0 - R0, t = ar.t + 70, h = Math.max(80, ar.b - 40 - t), k = cl(Math.min(w / Math.max(b[2] - b[0], small), h / Math.max(b[3] - b[1], small)), M.kmin, 44);
     return mapClamp({ k, x: L0 + w / 2 - (b[0] + b[2]) / 2 * k, y: t + h / 2 - (b[1] + b[3]) / 2 * k, bb: M.bb, W: M.W, H: M.H });
   };
   const len = (g) => Math.hypot(g.pb[0] - g.pa[0], g.pb[1] - g.pa[1]);
   const clear = (g, v) => len(g) * v.k >= Math.min(M.W * 0.24, 0.5 * len(g) * viewOf(grow2(none, g)).k);   // long enough on the screen to be followed
-  const inside = (b, v) => b[0] * v.k + v.x > L0 * 0.6 && b[2] * v.k + v.x < M.W - R0 * 0.6 && b[1] * v.k + v.y > ar.t + 50 && b[3] * v.k + v.y < ar.b - 20;
+  const inside = (b, v) => b[0] * v.k + v.x > L0 * 0.6 && b[2] * v.k + v.x < M.W - R0 * 0.85 && b[1] * v.k + v.y > ar.t + 50 && b[3] * v.k + v.y < ar.b - 20;
   /* the plan: one view for as many moves in a row as can be followed in it, and inside a view one move after another */
   const plan = [], free = /* @__PURE__ */ new Map();
   let now = 0.3, v = { k: M.k, x: M.x, y: M.y };
@@ -15080,7 +15338,7 @@ function mapPlay() {
     g.dot.className = "mdot";
     g.pill = document.createElement("div");
     g.pill.className = "mpill on";
-    g.pill.innerHTML = `<div><span class="avs">${g.ps.slice(0, 3).map(face).join("")}</span><span class="tx"><b>${esc(title(g))}</b><small>${esc(g.a.name)} → ${esc(g.b.name)}${g.sure ? ", " + g.sure : ""}</small></span></div>`;
+    g.pill.innerHTML = `<div><span class="avs">${g.ps.slice(0, 3).map(face).join("")}</span><span class="tx"><b>${esc(title(g))}</b><small><i${(placeT(g.a) + placeT(g.b)).length > 28 ? ` class="ln"` : ""}>${esc(placeT(g.a))} →</i> <i>${esc(placeT(g.b))}${g.sure ? ", " + g.sure : ""}</i></small></span></div>`;
     pills.append(g.dot, g.pill);
     g.w = g.pill.offsetWidth;
     g.h = g.pill.offsetHeight;
@@ -15119,7 +15377,7 @@ function mapPlay() {
       for (const r2 of names) n2 += (r2.sp === bySk.get(g.a.sk) || r2.sp === bySk.get(g.b.sk) ? 3 : 0.6) * hit(c, r2.b);
       /* the town it is coming to gets its name on arrival: that place is kept free beforehand */
       const e = g.end || (g.end = g.line.getPointAtLength(g.len)), [ex, ey] = S([e.x, e.y]);
-      n2 += 6 * hit(c, [ex - 12, ey - 11, ex + 20 + 8 * g.b.name.length, ey + 11]);
+      n2 += 6 * hit(c, [ex - 12, ey - 11, ex + 20 + 8 * placeT(g.b).length, ey + 11]);
       if (n2 < bc) bc = n2, best = i;
     }
     if (calm || g.sd == null) g.sd = best;
@@ -15344,7 +15602,7 @@ function mapPaint(base) {
     const X0 = an ? 0 : q[0], Y0 = an ? 0 : q[1], h = `<g class="mk" data-s="${D.spots.indexOf(sp)}" style="cursor:pointer"><circle cx="${X0.toFixed(1)}" cy="${Y0.toFixed(1)}" r="${(r + (on2 ? 3 : 0)).toFixed(1)}" fill="${TH.text}" stroke="${on2 ? TH.text : TH.bg}" stroke-width="${on2 ? 5 : 2}" paint-order="stroke"/>${n > 1 ? `<text x="${X0.toFixed(1)}" y="${(Y0 + 4.3).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="700" fill="${TH.bg}" font-family="Inter">${n}</text>` : ""}</g>`;
     const am = an && { sp, w: pr([sp.lon, sp.lat]), h };
     an ? AM.push(am) : s += h;
-    lab.push({ am, r, x: q[0] + r + 5, y: q[1], t: sp.name, n: 1e3 + n, k: "f" });
+    lab.push({ am, r, x: q[0] + r + 5, y: q[1], t: spotT(sp), n: 1e3 + n, k: "f" });
     mk.push({ x0: q[0] - r - 5, x1: q[0] + r + 5, y0: q[1] - r - 5, y1: q[1] + r + 5 });
   });
   const NM = MV.N, z = Math.log2(Math.max(1e-6, (MV.bb[1][0] - MV.bb[0][0]) * k) / 256), fd = (v, lo, hi) => Math.max(0, Math.min(1, (v - lo) / (hi - lo))), on = (x, y) => x > -50 && y > -30 && x < W + 50 && y < H + 30;
@@ -15488,7 +15746,7 @@ function mapPanel() {
       a.push(verb(i.p, i.k));
       by.set(i.p, a);
     });
-    h = `<div class="mh"><b>${esc(sp.name)}</b><small>${esc(sp.label)}${sp.old ? " · раньше " + esc(sp.old.join(", ")) : ""} · ${by.size} ${pl(by.size, "человек", "человека", "человек")}</small></div><div class="ml">${[...by].map(([p, v]) => `<button type="button" class="mr" data-go="${p.id}"><i class="${p.sex}"></i><span><b>${esc(fullName(p))}</b><small>${esc([...new Set(v)].join(", "))}</small></span></button>`).join("")}</div>`;
+    h = `<div class="mh"><b>${esc(spotT(sp))}</b><small>${esc(sp.label)}${((a) => a.length ? " · раньше также " + esc(a.join(", ")) : "")((sp.olds || []).filter((n) => !(sp.old ? sp.old.slice(0, 2) : [sp.prev]).includes(n)))} · ${by.size} ${pl(by.size, "человек", "человека", "человек")}</small></div><div class="ml">${[...by].map(([p, v]) => `<button type="button" class="mr" data-go="${p.id}"><i class="${p.sex}"></i><span><b>${esc(fullName(p))}</b><small>${esc([...new Set(v)].join(", "))}</small></span></button>`).join("")}</div>`;
   } else {
     const N = D.spots.length, cn = new Set(D.spots.map((s) => s.c).filter((c) => c != null)).size;
     h = N ? `<div class="mh"><b>${N} ${pl(N, "место", "места", "мест")}${cn ? ` · ${cn} ${pl(cn, "страна", "страны", "стран")}` : ""}</b><small>Нажмите на точку — кто там родился, жил, умер</small></div>` : `<div class="mh"><b>Пока ни одного места</b><small>Впишите в карточках места рождения, жизни, смерти — они появятся здесь</small></div>`;
@@ -16428,7 +16686,11 @@ const DRV = (() => {
     const sent = base ? SYNCORE.copy(T) : null;
     let ops = base ? SYNCORE.diff(base, sent) : [];
     if (ops.some((o) => SYNCORE.STRUCT[o.t])) layDirty = true;
-    const lay = layDirty && !JOB && !ops.some((o) => SYNCORE.STRUCT[o.t]);
+    if (TIDY.up) {
+      TIDY.up = false;
+      layDirty = true;
+    }
+    const lay = layDirty && !JOB && !LATER && !ops.some((o) => SYNCORE.STRUCT[o.t]);
     if (lay) ops.push({ t: "lay", v: { x: Object.fromEntries(sent.people.map((p) => [p.id, p.x])), dec: sent.dec, splits: sent.splits, seps: sent.seps } });
     const u = undoQ.slice(), k = claimKey, token = C2.token;
     if (ops.length && state === "ok") {
@@ -16518,7 +16780,7 @@ const DRV = (() => {
     paint();
     landed();
     /* somebody came through the other link, or the tree has just been cut out: whoever is here first arranges it for all */
-    if (res.relay && !JOB && T.arranged !== false && mine() && !busyHand()) layDirty = true;
+    if (res.relay && !JOB && !LATER && T.arranged !== false && mine() && !busyHand()) layDirty = true;
   }
   async function first(res) {
     const d = SYNCORE.copy(res.tree), quick = res.relay && !(res.you && res.you.admin && !res.branch);   // the administrator's own first look at the cut-out tree arranges it at length, everyone else gets the quick way
@@ -16554,7 +16816,8 @@ const DRV = (() => {
     landed();
   }
   async function take(res, sent) {
-    const S = res.tree, mine2 = SYNCORE.diff(sent, T), M = SYNCORE.apply(SYNCORE.copy(S), mine2), newLay = res.layRev !== C2.layRev;
+    const S = res.tree, mine2 = SYNCORE.diff(sent, T), M0 = SYNCORE.apply(SYNCORE.copy(S), mine2), was0 = SYNCORE.copy(T), newLay = res.layRev !== C2.layRev;
+    let M = M0;
     M.id = T.id;
     M.ego = T.ego;
     M.egoGen = T.egoGen;
@@ -16592,6 +16855,15 @@ const DRV = (() => {
     }
     const structural = change.some((o) => SYNCORE.STRUCT[o.t]);
     const fresh2 = change.filter((o) => o.t === "padd").map((o) => o.p.id);
+    const typed = SYNCORE.diff(was0, T);
+    if (typed.length) {
+      const at = new Map(T.people.map((p) => [p.id, p.x]));
+      M = SYNCORE.apply(M, typed);
+      M.people.forEach((p) => {
+        if (!newLay && at.has(p.id)) p.x = at.get(p.id);
+      });
+    }
+    abortJob();
     T = M;
     clean();
     saveBase();
@@ -16604,6 +16876,7 @@ const DRV = (() => {
       render(false, null, false, true);
       refine(anchor, { anneal: 2500, budget: 5e3 });
     } else render(!newLay, null, true, true);
+    if (newLay) tidySoon();
     if (!(document.activeElement && $("#pop").contains(document.activeElement) && /INPUT|TEXTAREA/.test(document.activeElement.tagName))) renderPop();
   }
   const css = document.createElement("style");
@@ -16720,7 +16993,7 @@ svg text{font-family:var(--fn,Inter)}svg text.title{font-family:var(--ft,Inter)}
 .lkr>span{display:block;font-size:13px;font-weight:600;color:var(--grey);margin-bottom:7px}.lkr>div{display:flex;flex-wrap:wrap;gap:6px}.lkr button{font-size:14.5px;font-weight:600;border:0;border-radius:12px;background:var(--soft);color:inherit;min-height:40px;padding:0 13px;cursor:pointer}.lkr button.on{background:var(--text);color:var(--bg)}.lkc{gap:8px!important}.lkr .lkc button{position:relative;width:44px;height:44px;min-height:0;padding:0;border-radius:50%!important;overflow:hidden;box-shadow:inset 0 0 0 1px var(--line);display:flex;align-items:center;justify-content:center;gap:2px}.lkc i{width:13px;height:18px;border-radius:4px}.lkc u{position:absolute;left:11px;right:11px;bottom:8px;height:2px}.lkc button.on{box-shadow:0 0 0 2px var(--panel),0 0 0 5px var(--text)}.lko .lkz{align-self:flex-start;min-height:40px}
 @media (max-width:720px){#themeMenu.lkm{top:auto;bottom:max(8px,env(safe-area-inset-bottom));left:8px!important;right:8px;width:auto;max-width:none;max-height:54dvh;border-radius:22px;transform-origin:bottom}.lkg{gap:12px 9px}.lkg b{font-size:12.5px}body.h-style :is(#pop,#intro,#bNames){visibility:hidden}}
 #world .nm{letter-spacing:normal}
-#world .card.hvn:not(.sel) .ring{opacity:.13}#world .card:not(.sel) .ring{transition:opacity .09s ease-out}
+#world .card.hvn:not(.sel) .ring{stroke-opacity:.13}#world .card:not(.sel) .ring{transition:stroke-opacity .09s ease-out}
 #pgs{position:fixed;left:0;right:0;top:0;z-index:54;display:none;background:var(--bg);color:var(--text);padding-top:env(safe-area-inset-top)}#pgs.on{display:block}.pgi{display:grid;grid-template-columns:44px minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;width:100%;max-width:1240px;box-sizing:border-box;margin:0 auto;padding:12px 20px}.pgb{width:44px;height:44px;border:0;border-radius:50%;background:var(--soft);color:inherit;display:grid;place-items:center;cursor:pointer}.pgb svg{width:20px;height:20px}#pgs h2{margin:0;font-family:var(--fn),sans-serif;font-size:24px;line-height:1.15;font-weight:800;letter-spacing:-.025em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#pgs h2 small{display:block;margin-top:2px;font-family:Inter,sans-serif;font-size:13px;font-weight:600;letter-spacing:0;color:var(--grey);overflow:hidden;text-overflow:ellipsis}.pgt{display:flex;gap:4px;padding:4px;border-radius:16px;background:var(--soft)}.pgt button{font:inherit;font-size:15px;font-weight:600;min-height:38px;padding:0 20px;border:0;border-radius:12px;background:none;color:inherit;opacity:.62;cursor:pointer;white-space:nowrap}.pgt button[aria-selected=true]{background:color-mix(in srgb,var(--text) var(--pgx,0%),var(--panel));opacity:1;box-shadow:var(--sh1)}.pga{justify-self:end;min-height:44px;display:flex;align-items:center}.pga .btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;width:auto;margin:0;padding:0 18px;border-radius:14px;font-size:15px}.pga .btn svg{width:20px;height:20px}.pgi.one{grid-template-columns:44px minmax(0,1fr)}.pgi.one .pga{display:none}body.pgon #lib,body.pgon #stats,body.pgon #mapv{top:var(--pgh,68px)}body.pgon #lib{padding-top:0}body.pgon #tdbar{display:none!important}body.pgon #lib .la,body.pgon #lib .lv{position:fixed}#lib .lbar{padding:4px 20px 12px}#stats{background:var(--bg)}#stats .sbd{display:none}#stats .ssh{left:0;top:0;bottom:0;width:100%;max-height:none;border-radius:0;box-shadow:none;transform:none!important;opacity:1!important;transition:none}#stats .sbody{flex:1;width:100%;max-width:1240px;box-sizing:border-box;margin:0 auto;padding:4px 20px max(32px,env(safe-area-inset-bottom))}#stats .sbody,#stats #sgeo{column-gap:32px}#stats .ss{break-inside:avoid}#stats .s3{column-span:all;gap:12px;grid-template-columns:repeat(auto-fit,minmax(90px,1fr))}#stats .sn{padding:18px 20px 16px}#stats .sn b{font-size:44px}#stats .sn span{font-size:14px}#stats .ss h3{font-size:17px;font-weight:800;letter-spacing:-.015em;color:var(--text);margin-bottom:12px}#stats .ss{margin-bottom:32px}@media (min-width:780px){#stats .sbody{columns:2}}@media (min-width:1160px){#stats .sbody{columns:3}}@media (min-width:780px){body.h-one #stats .sbody{columns:2;max-width:900px}body.h-one .pgi{max-width:900px}}#mapv .mtop{top:4px;left:50%;right:auto;transform:translateX(-50%);width:100%;max-width:1240px;box-sizing:border-box;padding:0 20px}#mapv .mf{gap:4px;padding:4px;border-radius:14px;background:var(--panel);box-shadow:var(--sh1)}#mapv .mf button{min-height:34px;padding:0 14px;font-size:14px;border-radius:10px;background:none;box-shadow:none}#mapv .mf button:not(.on){opacity:.75}@media (max-width:720px){.pgi{grid-template-columns:44px minmax(0,1fr) auto;gap:10px 12px;padding:8px 14px 10px}.pgt{grid-column:1/-1;grid-row:2}.pgt button{flex:1;padding:0 6px;font-size:14.500px;min-height:40px}#pgs h2{font-size:21px}.pga .btn{padding:0 14px;font-size:14.500px}#lib .lbar{padding:2px 14px 10px}#stats .sbody{padding-left:14px;padding-right:14px}#stats .s3{gap:8px}#stats .sn{padding:13px 13px 12px}#stats .sn b{font-size:32px}#stats .sn span{font-size:12.500px}#mapv .mtop{padding:0 14px}#mapv .mz{top:62px;right:14px}#mapv .mf button{padding:0 11px}#mapv .mp{left:14px;right:14px;bottom:14px}}@media (max-height:460px){#intro{max-height:calc(100dvh - 20px)}#intro .body{min-height:52px}}
 body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env(safe-area-inset-bottom),var(--ih,0px));max-height:calc(100dvh - 96px - var(--ih,0px) - var(--kb,0px))}}@media (min-width:900px) and (min-aspect-ratio:3/2){body.h-td #pop{max-height:calc(100dvh - 128px)}}
 @media (prefers-reduced-motion:reduce){#ob *,#intro *,.iring{animation:none!important;transition:none!important}}
@@ -17288,7 +17561,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     const d = new Date(+m[3], m[2] - 1, +m[1]);
     return d.getDate() === +m[1] && d.getMonth() === m[2] - 1 && +m[3] >= 1900 && d <= new Date();
   };
-  const facts = (p) => [["pin", p.bplace && "Место рождения: " + p.bplace], ["home", p.live && "Живёт: " + p.live.split(";").pop().trim()], ["job", p.job], ["edu", p.edu]].filter((x) => x[1]);
+  const facts = (p) => [["pin", p.bplace && "Место рождения: " + townOld(p.bplace)], ["home", p.live && "Живёт: " + townOld(p.live.split(";").pop().trim())], ["job", p.job], ["edu", p.edu]].filter((x) => x[1]);
   function heroMe(p) {
     hero({ name: fullName(p), first: p.first, last: p.last, middle: p.middle, birth: p.birth || "", col: cardFill(p), photo: p.photo || "", kin: ["m", "f"].map((x) => (famsAsChild(p.id).flatMap((f) => f.parents).map(P).find((q) => q && q.sex === x) || {}).first || ""), facts: facts(p), lock: 0 });
   }
