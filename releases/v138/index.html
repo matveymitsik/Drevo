@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_BUILT=1797937617963;if(true)document.write('<script src="../testdrive.js?1797937617963"><\/script>');})();</script>
+window.DRV_BUILT=1797938927931;if(true)document.write('<script src="../testdrive.js?1797938927931"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -387,6 +387,10 @@ svg {
   transform-style: preserve-3d;
 }
 
+.tilt .dl3 {
+  filter: drop-shadow(0 3px 10px rgba(0,0,0,.2));
+}
+
 .tilt svg {
   position: absolute;
   left: 0;
@@ -395,6 +399,15 @@ svg {
   width: 100%;
   height: 100%;
   overflow: visible;
+}
+
+.tilt .hal {
+  opacity: 0;
+  transition: opacity .18s;
+}
+
+.tilt.on .hal {
+  opacity: 1;
 }
 
 .tilt .rg {
@@ -2901,7 +2914,7 @@ textarea.t {
 
 #hv {
   position: fixed;
-  z-index: 4;
+  z-index: 3;
   left: 0;
   top: 0;
   display: flex;
@@ -2911,6 +2924,11 @@ textarea.t {
   visibility: hidden;
   pointer-events: none;
   transform-origin: 0 0;
+}
+
+#hv.out {
+  visibility: visible;
+  transition: opacity .15s ease-out;
 }
 
 #hv.on {
@@ -2974,7 +2992,7 @@ textarea.t {
 
 #hv small {
   font-size: 11.5px;
-  opacity: .75;
+  opacity: .88;
 }
 
 #hv .dli + .dli {
@@ -3012,8 +3030,8 @@ textarea.t {
 }
 
 .dli svg {
-  width: .84em;
-  height: .84em;
+  width: 1.12em;
+  height: 1.12em;
   margin-right: .3em;
   flex: none;
   opacity: .75;
@@ -3050,15 +3068,33 @@ textarea.t {
   vertical-align: middle;
 }
 
+#pop.peek .nm {
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 1px !important;
+}
+
+#pop.peek .nm > span {
+  max-width: 100%;
+}
+
 @media not all and (min-width: 900px) and (min-aspect-ratio: 3/2) {
-  #pop.peek .nm {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 1px;
+  #pop .tg {
+    transition: transform .16s var(--ease), background .2s, top .3s var(--ease);
   }
 
-  #pop.peek .nm > span {
-    max-width: 100%;
+  #pop.peek .qe, #pop.peek .tg {
+    top: 19px;
+    width: 44px;
+    height: 44px;
+    right: 8px;
+  }
+
+  #pop.peek .qe {
+    top: 19px !important;
+    width: 44px !important;
+    height: 44px !important;
+    right: 58px !important;
   }
 }
 
@@ -3138,7 +3174,7 @@ textarea.t {
 #pop.peek .qe {
   position: absolute;
   right: 54px;
-  top: 24px;
+  top: 18px;
   width: 34px;
   height: 34px;
   border-radius: 50%;
@@ -3148,7 +3184,7 @@ textarea.t {
 }
 
 #pop.peek .nm {
-  padding-right: 88px !important;
+  padding-right: 98px !important;
 }
 
 .qe svg {
@@ -6429,14 +6465,14 @@ function photoHref(p, ex) {
 }
 const fadedImg = (id, href, x, y, w, h, par, clip) => `<image href="${href}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="${par}" clip-path="${clip}"/>`;
 /* birth is a baby, death is a gravestone, on every card and in every list */
-const DATE_IC = { birth: "M12 2.500a9.500 9.500 0 0 1 9.200 7.100 2.900 2.900 0 0 1 0 4.800A9.500 9.500 0 0 1 2.800 14.400a2.900 2.900 0 0 1 0-4.800A9.500 9.500 0 0 1 12 2.500zM11.500 4.720A7.300 7.300 0 1 0 14.800 5.260C14.900 7.700 11.200 8.300 10.700 6.100c1.300.7 2.100-.2.800-1.380zM9 10.300a1.400 1.400 0 1 1 0 2.800 1.400 1.400 0 0 1 0-2.800zM15 10.300a1.400 1.400 0 1 1 0 2.800 1.400 1.400 0 0 1 0-2.800zM8.300 14.500h7.400a3.900 3.900 0 0 1-7.400 0z", death: "M5 19V9a7 7 0 0 1 14 0v10h2v3H3v-3zM10.900 6.200v2.600H8.300V11h2.600v5.400h2.200V11h2.600V8.800h-2.600V6.200z" };
+const DATE_IC = { birth: "M12 2a9.700 9.700 0 0 1 9.400 7.300 2.500 2.500 0 0 1 0 4.800A9.700 9.700 0 0 1 2.600 14.100a2.500 2.500 0 0 1 0-4.800A9.700 9.700 0 0 1 12 2zM10.900 4.450A7.350 7.350 0 1 0 15.300 5.120C15.300 8.300 10.400 9 9.700 5.900c1.300.7 2.200-.2 1.200-1.450zM7.25 11.5a1.65 1.65 0 1 0 3.3 0a1.65 1.65 0 1 0 -3.3 0zM13.45 11.5a1.65 1.65 0 1 0 3.3 0a1.65 1.65 0 1 0 -3.3 0zM7.900 14.500h8.200a4.150 4.150 0 0 1-8.200 0z", death: "M3.500 18.500V9.500a8.500 8.500 0 0 1 17 0v9H22.500V23H1.500v-4.500zM10.500 4.800v2.900H7.600v3h2.900v6h3v-6h2.900v-3h-2.900V4.800z" };
 const datesOf = (p) => ["birth", "death"].filter((k) => p[k] && p[k] !== "--");
 const datesHtml = (p) => datesOf(p).map((k) => `<span class="dli"><svg viewBox="0 0 24 24" fill="currentColor" role="img" aria-label="${k === "birth" ? "Родился" : "Умер"}"><path fill-rule="evenodd" d="${DATE_IC[k]}"/></svg>${esc(p[k])}</span>`).join("");
 function datesSvg(p, x, y, pill) {
   const ks = datesOf(p);
   if (!ks.length) return "";
-  const long = Math.max(...ks.map((k) => txtW(p[k], DATE_FS))), fs = Math.min(DATE_FS, DATE_FS * 118 / long), ic = fs * 0.92, gap = fs * 0.3, lh = fs * 1.24, w = ic + gap + long * fs / DATE_FS, x0 = x + CW / 2 - w / 2, y0 = y + 21;
-  let s = pill ? `<rect x="${(x0 - 11).toFixed(1)}" y="${(y0 - 4).toFixed(1)}" width="${(w + 22).toFixed(1)}" height="${(lh * ks.length + 8).toFixed(1)}" rx="14" fill="${TH.bg}" fill-opacity=".85"/>` : "";
+  const long = Math.max(...ks.map((k) => txtW(p[k], DATE_FS))), fs = Math.min(DATE_FS, DATE_FS * 118 / long), ic = fs * 1.14, gap = fs * 0.28, lh = fs * 1.24, w = ic + gap + long * fs / DATE_FS, x0 = x + CW / 2 - w / 2, y0 = y + 21;
+  let s = `<rect${pill ? "" : ' class="dp" opacity="0"'} x="${(x0 - 11).toFixed(1)}" y="${(y0 - 4).toFixed(1)}" width="${(w + 22).toFixed(1)}" height="${(lh * ks.length + 8).toFixed(1)}" rx="14" fill="${TH.bg}" fill-opacity="${pill ? ".85" : ".94"}"/>`;
   ks.forEach((k, i) => {
     const b = y0 + lh * (i + 0.5), z = ic / 24;
     s += `<path transform="translate(${x0.toFixed(1)} ${(b - ic / 2).toFixed(1)}) scale(${z.toFixed(3)})" fill-rule="evenodd" d="${DATE_IC[k]}" fill="${pill ? TH.sub : TH.on}"${pill ? "" : ' fill-opacity=".6"'}/><text x="${(x0 + ic + gap).toFixed(1)}" y="${(b + fs * 0.36).toFixed(1)}" font-size="${fs.toFixed(1)}" font-weight="600" fill="${pill ? TH.sub : TH.on}"${pill ? "" : ' fill-opacity=".6"'} font-family="Inter">${esc(p[k])}</text>`;
@@ -6470,13 +6506,15 @@ function cardSvg(p, ex, at) {
   if (!ex) s += "</g>";
   return s + "</g>";
 }
+/* the colour of a row, every other one is tinted */
+const bandFill = (g) => (g - T.egoGen) % 2 === 0 ? TH.band : TH.bg;
 function sceneSvg(ex) {
   const { g0, g1, x0, x1, lx, lw, tfs } = L;
   let s = "";
   const edges = [];
   for (let g = g0; g <= g1; g++) {
     const bt = L.bandTop[g], bb = L.bandBot[g];
-    if ((g - T.egoGen) % 2 === 0) s += `<rect x="${x0}" y="${bt}" width="${x1 - x0}" height="${bb - bt}" rx="150" fill="${TH.band}"/>`;
+    if (bandFill(g) !== TH.bg) s += `<rect x="${x0}" y="${bt}" width="${x1 - x0}" height="${bb - bt}" rx="150" fill="${TH.band}"/>`;
     const lb = genLabel(g), cy = (bt + bb) / 2;
     if (ex) {
       lb.t.forEach((t, i) => {
@@ -6773,7 +6811,11 @@ function commitView() {
 let FARK = "";
 function farNames() {
   const far = SC.far, k = view.k, w = $("#world");
-  if (!far || VM !== "tree" && VM !== "time") return;
+  if (!far || VM !== "tree" && VM !== "time") {
+    w.classList.remove("fn", "ft", "sw");
+    FARK = "";
+    return;
+  }
   const on = VM === "tree" ? k < 0.17 : k * 34 < 8.5, key = on ? VM + k.toFixed(5) + far.length + T.id : "";
   if (w.classList.contains("fn") !== on) {
     w.classList.toggle("fn", on);
@@ -7554,6 +7596,8 @@ function netLink(k, raw) {
   if (!h) return null;
   return { url: { netTg: "https://t.me/", netVk: "https://vk.com/", netOk: /^\d+$/.test(h) ? "https://ok.ru/profile/" : "https://ok.ru/", netIg: "https://www.instagram.com/", netFb: "https://www.facebook.com/", netTt: "https://www.tiktok.com/@", netYt: "https://www.youtube.com/@" }[k] + h };
 }
+/* whose card is mine: in the shared tree the one I signed in with, in a file of my own the one marked as me */
+let myCard = () => T && T.ego;
 const netIc = (n) => `<svg class="fi ni" viewBox="0 0 24 24" fill="${n[4]}" aria-hidden="true"><path fill-rule="evenodd" d="${n[3]}"/></svg>`;
 const netLive = (p) => !p.death && !(+(/\d{4}/.exec(p.birth || "") || [])[0] < new Date().getFullYear() - 110);
 function netRow(p) {
@@ -7566,10 +7610,10 @@ const netHint = (k, v) => {
   return !l ? k === "netMax" ? "Нужен номер целиком или ссылка: в MAX откройте свой QR-код и нажмите «Поделиться»" : k === "netWa" || k === "netVb" ? "Нужен номер целиком, с кодом страны" : "Не похоже на имя или ссылку" : l.copy ? "Номер скопируется, по нему вас найдут в MAX" : /^viber/.test(l.url) ? "Откроется переписка в Viber" : "Откроется " + l.url.replace(/^https:\/\/(www\.)?/, "");
 };
 function netFields(p) {
-  if (!netLive(p) && !NETS.some((n) => p[n[0]])) return "";
+  if (p.id !== myCard()) return "";   // the script refuses it too
   const f = (n) => `<label class="f"><span>${n[1]}</span><div class="iw">${netIc(n)}<input class="t" data-k="${n[0]}" data-net value="${esc(p[n[0]] || "")}" placeholder="${n[2]}" autocomplete="off" autocapitalize="off" spellcheck="false"${/^net(Wa|Vb)$/.test(n[0]) ? ' inputmode="tel"' : ""}></div><small class="gh">${esc(netHint(n[0], p[n[0]]))}</small></label>`;
   const a = NETS.slice(0, 6), b = NETS.slice(6), open = b.some((n) => p[n[0]]);
-  return `<section class="eg"><h5>Мессенджеры и соцсети <i>видят все, кто открывает древо</i></h5>${a.map(f).join("")}<div class="nmore"${open ? "" : " hidden"}>${b.map(f).join("")}</div>${open ? "" : `<button type="button" class="chip" data-nmore>Ещё: ${b.map((n) => n[1]).join(", ")}</button>`}</section>`;
+  return `<section class="eg"><h5>Мессенджеры и соцсети <i>заполнить можете только вы, видят все родные</i></h5>${a.map(f).join("")}<div class="nmore"${open ? "" : " hidden"}>${b.map(f).join("")}</div>${open ? "" : `<button type="button" class="chip" data-nmore>Ещё: ${b.map((n) => n[1]).join(", ")}</button>`}</section>`;
 }
 function netWire(el) {
   el.querySelectorAll("[data-net]").forEach((i) => i.addEventListener("input", () => i.closest(".f").querySelector(".gh").textContent = netHint(i.dataset.k, i.value)));
@@ -7667,7 +7711,7 @@ function editFields(p) {
 const PEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>', EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 /* what is still unknown about a person: one tap opens that very line */
 function addRow(p) {
-  const nets = netLive(p) && !NETS.some((n) => p[n[0]]) ? [["netMax", "MAX, Telegram, WhatsApp"]] : [];
+  const nets = p.id === myCard() && netLive(p) && !NETS.some((n) => p[n[0]]) ? [["netMax", "MAX, Telegram, WhatsApp"]] : [];
   const a = [["birth", "дата рождения"], ["bplace", "место рождения"], ["live", "где живёт"], ["job", "профессия"], ["edu", "образование"], ["notes", "заметка"]].filter(([k]) => !String(p[k] || "").trim());
   a.unshift(...nets);
   if (p.death) a.forEach((x) => x[0] === "live" && (x[1] = "где жили"));
@@ -8246,7 +8290,7 @@ $("#photoIn").onchange = async (e) => {
   e.target.value = "";
   const p = PE ? PE.p : sel && P(sel);
   if (!f || !p) return;
-  openPhotoEditor(p, await shrink(f, 1e3, 0.9));
+  openPhotoEditor(p, await shrink(f));
 };
 const loadImg = (src) => new Promise((ok, no) => {
   const i = new Image();
@@ -8254,13 +8298,51 @@ const loadImg = (src) => new Promise((ok, no) => {
   i.onerror = no;
   i.src = src;
 });
-async function shrink(file, max = 560, q = 0.86) {
-  const u = URL.createObjectURL(file), img = await loadImg(u), s = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement("canvas");
-  c.width = Math.round(img.width * s);
-  c.height = Math.round(img.height * s);
-  c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+/* A picture as text for the tree file. WebP where the browser can write it; Safari can't and would silently give a PNG
+   ten times the size, so there it is JPEG, and PNG only for a cut-out, which needs its see-through background. */
+const PHOTO_W = 600, SRC_MAX = 1e3;
+function seeThrough(c) {
+  const t = document.createElement("canvas"), g = t.getContext("2d", { willReadFrequently: true });
+  t.width = t.height = 48;
+  g.drawImage(c, 0, 0, 48, 48);
+  const d = g.getImageData(0, 0, 48, 48).data;
+  for (let i = 3; i < d.length; i += 4) if (d[i] < 245) return true;
+  return false;
+}
+function packImg(c, q, jq) {
+  const w = c.toDataURL("image/webp", q);
+  if (w.startsWith("data:image/webp")) return w;
+  if (!seeThrough(c)) return c.toDataURL("image/jpeg", jq);
+  const k = Math.min(1, 480 / Math.max(c.width, c.height));
+  return drawSmall(c, c.width * k, c.height * k).toDataURL("image/png");
+}
+/* big photos go down by halves: one jump from 4000 to 600 pixels leaves jagged edges in some browsers */
+function drawSmall(img, w, h) {
+  let sw = img.naturalWidth || img.width, sh = img.naturalHeight || img.height, src = img;
+  const mk = (a, b) => {
+    const c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round(a));
+    c.height = Math.max(1, Math.round(b));
+    const g = c.getContext("2d");
+    g.imageSmoothingQuality = "high";
+    g.drawImage(src, 0, 0, sw, sh, 0, 0, c.width, c.height);
+    src = c;
+    sw = c.width;
+    sh = c.height;
+  };
+  while (sw > w * 2.2 && sh > h * 2.2) mk(sw / 2, sh / 2);
+  mk(w, h);
+  return src;
+}
+const packSrc = (img) => {
+  const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height, k = Math.min(1, SRC_MAX / Math.max(iw, ih));
+  return packImg(drawSmall(img, iw * k, ih * k), 0.72, 0.62);
+};
+/* the picture as chosen, still sharp: it is packed only when the person presses «Готово» */
+async function shrink(file) {
+  const u = URL.createObjectURL(file), img = await loadImg(u), iw = img.width, ih = img.height, k = Math.min(1, 1600 / Math.max(iw, ih)), c = drawSmall(img, iw * k, ih * k);
   URL.revokeObjectURL(u);
-  return c.toDataURL("image/webp", q);
+  return seeThrough(c) ? c.toDataURL("image/png") : c.toDataURL("image/jpeg", 0.92);
 }
 const PH_R = 270 / 200;
 let PE = null;
@@ -8324,6 +8406,46 @@ function pedZoomTo(z, cx, cy) {
   $("#pzoom").value = Math.round((z - 1) / 3 * 100);
   pedDraw();
 }
+/* photos added by earlier versions: the card's picture is made again from its original, sharper and smaller; a cut-out is only repacked */
+const photoSize = (list) => list.reduce((n, p) => n + (p.photo || "").length + (p.photoSrc || "").length, 0);
+const heavyPhotos = () => T.people.filter((p) => !p.ghostOf && /^data:/.test(p.photo || "") && photoSize([p]) > 15e4);
+async function slimPhoto(p) {
+  const has = /^data:/.test(p.photoSrc || ""), img = await loadImg(has ? p.photoSrc : p.photo), iw = img.naturalWidth, ih = img.naturalHeight, e = p.photoEd, out = {};
+  out.photoSrc = has ? packSrc(img) : p.photoSrc;
+  if (has && e && !e.cut) {
+    const b = Math.max(1 / iw, PH_R / ih) * e.z, W = Math.max(400, Math.min(PHOTO_W, Math.round(1 / b))), c = document.createElement("canvas"), g = c.getContext("2d");
+    c.width = W;
+    c.height = Math.round(W * PH_R);
+    g.imageSmoothingQuality = "high";
+    g.drawImage(drawSmall(img, Math.min(iw * b * W, iw), Math.min(ih * b * W, ih)), e.x * W, e.y * W * PH_R, iw * b * W, ih * b * W);
+    out.photo = packImg(c, 0.72, 0.7);
+  } else {
+    const q = await loadImg(p.photo);
+    out.photo = packImg(drawSmall(q, q.naturalWidth, q.naturalHeight), 0.8, 0.75);
+    if (out.photo.length > p.photo.length) out.photo = p.photo;
+  }
+  return photoSize([out]) < photoSize([p]) * 0.85 ? out : null;
+}
+async function slimPhotos() {
+  const list = heavyPhotos(), id = T.id, done = [];
+  for (const p of list) {
+    toast(`Сжимаю фото: ${done.length + 1} из ${list.length}`);
+    done.push([p.id, p.photo, await slimPhoto(p).catch(() => null)]);
+    await new Promise((ok) => setTimeout(ok, 0));
+  }
+  if (T.id !== id) return;
+  const ready = done.filter(([i, was, o]) => o && P(i) && P(i).photo === was);   // a photo changed in the meantime is left alone
+  if (!ready.length) return toast("Фото уже сжаты");
+  const before = photoSize(T.people);
+  snapshot();
+  ready.forEach(([i, , o]) => {
+    P(i).photo = o.photo;
+    if (o.photoSrc) P(i).photoSrc = o.photoSrc;
+  });
+  render(false);
+  const mb = (n) => (n / 1048576).toFixed(1).replace(".", ",");
+  toast(`Фото сжаты: было ${mb(before)} МБ, стало ${mb(photoSize(T.people))} МБ`);
+}
 async function openPhotoEditor(p, srcUrl) {
   const url = srcUrl || p.photoSrc || p.photo;
   if (!url) return;
@@ -8384,15 +8506,18 @@ async function doCut(quiet) {
 function pedSave() {
   const e = PE;
   if (!e) return;
-  const W = 400, H = Math.round(400 * PH_R), k = W / e.d.w, c = document.createElement("canvas");
+  const cut = !!(e.cut && e.cutImg), W = Math.max(400, Math.min(PHOTO_W, Math.round(e.d.w / (e.base * e.z)))), H = Math.round(W * PH_R), k = W / e.d.w, c = document.createElement("canvas");   // no more pixels than the picture has
   c.width = W;
   c.height = H;
   const src = e.cut && e.cutImg ? e.cutImg : e.img;
-  c.getContext("2d").drawImage(src, e.x * k, e.y * k, e.iw * e.base * e.z * k, e.ih * e.base * e.z * k);
+  const g = c.getContext("2d"), dw = e.iw * e.base * e.z * k, dh = e.ih * e.base * e.z * k;
+  g.imageSmoothingQuality = "high";
+  g.drawImage(cut ? src : drawSmall(src, Math.min(dw, e.iw), Math.min(dh, e.ih)), e.x * k, e.y * k, dw, dh);
   const p = P(e.p.id) || e.p;
   snapshot();
-  p.photo = c.toDataURL("image/webp", 0.9);
-  p.photoSrc = e.url;
+  p.photo = packImg(c, 0.72, 0.7);
+  if (e.fresh) p.photoSrc = packSrc(e.img);
+  else if (!p.photoSrc) p.photoSrc = e.url;
   p.photoEd = { z: +e.z.toFixed(4), x: +(e.x / e.d.w).toFixed(5), y: +(e.y / e.d.h).toFixed(5), cut: !!e.cut };
   closePhotoEditor();
   render(false);
@@ -9279,7 +9404,7 @@ stage.addEventListener("drop", async (e) => {
   sel = c.dataset.id;
   applyFocus();
   renderPop();
-  openPhotoEditor(P(sel), await shrink(img, 1e3, 0.9));
+  openPhotoEditor(P(sel), await shrink(img));
 });
 const FS = "showSaveFilePicker" in window && window.self === window.top;
 let AUTO = false, gapN = 0, fhQ = Promise.resolve();
@@ -10583,6 +10708,7 @@ function setView(v) {
     setView.t = setTimeout(() => wd.classList.remove("grow"), 1900);
   } else {
     wd.classList.remove("grow");
+    if (TILT) TILT.clear();
     wd.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 280, easing: "ease-out" });
   }
 }
@@ -11866,11 +11992,11 @@ function litBox() {
   }
   return x0 > x1 ? null : { x0, y0, x1, y1, down: !!fo.down };
 }
-function litCentre(ms, zoomIn) {
+function litCentre(ms, zoomIn, kMax = view.k) {
   const b = litBox();
   if (!b || VM !== "scheme" || REL.on) return;
   const A = area(), n = noteH(view.k), t = A.t + 14 + (b.down ? n : 0), bt = A.b - 8 - (b.down ? 0 : n), M = 60;
-  const k = Math.max(0.02, Math.min(zoomIn ? 0.5 : view.k, (A.r - A.l) / (b.x1 - b.x0 + 2 * M), (bt - t) / (b.y1 - b.y0 + 2 * M)));
+  const k = Math.max(0.02, Math.min(zoomIn ? 0.5 : kMax, (A.r - A.l) / (b.x1 - b.x0 + 2 * M), (bt - t) / (b.y1 - b.y0 + 2 * M)));
   camTo(k, (A.l + A.r) / 2 - (b.x0 + b.x1) / 2 * k, (t + bt) / 2 - (b.y0 + b.y1) / 2 * k, ms);
 }
 function kinFit() {
@@ -11899,6 +12025,7 @@ function revealStop() {
   REV.cam = false;
   cancelAnimationFrame(REV.raf);
   clearTimeout(NOTE_T);
+  clearTimeout(REV.t2);
   KIN = null;
   kinPaint();
   REV.an.forEach((a) => {
@@ -11923,7 +12050,7 @@ function revealAncestry() {
     return;
   }
   const NSV = "http://www.w3.org/2000/svg", PK = fo.pk, down = !!fo.down;
-  const pieces = /* @__PURE__ */ new Map(), SH0 = 250, EXT = 22;
+  const pieces = /* @__PURE__ */ new Map(), NEAR = nearFirst(down), SH0 = NEAR ? 620 : 250, EXT = 22;
   for (const id of fo.fams) {
     const g = FG.get(id), pk = PK.get(id);
     if (!g || !pk || !g.vc) continue;
@@ -11983,7 +12110,7 @@ function revealAncestry() {
   REV.end = r.end;
   REV.v = v;
   REV.n = r.tp.size;
-  noteShow(Math.max(0, r.end - 500));
+  noteShow(Math.max(NEAR ? 3200 : 0, r.end - 500));
   const keep = (a) => {
     if (a) REV.an.push(a);
   };
@@ -12027,8 +12154,17 @@ function revealAncestry() {
     REV.ov = [];
     REV.an = [];
   }, r.end + 400);
-  REV.tok++;
-  if (P(sel) && L) litCentre(800);
+  const tok = ++REV.tok, k0 = view.k;
+  if (!NEAR) return litCentre(800);
+  camTo(NEAR.k, NEAR.x, NEAR.y, 900);
+  REV.t2 = setTimeout(() => REV.tok === tok && sel === NEAR.id && litCentre(1150, 0, k0), Math.max(900, CAMEND - performance.now()) + 260);
+}
+/* the closer view: the card and the first lines from it; null when the card is large already */
+function nearFirst(down) {
+  const p = P(sel), k0 = view.k, k = Math.min(0.46, k0 * 1.9);
+  if (!p || L.rowTop[p.gen] == null || k < k0 * 1.25) return null;
+  const A = area(), top = L.rowTop[p.gen], bot = nameBottom(p), cy = (A.t + A.b) / 2, my = (top + bot) / 2, lean = Math.min((A.b - A.t) * 0.2, (bot - top) * k * 0.6);
+  return { id: sel, k, x: (A.l + A.r) / 2 - p.x * k, y: cy + (down ? lean : -lean) - my * k };
 }
 function camAbort() {
   REV.tok++;
@@ -12114,6 +12250,12 @@ let TILT = null;
     if (s.card) s.card.classList.remove("tlt");
     T3.delete(tl);
   };
+  /* how many times the dates grow when they lift off, and how far they then rise above the card */
+  const dateGrow = (pw) => Math.max(1.3, Math.min(1.75, (CW + 46) / pw));
+  const dateRise = (card) => {
+    const q = card.querySelector(".tl .dts rect"), h = q ? +q.getAttribute("height") : 0;
+    return q ? h * dateGrow(+q.getAttribute("width")) * 0.6 - 4 : 0;
+  };
   const stateOf = (tl, host) => {
     let s = T3.get(tl);
     if (s) return s;
@@ -12121,16 +12263,34 @@ let TILT = null;
     el.className = "tilt";
     const own = (t) => t.replace(/(id="|url\(#)c_/g, "$1t3_");
     const vb = `<svg viewBox="${x - TM} ${y - TM} ${TW2} ${TH2}">`;
-    el.innerHTML = `${vb}${ring ? ring.outerHTML.replace('class="ring"', 'class="rg"') : ""}${own(tl.innerHTML)}</svg>`;
-    /* the dates and the badge float above the card, each on a layer of its own */
-    const lift = [];
-    for (const [q, z] of [[".dts", 34], [".bdg,.lk", 58]]) {
+    /* whatever lies under the raised card and its outline fades softly into the row's own colour */
+    const gen = (P(card.dataset.id) || {}).gen, bg = VM === "scheme" && host.id === "stage" && L && gen != null ? bandFill(gen) : TH.bg;
+    const halo = ring && host.id === "stage" ? `<g class="hal">${[48, 43, 38, 33, 28, 23, 18].map((w) => `<rect x="${x - w}" y="${y - w}" width="${CW + 2 * w}" height="${CH + 2 * w}" rx="${CR + w}" fill="${bg}" fill-opacity=".19"/>`).join("")}</g>` : "";
+    el.innerHTML = `${vb}${halo}${ring ? ring.outerHTML.replace('class="ring"', 'class="rg"') : ""}${own(tl.innerHTML)}</svg>`;
+    /* the dates and the badge float above the card, each on a layer of its own. The dates grow past the card's edges,
+       and the badge (or the lock) slides down the side to stay clear of them */
+    const lift = [], layer = (q, z) => {
       const g = el.firstElementChild.querySelector(q);
-      if (!g || !g.childElementCount) continue;
+      if (!g || !g.childElementCount) return null;
       el.insertAdjacentHTML("beforeend", vb + "</svg>");
-      el.lastElementChild.appendChild(g);
-      lift.push([el.lastElementChild, z]);
+      const e = el.lastElementChild, o = { e, z, g, y: 0, s: 1 };
+      e.appendChild(g);
+      lift.push(o);
+      return o;
+    };
+    const d = layer(".dts", 34), pill = d && d.g.querySelector("rect");
+    let low = 0;
+    if (pill) {
+      const [px, py, pw, ph] = ["x", "y", "width", "height"].map((a) => +pill.getAttribute(a));
+      d.s = dateGrow(pw);
+      low = 6 + ph * d.s * 0.45;
+      d.y = low - ph * d.s / 2 - (py + ph / 2 - y);
+      d.e.style.transformOrigin = `${((px + pw / 2 - x + TM) / TW2 * 100).toFixed(2)}% ${((py + ph / 2 - y + TM) / TH2 * 100).toFixed(2)}%`;
+      if (pill.classList.contains("dp")) d.p = pill;
+      d.e.classList.add("dl3");
     }
+    const b = layer(".bdg,.lk", 58);
+    if (b && pill) b.y = low + 46;
     const op = +getComputedStyle(card).opacity;
     if (op < 1) el.style.opacity = op;
     (host.id === "stage" ? $("#svg") : host.lastElementChild).insertAdjacentElement("afterend", el);
@@ -12169,8 +12329,11 @@ let TILT = null;
       st.left = (r.left - h.left - TM * k).toFixed(2) + "px";
       st.top = (r.top - h.top - TM * k).toFixed(2) + "px";
       st.transform = `perspective(${(CW * 3.4 * k).toFixed(0)}px) rotateX(${(-s.ax * 9.5).toFixed(2)}deg) rotateY(${(s.ay * 9.5).toFixed(2)}deg) scale(${s.sc.toFixed(4)})`;
-      const up = Math.max(0, Math.min(1.2, (s.sc - 1) / 0.03)) * k;
-      for (const [e, z] of s.lift) e.style.transform = `translateZ(${(z * up).toFixed(2)}px)`;
+      const up = Math.max(0, Math.min(1.15, (s.sc - 1) / 0.03));
+      for (const o of s.lift) {
+        o.e.style.transform = `translate3d(0,${(o.y * up * k).toFixed(2)}px,${(o.z * up * k).toFixed(2)}px) scale(${(1 + (o.s - 1) * up).toFixed(4)})`;
+        if (o.p) o.p.setAttribute("opacity", Math.min(1, up).toFixed(2));
+      }
       s.el.classList.toggle("sel", s.card.classList.contains("sel"));
       s.el.classList.toggle("on", !!s.on);
       if (!still) live = true;
@@ -12217,7 +12380,7 @@ let TILT = null;
     host.addEventListener("pointerdown", release);
   };
   tiltOn(stage, () => pts.size || REV.an.length);
-  TILT = { on: tiltOn, sync: () => T3.size && go2(), clear: () => {
+  TILT = { rise: dateRise, on: tiltOn, sync: () => T3.size && go2(), clear: () => {
     T3.forEach((s, tl) => drop3(tl, s));
     cur = null;
   } };
@@ -13923,12 +14086,34 @@ $("#bModeE").onclick = () => setEdit(true);
 const HV = document.createElement("div");
 HV.id = "hv";
 HV.innerHTML = `<span></span><button type="button" data-h="v" title="Смотреть" aria-label="Смотреть">${EYE}</button><button type="button" data-h="e" title="Изменить" aria-label="Изменить">${PEN}</button>`;
-document.body.appendChild(HV);
-let HVID = null, HVT = 0, HVX = -1, HVY = -1, HVC = 0;
-function hovOff() {
+$("#stage").appendChild(HV);   // inside the tree, so that every panel and button lies above it
+["pointerdown", "pointermove", "pointerover", "pointerup", "click", "dblclick", "contextmenu"].forEach((n) => HV.addEventListener(n, (e) => e.stopPropagation()));
+let HVID = null, HVT = 0, HVX = -1, HVY = -1, HVC = 0, HVV = 0, HVM = 0, HVS = 0, HVP = null, HVO = 0;
+/* soft: it fades; otherwise (a click, a flight of the view) it is gone at once */
+function hovOff(soft) {
   clearTimeout(HVT);
+  if (soft === true && HV.classList.contains("on") && !reduceMotion()) {
+    HV.classList.add("out");
+    clearTimeout(HVO);
+    HVO = setTimeout(() => HV.classList.remove("out"), 170);
+  } else if (HVID || soft !== true) HV.classList.remove("out");
   HVID = null;
+  HVP = null;
   HV.classList.remove("on");
+}
+const hovFade = () => hovOff(true);
+/* the box comes up from the card, or glides over from the neighbour. A racing cursor gets it at once, without motion */
+function hovAnim(was) {
+  const fast = performance.now() - HVS < 170 || HVV > 1.6, dx = was && HVP ? was.x - HVP.x : 0, dy = was && HVP ? was.y - HVP.y : 0;
+  HVS = performance.now();
+  HV.getAnimations({ subtree: true }).forEach((a) => a instanceof CSSTransition || a.cancel());
+  if (!HVP || was && fast || reduceMotion()) return;
+  const ease = "cubic-bezier(.22,.8,.3,1)";
+  if (was && Math.hypot(dx, dy) < 420) return HV.animate([{ translate: `${dx}px ${dy}px` }, { translate: "0 0" }], { duration: 240, easing: ease });
+  HV.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: "ease-out" });
+  const up = (e, d, s) => e.animate([{ translate: "0 9px", scale: s, opacity: 0 }, { translate: "0 0", scale: 1, opacity: 1 }], { duration: 230, delay: d, easing: ease, fill: "backwards" });
+  HV.querySelectorAll("button").forEach((b, i) => up(b, i * 35, 0.7));
+  if (HV.firstChild.innerHTML) up(HV.firstChild, 45, 0.92);
 }
 const hovRect = (el) => [...el.querySelectorAll(".tl>rect,.tl>path,.fl rect"), ...[...el.children].filter((c) => /^(rect|path)$/.test(c.tagName) && !/ring|msr/.test(c.getAttribute("class") || ""))].map((c) => c.getBoundingClientRect()).find((c) => c.width && c.height);
 /* the name and the buttons sit on the card and follow it through every move and zoom of the view */
@@ -13937,7 +14122,7 @@ function hovSync() {
   const el = document.querySelector(`#world .card[data-id="${CSS.escape(HVID)}"]`), r = el && hovRect(el), p = P(HVID);
   if (!r || !p) return hovOff();
   const big = r.width >= 88 && r.height >= 60, pick = REL.on, key = HVID + big + pick;
-  if (big && pick || !big && HVID === sel) return HV.classList.remove("on");
+  if (pick && (big || REL.res) || !big && HVID === sel) return HV.classList.remove("on");
   if (HV.dataset.k !== key) {
     HV.dataset.k = key;
     HV.classList.toggle("sm", !big);
@@ -13945,14 +14130,19 @@ function hovSync() {
     HV.firstChild.innerHTML = big ? "" : `<b>${esc([p.first, mainLast(p)].filter((x) => x && x !== "--").join(" ") || "Без имени")}</b>${p.birth || p.death ? `<small>${datesHtml(p)}</small>` : ""}`;
   }
   const z = big ? Math.max(0.8, Math.min(1.9, r.width / 150)) : Math.max(0.86, Math.min(1.1, 0.8 + r.width / 300));
-  const y = big ? VM === "fan" ? r.top + r.height / 2 + 22 : Math.min(r.bottom - 4 * z, r.top + 420) : r.top + 2;
-  HV.style.transform = `translate(${Math.max(70, Math.min(VW - 70, r.left + r.width / 2)).toFixed(1)}px,${Math.max(big ? 60 : 78, Math.min(VH - 8, y)).toFixed(1)}px) scale(${z.toFixed(3)}) translate(-50%,-100%)`;
+  const y = big ? VM === "fan" ? r.top + r.height / 2 + 22 : Math.min(r.bottom - 4 * z, r.top + 420) : r.top + 2 - (r.width < 44 || reduceMotion() || !TILT || el.closest(".fl") ? 0 : TILT.rise(el) * r.width / CW * 1.08);
+  const hx = Math.max(70, Math.min(VW - 70, r.left + r.width / 2)), hy = Math.max(big ? 60 : 78, Math.min(VH - 8, y));
+  HVP = { x: hx, y: hy };
+  HV.style.transform = `translate(${hx.toFixed(1)}px,${hy.toFixed(1)}px) scale(${z.toFixed(3)}) translate(-50%,-100%)`;
   HV.classList.add("on");
 }
 function hovOn(id) {
   clearTimeout(HVT);
+  const was = HV.classList.contains("on") ? HVP : null, same = HVID === id;
   HVID = id;
+  HVP = null;
   hovSync();
+  if (HV.classList.contains("on") && !(same && was)) hovAnim(was);
 }
 /* far away the cards are tiny: the nearest one to the cursor counts */
 function hovNear(x, y) {
@@ -13968,14 +14158,14 @@ function hovNear(x, y) {
   return best;
 }
 function hovAt(t) {
-  if (REV.cam || msel.size) return hovOff();
+  if (REV.cam || msel.size || t && t.closest && t.closest("#pop")) return hovFade();
   const c = t && t.closest && t.closest("#world .card"), id = c ? c.dataset.id : t && t.closest && t.closest("#stage") ? hovNear(HVX, HVY) : null;
   if (id && !(mode === "edit" && id === sel)) {
     if (id === HVID && HV.classList.contains("on")) clearTimeout(HVT);
     else hovOn(id);
   } else if (HVID) {
     clearTimeout(HVT);
-    HVT = setTimeout(hovOff, 260);
+    HVT = setTimeout(hovFade, 260);
   }
 }
 /* the view moved under a resting cursor */
@@ -13995,6 +14185,9 @@ function hovMoved() {
 }
 stage.addEventListener("pointermove", (e) => {
   if (e.pointerType !== "mouse" || e.buttons) return;
+  const dt = e.timeStamp - HVM;
+  HVV = dt > 120 || HVX < 0 ? 0 : HVV * 0.6 + Math.hypot(e.clientX - HVX, e.clientY - HVY) / Math.max(4, dt) * 0.4;   // px a millisecond
+  HVM = e.timeStamp;
   HVX = e.clientX;
   HVY = e.clientY;
   hovAt(e.target);
@@ -14004,11 +14197,11 @@ stage.addEventListener("pointerleave", (e) => {
   clearTimeout(HVT);
   if (!(e.relatedTarget && HV.contains(e.relatedTarget))) {
     HVX = -1;
-    HVT = setTimeout(hovOff, 260);
+    hovFade();   // over a panel or a button: the tree is no longer being pointed at
   }
 });
 HV.addEventListener("pointerenter", () => clearTimeout(HVT));
-HV.addEventListener("pointerleave", () => HVT = setTimeout(hovOff, 200));
+HV.addEventListener("pointerleave", () => HVT = setTimeout(hovFade, 200));
 HV.querySelectorAll("button").forEach((b) => b.onclick = () => {
   const id = HVID;
   hovOff();
@@ -14021,10 +14214,6 @@ HV.querySelectorAll("button").forEach((b) => b.onclick = () => {
   if (VM === "family" && id !== rootId()) grow(id);
   else select(id);
 });
-HV.addEventListener("wheel", (e) => {
-  e.preventDefault();
-  stage.dispatchEvent(new WheelEvent("wheel", e));
-}, { passive: false });
 addEventListener("keydown", (e) => {
   const mod = e.ctrlKey || e.metaKey, inField = /INPUT|TEXTAREA/.test(document.activeElement.tagName), k = e.key.toLowerCase();
   if (mod && k === "s") {
@@ -14412,7 +14601,7 @@ const DRV = (() => {
       return;
     }
     if (res.denied) {
-      toast("Удалить может тот, кто добавил, или администратор");
+      toast(ops.some((o) => /^net[A-Z]/.test(o.k || "")) ? "Контакты может добавить только сам человек" : "Удалить может тот, кто добавил, или администратор");
       C2.layRev = -1;
       layDirty = false;
     }
@@ -14544,7 +14733,7 @@ const DRV = (() => {
 #who .h{position:relative}.dt{width:9px;height:9px;border-radius:50%;background:#d9403a;flex:none;display:block}#who .h .dt{position:absolute;right:1px;top:1px;box-shadow:0 0 0 2px var(--panel)}
 #acc .fh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 6px 8px 10px}#acc .fh b{font-size:15.5px;white-space:nowrap}#acc .fh .btn{display:flex;align-items:center;gap:6px;padding:8px 12px;font-size:13px;flex:none;width:auto;min-height:0}#acc .fh svg{width:14px;height:14px}#acc .fh b{flex:1}#acc .fx{width:34px;height:34px;border-radius:50%;background:var(--soft);display:grid;place-items:center;flex:none}
 #acc .fr{align-items:flex-start}#acc .fr span{min-width:0}#acc .fr>.ava{flex:none}#acc .fr b{display:block;line-height:1.25}.cw{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;line-height:1.3;margin-bottom:3px;color:#2f6fd6}.cw.plus{color:#23873e}.cw.minus{color:#c8372d}.cw svg{width:17px!important;height:17px!important;flex:none;stroke-width:2.300}#play .cw{font-size:17px;margin-bottom:4px}#play .cw svg{width:20px!important;height:20px!important}#play .ph2{align-items:flex-start!important}#mg .edt .top{align-items:flex-start!important}.soc{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 2px}.soc a,.soc button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 15px 0 11px;border:0;border-radius:14px;background:var(--soft);color:var(--text);font:inherit;font-size:15px;font-weight:600;text-decoration:none;cursor:pointer}.soc .ni{width:22px;height:22px;flex:none}.iw .ni{color:var(--text)}.nmore{display:contents}.nmore[hidden]{display:none}[data-nmore]{width:100%;min-height:44px;margin-top:4px}.eg h5 i{white-space:normal}.chg{display:flex;flex-direction:column;gap:8px;text-align:left}#acc .chg{margin-top:9px}.chg .cr{display:flex;gap:10px;align-items:flex-start;min-width:0}.chg .cr>i{flex:none;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:var(--soft);color:var(--text)}.chg .plus>i{background:rgba(47,164,79,.15);color:#23873e}.chg .minus>i{background:rgba(220,50,40,.13);color:#c8372d}.chg .cr>i svg{width:17px!important;height:17px!important}.chg .cr>span{flex:1;min-width:0;min-height:30px;display:flex;flex-direction:column;justify-content:center}.chg .cr small{display:block;font-size:12.500px!important;line-height:1.3;opacity:1!important;color:var(--grey)}.chg em{font-style:normal;font-weight:600}.chg .v{display:block;font-size:15px;line-height:1.35;overflow-wrap:anywhere;margin-top:1px}.chg .add{font-weight:500!important}.chg del{opacity:.5;margin-right:7px}.chg .cm{font-size:13px;color:var(--grey);padding-left:40px}#acc .chg .v{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#acc .chg del{display:none}#acc .chg .cr:has(del:only-child) del{display:inline}#play .cr{animation:rin .4s calc(var(--d)*.12s + .1s) ease-out backwards}#acc .fr .dt{margin-top:6px}#acc .hi{padding:22px 10px;opacity:.6;text-align:center}
-#marks{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}#marks>div{position:absolute;left:0;top:0;display:none}#marks>div{box-sizing:border-box;border:0 solid transparent}#marks>div::before{content:'';position:absolute;inset:calc(-1*var(--b,3px));border:var(--b,3px) solid var(--c);border-radius:inherit;animation:mkin .5s cubic-bezier(.2,1.4,.4,1) both}
+#marks{position:fixed;inset:0;pointer-events:none;z-index:2;overflow:hidden}#marks>div{position:absolute;left:0;top:0;display:none}#marks>div{box-sizing:border-box;border:0 solid transparent}#marks>div::before{content:'';position:absolute;inset:calc(-1*var(--b,3px));border:var(--b,3px) solid var(--c);border-radius:inherit;animation:mkin .5s cubic-bezier(.2,1.4,.4,1) both}
 #marks span{position:absolute;right:-9px;top:-9px;min-width:20px;height:20px;box-sizing:border-box;padding:0 4px;border-radius:999px;background:var(--c);color:#fff;font-size:10px;font-weight:800;display:grid;place-items:center;animation:mkin .5s .1s cubic-bezier(.2,1.4,.4,1) both}
 #marks .tiny:not(.big) span{right:auto;left:50%;top:auto;bottom:calc(100% + 1px);translate:-50% 0}#marks .big::after{content:'';position:absolute;inset:calc(-1*var(--b,3px));border-radius:inherit;border:var(--b,3px) solid var(--c);animation:mkw 1.7s .3s ease-out infinite}#marks .big span{right:auto;left:50%;top:-34px;height:24px;font-size:12px;padding:0 10px;white-space:nowrap;translate:-50% 0}
 @keyframes mkin{from{opacity:0;transform:scale(1.35)}}@keyframes mkw{from{opacity:.8;transform:scale(1)}to{opacity:0;transform:scale(1.3)}}
@@ -14595,6 +14784,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   $("#hudsvg").insertAdjacentElement("beforebegin", layer);
   const svg = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
   const IC2 = {
+    photo: svg('<rect x="3" y="4" width="18" height="16" rx="4"/><circle cx="8.500" cy="9.500" r="1.600"/><path d="M4 17.500l5-4.500 3.500 3 3-2.500 5 4"/>'),
     chat: svg('<path d="M4 5.500h16a1.500 1.500 0 0 1 1.500 1.500v9a1.500 1.500 0 0 1-1.500 1.500h-8L7 21v-3.500H4A1.500 1.500 0 0 1 2.500 16V7A1.500 1.500 0 0 1 4 5.500zM8 11.500h.1M12 11.500h.1M16 11.500h.1"/>'),
     clock: svg('<path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 8v4l3 2"/>'),
     card: svg('<rect x="4" y="3" width="16" height="18" rx="4"/><circle cx="12" cy="10" r="3"/><path d="M8 17c1-2 7-2 8 0"/>'),
@@ -14616,6 +14806,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     pen: svg('<path d="M4 20h4L19 9l-4-4L4 16z"/>'),
     tree: svg('<rect x="3" y="3" width="6" height="5" rx="1.500"/><rect x="15" y="3" width="6" height="5" rx="1.500"/><rect x="9" y="16" width="6" height="5" rx="1.500"/><path d="M6 8v4h12V8M12 12v4"/>')
   };
+  myCard = () => C2 ? T && T.id === C2.tid ? C2.me || "" : "" : T && T.ego;
   const mePerson = () => C2 && C2.me && T && T.id === C2.tid ? P(C2.me) : null;
   const avStyle = () => {
     const p = mePerson();
@@ -15144,7 +15335,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
           c.q("input").onchange = async (e) => {
             const f = e.target.files[0], q = P(id);
             if (!f || !q) return;
-            openPhotoEditor(q, await shrink(f, 1e3, 0.9));
+            openPhotoEditor(q, await shrink(f));
             const t = setInterval(() => {
               if (PE) return;
               clearInterval(t);
@@ -15363,7 +15554,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   }
   const mk = document.createElement("div");
   mk.id = "marks";
-  document.body.appendChild(mk);
+  $("#stage").appendChild(mk);
   let MK = [], mraf = 0;
   function marks(a) {
     MK = [...new Map(a.map((m) => [m.id, m])).values()];
@@ -15600,7 +15791,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   const item = (a, ic, t, sm, n) => `<button class="mi2" data-a="${a}">${IC2[ic]}<span>${t}${sm ? `<small>${esc(sm)}</small>` : ""}</span>${n ? `<b class="nb">${n}</b>` : ""}</button>`;
   function account() {
     const p = mePerson(), m = p ? missing(p) : [];
-    sheet("acc", `<div class="me"><span class="ava" style="${avStyle()}">${avText()}</span><span><b>${esc(C2.name || "")}</b><small>${C2.admin ? "Администратор" : "Участник"}</small></span></div>` + (p ? item("card", "card", "Моя карточка", m.length ? "не хватает: " + m.slice(0, 3).map((x) => x[1]).join(", ") + (m.length > 3 ? ` и ещё ${m.length - 3}` : "") : "всё заполнено") + item("nets", "chat", "Мои мессенджеры", NETS.filter((n) => p[n[0]]).map((n) => n[1]).join(", ") || "MAX, Telegram, WhatsApp и другие") : "") + item("mine", "clock", "Мои изменения") + item("intro", "help", "Как здесь всё устроено") + (C2.admin ? `<h4>Администратор</h4>` + item("members", "people", "Участники") + (web() ? item("invite", "link", "Пригласить родных") : "") + item("backups", "box", "Резервные копии") : "") + `<div class="end">` + (C2.admin ? "" : item("admin", "shield", "Я администратор")) + item("pass", "key", "Сменить пароль") + item("out", "out", "Выйти") + `</div>`, {
+    sheet("acc", `<div class="me"><span class="ava" style="${avStyle()}">${avText()}</span><span><b>${esc(C2.name || "")}</b><small>${C2.admin ? "Администратор" : "Участник"}</small></span></div>` + (p ? item("card", "card", "Моя карточка", m.length ? "не хватает: " + m.slice(0, 3).map((x) => x[1]).join(", ") + (m.length > 3 ? ` и ещё ${m.length - 3}` : "") : "всё заполнено") + item("nets", "chat", "Мои мессенджеры", NETS.filter((n) => p[n[0]]).map((n) => n[1]).join(", ") || "MAX, Telegram, WhatsApp и другие") : "") + item("mine", "clock", "Мои изменения") + item("intro", "help", "Как здесь всё устроено") + (C2.admin ? `<h4>Администратор</h4>` + item("members", "people", "Участники") + (web() ? item("invite", "link", "Пригласить родных") : "") + item("backups", "box", "Резервные копии") + (heavyPhotos().length ? item("slim", "photo", "Сжать фото", `${heavyPhotos().length} ${pl(heavyPhotos().length, "фото сохранено", "фото сохранены", "фото сохранены")} старым способом`) : "") : "") + `<div class="end">` + (C2.admin ? "" : item("admin", "shield", "Я администратор")) + item("pass", "key", "Сменить пароль") + item("out", "out", "Выйти") + `</div>`, {
       card() {
         select(C2.me, true);
         if (m.length) {
@@ -15625,6 +15816,10 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
       },
       backups() {
         backups();
+      },
+      slim() {
+        accClose();
+        slimPhotos();
       },
       admin() {
         askOne("Я администратор", "Код лежит в свойствах скрипта на Google Диске", "Код администратора", (k) => {

@@ -82,7 +82,21 @@ function stamp(meta,ops,who){
   });
 }
 
-/* what a relative may do; the administrator may do everything.
+/* Messengers and social networks (netMax, netTg...) are filled in only by the person whose card it is. Nobody else can, the administrator included.
+   A removed person who is brought back keeps the contacts they had. */
+var CONTACT=/^net[A-Z]/;
+function ownContacts(u,ops,H){
+  var denied=0,had={};
+  if(ops.some(function(o){return o.t==='padd'&&o.p&&o.p.id!==u.me&&Object.keys(o.p).some(function(k){return CONTACT.test(k);});}))
+    H().forEach(function(e){(e.inv||[]).forEach(function(o){if(o.t==='padd'&&o.p)had[o.p.id]=o.p;});});
+  var keep=ops.filter(function(o){
+    if(o.t==='p'&&CONTACT.test(o.k)&&(!u.me||o.id!==u.me)){denied++;return false;}
+    if(o.t==='padd'&&o.p&&(!u.me||o.p.id!==u.me))Object.keys(o.p).forEach(function(k){if(CONTACT.test(k)&&(had[o.p.id]||{})[k]!==o.p[k]){delete o.p[k];denied++;}});
+    return true;
+  });
+  return {ops:keep,denied:denied};
+}
+/* what a relative may do; the administrator may do everything else.
    Refused: only removing people or links that someone else added. */
 function permit(u,A,st,ops){
   if(u.admin)return {ops:ops,denied:0};
@@ -114,7 +128,7 @@ function handle(q){
     if(q.act==='people'||q.act==='login'||q.act==='signup'){if(q.code!==code)return {err:'code'};return enter(q,props,A,st);}
     var changed=false,hist=null,hf=null,histDirty=false;
     var H=function(){if(!hist){hf=DriveApp.getFileById(props.getProperty('HIST'));hist=JSON.parse(hf.getBlob().getDataAsString('UTF-8'));}return hist;};
-    var save=function(){if(changed)file.setContent(JSON.stringify(st));if(hist&&histDirty)hf.setContent(JSON.stringify(hist.slice(-3000)));};
+    var save=function(){if(changed)file.setContent(JSON.stringify(st));if(hist&&histDirty)hf.setContent(JSON.stringify(slim(hist.slice(-3000))));};
     if(q.init){   // the very first upload: only into an empty store, and only with the invitation code
       if(q.code!==code)return {err:'code'};
       if(!st.tree&&q.init.people&&q.init.families){st.tree=q.init;st.rev=1;st.layRev=1;st.born=Date.now();st.meta={p:{},l:{}};changed=true;save();}
@@ -162,7 +176,7 @@ function handle(q){
         if(!undoing){backup(props,file);st.rev++;st.layRev=st.rev;}
         SYNCORE.apply(st.tree,en.inv);stamp(meta,en.inv,null);en.undone=true;changed=true;histDirty=true;undoing=true;});}
       if(ops.length){
-        var ok=permit(u,A,st,ops);if(ok.denied)res.denied=ok.denied;ops=ok.ops;
+        var own=ownContacts(u,ops,H),ok=permit(u,A,st,own.ops);if(ok.denied||own.denied)res.denied=ok.denied+own.denied;ops=ok.ops;
         if(ops.length){
           backup(props,file);
           record(H(),st.tree,ops,u,meta);histDirty=true;
@@ -182,6 +196,20 @@ function handle(q){
     if(q.history)res.history=H().slice(-100).reverse().map(line);
     return res;
   }finally{lock.releaseLock();}
+}
+/* Earlier versions of photos are the heavy part of the history. The newest ones stay, so a changed photo can be taken back;
+   beyond about 4 MB the oldest are dropped, or one day the file would be too big for Drive to save. The tree itself is not touched. */
+function slim(h){
+  var left=4e6,big=function(v){return typeof v==='string'&&v.length>2000;};
+  for(var i=h.length-1;i>=0;i--){
+    var e=h[i];if(!e.inv)continue;
+    var size=0;e.inv.forEach(function(o){if(o.t==='p'&&/^photo/.test(o.k)&&big(o.v))size+=o.v.length;if(o.t==='padd'&&o.p)['photo','photoSrc'].forEach(function(k){if(big(o.p[k]))size+=o.p[k].length;});});
+    if(!size)continue;
+    left-=size;if(left>=0)continue;
+    e.inv=e.inv.filter(function(o){return !(o.t==='p'&&/^photo/.test(o.k));});
+    e.inv.forEach(function(o){if(o.t==='padd'&&o.p){var p=SYNCORE.copy(o.p);delete p.photo;delete p.photoSrc;delete p.photoEd;o.p=p;}});
+  }
+  return h;
 }
 /* a history line as the app shows it: d = [field, before, after], links = [added?, family, side, person] */
 function brief(k,v){return v===null||v===undefined||v===''?'':/^photo/.test(k)?1:typeof v==='object'?1:String(v).slice(0,300);}
