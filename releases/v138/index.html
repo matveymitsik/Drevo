@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_BUILT=1797949694291;if(true)document.write('<script src="../testdrive.js?1797949694291"><\/script>');})();</script>
+window.DRV_BUILT=1797949996531;if(true)document.write('<script src="../testdrive.js?1797949996531"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -617,13 +617,13 @@ body.ed #svg * {
   height: 14px !important;
 }
 
-@media (max-width: 1100px) and (min-width: 821px) {
+@media (max-width: 1250px) and (min-width: 981px) {
   #bTrees .lbl, #bShare .lbl, #bRel .lbl, #bAlive .lbl, #gMode .lbl {
     display: none;
   }
 }
 
-@media (max-width: 820px) and (min-width: 721px) {
+@media (max-width: 980px) and (min-width: 721px) {
   .tb .lbl {
     display: none;
   }
@@ -656,7 +656,7 @@ body.ed #svg * {
     padding: 0;
   }
 
-  #bModeV, #bar .sp, #bTheme, #bRail, #bOut, #bIn, #bShare, #bSave, #bAlive, #bUndo, #bRedo, #bFit, .tb .chev, #bView > svg:last-child {
+  #bModeV, #bar .sp, #bTheme, #bRail, #bOut, #bIn, #bWheel, #bShare, #bSave, #bAlive, #bUndo, #bRedo, #bFit, .tb .chev, #bView > svg:last-child {
     display: none !important;
   }
 
@@ -3601,6 +3601,7 @@ textarea.t {
     <button class="tb" id="bRedo" title="Повторить (Ctrl+Shift+Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 7 5 5-5 5"/><path d="M20 12H10a6 6 0 0 0 0 12"/></svg><span class="lbl mo">Вперёд</span></button>
   </div>
   <div class="grp">
+    <button class="tb" id="bWheel" title="Мышь или тачпад"></button>
     <button class="tb" id="bOut" title="Отдалить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 12h12"/></svg></button>
     <button class="tb" id="bIn" title="Приблизить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 6v12M6 12h12"/></svg></button>
     <button class="tb" id="bFit" title="Показать всё древо"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="lbl mo">Всё</span></button>
@@ -9663,8 +9664,9 @@ function wheelKind(e) {
   if (pz) return whole(dy * pz / 40, 1e-4) ? "" : "pad";
   return zs.some((z) => whole(dy * z * 1638.4, 0.02)) || w >= 120 && w % 120 === 0 ? "mouse" : "pad";
 }
-let WKIND = "";
+let WKIND = "", WMODE = "";   // "" the app works it out, or the person's own choice: "mouse", "pad"
 function wheelPans(e) {
+  if (WMODE) return WMODE === "pad" ? !e.metaKey : !e.deltaY;
   const now = performance.now(), fresh = now - PADT > 400, k = wheelKind(e);
   PADT = now;
   if (MACW) WKIND = k || (fresh ? "mouse" : WKIND);   // a touchpad never starts with a jump of whole lines
@@ -9673,6 +9675,7 @@ function wheelPans(e) {
 }
 /* one notch is always a clear step, a fast spin never a leap */
 function wheelStep(e) {
+  if (wheelKind(e) === "pad") return Math.max(-0.22, Math.min(0.22, -e.deltaY * 25e-4));   // a wheel that turns smoothly sends many small steps
   const d = -(e.deltaY || e.deltaX) * (e.deltaMode === 1 ? 0.035 : 11e-4);
   return Math.sign(d) * Math.max(0.08, Math.min(0.22, Math.abs(d)));
 }
@@ -10453,13 +10456,13 @@ function lookMark() {
   if (!m.classList.contains("open")) return;
   const plain = !Object.keys(LMY).length;
   m.querySelectorAll("[data-lk]").forEach((b) => b.classList.toggle("on", b.dataset.lk === themeKey && plain));
-  m.querySelectorAll("[data-ax]").forEach((b) => b.classList.toggle("on", LK[b.dataset.ax] === b.dataset.v));
+  m.querySelectorAll("[data-ax]").forEach((b) => b.classList.toggle("on", LK[b.dataset.ax] === b.dataset.o));
 }
 function lookMenu(m) {
-  const now = JSON.stringify(LMY) !== "{}", row = (t, ax, o, nm = (v) => Array.isArray(v) ? v[0] : v) => `<div class="lkr"><span>${t}</span><div>${Object.entries(o).map(([k, v]) => `<button type="button" data-ax="${ax}" data-v="${k}"${ax === "font" && FONTS[k][1] ? ` style="font-family:DF_${k},Inter"` : ""}>${nm(v)}</button>`).join("")}</div></div>`;
+  const now = JSON.stringify(LMY) !== "{}", row = (t, ax, o, nm = (v) => Array.isArray(v) ? v[0] : v) => `<div class="lkr"><span>${t}</span><div>${Object.entries(o).map(([k, v]) => `<button type="button" data-ax="${ax}" data-o="${k}"${ax === "font" && FONTS[k][1] ? ` style="font-family:DF_${k},Inter"` : ""}>${nm(v)}</button>`).join("")}</div></div>`;
   Object.keys(FONTS).forEach(fontCss);
   m.classList.add("lkm");
-  m.innerHTML = `<div class="tabs lkt"><button type="button" data-pg="0">Стили</button><button type="button" data-pg="1">Свой стиль</button><button type="button" class="lkx" aria-label="Закрыть">${xIcon}</button></div><div class="lkg">${Object.entries(LOOKS).map(([k, q]) => `<button type="button" data-lk="${k}">${lookPic(q)}<b>${q.name}</b></button>`).join("")}</div><div class="lko">${`<div class="lkr"><span>Цвета</span><div class="lkc">${Object.entries(THEMES).map(([k, t]) => `<button type="button" data-ax="pal" data-v="${k}" title="${t.name}" aria-label="${t.name}" style="background:${t.bg}"><i style="background:${t.m[0]}"></i><i style="background:${t.f[0]}"></i><u style="background:${t.line}"></u></button>`).join("")}</div></div>`}${row("Карточки", "make", MAKES)}${row("Углы", "cut", CUTS)}${row("Когда нет фото", "stand", STANDS)}${row("Линии", "wire", WIRES)}${row("Повороты линий", "bend", BENDS)}${row("Соединения", "dot", DOTS)}${row("Буквы", "font", FONTS)}<button type="button" class="chip lkz">Вернуть как было в стиле</button></div>`;
+  m.innerHTML = `<div class="tabs lkt"><button type="button" data-pg="0">Стили</button><button type="button" data-pg="1">Свой стиль</button><button type="button" class="lkx" aria-label="Закрыть">${xIcon}</button></div><div class="lkg">${Object.entries(LOOKS).map(([k, q]) => `<button type="button" data-lk="${k}">${lookPic(q)}<b>${q.name}</b></button>`).join("")}</div><div class="lko">${`<div class="lkr"><span>Цвета</span><div class="lkc">${Object.entries(THEMES).map(([k, t]) => `<button type="button" data-ax="pal" data-o="${k}" title="${t.name}" aria-label="${t.name}" style="background:${t.bg}"><i style="background:${t.m[0]}"></i><i style="background:${t.f[0]}"></i><u style="background:${t.line}"></u></button>`).join("")}</div></div>`}${row("Карточки", "make", MAKES)}${row("Углы", "cut", CUTS)}${row("Когда нет фото", "stand", STANDS)}${row("Линии", "wire", WIRES)}${row("Повороты линий", "bend", BENDS)}${row("Соединения", "dot", DOTS)}${row("Буквы", "font", FONTS)}<button type="button" class="chip lkz">Вернуть как было в стиле</button></div>`;
   const page = (n) => {
     m.classList.toggle("own", !!n);
     m.querySelectorAll("[data-pg]").forEach((b) => b.classList.toggle("on", +b.dataset.pg === n));
@@ -10468,7 +10471,7 @@ function lookMenu(m) {
   m.querySelectorAll("[data-pg]").forEach((b) => b.onclick = () => page(+b.dataset.pg));
   m.querySelector(".lkx").onclick = closeMenus;
   m.querySelectorAll("[data-lk]").forEach((b) => b.onclick = () => lookGo(b.dataset.lk));
-  m.querySelectorAll("[data-ax]").forEach((b) => b.onclick = () => lookGo(themeKey, { ...LMY, [b.dataset.ax]: b.dataset.v }));
+  m.querySelectorAll("[data-ax]").forEach((b) => b.onclick = () => lookGo(themeKey, { ...LMY, [b.dataset.ax]: b.dataset.o }));
   m.querySelector(".lkz").onclick = () => lookGo(themeKey);
   page(now ? 1 : 0);
   const on = m.querySelector(".lkg .on");
@@ -15267,6 +15270,22 @@ $("#bAlive").onclick = () => {
 $("#bUndo").onclick = undo;
 $("#bRedo").onclick = redo;
 $("#bFit").onclick = () => fit(true);
+{
+  const wi = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+  const MOUSE = wi('<rect x="6.500" y="3" width="11" height="18" rx="5.500"/><path d="M12 7v3.500"/>'), PAD = wi('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M9.500 9v5M14.500 9v5"/>'), AUTO = wi('<rect x="3" y="6.500" width="6.500" height="11" rx="3.250"/><path d="M6.250 9v2"/><rect x="13" y="7.500" width="8.500" height="9" rx="2"/>');
+  const OPT = [["mouse", MOUSE, "Мышь", "Колесо приближает и отдаляет"], ["pad", PAD, "Тачпад", "Два пальца двигают, щипок приближает"], ["", AUTO, "Автоматически", "Древо само узнаёт, чем вы двигаете"]];
+  WMODE = LS.get("drevo:wheel") || "";
+  const show = () => $("#bWheel").innerHTML = (OPT.find((q) => q[0] === WMODE) || OPT[2])[1];
+  show();
+  $("#bWheel").onclick = () => toolMenu("bWheel", "<h4>Чем двигаете древо</h4>" + OPT.map(([k, ic, t, n]) => `<button class="mi${k === WMODE ? " on" : ""}" data-wm="${k}"><span class="ic">${ic}</span><span><b>${t}</b><small>${n}</small></span></button>`).join(""), (m) => {
+    m.querySelectorAll("[data-wm]").forEach((x) => x.onclick = () => {
+      WMODE = x.dataset.wm;
+      LS.set("drevo:wheel", WMODE);
+      show();
+      closeMenus();
+    });
+  });
+}
 $("#bIn").onclick = () => zoomBy(1.4);
 $("#bOut").onclick = () => zoomBy(1 / 1.4);
 $("#bFind").onclick = () => {
