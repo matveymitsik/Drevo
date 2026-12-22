@@ -76,8 +76,15 @@ function seats(){
   }
   const body=JSON.stringify(A);if(body!==f.body)f.body=body;
 }
+/* two make-believe relatives are always in the app, so that the online list can be seen */
+function here(){
+  const f=S.files[S.props.ACC];if(!f)return;
+  const all=JSON.parse(S.cache.pres||'{}');delete all.seed;
+  JSON.parse(f.body).users.filter(u=>['rel','rel2'].includes(u.id)&&u.id!==role()).forEach((u,i)=>{const me=u.me||u.seat||'';all['td-'+u.id]={u:u.id,name:u.name,me,sel:i?me:'',t:Date.now()};});
+  S.cache.pres=JSON.stringify(all);
+}
 const real=window.fetch.bind(window);
-window.fetch=async(u,o)=>{if(u!==URL_)return real(u,o);await ready;seats();const out=server.post({postData:{contents:o.body}});await save();return new Response(out.s,{headers:{'Content-Type':'application/json'}});};
+window.fetch=async(u,o)=>{if(u!==URL_)return real(u,o);await ready;seats();here();const out=server.post({postData:{contents:o.body}});await save();return new Response(out.s,{headers:{'Content-Type':'application/json'}});};
 addEventListener('DOMContentLoaded',()=>{
   const bar=document.createElement('div');bar.id='tdbar';
   bar.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;display:flex;gap:4px;align-items:center;background:#c2410c;color:#fff;font:700 12px sans-serif;padding:4px 4px 4px 10px;border-radius:99px;flex-wrap:wrap;max-width:calc(100vw - 16px);box-sizing:border-box;transform-origin:left bottom';
