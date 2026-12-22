@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_BUILT=1797951661339;if(true)document.write('<script src="../testdrive.js?1797951661339"><\/script>');})();</script>
+window.DRV_BUILT=1797951845888;if(true)document.write('<script src="../testdrive.js?1797951845888"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -6900,7 +6900,7 @@ function applyFocus() {
   kinPaint();
 }
 const WSVG = $("#svg");
-const SV = { on: false, items: null, hl: true, idle: 0, end: 0, at: 0, ch: 0, un: 0, q: 1, sl: 0 };
+const SV = { er: new Map(), on: false, items: null, hl: true, idle: 0, end: 0, at: 0, ch: 0, un: 0, q: 1, sl: 0 };
 let VC = null, MRG = 0, commitT = 0, hudReq = 0, LIVE = 0;
 function layerSize() {
   MRG = Math.round(Math.min(480, Math.max(VW, VH) * 0.35));
@@ -6974,7 +6974,10 @@ function farNames() {
   }
   treeNames(els);
 }
-const MOVED = [];   // what stands on the cards and has to go along with them
+const MOVED = [() => {
+  if (TILT) TILT.now();
+  if (HVID && HVX >= 0) hovSync();
+}];   // what stands on the cards and has to go along with them
 function applyView(live) {
   applyView2(live);
   for (const f of MOVED) f();
@@ -13361,7 +13364,7 @@ function svIdle() {
 new MutationObserver((ms) => {
   for (const m of ms) {
     const t = m.target;
-    if (t.id === "relg") continue;
+    if (t.id === "relg" || t.closest && t.closest("mask") || [...m.addedNodes, ...m.removedNodes].every((n) => n.tagName === "mask")) continue;   // a raised card changes nothing in the tree
     if (t.classList && t.classList.contains("hlg")) SV.hl = true;
     else if (t.closest && t.closest("#relg")) continue;
     else {
@@ -13403,6 +13406,36 @@ function svLight() {
   SV.ch = performance.now();
   if (SV.items) for (const q of SV.items) if (q.kind && q.kind !== 3) q.was = q.now == null ? 1 : q.now, q.now = svTo(q);
 }
+/* the lines of a family with a raised card: away over that card, back again in small steps */
+function svFade(c, q, er) {
+  const all = () => {
+    for (const l of q.L) {
+      c.lineWidth = l.w;
+      c.strokeStyle = l.c;
+      if (l.cl) c.save(), c.beginPath(), c.rect(...l.cl), c.clip();
+      c.stroke(l.p);
+      if (l.cl) c.restore();
+    }
+    c.lineWidth = SW;
+    c.fillStyle = TH.dot;
+    c.strokeStyle = TH.line;
+    for (const p of q.dots) c.fill(p), c.stroke(p);
+  };
+  const part = (a, ...rects) => {
+    c.save();
+    c.beginPath();
+    for (const b of rects) c.rect(...b);
+    c.clip("evenodd");
+    c.globalAlpha = a;
+    all();
+    c.restore();
+  };
+  part(q.a, [q.b[0] - 99, q.b[1] - 99, q.b[2] - q.b[0] + 198, q.b[3] - q.b[1] + 198], ...er.map((e) => [e.x, e.top - 92, e.w, 70 + CH / 2]));
+  for (const e of er) for (let i = 0; i < 14; i++) {
+    const t = (i + 0.5) / 14, d = t < 0.3 ? t / 0.3 * 0.16 : t < 0.7 ? 0.16 + (t - 0.3) / 0.4 * 0.68 : 0.84 + (t - 0.7) / 0.3 * 0.16;
+    part(q.a * (1 - d), [e.x, e.top - 92 + i * 5, e.w, 5]);
+  }
+}
 function svDraw() {
   const now = performance.now(), c = SCX, d = SV.d, k = view.k, X0 = -view.x / k, X1 = (VW - view.x) / k, Y0 = -view.y / k, Y1 = (VH - view.y) / k, ease = 1 - Math.exp(-(now - SV.at) / 90), keep = rcTo;
   if (now - SV.at > 40 && now - SV.at < 200) SV.sl++;
@@ -13438,6 +13471,11 @@ function svDraw() {
       if (q.kind === 0) rcPaint(q.ops, 1);
       else if (q.kind === 1) {
         c.globalAlpha = q.a;
+        const er = SV.er.get(q.el.dataset.fam);
+        if (er) {
+          svFade(c, q, er);
+          continue;
+        }
         for (const l of q.L) {
           c.lineWidth = l.w;
           c.strokeStyle = l.c;
@@ -13461,8 +13499,9 @@ function svDraw() {
             continue;
           }
         }
-        if (cl.contains("sel") && q.ring) rcPaint(q.ring, q.a);
-        rcPaint(q.ops, q.a, cl.contains("bx"));
+        const up = cl.contains("tlt");
+        if (cl.contains("sel") && q.ring && !up) rcPaint(q.ring, q.a);
+        if (!up) rcPaint(q.ops, q.a, cl.contains("bx"));
         rcPaint(q.nm, q.a);
       } else {
         c.globalAlpha = q.a;
@@ -13696,13 +13735,17 @@ let TILT = null;
         m.appendChild(q);
         q.getBoundingClientRect();
         q.classList.add("on");
-        return { m, q, g };
+        const o = { x, w: W, top };
+        SV.er.set(f.id, [...SV.er.get(f.id) || [], o]);
+        return { m, q, g, o, f: f.id };
       }).filter(Boolean);
       return;
     }
     const list = s.er;
     s.er = null;
-    list.forEach(({ m, q, g }) => {
+    list.forEach(({ m, q, g, o, f }) => {
+      const rest = (SV.er.get(f) || []).filter((e) => e !== o);
+      rest.length ? SV.er.set(f, rest) : SV.er.delete(f);
       q.classList.remove("on");
       setTimeout(() => {
         q.remove();
@@ -13754,15 +13797,15 @@ let TILT = null;
     if (b && pill) b.y = low + 46;
     const op = +getComputedStyle(card).opacity;
     if (op < 1) el.style.opacity = op;
-    (host.id === "stage" ? $("#svg") : host.lastElementChild).insertAdjacentElement("afterend", el);
+    (host.id === "stage" ? $("#rcv") : host.lastElementChild).insertAdjacentElement("afterend", el);
     card.classList.add("tlt");
     s = { el, lift, card, host, ax: 0, ay: 0, sc: 1, vx: 0, vy: 0, vs: 0, tx: 0, ty: 0, ts: 1 };
     T3.set(tl, s);
     return s;
   };
   const tick = (t) => {
-    const dt = Math.min(0.033, (t - last) / 1e3 || 0.016);
-    last = t;
+    const dt = t === -1 ? 0 : Math.min(0.033, (t - last) / 1e3 || 0.016);   // -1: the view moved, the copy goes along in the same frame
+    if (dt) last = t;
     let live = false;
     for (const [tl, s] of T3) {
       if (!tl.isConnected) {
@@ -13776,12 +13819,12 @@ let TILT = null;
         s[k] += s[v2] * dt;
         mv += Math.abs(s[tg] - s[k]) + Math.abs(s[v2]) * 0.05;
       }
-      const still = mv < 3e-3;
+      const still = dt && mv < 3e-3;
       if (still && !s.on) {
         drop3(tl, s);
         continue;
       }
-      const r = tl.firstElementChild.getBoundingClientRect(), h = s.host.getBoundingClientRect(), k = r.width / CW, st = s.el.style, w = (TW2 * k).toFixed(1);
+      const r = s.host.id === "stage" ? hovRect(s.card) : tl.firstElementChild.getBoundingClientRect(), h = s.host.id === "stage" ? { left: 0, top: 0 } : s.host.getBoundingClientRect(), k = r.width / CW, st = s.el.style, w = (TW2 * k).toFixed(1);
       if (s.w !== w) {
         s.w = w;
         st.width = w + "px";
@@ -13800,7 +13843,7 @@ let TILT = null;
       s.el.classList.toggle("bx", s.card.classList.contains("bx"));
       if (!still) live = true;
     }
-    raf = live ? requestAnimationFrame(tick) : 0;
+    if (t !== -1) raf = live ? requestAnimationFrame(tick) : 0;
   };
   const go2 = () => {
     if (!raf) {
@@ -13826,25 +13869,26 @@ let TILT = null;
     }
     cur = null;
   };
+  const lean = (c, host, x, y) => {
+    const tl = c && c.querySelector(".tl"), r = tl && (host.id === "stage" ? hovRect(c) : tl.firstElementChild.getBoundingClientRect());
+    if (!r || r.width < 44 || host.id === "stage" && !hovIn(r, x, y)) return release();
+    if (cur && cur !== tl) release();
+    cur = tl;
+    const s = stateOf(tl, host);
+    s.on = true;
+    erase(s, true);
+    s.ty = Math.max(-1, Math.min(1, ((x - r.left) / r.width - 0.5) * 2));
+    s.tx = Math.max(-1, Math.min(1, ((y - r.top) / r.height - 0.5) * 2));
+    s.ts = 1.03;
+    go2();
+  };
   const tiltOn = (host, no) => {
-    host.addEventListener("pointermove", (e) => {
-      const c = mouse(e) && !reduceMotion() && !no(e) && e.target.closest && e.target.closest(".card"), tl = c && c.querySelector(".tl"), r = tl && tl.firstElementChild.getBoundingClientRect();
-      if (!r || r.width < 44) return release();
-      if (cur && cur !== tl) release();
-      cur = tl;
-      const s = stateOf(tl, host);
-      s.on = true;
-      erase(s, true);
-      s.ty = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width - 0.5) * 2));
-      s.tx = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height - 0.5) * 2));
-      s.ts = 1.03;
-      go2();
-    }, { passive: true });
+    host.addEventListener("pointermove", (e) => lean(mouse(e) && !reduceMotion() && !no(e) && e.target.closest && e.target.closest(".card"), host, e.clientX, e.clientY), { passive: true });
     host.addEventListener("pointerleave", release);
     host.addEventListener("pointerdown", release);
   };
   tiltOn(stage, () => pts.size || REV.an.length);
-  TILT = { on: tiltOn, sync: () => T3.size && go2(), clear: () => {
+  TILT = { on: tiltOn, sync: () => T3.size && go2(), now: () => T3.size && tick(-1), at: (c, x, y) => !reduceMotion() && lean(c, stage, x, y), clear: () => {
     T3.forEach((s, tl) => drop3(tl, s));
     cur = null;
   } };
@@ -15606,6 +15650,7 @@ function hovAnim(was) {
   HV.querySelectorAll("button").forEach((b, i) => up(b, i * 35, 0.7));
   if (HV.firstChild.innerHTML) up(HV.firstChild, 45, 0.92);
 }
+const hovIn = (r, x, y) => x >= r.left - 3 && x <= r.right + 3 && y >= r.top - 3 && y <= r.bottom + 3;
 const hovRect = (el) => {
   const p = VM === "scheme" && !el.classList.contains("mv") && P(el.dataset.id);
   if (!p || L.rowTop[p.gen] == null) return domRect(el);
@@ -15672,7 +15717,9 @@ function hovNear(x, y) {
 }
 function hovAt(t) {
   if (REV.cam || msel.size || t && t.closest && t.closest("#pop")) return hovFade();
-  const c = t && t.closest && t.closest("#world .card"), id = c ? c.dataset.id : t && t.closest && t.closest("#stage") ? hovNear(HVX, HVY) : null;
+  const c = t && t.closest && t.closest("#world .card"), r = c && hovRect(c);
+  if (r && r.width >= 88 && r.height >= 60 && !hovIn(r, HVX, HVY)) return HVID ? hovFade() : void 0;
+  const id = c ? c.dataset.id : t && t.closest && t.closest("#stage") ? hovNear(HVX, HVY) : null;
   if (id && !(mode === "edit" && id === sel)) {
     if (id === HVID && HV.classList.contains("on")) clearTimeout(HVT);
     else hovOn(id);
@@ -15764,10 +15811,23 @@ setInterval(() => {
   if (BXP !== void 0) boxOn(BXP);
 }, 300);
 setInterval(() => document.hidden || nmbSync(), 250);
+/* in the main view the card under a point is reckoned, not asked from the page: it is right in every frame of a zoom */
+function hovHit(x, y) {
+  const k = view.k, wx = (x - view.x) / k, wy = (y - view.y) / k;
+  const p = T.people.find((q) => L.rowTop[q.gen] != null && Math.abs(wx - q.x) <= CW / 2 && wy >= L.rowTop[q.gen] && wy <= (k * CW < 88 ? nameBottom(q) : L.rowTop[q.gen] + CH));
+  return p ? p.id : hovNear(x, y);
+}
 /* the view moved under a resting cursor */
 function hovMoved() {
   if (TILT) TILT.sync();
   if (HVX < 0) return hovMid();
+  if (performance.now() - WHEEL < 300 && VM === "scheme" && L && !pts.size && !REV.cam && !REL.on && !PICKV && !msel.size) {
+    const id = hovHit(HVX, HVY), el = id && cardEl(id);
+    if (!el || mode === "edit" && id === sel) {
+      if (HVID) hovFade();
+    } else if (id !== HVID) hovOn(id);
+    if (TILT) TILT.at(el, HVX, HVY);
+  }
   hovSync();
   clearTimeout(HVC);
   HVC = setTimeout(() => {
