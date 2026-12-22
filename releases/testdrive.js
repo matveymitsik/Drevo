@@ -23,9 +23,9 @@ const env={PropertiesService:{getScriptProperties:()=>({getProperty:k=>S.props[k
   Utilities:{getUuid:()=>crypto.randomUUID(),DigestAlgorithm:{SHA_256:1},Charset:{UTF_8:1},computeDigest:(a,s)=>sha(s)},
   Logger:{log(){}},ContentService:{MimeType:{JSON:1},createTextOutput:s=>({s,setMimeType(){return this;}})}};
 const fresh=!ls.getItem('drevo:share');
-const session=role=>ls.setItem('drevo:share',JSON.stringify({url:URL_,code:'test',client:'c-'+role+Math.random().toString(36).slice(2,8),token:'t-'+role,rev:0}));
+const session=role=>role==='new'?(ls.setItem('drevo:share',JSON.stringify({url:URL_,code:'test',client:'c-new'+Math.random().toString(36).slice(2,8),rev:0})),['drevo:intro','drevo:last','drevo:news'].forEach(k=>ls.removeItem(k))):ls.setItem('drevo:share',JSON.stringify({url:URL_,code:'test',client:'c-'+role+Math.random().toString(36).slice(2,8),token:'t-'+role,rev:0}));
 if(fresh){session('admin');ls.setItem('drevo:intro','1');}
-const role=()=>(JSON.parse(ls.getItem('drevo:share')||'{}').token==='t-rel'?'rel':'admin');
+const role=()=>{const t=JSON.parse(ls.getItem('drevo:share')||'{}').token;return t==='t-rel'?'rel':t==='t-admin'?'admin':'new';};
 const open_=(name,up)=>new Promise((ok,no)=>{const r=indexedDB.open(name,1);if(up)r.onupgradeneeded=()=>up(r.result);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});
 const req=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});
 const store=()=>open_('drevo-testdrive',d=>d.createObjectStore('s'));
@@ -43,22 +43,35 @@ const ready=(async()=>{
   if(!fresh){const d=await store(),s=await req(d.transaction('s').objectStore('s').get('state'));d.close();if(s){S=JSON.parse(s);return;}}
   server.setup();S.props.CODE='test';S.props.ADMIN='test';
   const tree=await localTree()||{id:'shtest',app:'drevo',title:'Пробное древо',people:[{id:'p0',first:'Я',last:'',sex:'m',gen:1,x:0},{id:'p1',first:'Мама',last:'',sex:'f',gen:2,x:0}],families:[{id:'f0',parents:['p1'],children:['p0']}]};
-  delete tree.ego;delete tree.egoGen;
+  const ego=tree.ego;delete tree.ego;delete tree.egoGen;
   server.post({postData:{contents:JSON.stringify({code:'test',init:tree})}});
-  const living=tree.people.filter(p=>!p.death&&!p.ghostOf&&p.first);
-  const user=(id,p,name,admin)=>({id,me:p?p.id:'',name,hash:'x',salt:'x',tok:[hex('t-'+id)],admin,created:Date.now()});
-  const acc=env.DriveApp.getFolderById().createFile('accounts.json',JSON.stringify({users:[user('admin',living[0],'Вы (админ)',true),user('rel',living[1],'Тестовый родственник',false)]}));
-  S.props.ACC=acc.getId();await save();
+  const all=tree.people.filter(p=>!p.death&&!p.ghostOf&&p.first),me=all.find(p=>p.id===ego)||all[0],rest=all.filter(p=>p!==me&&(p.first!==me.first||p.last!==me.last)),living=[me,...rest];
+  const user=(id,p,name,admin)=>({id,me:p?p.id:'',name,hash:'x',salt:'x',tok:[hex('t-'+id)],admin,created:Date.now()-864e5});
+  const acc=env.DriveApp.getFolderById().createFile('accounts.json',JSON.stringify({users:[user('admin',living[0],'Вы (админ)',true),user('rel',living[1],'Тестовый родственник',false),user('rel2',living[2],'Тётя Проба',false)]}));
+  S.props.ACC=acc.getId();
+  // a few edits by relatives, so there is something to check
+  const as=(who,ops)=>server.post({postData:{contents:JSON.stringify({token:'t-'+who,client:'seed',rev:0,ops})}});
+  const free=living.slice(3).filter(p=>!p.job),dated=living.slice(3).find(p=>p.birth);
+  if(free[0])as('rel',[{t:'p',id:free[0].id,k:'job',v:'Учитель'},{t:'p',id:free[0].id,k:'live',v:'Рыбинск'}]);
+  if(dated)as('rel2',[{t:'p',id:dated.id,k:'birth',v:'01.01.1900'}]);
+  const par=free[1];if(par)as('rel2',[{t:'padd',p:{id:'ptest1',first:'Пробный',last:'Ребёнок',sex:'m',gen:par.gen-1,x:par.x||0}},{t:'f+',f:'ftest1',side:'parents',p:par.id},{t:'f+',f:'ftest1',side:'children',p:'ptest1'}]);
+  await save();
 })();
 const real=window.fetch.bind(window);
 window.fetch=async(u,o)=>{if(u!==URL_)return real(u,o);await ready;const out=server.post({postData:{contents:o.body}});await save();return new Response(out.s,{headers:{'Content-Type':'application/json'}});};
 addEventListener('DOMContentLoaded',()=>{
   const bar=document.createElement('div');bar.id='tdbar';
-  bar.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;display:flex;gap:4px;align-items:center;background:#c2410c;color:#fff;font:700 12px sans-serif;padding:4px 4px 4px 10px;border-radius:99px';
+  bar.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;display:flex;gap:4px;align-items:center;background:#c2410c;color:#fff;font:700 12px sans-serif;padding:4px 4px 4px 10px;border-radius:99px;max-width:calc(100vw - 16px);box-sizing:border-box;transform-origin:left bottom';
   const btn=(t,on,f)=>{const b=document.createElement('button');b.textContent=t;b.style.cssText=`font:inherit;border:0;border-radius:99px;padding:6px 10px;cursor:pointer;background:${on?'#fff':'rgba(255,255,255,.2)'};color:${on?'#c2410c':'#fff'}`;b.onclick=f;bar.appendChild(b);};
   bar.append('Проба');
-  for(const [r,t] of [['admin','Админ'],['rel','Родственник']])btn(t,role()===r,()=>{session(r);location.reload();});
-  btn('Сброс',false,()=>{ls.removeItem('drevo:share');location.reload();});
+  for(const [r,t] of [['admin','Админ'],['rel','Родственник'],['new','Новичок']])btn(t,role()===r,()=>{session(r);if(r!=='new')ls.setItem('drevo:intro','1');ls.removeItem('drevo:news');location.reload();});
+  btn('Сброс',false,()=>{['drevo:share','drevo:news','drevo:last'].forEach(k=>ls.removeItem(k));location.reload();});
   document.body.appendChild(bar);
+  if(innerWidth<=720){   // on a phone: a tab on the edge, so it covers nothing
+    const full=bar.style.cssText,small='position:fixed;left:0;top:46%;z-index:99;background:#c2410c;color:#fff;border:0;font:700 11px sans-serif;padding:10px 4px;border-radius:0 8px 8px 0;writing-mode:vertical-rl';
+    const tab=document.createElement('button');tab.textContent='Проба';tab.style.cssText=small;bar.style.cssText=full+';display:none;top:46%;bottom:auto';document.body.appendChild(tab);
+    tab.onclick=()=>{tab.style.display='none';bar.style.display='flex';};
+    addEventListener('pointerdown',e=>{if(!bar.contains(e.target)&&e.target!==tab){bar.style.display='none';tab.style.display='';}},true);
+  }
 });
 })();

@@ -38,8 +38,9 @@ function claims(A){var m={};A.users.forEach(function(u){if(u.me&&!u.blocked)m[u.
 /* signing in: needs the invitation code */
 function enter(q,props,A,st){
   var T=st.tree,u=null,name=String(q.who||'').trim().slice(0,60);
-  if(q.act==='people')return {ok:true,empty:!T,title:T?T.title:'',people:T?T.people.filter(function(p){return !p.ghostOf&&!p.death;}).map(function(p){
-    return {id:p.id,name:fullName(p),birth:p.birth||'',taken:A.users.some(function(x){return x.me===p.id&&x.hash;})};}):[]};
+  var kin=function(id){var a=[];T.families.forEach(function(f){if(f.children.indexOf(id)>=0)f.parents.forEach(function(i){var x=T.people.filter(function(y){return y.id===i;})[0];if(x&&x.first)a.push(x.first);});});return a.join(' и ');};
+  if(q.act==='people')return {ok:true,empty:!T,count:T?T.people.filter(function(p){return !p.ghostOf;}).length:0,title:T?T.title:'',people:T?T.people.filter(function(p){return !p.ghostOf&&!p.death;}).map(function(p){
+    return {id:p.id,name:fullName(p),birth:p.birth||'',kin:kin(p.id),taken:A.users.some(function(x){return x.me===p.id&&x.hash;})};}):[]};
   var me=String(q.me||'');
   u=A.users.filter(function(x){return me?x.me===me:!x.me&&x.name.toLowerCase()===name.toLowerCase();})[0];
   var pass=String(q.pass||''),key=me||name.toLowerCase(),t=tries(key);
@@ -124,9 +125,22 @@ function handle(q){
     var th=q.token?sha(String(q.token)):'',u=A.users.filter(function(x){return th&&(x.tok||[]).indexOf(th)>=0;})[0];
     if(!u)return {err:'auth'};
     if(u.blocked)return {err:'blocked'};
+    if(q.act==='passwd'){var tp=tries(u.id);if(tp.blocked)return {err:'wait'};if(stretch(secret(props,'PEPPER',32),u.salt,String(q.old||''))!==u.hash){tp.fail();return {err:'pass'};}
+      if(String(q.pass||'').length<6)return {err:'short'};tp.ok();u.salt=uuid();u.hash=stretch(secret(props,'PEPPER',32),u.salt,String(q.pass));u.tok=[th];A.save();return {ok:true};}
     if(q.act==='logout'){u.tok=u.tok.filter(function(t){return t!==th;});A.save();return {ok:true};}
     var res={ok:true},meta=st.tree?metaOf(st,H):null;
     if(meta&&!st.metaSaved){st.metaSaved=1;changed=true;}
+    var recount=function(){var seen={},n=0;H().forEach(function(e){var k=e.pid+'|'+e.uid;if(waiting(e)&&!seen[k]){seen[k]=1;n++;}});if(st.todo!==n){st.todo=n;changed=true;}};
+    if(st.todo===undefined&&st.tree)recount();
+    if(q.act==='log'||q.act==='check'){
+      var L=H();
+      if(q.act==='check'){if(!u.admin)return {err:'admin'};var ids=(q.ids||[]).map(String);L.forEach(function(e){if(ids.indexOf(e.id)>=0&&waiting(e)){e.ok=[u.name,Date.now()];histDirty=true;}});recount();}
+      else{
+        if(q.hello){res.since=u.read||u.created||Date.now();u.read=Date.now();A.save();}
+        var from=L.length-300;res.log=L.filter(function(e,i){return i>=from||(u.admin&&waiting(e));}).reverse().map(line);
+      }
+      save();res.todo=u.admin?st.todo:0;res.you=you(u);return res;
+    }
     if(q.claim){var t=tries('admin:'+u.id);if(t.blocked)return {err:'wait'};if(String(q.claim).trim()===props.getProperty('ADMIN')){u.admin=true;A.save();t.ok();res.claimed_admin=true;}else{t.fail();res.claimed_admin=false;}}
 
     if(q.act==='members'||q.act==='block'||q.act==='reset'||q.act==='revert'||q.act==='newcode'||q.act==='backups'||q.act==='restore'){
@@ -153,8 +167,9 @@ function handle(q){
       if(q.act==='members'||q.act==='block'||q.act==='reset'||q.act==='revert'){var hh=H();res.members=A.users.map(function(y){return {uid:y.id,name:y.name,me:y.me,admin:!!y.admin,blocked:!!y.blocked,open:!y.hash,seen:y.seen||0,changes:hh.filter(function(e){return e.uid===y.id&&!e.undone;}).length};});}
     }else if(st.tree){
       var ops=(q.ops||[]).slice(0,3000),undoing=false;
-      if(q.undo){var en=H().filter(function(e){return e.id===q.undo&&!e.undone;})[0];
-        if(en&&(u.admin||en.uid===u.id)){backup(props,file);SYNCORE.apply(st.tree,en.inv);stamp(meta,en.inv,null);en.undone=true;st.rev++;st.layRev=st.rev;changed=true;histDirty=true;undoing=true;}}
+      if(q.undo){var un=[].concat(q.undo).map(String);H().filter(function(e){return un.indexOf(e.id)>=0&&!e.undone&&(u.admin||e.uid===u.id);}).reverse().forEach(function(en){   // newest first
+        if(!undoing){backup(props,file);st.rev++;st.layRev=st.rev;}
+        SYNCORE.apply(st.tree,en.inv);stamp(meta,en.inv,null);en.undone=true;changed=true;histDirty=true;undoing=true;});}
       if(ops.length){
         var ok=permit(u,A,st,ops);if(ok.denied)res.denied=ok.denied;ops=ok.ops;
         if(ops.length){
@@ -166,16 +181,30 @@ function handle(q){
         }
       }
     }
+    if(hist&&histDirty)recount();
     if(!u.seen||Date.now()-u.seen>600000){u.seen=Date.now();A.save();}
     save();
     res.rev=st.rev;res.layRev=st.layRev;res.empty=!st.tree;res.you=you(u);res.claims=claims(A);
     res.people=presence({client:q.client,name:u.name,me:u.me,sel:q.sel,bye:q.bye});
-    if(u.admin)res.invite=code;
+    if(u.admin){res.invite=code;res.todo=st.todo||0;}
     if(st.tree&&(q.rev!==st.rev||res.denied)){res.tree=st.tree;res.meta=st.meta;res.born=st.born;}
-    if(q.history)res.history=H().slice(-100).reverse().map(function(e){return {id:e.id,pid:e.pid,ts:e.ts,who:e.who,uid:e.uid,name:e.name,what:e.what,undone:!!e.undone};});
+    if(q.history)res.history=H().slice(-100).reverse().map(line);
     return res;
   }finally{lock.releaseLock();}
 }
+/* a history line as the app shows it: d = [field, before, after], links = [added?, family, side, person] */
+function brief(k,v){return v===null||v===undefined||v===''?'':/^photo/.test(k)?1:typeof v==='object'?1:String(v).slice(0,300);}
+function line(e){
+  var d=[],links=[],to=e.to||{};
+  (e.inv||[]).forEach(function(o){
+    if(o.t==='p'&&!QUIET[o.k]&&o.k!=='photoSrc'&&o.k!=='photoEd')d.push([o.k,brief(o.k,o.gone?null:o.v)].concat(o.k in to?[to[o.k]]:[]));
+    else if(o.t==='title')d.push(['title',brief('title',o.v)].concat('title' in to?[to.title]:[]));
+    else if((o.t==='f-'||o.t==='f+')&&e.what.indexOf('-')<0)links.push([o.t==='f-'?1:0,o.f,o.side,o.p]);});
+  return {id:e.id,pid:e.pid,ts:e.ts,who:e.who,uid:e.uid||'',name:e.name,what:e.what,d:d,links:links,undone:!!e.undone,ok:e.ok||null};
+}
+/* waiting for the administrator to look at: edits by everyone else */
+function waiting(e){return !!(e.uid&&!e.ok&&!e.undone&&e.what.indexOf('restore')<0);}
+
 /* one line of history per person per burst of typing; keeps what is needed to take it back */
 function record(H,T,ops,u,meta){
   var who=u.name;
@@ -183,18 +212,20 @@ function record(H,T,ops,u,meta){
   var person=function(id){return T.people.filter(function(p){return p.id===id;})[0];};
   var added={};ops.forEach(function(o){if(o.t==='padd'&&o.p)added[o.p.id]=o.p;});
   var g=function(id){if(!groups[id]){var p=person(id)||added[id]||{};groups[id]={pid:id,name:[p.last,p.first,p.middle].filter(Boolean).join(' '),what:[],inv:[],fields:true};order.push(id);}return groups[id];};
+  var became=function(x,k,v){(x.to||(x.to={}))[k]=brief(k,v);};
   var say=function(x,w){if(x.what.indexOf(w)<0)x.what.push(w);};
   var first=Object.keys(added).filter(function(id){return !person(id);})[0];   // the links that come with a new person belong to their line
+  var gone=(ops.filter(function(o){return o.t==='pdel'&&person(o.id);})[0]||{}).id;   // and the links that go with a removed one, to theirs
   ops.forEach(function(o){
     var x,p;
-    if(o.t==='p'){p=person(o.id);if(!p)return;x=g(o.id);say(x,o.k);x.inv.push({t:'p',id:o.id,k:o.k,v:p[o.k]===undefined?null:p[o.k],gone:p[o.k]===undefined,m:(meta.p[o.id]||{})[o.k]||null});}
+    if(o.t==='p'){p=person(o.id);if(!p)return;x=g(o.id);say(x,o.k);became(x,o.k,o.gone?null:o.v);x.inv.push({t:'p',id:o.id,k:o.k,v:p[o.k]===undefined?null:p[o.k],gone:p[o.k]===undefined,m:(meta.p[o.id]||{})[o.k]||null});}
     else if(o.t==='padd'){if(person(o.p.id))return;x=g(o.p.id);x.fields=false;say(x,'+');x.inv.unshift({t:'pdel',id:o.p.id});}
     else if(o.t==='pdel'){p=person(o.id);if(!p)return;x=g(o.id);x.fields=false;say(x,'-');x.inv.push({t:'padd',p:p});
       T.families.forEach(function(f){if(f.parents.indexOf(o.id)>=0||f.children.indexOf(o.id)>=0)['parents','children'].forEach(function(s){f[s].forEach(function(m){x.inv.push({t:'f+',f:f.id,side:s,p:m});});});});}
-    else if(o.t==='f+'||o.t==='f-'){x=g(first||o.p);x.fields=false;say(x,'link');
+    else if(o.t==='f+'||o.t==='f-'){x=g(first||gone||o.p);x.fields=false;say(x,'link');
       var f=T.families.filter(function(y){return y.id===o.f;})[0],has=!!f&&f[o.side].indexOf(o.p)>=0;
       if(o.t==='f+'&&!has)x.inv.push({t:'f-',f:o.f,side:o.side,p:o.p});if(o.t==='f-'&&has)x.inv.push({t:'f+',f:o.f,side:o.side,p:o.p});}
-    else if(o.t==='title'){x=g('__title');say(x,'title');x.inv.push({t:'title',v:T.title});}
+    else if(o.t==='title'){x=g('__title');say(x,'title');became(x,'title',o.v);x.inv.push({t:'title',v:T.title});}
     else if(o.t==='geo'){x=g('__geo');x.name=o.k;say(x,'geo');x.inv.push({t:'geo',k:o.k,v:(T.geo||{})[o.k]===undefined?null:T.geo[o.k]});}
   });
   var now=Date.now();
@@ -202,8 +233,11 @@ function record(H,T,ops,u,meta){
     for(i=H.length-1;i>=0&&i>H.length-8;i--)if(H[i].pid===id){last=H[i];break;}
     if(last&&x.fields&&last.fields&&!last.undone&&last.uid===u.id&&now-last.ts<300000){
       x.inv.forEach(function(v){if(!last.inv.some(function(u){return u.t===v.t&&u.k===v.k;}))last.inv.push(v);});
-      x.what.forEach(function(w){say(last,w);});last.ts=now;last.name=x.name||last.name;return;}
-    x.id=Utilities.getUuid().slice(0,8);x.ts=now;x.who=who;x.uid=u.id;H.push(x);});
+      x.what.forEach(function(w){say(last,w);});for(var k in x.to||{})(last.to||(last.to={}))[k]=x.to[k];last.ts=now;last.name=x.name||last.name;if(!u.admin)delete last.ok;return;}
+    x.id=Utilities.getUuid().slice(0,8);x.ts=now;x.who=who;x.uid=u.id;if(u.admin)x.ok=[who,now];
+    if(x.what.indexOf('-')>=0&&H.some(function(e){return e.pid===id&&e.uid===u.id&&!e.undone&&e.what.indexOf('+')>=0;})){x.ok=[who,now];H.forEach(function(e){if(e.pid===id&&waiting(e))e.ok=[who,now];});}   // added and removed by the same person: nothing to look at
+    H.push(x);
+    if(u.admin&&x.fields)for(i=H.length-2;i>=0;i--)if(H[i].pid===id&&waiting(H[i])&&H[i].what.some(function(w){return x.what.indexOf(w)>=0;}))H[i].ok=[who,now];});   // corrected by the administrator = looked at
 }
 /* a copy of the tree from before the first change of each day (the last 30 kept), and one before anything drastic */
 function backup(props,file,why){
