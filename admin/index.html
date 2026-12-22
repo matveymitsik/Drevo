@@ -9,10 +9,10 @@
 main{max-width:860px;margin:0 auto;padding:24px 16px 48px;display:flex;flex-direction:column;gap:14px}h1{font-size:22px;margin:0}h2{font-size:13px;margin:0;color:var(--m);font-weight:600}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:640px){.two{grid-template-columns:1fr}}
 .c{background:var(--p);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:10px}.n{font-size:52px;font-weight:900;line-height:1}.d{color:var(--m);font-size:13px}
-ul{margin:0;padding-left:18px}.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+ul{margin:0;padding-left:18px}li{margin:3px 0}details{border-top:1px solid var(--s)}details:last-of-type{border-bottom:1px solid var(--s)}summary{display:flex;align-items:center;gap:8px;padding:10px 0;cursor:pointer;font-weight:700;list-style:none;min-height:42px}summary::-webkit-details-marker{display:none}summary::after{content:'';width:7px;height:7px;border:solid var(--m);border-width:0 2px 2px 0;transform:rotate(45deg);margin:-3px 4px 0 auto;flex:none}details[open]>summary::after{transform:rotate(225deg);margin-top:4px}summary em{font-style:normal;font-weight:600;font-size:12px;color:var(--m);background:var(--s);border-radius:9px;padding:1px 8px}details>ul{padding-bottom:10px}.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
 button,input{font:inherit;border:0;border-radius:12px;padding:11px 16px}button{background:var(--s);color:var(--t);font-weight:700;cursor:pointer}button.go{background:var(--t);color:var(--p);flex:1}button:disabled{opacity:.4;cursor:default}
 input{background:var(--s);color:var(--t);width:100%}.warn{color:var(--w);font-size:13.5px}.ok{color:var(--g);font-weight:700}
-.row{display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--p);border-radius:16px;padding:12px 14px}.row b{font-size:17px}.row small{display:block;color:var(--m)}.row .acts{flex:none;margin:0}
+.row{display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--p);border-radius:16px;padding:12px 14px}.row b{font-size:17px}.row small{display:block;color:var(--m)}.row{flex-wrap:wrap}.row .acts{flex:none;margin:0}.row>div:first-child{flex:1;min-width:120px}.row>details{flex:0 0 100%}.row>details,.row>details:last-of-type{border:0}.row>details>summary{font-weight:600;font-size:13.5px;color:var(--m);padding:0;min-height:30px;justify-content:flex-start}.row>details>summary::after{margin-left:4px}
 a{color:inherit}.t{font-weight:700;color:var(--t)}.st{display:flex;align-items:center;gap:8px;color:var(--m);font-size:13.5px;margin-top:-8px}.st i{width:8px;height:8px;border-radius:50%;background:var(--g);animation:p 2.4s infinite}.st.off i{background:var(--w);animation:none}@keyframes p{50%{opacity:.35}}.new{animation:nw 2.4s ease-out}@keyframes nw{from{box-shadow:0 0 0 4px var(--g)}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}[hidden]{display:none!important}
 </style></head><body><main>
 <h1>Обновления</h1><div class="st" id="st"><i></i><span>Проверяю…</span></div>
@@ -36,13 +36,19 @@ async function gh(path,opt={}){const h={Accept:opt.raw?'application/vnd.github.r
   if(!r.ok){const e=new Error(r.status);e.status=r.status;throw e;}return opt.raw?r.text():r.json();}
 const file=async p=>{try{return await gh(`/contents/${p}?ref=${BRANCH}`,{raw:1});}catch(e){const r=await fetch('../'+p+'?'+Date.now(),{cache:'no-store'});if(!r.ok)throw e;return r.text();}};
 function say(t,cls){const m=$('#msg');m.hidden=!t;m.innerHTML=t?`<span class="${cls||''}">${esc(t)}</span>`:'';}
-const notes=r=>`<ul>${r.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`;
+/* a note is one line, or a part with a heading {h, items}. Parts fold; what was opened stays open when the page redraws */
+const opened=new Set();
+const list=a=>`<ul>${a.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`;
+const fold=(k,h,n,body)=>`<details data-k="${k}"${opened.has(k)?' open':''}><summary>${esc(h)} <em>${n}</em></summary>${body}</details>`;
+const notes=(r,where)=>{const one=r.notes.filter(n=>typeof n==='string');return `<div>${r.notes.filter(n=>n.h).map((n,i)=>fold(`${where}${r.v}.${i}`,n.h,n.items.length,list(n.items))).join('')}${one.length?list(one):''}</div>`;};
+const count=r=>r.notes.reduce((a,n)=>a+(n.h?n.items.length:1),0);
+document.addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.k;if(k)e.target.open?opened.add(k):opened.delete(k);},true);
 const crosses=(a,b)=>R.some(r=>r.script&&r.v>Math.min(a,b)&&r.v<=Math.max(a,b));
 function paint(){
   const top=R[0],cur=R.find(r=>r.v===live);
-  $('#latest').innerHTML=`<h2>Последняя версия</h2><div class="n">v${top.v}</div><div class="d">${when(top)}</div>${notes(top)}<div class="acts"><button data-try="${top.v}">Попробовать</button><button class="go" data-roll="${top.v}"${top.v===live||busy?' disabled':''}>${top.v===live?'Уже на сервере':'Выкатить'}</button></div>`;
-  $('#server').innerHTML=`<h2>На сервере</h2><div class="n">v${live}</div><div class="d">${liveAt?`Выкачена <span class="t">${at(liveAt)}</span>`:cur?when(cur):''}</div>${cur?notes(cur):''}<div class="acts"><a href="../" target="_blank"><button>Открыть сайт</button></a></div>`;
-  $('#list').innerHTML=R.map(r=>`<div class="row"><div><b>v${r.v}</b>${r.v===live?' <span class="ok">на сервере</span>':''}<small>${r.built?at(r.built):esc(r.date)} · ${esc(r.notes.join('; '))}</small></div><div class="acts"><button data-try="${r.v}">Попробовать</button>${r.v===live?'':`<button data-roll="${r.v}"${busy?' disabled':''}>${r.v<live?'Вернуть':'Выкатить'}</button>`}</div></div>`).join('');
+  $('#latest').innerHTML=`<h2>Последняя версия</h2><div class="n">v${top.v}</div><div class="d">${when(top)}</div>${notes(top,'a')}<div class="acts"><button data-try="${top.v}">Попробовать</button><button class="go" data-roll="${top.v}"${top.v===live||busy?' disabled':''}>${top.v===live?'Уже на сервере':'Выкатить'}</button></div>`;
+  $('#server').innerHTML=`<h2>На сервере</h2><div class="n">v${live}</div><div class="d">${liveAt?`Выкачена <span class="t">${at(liveAt)}</span>`:cur?when(cur):''}</div>${cur?notes(cur,'b'):''}<div class="acts"><a href="../" target="_blank"><button>Открыть сайт</button></a></div>`;
+  $('#list').innerHTML=R.map(r=>`<div class="row"><div><b>v${r.v}</b>${r.v===live?' <span class="ok">на сервере</span>':''}<small>${r.built?at(r.built):esc(r.date)}</small></div><div class="acts"><button data-try="${r.v}">Попробовать</button>${r.v===live?'':`<button data-roll="${r.v}"${busy?' disabled':''}>${r.v<live?'Вернуть':'Выкатить'}</button>`}</div>${fold('c'+r.v,'Что нового',count(r),notes(r,'d'))}</div>`).join('');
   $('#script').hidden=!(top.v>live&&crosses(live,top.v));$('#key').hidden=!!tok();$('#forget').hidden=!tok();
   document.querySelectorAll('[data-roll]').forEach(b=>b.onclick=()=>roll(+b.dataset.roll));
   document.querySelectorAll('[data-try]').forEach(b=>b.onclick=()=>preview(+b.dataset.try));

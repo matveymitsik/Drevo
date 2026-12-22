@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_BUILT=1797954525727;if(true)document.write('<script src="../testdrive.js?1797954525727"><\/script>');})();</script>
+window.DRV_BUILT=1797954785531;if(true)document.write('<script src="../testdrive.js?1797954785531"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -6943,6 +6943,10 @@ function commitView() {
   w.setAttribute("transform", `translate(${view.x + MRG} ${view.y + MRG}) scale(${view.k})`);
   WSVG.style.transform = "";
   farNames();
+  if (SV.on && (REV.cam || REL.cam)) {
+    commitT = setTimeout(commitView, 200);
+    return;
+  }
   if (SV.on) svStop();
   svIdle();
 }
@@ -13639,7 +13643,7 @@ function svReady(until) {
   while (SV.n < SV.list.length) {
     if (until && until() < 2) return false;
     const q = svItem(SV.list[SV.n++]);
-    if (q) q.a = 1, q.now = svTo(q), SV.items.push(q);
+    if (q) q.now = svTo(q), q.a = q.now, SV.items.push(q);
   }
   if (!until) return true;
   while (SV.pics < SV.items.length) {
@@ -13875,6 +13879,7 @@ function svOne(c, q, a, k, live) {
     }
     const up = cl.contains("tlt");
     if (cl.contains("sel") && q.ring && !up) rcPaint(q.ring, a);
+    else if (cl.contains("hvn") && q.ring && !up) rcPaint(q.ring, a * 0.13);
     if (!up) rcPaint(q.ops, a, cl.contains("bx"), k);
     rcPaint(q.nm, a, false, k);
   } else {
@@ -13896,7 +13901,7 @@ function svBase(z) {
   if (!RC.on || performance.now() - SV.ch < 450) return null;
   const key = [SV.rev, SV.ch, TH.bg, TH.text, SV.items.length].join();
   let B = SV.base;
-  if (!B || B.key !== key) {
+  if (!B || B.key !== key || B.of !== SV.items) {
     const top = svTop(), b = SC.view || SC.box, x = b.x - 60, y = b.y - 60, c = document.createElement("canvas");
     c.width = Math.ceil((b.w + 120) * top);
     c.height = Math.ceil((b.h + 120) * top);
@@ -13906,7 +13911,7 @@ function svBase(z) {
     g.setTransform(top, 0, 0, top, -x * top, -y * top);
     g.lineCap = g.lineJoin = "round";
     g.imageSmoothingQuality = "medium";
-    B = SV.base = { key, z: top, x, y, w: c.width / top, h: c.height / top, c, g, i: 0, has: /* @__PURE__ */ new Set(), done: false };
+    B = SV.base = { key, of: SV.items, z: top, x, y, w: c.width / top, h: c.height / top, c, g, i: 0, has: /* @__PURE__ */ new Set(), done: false };
   }
   if (z > B.z * 1.12) return null;
   if (!B.done) {
@@ -16080,7 +16085,13 @@ function hovOff(soft) {
   HVID = null;
   HVP = null;
   HV.classList.remove("on");
+  hovRing(null);
   boxOn(null);
+}
+/* the card that the black box names wears the grey outline for exactly as long as the box is there */
+function hovRing(el) {
+  document.querySelectorAll("#world .card.hvn").forEach((c) => c !== el && c.classList.remove("hvn"));
+  if (el && !el.classList.contains("hvn")) el.classList.add("hvn");
 }
 /* the black box tells the dates, so the card under it does not repeat them */
 function boxOn(el) {
@@ -16120,11 +16131,13 @@ function hovSync() {
   const big = r.width >= 88 && r.height >= 60, pick = REL.on || !!PICKV, key = HVID + big + pick;
   if (pick && (big || REL.res) || !big && HVID === sel && !MID) {
     boxOn(null);
+    hovRing(null);
     return HV.classList.remove("on");
   }
   HVB = big;
   HVC1 = HVID;
   if (!big !== el.classList.contains("bx")) boxOn(big ? null : el);
+  hovRing(big || MID ? null : el);
   if (HV.dataset.k !== key) {
     HV.dataset.k = key;
     HV.classList.toggle("sm", !big);
@@ -16180,7 +16193,7 @@ function hovAt(t) {
   } else if (HVID) {
     clearTimeout(HVT);
     if (HVB) hovFade();
-    else HVT = setTimeout(hovFade, 260);
+    else HVT = setTimeout(hovFade, 60);
   }
 }
 /* Phones have no cursor. Far out, where the cards can't be read, one box names the opened person, or else whoever is nearest the middle. */
@@ -16980,6 +16993,7 @@ svg text{font-family:var(--fn,Inter)}svg text.title{font-family:var(--ft,Inter)}
 @media (max-width:720px){#themeMenu.lkm{top:auto;bottom:max(8px,env(safe-area-inset-bottom));left:8px!important;right:8px;width:auto;max-width:none;max-height:54dvh;border-radius:22px;transform-origin:bottom}.lkg{gap:12px 9px}.lkg b{font-size:12.5px}body:has(#themeMenu.open) :is(#pop,#intro,#bNames){visibility:hidden}}
 #world .nm{letter-spacing:normal}
 #world .card.wed{opacity:.55}
+#world .card.hvn:not(.sel) .ring{opacity:.13}#world .card:not(.sel) .ring{transition:opacity .09s ease-out}
 #pgs{position:fixed;left:0;right:0;top:0;z-index:54;display:none;background:var(--bg);color:var(--text);padding-top:env(safe-area-inset-top)}#pgs.on{display:block}.pgi{display:grid;grid-template-columns:44px minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;width:100%;max-width:1240px;box-sizing:border-box;margin:0 auto;padding:12px 20px}.pgb{width:44px;height:44px;border:0;border-radius:50%;background:var(--soft);color:inherit;display:grid;place-items:center;cursor:pointer}.pgb svg{width:20px;height:20px}#pgs h2{margin:0;font-family:var(--fn),sans-serif;font-size:24px;line-height:1.15;font-weight:800;letter-spacing:-.025em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#pgs h2 small{display:block;margin-top:2px;font-family:Inter,sans-serif;font-size:13px;font-weight:600;letter-spacing:0;color:var(--grey);overflow:hidden;text-overflow:ellipsis}.pgt{display:flex;gap:4px;padding:4px;border-radius:16px;background:var(--soft)}.pgt button{font:inherit;font-size:15px;font-weight:600;min-height:38px;padding:0 20px;border:0;border-radius:12px;background:none;color:inherit;opacity:.62;cursor:pointer;white-space:nowrap}.pgt button[aria-selected=true]{background:color-mix(in srgb,var(--text) var(--pgx,0%),var(--panel));opacity:1;box-shadow:var(--sh1)}.pga{justify-self:end;min-height:44px;display:flex;align-items:center}.pga .btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;width:auto;margin:0;padding:0 18px;border-radius:14px;font-size:15px}.pga .btn svg{width:20px;height:20px}.pgi.one{grid-template-columns:44px minmax(0,1fr)}.pgi.one .pga{display:none}body.pgon #lib,body.pgon #stats,body.pgon #mapv{top:var(--pgh,68px)}body.pgon #lib{padding-top:0}body.pgon #tdbar{display:none!important}body.pgon #lib .la,body.pgon #lib .lv{position:fixed}#lib .lbar{padding:4px 20px 12px}#stats{background:var(--bg)}#stats .sbd{display:none}#stats .ssh{left:0;top:0;bottom:0;width:100%;max-height:none;border-radius:0;box-shadow:none;transform:none!important;opacity:1!important;transition:none}#stats .sbody{flex:1;width:100%;max-width:1240px;box-sizing:border-box;margin:0 auto;padding:4px 20px max(32px,env(safe-area-inset-bottom))}#stats .sbody,#stats #sgeo{column-gap:32px}#stats .ss{break-inside:avoid}#stats .s3{column-span:all;gap:12px;grid-template-columns:repeat(auto-fit,minmax(90px,1fr))}#stats .sn{padding:18px 20px 16px}#stats .sn b{font-size:44px}#stats .sn span{font-size:14px}#stats .ss h3{font-size:17px;font-weight:800;letter-spacing:-.015em;color:var(--text);margin-bottom:12px}#stats .ss{margin-bottom:32px}@media (min-width:780px){#stats .sbody{columns:2}}@media (min-width:1160px){#stats .sbody{columns:3}}@media (min-width:780px){body:has(#pgs.one) #stats .sbody{columns:2;max-width:900px}body:has(#pgs.one) .pgi{max-width:900px}}#mapv .mtop{top:4px;left:50%;right:auto;transform:translateX(-50%);width:100%;max-width:1240px;box-sizing:border-box;padding:0 20px}#mapv .mf{gap:4px;padding:4px;border-radius:14px;background:var(--panel);box-shadow:var(--sh1)}#mapv .mf button{min-height:34px;padding:0 14px;font-size:14px;border-radius:10px;background:none;box-shadow:none}#mapv .mf button:not(.on){opacity:.75}@media (max-width:720px){.pgi{grid-template-columns:44px minmax(0,1fr) auto;gap:10px 12px;padding:8px 14px 10px}.pgt{grid-column:1/-1;grid-row:2}.pgt button{flex:1;padding:0 6px;font-size:14.500px;min-height:40px}#pgs h2{font-size:21px}.pga .btn{padding:0 14px;font-size:14.500px}#lib .lbar{padding:2px 14px 10px}#stats .sbody{padding-left:14px;padding-right:14px}#stats .s3{gap:8px}#stats .sn{padding:13px 13px 12px}#stats .sn b{font-size:32px}#stats .sn span{font-size:12.500px}#mapv .mtop{padding:0 14px}#mapv .mz{top:62px;right:14px}#mapv .mf button{padding:0 11px}#mapv .mp{left:14px;right:14px;bottom:14px}}@media (max-height:460px){#intro{max-height:calc(100dvh - 20px)}#intro .body{min-height:52px}}
 body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env(safe-area-inset-bottom),var(--ih,0px));max-height:calc(100dvh - 96px - var(--ih,0px) - var(--kb,0px))}}@media (min-width:900px) and (min-aspect-ratio:3/2){body:has(#tdbar) #pop{max-height:calc(100dvh - 128px)}}
 @media (prefers-reduced-motion:reduce){#ob *,#intro *,.iring{animation:none!important;transition:none!important}}
