@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_BUILT=1797944011226;if(true)document.write('<script src="../testdrive.js?1797944011226"><\/script>');})();</script>
+window.DRV_BUILT=1797944261194;if(true)document.write('<script src="../testdrive.js?1797944261194"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -7921,6 +7921,7 @@ function renderPop(focusName) {
   } else if (must) POPS = "full";
   el.className = "open" + (was ? " glide" : "") + sheetCls();
   el.innerHTML = `<div${was && renderPop.key !== key ? ' class="in"' : ""}><i class="grab"></i>${popHtml()}</div>`;
+  if (renderPop.key !== key) el.scrollTop = 0;
   renderPop.key = key;
   if (was) renderPop.t = setTimeout(() => el.classList.remove("glide"), 300);
   const p = sel !== "__title" && P(sel), q = (s) => el.querySelector(s);
@@ -8356,7 +8357,7 @@ function editP(id, key) {
     if (n) $("#pop").scrollTop += n.getBoundingClientRect().top - $("#pop").getBoundingClientRect().top - 70;
   } else if (!key && fineP()) {
     const e = [...$("#pop").querySelectorAll("input.t")].find((x) => !x.value.trim() && !x.dataset.net && !["nick", "death", "dplace", "grave"].includes(x.dataset.k));
-    if (e) e.focus({ preventScroll: true }), formTo(e);
+    if (e && e.getBoundingClientRect().bottom < Math.min(VH, $("#pop").getBoundingClientRect().bottom) - 80) e.focus({ preventScroll: true });   // only a field already in sight: the card stays at its top
   }
 }
 function formTo(e) {
