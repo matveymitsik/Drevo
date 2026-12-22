@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_BUILT=1797953309402;if(true)document.write('<script src="../testdrive.js?1797953309402"><\/script>');})();</script>
+window.DRV_BUILT=1797953528870;if(true)document.write('<script src="../testdrive.js?1797953528870"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -12128,6 +12128,8 @@ function relTarget() {
   }
   const A = area(), top = A.t, bot = A.b, wd = A.r - A.l, ph = mobile(), bw = x1 - x0 + (ph ? 160 : 500), bh = y1 - y0 + (ph ? 200 : 380), k0 = Math.max(0.03, Math.min(ph ? 0.5 : 1, wd / bw, (bot - top) / bh));
   const prs = [...document.querySelectorAll("#relt .rpr[data-pa]")].map((g) => ({ pa: +g.dataset.pa, pb: +g.dataset.pb, w: +g.dataset.w })), EDGE = CW / 2 + 16, GAP2 = 70, crs = [...document.querySelectorAll("#relt .rpr[data-cr]")].map((g) => ({ hl: +g.dataset.hl, tx: +g.dataset.tx, sg: +g.dataset.sg, w: +g.dataset.w }));
+  for (const g of document.querySelectorAll("#relt .rpr[data-rt]")) x0 = Math.min(x0, +g.dataset.x0 - 60), x1 = Math.max(x1, +g.dataset.x1 + 60);
+  const k1 = Math.max(0.03, Math.min(k0, wd / (x1 - x0 + 120)));
   let lo = x0, hi = x1;
   const need = (k2) => {
     const sc = Math.max(1, Math.min(3, 15 / (54 * k2)));
@@ -12150,9 +12152,9 @@ function relTarget() {
     }
     return (hi - lo) * k2 + 24 <= wd;
   };
-  let k = k0;
+  let k = k1;
   if (!need(k)) {
-    let a = k0 * 0.5, b = k0;
+    let a = k1 * 0.5, b = k1;
     for (let i = 0; i < 14; i++) {
       const m = (a + b) / 2;
       if (need(m)) a = m;
@@ -12414,6 +12416,61 @@ function relPaint(anim) {
       if (l) lvl.set(o.q, l);
     }
   }
+  const taken = [];   // labels already put down
+  const around = (lo, hi, w2, h) => {
+    const lit = REL.res.lit, box = [];   // what is in the way: [x0, y0, x1, y1, what it costs a line, what it costs a label]
+    for (const p of T.people) {
+      const t = L.rowTop[p.gen];
+      if (t == null || p.ghostOf) continue;
+      const on = lit.has(p.id);
+      box.push([p.x - CW / 2 - 6, t - 6, p.x + CW / 2 + 6, t + CH + 6, on ? 100 : 3, on ? 100 : 2]);
+      box.push([p.x - CW / 2, t + CH + GAP, p.x + CW / 2, nameBottom(p), on ? 100 : 2, on ? 100 : 1]);
+    }
+    for (const l of lines) {
+      const ym = (l.a.y + l.b.y) / 2;
+      for (const [a, b, c, d] of [[l.a.x, l.a.y, l.a.x, ym], [l.a.x, ym, l.b.x, ym], [l.b.x, ym, l.b.x, l.b.y]]) box.push([Math.min(a, c) - 16, Math.min(b, d) - 16, Math.max(a, c) + 16, Math.max(b, d) + 16, 2, 40]);
+    }
+    const cost = (x0, y0, x1, y1, i, mine) => {
+      let n = 0;
+      for (const b of box) if (b !== mine && b[0] < x1 && b[2] > x0 && b[1] < y1 && b[3] > y0) n += b[i];
+      return n;
+    };
+    const yl = L.rowTop[lo.gen] + CH / 2, yh = L.rowTop[hi.gen] + CH / 2, E2 = CW / 2 + 16, routes = [];
+    const sg = hi.x >= lo.x ? 1 : -1;
+    routes.push([[lo.x, L.rowTop[lo.gen] - 14], [lo.x, yh], [hi.x - sg * E2, yh]]);
+    const X = /* @__PURE__ */ new Set([lo.x + E2 + 90, lo.x - E2 - 90, hi.x + E2 + 90, hi.x - E2 - 90]);
+    for (const p of T.people) {
+      const t = L.rowTop[p.gen];
+      if (t == null || t < L.rowTop[hi.gen] || t > L.rowTop[lo.gen]) continue;
+      X.add(p.x + CW / 2 + 45);
+      X.add(p.x - CW / 2 - 45);
+    }
+    for (const x of X) if (Math.abs(x - lo.x) > E2 + 40 && Math.abs(x - hi.x) > E2 + 40) routes.push([[lo.x + Math.sign(x - lo.x) * E2, yl], [x, yl], [x, yh], [hi.x + Math.sign(x - hi.x) * E2, yh]]);
+    let best = null;
+    for (const pts of routes) {
+      let n = 0, len = 0;
+      for (let i = 1; i < pts.length; i++) {
+        const a = pts[i - 1], b = pts[i];
+        len += Math.abs(b[0] - a[0]) + Math.abs(b[1] - a[1]);
+        n += cost(Math.min(a[0], b[0]) - 8, Math.min(a[1], b[1]) - 8, Math.max(a[0], b[0]) + 8, Math.max(a[1], b[1]) + 8, 4);
+      }
+      n += len / 400 + (Math.max(...pts.map((p) => p[0])) > Math.max(lo.x, hi.x) + 1 ? 0 : 1);   // all else equal it goes round on the right
+      if (best && n >= best.n) continue;
+      let lab2 = null;
+      for (let i = 1; i < pts.length; i++) {
+        const a = pts[i - 1], b = pts[i], flat = a[1] === b[1];
+        for (const u of [0.5, 0.3, 0.7, 0.15, 0.85]) {
+          const cx = a[0] + (b[0] - a[0]) * u, cy = a[1] + (b[1] - a[1]) * u, rc = [cx - w2 / 2 - 12, cy - h / 2 - 12, cx + w2 / 2 + 12, cy + h / 2 + 12];
+          let c = cost(...rc, 5) + Math.abs(u - 0.5) * 4 + (flat ? 0 : 3);
+          for (const o of taken) if (o[0] < rc[2] && o[2] > rc[0] && o[1] < rc[3] && o[3] > rc[1]) c += 100;
+          if (!lab2 || c < lab2.c) lab2 = { c, cx, cy, rc };
+        }
+      }
+      if (!best || n + lab2.c < best.total) best = { n, total: n + lab2.c, pts, ...lab2 };
+    }
+    taken.push(best.rc);
+    return best;
+  };
   const labSvg = lab.filter((q) => P(q.a)).sort((p, q) => hg(q) - hg(p)).map((q) => {
     const A = P(q.a), B = q.b ? P(q.b) : null;
     const pa = A.x <= (B ? B.x : A.x) ? A : B, pb = pa === A ? B : A, fs = 54, w2 = txtW(q.t, fs) + fs * 1.4, h = fs * 1.75, wl = w2 * LS2, sty = "stroke-linecap:round;fill:none;opacity:.7;stroke-width:calc(7px*var(--ls,1));stroke-dasharray:calc(3px*var(--ls,1)) calc(19px*var(--ls,1))";
@@ -12430,10 +12487,20 @@ function relPaint(anim) {
       if (lead) ln += `<path d="M${tab.x + d * EDGE} ${y}H${e + d * 6}" stroke="${TH.line}" style="${sty}"/>`;
     };
     if (pb && pa.gen !== pb.gen) {
-      const lo = L.rowTop[pa.gen] > L.rowTop[pb.gen] ? pa : pb, hi = lo === pa ? pb : pa, sg = hi.x > lo.x ? 1 : -1, up3 = lvl.get(q) || 0, yH = rowY(hi.gen) - up3 * pitch(hi.gen), top = trunk2.has(lo.id) ? trunk2.get(lo.id) : L.rowTop[lo.gen] - 14, tx = up3 ? hi.x : hi.x - sg * EDGE, r = Math.max(10, Math.min(70, Math.abs(tx - lo.x) / 3, (top - yH) / 2)), x1 = lo.x + sg * r;
-      ln = up3 ? `<path d="M${lo.x} ${top}V${yH + r}Q${lo.x} ${yH} ${x1} ${yH}H${tx - sg * r}Q${tx} ${yH} ${tx} ${yH + r}V${L.rowTop[hi.gen] - 4}" stroke="${TH.line}" style="${sty}"/>` : `<path d="M${lo.x} ${top}V${yH + r}Q${lo.x} ${yH} ${x1} ${yH}H${tx}" stroke="${TH.line}" style="${sty}"/>`;
-      trunk2.set(lo.id, yH + r);
-      return `<g class="rpr${run ? "" : " done"}" data-cr="1" data-tx="${tx}" data-sg="${sg}" data-hx="${(x1 + tx) / 2}" data-hy="${yH}" data-hl="${Math.abs(tx - x1)}" data-up="${up3}" data-vx="${lo.x}" data-vy="${(top + yH) / 2}" data-w="${w2}" style="--rp:${q.at.toFixed(2)}s;transform-origin:${(x1 + tx) / 2}px ${yH}px">${ln}<g class="pc" style="transform-origin:0 0"><g style="transform-origin:0 0;transform:scale(var(--ls,1))"><rect x="${-w2 / 2}" y="${-h / 2}" width="${w2}" height="${h}" rx="${h / 2}" fill="${TH.text}"/><text x="0" y="${fs * 0.36}" font-size="${fs}" font-weight="600" fill="${TH.bg}" text-anchor="middle" font-family="Inter">${esc(q.t)}</text></g></g></g>`;
+      const lo = L.rowTop[pa.gen] > L.rowTop[pb.gen] ? pa : pb, hi = lo === pa ? pb : pa, W2 = around(lo, hi, wl, h * LS2), P2 = W2.pts;
+      let d = `M${P2[0][0]} ${P2[0][1]}`;
+      for (let i = 1; i < P2.length; i++) {
+        const a = P2[i - 1], b = P2[i], c = P2[i + 1];
+        if (!c) {
+          d += `L${b[0]} ${b[1]}`;
+          break;
+        }
+        const l1 = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, l2 = Math.hypot(c[0] - b[0], c[1] - b[1]) || 1, rr = Math.min(70, l1 / 2, l2 / 2);
+        d += `L${b[0] - (b[0] - a[0]) / l1 * rr} ${b[1] - (b[1] - a[1]) / l1 * rr}Q${b[0]} ${b[1]} ${b[0] + (c[0] - b[0]) / l2 * rr} ${b[1] + (c[1] - b[1]) / l2 * rr}`;
+      }
+      const x0 = Math.min(W2.rc[0], ...P2.map((p) => p[0])), x1 = Math.max(W2.rc[2], ...P2.map((p) => p[0]));
+      ln = `<path d="${d}" stroke="${TH.line}" style="${sty}"/>`;
+      return `<g class="rpr${run ? "" : " done"}" data-rt="1" data-x0="${x0}" data-x1="${x1}" style="--rp:${q.at.toFixed(2)}s;transform-origin:${W2.cx}px ${W2.cy}px">${ln}<g class="pc" style="transform-origin:0 0;transform:translate(${W2.cx}px,${W2.cy}px)"><g style="transform-origin:0 0;transform:scale(var(--ls,1))"><rect x="${-w2 / 2}" y="${-h / 2}" width="${w2}" height="${h}" rx="${h / 2}" fill="${TH.text}"/><text x="0" y="${fs * 0.36}" font-size="${fs}" font-weight="600" fill="${TH.bg}" text-anchor="middle" font-family="Inter">${esc(q.t)}</text></g></g></g>`;
     } else if (pb && lvl.get(q)) {
       const up3 = lvl.get(q), yH = rowY(pa.gen) - up3 * pitch(pa.gen), tp = L.rowTop[pa.gen] - 4, r = Math.max(10, Math.min(70, (pb.x - pa.x) / 3, (tp - yH) / 2)), x1 = pa.x + r;
       ln = `<path d="M${pa.x} ${tp}V${yH + r}Q${pa.x} ${yH} ${x1} ${yH}H${pb.x - r}Q${pb.x} ${yH} ${pb.x} ${yH + r}V${tp}" stroke="${TH.line}" style="${sty}"/>`;
