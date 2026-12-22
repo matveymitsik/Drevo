@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_BUILT=1797939527345;if(true)document.write('<script src="../testdrive.js?1797939527345"><\/script>');})();</script>
+window.DRV_BUILT=1797940156838;if(true)document.write('<script src="../testdrive.js?1797940156838"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -12412,7 +12412,9 @@ let TILT = null;
     const vb = `<svg viewBox="${x - TM} ${y - TM} ${TW2} ${TH2}">`;
     /* whatever lies under the raised card and its outline fades softly into the row's own colour */
     const gen = (P(card.dataset.id) || {}).gen, bg = VM === "scheme" && host.id === "stage" && L && gen != null ? bandFill(gen) : TH.bg;
-    const halo = ring && host.id === "stage" ? `<g class="hal">${[48, 43, 38, 33, 28, 23, 18].map((w) => `<rect x="${x - w}" y="${y - w}" width="${CW + 2 * w}" height="${CH + 2 * w}" rx="${CR + w}" fill="${bg}" fill-opacity=".19"/>`).join("")}</g>` : "";
+    /* solid up to the outline, and upwards a long fade: the dot and its line sink behind the card. Below it stops before the name */
+    const row = VM === "scheme" && L && L.bandTop[gen] != null ? y - L.bandTop[gen] - 4 : 1e3, up = Math.max(24, Math.min(78, row)), W = CW + 44;
+    const halo = ring && host.id === "stage" ? `<g class="hal"><linearGradient id="t3_hal${gen}" x1="0" y1="1" x2="0" y2="0"><stop stop-color="${bg}"/><stop offset=".3" stop-color="${bg}" stop-opacity=".86"/><stop offset="1" stop-color="${bg}" stop-opacity="0"/></linearGradient><rect x="${x - 22}" y="${y - up}" width="${W}" height="${up - 20}" fill="url(#t3_hal${gen})"/><rect x="${x - 22}" y="${y - 22}" width="${W}" height="${CH + 44}" rx="${CR + 22}" fill="${bg}"/><path d="M${x - 22} ${y + CR}v${-CR - 20.5}h${W}v${CR + 20.5}z" fill="${bg}"/></g>` : "";
     el.innerHTML = `${vb}${halo}${ring ? ring.outerHTML.replace('class="ring"', 'class="rg"') : ""}${own(tl.innerHTML)}</svg>`;
     /* the dates and the badge float above the card, each on a layer of its own. The dates grow past the card's edges,
        and the badge (or the lock) slides down the side to stay clear of them */
