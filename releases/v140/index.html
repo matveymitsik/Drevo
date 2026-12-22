@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_BUILT=1797963620520;if(true)document.write('<script src="../testdrive.js?1797963620520"><\/script>');})();</script>
+window.DRV_BUILT=1797966476977;if(true)document.write('<script src="../testdrive.js?1797966476977"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -292,15 +292,16 @@ html, body {
 }
 
 #hudsvg .pl {
-  transition: transform .18s var(--ease);
+  transform: scale(var(--as, 1));
+  transition: --as .18s var(--ease);
 }
 
 #hudsvg .handle:hover .pl {
-  transform: scale(1.07);
+  --as: 1.07;
 }
 
 #hudsvg .handle:active .pl {
-  transform: scale(.95);
+  --as: .95;
 }
 
 #rvl.on {
@@ -333,12 +334,8 @@ svg {
   opacity: .62;
 }
 
-.card, .fam {
-  transition: opacity .2s var(--ease);
-}
-
 .ring {
-  transition: opacity .25s var(--ease);
+  transition: stroke-opacity .25s var(--ease);
 }
 
 .fam .ln {
@@ -369,7 +366,7 @@ svg {
 }
 
 .card.fh .ring {
-  opacity: .13;
+  stroke-opacity: .13;
 }
 
 .rv {
@@ -386,15 +383,35 @@ svg {
 }
 
 .tl {
-  transition: transform .22s var(--ease);
+  transform: scale(var(--as, 1));
+  transition: --as .22s var(--ease);
 }
 
 .card.psh > .tl {
-  transform: scale(1.03);
+  --as: 1.03;
 }
 
 .card.tlt > .tl, .card.tlt > .ring {
   visibility: hidden;
+}
+
+/* Parts of the drawing are animated only through these numbers. Animating their opacity or transform directly makes each of them,
+   and everything that lies above, a layer of its own: hundreds of pictures larger than the screen, and a tablet starts to blink */
+@property --ao {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+
+@property --as {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+
+.sa {
+  opacity: var(--ao, 1);
+  transform: scale(var(--as, 1));
 }
 
 /* the turned copy of a card: photo, dates, badge and ring in one piece */
@@ -434,11 +451,12 @@ svg {
 }
 
 .card .dts, .tilt .dts {
-  transition: opacity .2s ease-out;
+  opacity: var(--ao, 1);
+  transition: --ao .2s ease-out;
 }
 
 .bx .dts {
-  opacity: 0;
+  --ao: 0;
 }
 
 .tilt .rg {
@@ -474,22 +492,43 @@ svg {
   opacity: .12;
 }
 
-.ring, .msr {
+#world .pale .dim {
+  opacity: 1;
+}
+
+#world .veil {
+  pointer-events: none;
+}
+
+#world.hold .veil {
+  display: none;
+}
+
+.msr {
   opacity: 0;
   pointer-events: none;
 }
 
-.card.sel .ring, .card.ms .msr {
+.ring {
+  stroke-opacity: 0;
+  pointer-events: none;
+}
+
+.card.ms .msr {
   opacity: 1;
+}
+
+.card.sel .ring {
+  stroke-opacity: 1;
 }
 
 @media (hover: hover) {
   .card:hover .ring {
-    opacity: .13;
+    stroke-opacity: .13;
   }
 
   .card.sel:hover .ring {
-    opacity: 1;
+    stroke-opacity: 1;
   }
 }
 
@@ -1438,12 +1477,9 @@ body.ed #svg * {
   }
 }
 
-.rpr .pc.mv {
-  transition: transform .22s cubic-bezier(.3, .9, .3, 1);
-}
-
 .rpr {
-  opacity: 0;
+  opacity: var(--ao, 1);
+  transform: scale(var(--as, 1));
   animation: rprin .55s cubic-bezier(.2,1.2,.4,1) var(--rp, 0s) both;
 }
 
@@ -1454,37 +1490,27 @@ body.ed #svg * {
 
 @keyframes rprin {
   from {
-    opacity: 0;
-    transform: scale(.82);
-  }
-
-  to {
-    opacity: 1;
-    transform: none;
+    visibility: hidden;
+    --ao: 0;
+    --as: .82;
   }
 }
 
 .rdot {
-  opacity: 0;
+  opacity: var(--ao, 1);
+  transform: scale(var(--as, 1));
   transform-box: fill-box;
   transform-origin: center;
   animation: rldot .3s cubic-bezier(.3,1.5,.5,1) var(--rt, 0s) both;
 }
 
 .rdot.done {
-  opacity: 1;
   animation: none;
 }
 
 @keyframes rldot {
   from {
-    opacity: 0;
-    transform: scale(.3);
-  }
-
-  to {
-    opacity: 1;
-    transform: none;
+    --as: 0;
   }
 }
 
@@ -2905,12 +2931,9 @@ textarea.t {
 }
 
 #kng {
-  opacity: 0;
-  transition: opacity 1.4s;
-}
-
-#world .title {
-  transition: opacity .7s;
+  --ao: 0;
+  opacity: var(--ao, 1);
+  transition: --ao 1.4s;
 }
 
 #world.fn.ft .fl {
@@ -2935,41 +2958,8 @@ textarea.t {
   opacity: 1;
 }
 
-#world .br path {
-  transition: fill .3s;
-}
-
 #world .br.dim path {
   fill: var(--brd);
-}
-
-#world.sw .fl, #world.sw .card > text {
-  animation: nmin .28s ease-out;
-}
-
-/* opening Дерево: it grows from the trunk outwards */
-#world.grow .br {
-  animation: grbr .5s calc(var(--d) * 90ms) cubic-bezier(.3, 0, .2, 1) backwards;
-}
-
-#world.grow .card {
-  animation: nmin .4s calc(var(--d) * 90ms + 160ms) ease-out backwards;
-}
-
-#world.grow .crown {
-  animation: nmin .8s .25s ease-out backwards;
-}
-
-@keyframes nmin {
-  from {
-    opacity: 0;
-  }
-}
-
-@keyframes grbr {
-  from {
-    opacity: 0;
-  }
 }
 
 .fl {
@@ -3274,7 +3264,7 @@ textarea.t {
 }
 
 #kng.on {
-  opacity: 1;
+  --ao: 1;
 }
 
 .dir {
@@ -3442,18 +3432,24 @@ textarea.t {
   box-shadow: 0 1px 3px #0000001f;
 }
 
-#world .card.mv {
-  transition: transform .6s var(--ease),opacity .4s;
+#world.hold .dim, #world.hold .title.off, #world .pale .title.off {
+  opacity: 1;
 }
 
-#world .card.wt > .tl, #world .card.wt > .nm, #world .fam.wt {
-  opacity: .12;
-  transition: none;
+#und {
+  position: absolute;
+  pointer-events: none;
+  display: none;
+  overflow: hidden;
 }
 
-#world .hlg.wh {
-  opacity: 0 !important;
-  transition: none;
+#und.on {
+  display: block;
+  will-change: transform;
+}
+
+#world .hlg.wh, .rvc.off {
+  visibility: hidden;
 }
 
 #rvl {
@@ -3463,12 +3459,8 @@ textarea.t {
   overflow: hidden;
 }
 
-#world .fam, #world .hlg {
-  transition: opacity .35s;
-}
-
 #world.anim .fam, #world.anim .hlg {
-  opacity: 0 !important;
+  visibility: hidden;
 }
 
 #print {
@@ -3584,7 +3576,7 @@ textarea.t {
 <div id="boot"><div class="bx" id="bootbox"><div class="sp"></div><h1>Семейное древо</h1><p>Загрузка…</p>
 <p class="late"><b>Если дерево не появляется</b>, файл открыт в программе, которая не запускает сайты: так бывает в «Файлах» и «Сообщениях» на iPhone (там такие файлы не работают вообще), во встроенных просмотрщиках Android и в браузерах мессенджеров. Откройте приложение по ссылке в Safari или Chrome.</p>
 <noscript><style>#boot .sp{display:none}#boot .late{-webkit-animation:none;animation:none;opacity:1}</style><p>В этом браузере отключён JavaScript — приложение без него не работает. Включите его в настройках браузера.</p></noscript></div></div>
-<div id="stage"><svg id="svg"><defs><linearGradient id="rfade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--text);stop-opacity:0"/><stop offset=".02" style="stop-color:var(--text);stop-opacity:0"/><stop offset=".2" style="stop-color:var(--text)"/></linearGradient><linearGradient id="fade"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#2e2e2e"/><stop offset="1" stop-color="#fff"/></linearGradient><linearGradient id="fadeV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#2e2e2e"/><stop offset="1" stop-color="#fff"/></linearGradient></defs><g id="world"></g></svg><svg id="rvl"><g id="rvw"></g></svg><svg id="ovsvg"><g id="ovw"><g id="kng" style="pointer-events:none"></g><g id="relt" style="pointer-events:none"></g></g></svg><div id="pop"></div><svg id="hudsvg"><g id="hud"></g></svg></div>
+<div id="stage"><svg id="und" aria-hidden="true"><g></g></svg><svg id="svg"><defs><linearGradient id="rfade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--text);stop-opacity:0"/><stop offset=".02" style="stop-color:var(--text);stop-opacity:0"/><stop offset=".2" style="stop-color:var(--text)"/></linearGradient><linearGradient id="fade"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#2e2e2e"/><stop offset="1" stop-color="#fff"/></linearGradient><linearGradient id="fadeV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#2e2e2e"/><stop offset="1" stop-color="#fff"/></linearGradient></defs><g id="world"></g></svg><svg id="rvl"><g id="rvw"><g id="rvf"></g><g id="rvr"></g></g></svg><svg id="ovsvg"><g id="ovw"><g id="kng" style="pointer-events:none"></g><g id="relt" style="pointer-events:none"></g></g></svg><div id="pop"></div><svg id="hudsvg"><g id="hud"></g></svg></div>
 
 <div id="bar">
   <div class="grp">
@@ -6741,31 +6733,34 @@ function flip(prev) {
     if (!o) {
       if (vis(nx, ny)) {
         el.style.opacity = 0;
-        mv.push(el);
+        mv.push([el]);
       }
       return;
     }
     const dx = o[0] - nx, dy = o[1] - ny;
     if (Math.abs(dx) + Math.abs(dy) < 1.5 || !vis(nx, ny) && !vis(o[0], o[1])) return;
-    el.style.transform = `translate(${dx}px,${dy}px)`;
-    mv.push(el);
+    mv.push([el, dx, dy]);
   });
+  cancelAnimationFrame(flip.r);
   if (!mv.length) return;
+  if (mv.length > 24) {   // a whole new arrangement: the picture comes anew as one piece
+    mv.forEach(([el]) => el.style.opacity = "");
+    if (!reduceMotion()) WSVG.animate([{ opacity: 0.2 }, { opacity: 1 }], { duration: 320, easing: "ease-out" });
+    return;
+  }
+  /* a few cards: they walk to their places. Written frame by frame, so that they stay parts of the one picture */
   w.classList.add("anim");
-  w.getBoundingClientRect();
-  requestAnimationFrame(() => {
-    w.classList.remove("nt");
-    mv.forEach((el) => {
-      el.classList.add("mv");
-      el.style.transform = "";
-      el.style.opacity = "";
-    });
-  });
-  clearTimeout(flip.t);
-  flip.t = setTimeout(() => {
-    w.classList.remove("anim");
-    w.querySelectorAll(".mv").forEach((e) => e.classList.remove("mv"));
-  }, 750);
+  const T0 = performance.now(), D = reduceMotion() ? 0 : 600, step = () => {
+    const u = D ? Math.min(1, (performance.now() - T0) / D) : 1, e = (1 - u) ** 4;
+    for (const [el, dx, dy] of mv) {
+      el.classList.toggle("mv", u < 1);
+      if (dx == null) el.style.opacity = u < 1 ? Math.min(1, u * 1.5) : "";
+      else el.style.transform = u < 1 ? `translate(${dx * e}px,${dy * e}px)` : "";
+    }
+    if (u < 1) flip.r = requestAnimationFrame(step);
+    else w.classList.remove("anim");
+  };
+  step();
 }
 function render(doArrange = true, anchor, keep = true, anim = false) {
   const aid = anchor || sel !== "__title" && sel || null, was = keep ? (JOB ? shown(aid) : null) || screenOf(aid) : null, onlyY = keep === "y";
@@ -6891,6 +6886,11 @@ function applyFocus() {
     fo = { people: ppl, fams: new Set(T.families.filter((f) => [...f.parents, ...f.children].some((i) => ppl.has(i))).map((f) => f.id)) };
   }
   $("#bAlive").classList.toggle("on", ALIVE);
+  const wd = $("#world"), key = fo ? [...fo.people].sort().join() + "|" + [...fo.fams].sort().join() + "|" + (fo.pk ? [...fo.pk].map(([f, k]) => f + ":" + [...k].sort()).sort().join() : "") : "", was = PAL.key;
+  const soft = key !== was && VM === "scheme" && !REV.cut && !reduceMotion() && !wd.classList.contains("nt") && !wd.classList.contains("anim");
+  const from = soft ? +getComputedStyle(WSVG).opacity * (was && !PAL.on ? PALEK : 1) : 1, old = soft && was ? litCopy(litEls()) : null;
+  PAL.key = key;
+  if (key !== was) palStop();
   document.querySelectorAll("#world .card").forEach((el) => {
     const id = el.dataset.id;
     el.classList.toggle("dim", !!fo && !fo.people.has(id));
@@ -6908,6 +6908,8 @@ function applyFocus() {
   });
   const tt = document.querySelector("#world .title");
   if (tt) tt.classList.toggle("off", !!fo && sel !== "__title");
+  if (soft) palTo(old, !!key, from);
+  paleSync();
   const n = msel.size;
   $("#selbar").classList.toggle("on", n > 0);
   $("#selN").textContent = "Выбрано: " + n + " · перетащите любую карточку";
@@ -6934,16 +6936,128 @@ function applyFocus() {
   addEventListener("focusout", () => setTimeout(set));
   look();
 }
-const WSVG = $("#svg"), RVL = $("#rvl"), RVW = $("#rvw");
+const WSVG = $("#svg"), RVL = $("#rvl"), RVW = $("#rvw"), RVF = $("#rvf"), RVR = $("#rvr"), UND = $("#und");
+const rvOn = () => RVL.classList.toggle("on", !!(RVF.firstChild || RVR.firstChild));
+/* The rest of the tree fades when somebody is lit. Not card by card: the whole layer fades as one, over a copy of its bands and
+   under copies of what stays lit. Then the real cards take their paleness in the very same picture */
+const PAL = { on: false, an: null, key: "", tok: 0 }, PALEK = 0.12;
+const litEls = () => [...document.querySelectorAll("#world .fam:not(.dim), #world .hlg, #world .card:not(.dim)")].filter((e) => e.firstChild);
+const litCopy = (els) => {
+  const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+  g.append(...els.map((e) => e.cloneNode(true)));
+  g.querySelectorAll(".wt,.wh").forEach((e) => e.classList.remove("wt", "wh"));
+  return g;
+};
+/* Puts every pale card and line into its group, and back to where it was drawn once it is lit. A pale one has no opacity of its own:
+   over all of them lies one veil in the colours of the ground, bands and all. For the eye it is the same, for the browser it is one flat picture */
+function veilSvg(w) {
+  const b = [...w.querySelectorAll(":scope>rect")].map((e) => ["x", "y", "width", "height", "rx"].map((a) => +e.getAttribute(a) || 0)), M = 1e5;
+  const hole = b.map(([x, y, a, h, r0]) => {
+    const r = Math.min(r0, a / 2, h / 2);
+    return `M${x + r} ${y}h${a - 2 * r}a${r} ${r} 0 0 1 ${r} ${r}v${h - 2 * r}a${r} ${r} 0 0 1 ${-r} ${r}h${2 * r - a}a${r} ${r} 0 0 1 ${-r} ${-r}v${2 * r - h}a${r} ${r} 0 0 1 ${r} ${-r}z`;
+  });
+  return `<path fill-rule="evenodd" d="M${-M} ${-M}H${M}V${M}H${-M}z${hole.join("")}" fill="${TH.bg}" fill-opacity="${1 - PALEK}"/>` + (b.length ? `<path d="${hole.join("")}" fill="${w.querySelector(":scope>rect").getAttribute("fill")}" fill-opacity="${1 - PALEK}"/>` : "");
+}
+function paleSync() {
+  const w = $("#world");
+  if (VM !== "scheme" || w.classList.contains("hold")) return;
+  let gs = [...w.querySelectorAll(":scope>.pale,:scope>.veil")];
+  const all = (q) => [...w.querySelectorAll(`:scope>${q},:scope>.pale>${q}`)], off = (e) => e.classList.contains("dim") || e.classList.contains("wt") || e.classList.contains("off");
+  const cards = all(".card"), fams = all(".fam"), tt = all(".title");
+  if (!gs.length && ![...cards, ...fams].some(off)) return;
+  if (!gs.length) {
+    all(".card").forEach((e, i) => e._z = i);
+    fams.forEach((e, i) => e._z = i);
+    const f = fams[0] || cards[0];
+    gs = [0, 1, 2].map((n) => {
+      const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      g.setAttribute("class", n < 2 ? "pale" : "veil");
+      f ? f.before(g) : w.append(g);
+      return g;
+    });
+    gs[2].innerHTML = veilSvg(w);
+  }
+  const place = (els, g, at) => {
+    const lit = els.filter((e) => !off(e)).sort((a, b) => a._z - b._z);
+    for (const e of els) if (off(e) && e.parentNode !== g) g.append(e);
+    for (const e of lit) {
+      if (at.nextSibling !== e) at.after(e);
+      at = e;
+    }
+  };
+  place(fams, gs[0], gs[2]);
+  place(cards, gs[1], w.querySelector(":scope>#relg") || [...w.querySelectorAll(":scope>.hlg")].pop() || gs[2]);
+  tt.forEach((e) => off(e) ? e.parentNode === gs[0] || gs[0].prepend(e) : e.parentNode === w || gs[0].before(e));
+  if (!gs[0].firstChild && !gs[1].firstChild) gs.forEach((g) => g.remove());
+}
+const isPale = (e) => !!e.closest(".pale") && !$("#world").classList.contains("hold");
+function palStop() {
+  if (!PAL.on) return;
+  PAL.on = false;
+  PAL.tok++;
+  $("#world").classList.remove("hold");
+  if (PAL.an) PAL.an.cancel();
+  PAL.an = null;
+  UND.classList.remove("on");
+  UND.firstElementChild.replaceChildren();
+  RVF.replaceChildren();
+  rvOn();
+  paleSync();
+}
+/* old: what was lit until now, or null; lit: is anybody lit now; from: how pale the tree is at this moment */
+function palTo(old, lit, from) {
+  const w = $("#world"), tok = ++PAL.tok, NS = "http://www.w3.org/2000/svg";
+  PAL.on = true;
+  w.classList.toggle("hold", lit);
+  const ug = UND.firstElementChild;
+  ug.replaceChildren(...[...w.children].filter((e) => e.tagName === "rect").map((e) => e.cloneNode()));
+  ug.setAttribute("transform", w.getAttribute("transform"));
+  UND.style.transform = WSVG.style.transform;
+  UND.classList.add("on");
+  RVF.replaceChildren(...old ? [old] : []);
+  rvOn();
+  const to = lit ? PALEK : 1, D = 340;
+  PAL.an = WSVG.animate([{ opacity: from }, { opacity: to }], { duration: D, easing: "ease-out", fill: "forwards" });
+  PAL.an.onfinish = () => PAL.tok === tok && palStop();
+  if (!lit) return;
+  requestAnimationFrame(() => {   // by now it is known whether an animation lights them up one by one
+    if (PAL.tok !== tok) return;
+    const g = RC.on ? document.createElementNS(NS, "g") : litCopy(litEls());
+    if (RC.on) document.querySelectorAll("#world .card.sel>.ring").forEach((e) => {
+      const c = document.createElementNS(NS, "g");
+      c.setAttribute("class", "card sel");
+      c.append(e.cloneNode());
+      g.append(c);
+    });
+    if (old) {
+      sAnim(old, [{ opacity: 1 }, { opacity: 0 }], { duration: 240, easing: "ease-out", fill: "forwards" });
+      sAnim(g, [{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: "ease-out", fill: "backwards" });
+    }
+    RVF.append(g);
+    rvOn();
+  });
+}
+/* Element.animate for a part of the drawing: opacity and scale go through --ao and --as */
+const SAOK = !!(window.CSS && CSS.registerProperty);
+function sAnim(e, kf, opt) {
+  if (!SAOK) return e.animate(kf, opt);
+  e.classList.add("sa");
+  return e.animate(kf.map((k) => {
+    const n = {};
+    for (const p in k) p === "opacity" ? n["--ao"] = k[p] : p === "transform" ? n["--as"] = k[p] === "none" ? 1 : +/scale\(([\d.]+)\)/.exec(k[p])[1] : n[p] = k[p];
+    return n;
+  }), opt);
+}
 /* both layers of the tree always lie exactly on each other */
 const layT = (t) => {
   WSVG.style.transform = t;
   RVL.style.transform = t;
+  if (PAL.on) UND.style.transform = t;
 };
 let VC = null, MRG = 0, commitT = 0, hudReq = 0, LIVE = 0;
 function layerSize() {
   MRG = Math.round(Math.min(480, Math.max(VW, VH) * 0.35));
-  for (const e of [WSVG, RVL]) Object.assign(e.style, { left: -MRG + "px", top: -MRG + "px", width: VW + 2 * MRG + "px", height: VH + 2 * MRG + "px", transformOrigin: `${MRG}px ${MRG}px` });
+  for (const e of [WSVG, RVL, UND]) Object.assign(e.style, { left: -MRG + "px", top: -MRG + "px", width: VW + 2 * MRG + "px", height: VH + 2 * MRG + "px", transformOrigin: `${MRG}px ${MRG}px` });
   VC = null;
 }
 const OVW = document.getElementById("ovw");
@@ -6977,6 +7091,7 @@ function commitView() {
   w.classList.toggle("far", view.k < 0.16);
   w.setAttribute("transform", `translate(${view.x + MRG} ${view.y + MRG}) scale(${view.k})`);
   RVW.setAttribute("transform", w.getAttribute("transform"));
+  if (PAL.on) UND.firstElementChild.setAttribute("transform", w.getAttribute("transform"));
   layT("");
   farNames();
 }
@@ -6985,16 +7100,13 @@ let FARK = "";
 function farNames() {
   const far = SC.far, k = view.k, w = $("#world");
   if (!far || VM !== "tree" && VM !== "time") {
-    w.classList.remove("fn", "ft", "sw");
+    w.classList.remove("fn", "ft");
     FARK = "";
     return;
   }
   const on = VM === "tree" ? k < 0.17 : k * 34 < 8.5, key = on ? VM + k.toFixed(5) + far.length + T.id : "";
   if (w.classList.contains("fn") !== on) {
     w.classList.toggle("fn", on);
-    w.classList.add("sw");
-    clearTimeout(farNames.t);
-    farNames.t = setTimeout(() => w.classList.remove("sw"), 320);
   }
   if (key === FARK && w.querySelector(".fl:not(:empty)")) return;
   FARK = key;
@@ -7116,10 +7228,27 @@ function applyView2(live) {
   } else commitView();
   aboveSync();
 }
-function slide(pc) {
-  pc.classList.add("mv");
-  clearTimeout(pc._mt);
-  pc._mt = setTimeout(() => pc.classList.remove("mv"), 280);
+/* a label that changes its side drifts there: what is left of the way is in _o, and shrinks */
+const SLIDES = /* @__PURE__ */ new Set();
+function putLab(pc, x, y, drift) {
+  const now = performance.now(), rest = (q) => {
+    const u = Math.min(1, (now - q._t) / 240);
+    return u >= 1 ? 0 : (1 - u) ** 3;
+  }, o = pc._o ? [pc._o[0] * rest(pc), pc._o[1] * rest(pc)] : [0, 0];
+  if (drift && pc._x != null && !reduceMotion()) {
+    pc._o = [pc._x + o[0] - x, pc._y + o[1] - y];
+    pc._t = now;
+    SLIDES.add(pc);
+    if (!putLab.r) putLab.r = requestAnimationFrame(function go() {
+      putLab.r = 0;
+      SLIDES.forEach((q) => q.isConnected && q._o ? putLab(q, q._x, q._y) : SLIDES.delete(q));
+      if (SLIDES.size) putLab.r = requestAnimationFrame(go);
+    });
+    o[0] = pc._o[0], o[1] = pc._o[1];
+  } else if (pc._o && !rest(pc)) pc._o = null;
+  pc._x = x;
+  pc._y = y;
+  pc.style.transform = `translate(${x + o[0]}px,${y + o[1]}px)`;
 }
 function relPlace() {
   const gt = document.getElementById("relt");
@@ -7130,8 +7259,7 @@ function relPlace() {
     d.h = hor ? "1" : "0";
     const sg = +d.sg, px = hor ? +d.hx : +d.tx - sg * (wl / 2 + 14);
     if (pc) {
-      if (wasH != null && wasH !== d.h) slide(pc);
-      pc.style.transform = `translate(${px}px,${d.hy}px)`;
+      putLab(pc, px, +d.hy, wasH != null && wasH !== d.h);
     }
   });
   gt.querySelectorAll(".rpr[data-pa]").forEach((g) => {
@@ -7142,8 +7270,7 @@ function relPlace() {
     const left = pa - EDGE - GAP2 - wl >= (REL.box || -1e9), d = left ? -1 : 1, bc = left ? pa - EDGE - GAP2 - wl / 2 : pb + EDGE + GAP2 + wl / 2, cx = mid + (bc - mid) * t;
     const pc = g.querySelector(".pc");
     if (pc) {
-      if (flip2) slide(pc);
-      pc.style.transform = `translate(${cx}px,${y}px)`;
+      putLab(pc, cx, y, flip2);
     }
     const pl2 = g.querySelector(".pl"), e = left ? pa - EDGE : pb + EDGE, f = cx - d * wl / 2;
     if (pl2) pl2.setAttribute("d", t > 0 && (f - e) * d > 0 ? `M${e} ${y}H${f}` : "");
@@ -11338,16 +11465,12 @@ function setView(v) {
   homeView();
   readable();
   saveUi();
-  const wd = $("#world");
+  if (TILT && v !== "tree") TILT.clear();
+  /* the whole picture comes as one piece; Дерево rises from its trunk */
   if (v === "tree" && !reduceMotion()) {
-    wd.classList.add("grow");
-    clearTimeout(setView.t);
-    setView.t = setTimeout(() => wd.classList.remove("grow"), 1900);
-  } else {
-    wd.classList.remove("grow");
-    if (TILT) TILT.clear();
-    wd.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 280, easing: "ease-out" });
-  }
+    const A = area(), x = (A.l + A.r) / 2, y = A.b, f = 0.9;
+    WSVG.animate([{ opacity: 0, translate: `${x * (1 - f)}px ${y * (1 - f)}px`, scale: f }, { opacity: 1, translate: "0px 0px", scale: 1 }], { duration: 620, easing: "cubic-bezier(.2,.8,.25,1)" });
+  } else WSVG.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 280, easing: "ease-out" });
 }
 function gswSync() {
   const g = $("#gsw");
@@ -12558,7 +12681,7 @@ function relPaint(anim) {
   const ch = g.children, nL = lines.length, E = "cubic-bezier(.3,1.4,.4,1)";
   const pulse = (el, kf, T2, d) => {
     if (el && el.animate) {
-      const a = el.animate(kf, { duration: d, delay: T2 * 1e3, easing: E });
+      const a = sAnim(el, kf, { duration: d, delay: T2 * 1e3, easing: E });
       REL.pops.push(a);
     }
   };
@@ -12573,6 +12696,11 @@ function relPaint(anim) {
   }
   const RCC = /* @__PURE__ */ new Map([...REL.res.lit].map((id) => [id, { t: (when.get(id) || 0) * 1e3, dur: 660, sc: 1.05, pulse: PU.get(id) }]));
   rcStart(RCC, [], end * 1e3 + 500);
+  if (RC.on) {   // the lines grow on the small layer too: in the tree each step would paint all of it again
+    const next = g.nextSibling, par = g.parentNode;
+    RVR.prepend(g);
+    RC.home = () => par.isConnected && !document.querySelector("#world #relg") ? par.insertBefore(g, next && next.parentNode === par ? next : null) : g.remove();
+  }
   if (!NR) return;
   /* the camera: the two chosen, then the two reached at each step, then away to the whole path */
   const way = [{ at: 0, ms: (W - 0.6) * 1e3, to: () => NR }];
@@ -12662,6 +12790,7 @@ function relReveal() {
     if (t && sl[i]) sl[i].insertAdjacentHTML("beforeend", `<div class="rpill pop" style="animation-delay:${180 + i * 110}ms">${esc(cap1(t))}</div>`);
   });
   const g = document.getElementById("relg"), w = document.getElementById("world");
+  document.querySelectorAll("#relg .rl, #relg .rdot, #relt .rpr").forEach((e) => e.classList.add("done"));   // they stand: nothing is left of their animation
   (REL.apex || []).forEach((id, k) => {
     const p = P(id);
     if (!p || !g || L.rowTop[p.gen] == null) return;
@@ -12672,25 +12801,14 @@ function relReveal() {
       c.setAttribute("cx", p.x);
       c.setAttribute("cy", cy);
       c.setAttribute("r", CW * 0.62);
-      g.appendChild(c);
-      if (c.animate) c.animate([{ transform: "scale(.45)", opacity: 0.55 }, { transform: "scale(1.7)", opacity: 0 }], { duration: 900, delay: n * 220, easing: "cubic-bezier(.2,.7,.2,1)", fill: "both" }).onfinish = () => c.remove();
-      else c.remove();
+      RVF.appendChild(c);
+      rvOn();
+      if (c.animate) sAnim(c, [{ transform: "scale(.45)", opacity: 0.55 }, { transform: "scale(1.7)", opacity: 0 }], { duration: 900, delay: n * 220, easing: "cubic-bezier(.2,.7,.2,1)", fill: "both" }).onfinish = () => (c.remove(), rvOn());
+      else c.remove(), rvOn();
     }
     const tl = w && w.querySelector(`.card[data-id="${id}"] .tl`);
-    if (tl && tl.animate) tl.animate([{ transform: "scale(1)" }, { transform: "scale(1.08)", offset: 0.4 }, { transform: "scale(1)" }], { duration: 650, easing: "cubic-bezier(.3,1.4,.4,1)" });
+    if (tl && tl.animate) sAnim(tl, [{ transform: "scale(1)" }, { transform: "scale(1.08)", offset: 0.4 }, { transform: "scale(1)" }], { duration: 650, easing: "cubic-bezier(.3,1.4,.4,1)" });
   });
-}
-function popCard(el, delay, dur, sc) {
-  if (!el || !el.animate || reduceMotion()) return null;
-  const tot = delay + dur, o = (t) => Math.min(1, t / tot), dim = Math.min(140, delay), E = "cubic-bezier(.3,1.3,.5,1)", kf = [];
-  if (delay > 0) {
-    kf.push({ opacity: 1, transform: "scale(1)", offset: 0 }, { opacity: 0.12, transform: "scale(.92)", offset: o(dim) });
-    kf.push({ opacity: 0.12, transform: "scale(.92)", offset: o(delay), easing: E });
-  } else kf.push({ opacity: 0.35, transform: "scale(.92)", offset: 0, easing: E });
-  kf.push({ opacity: 1, transform: `scale(${sc})`, offset: o(delay + dur * 0.55) }, { opacity: 1, transform: "scale(1)", offset: 1 });
-  const a = el.animate(kf, { duration: tot, easing: "linear" }), nm = el.parentNode && el.parentNode.querySelector(":scope>.nm");
-  if (nm) a._n = nm.animate(kf.map((k) => ({ opacity: k.opacity, offset: k.offset })), { duration: tot, easing: "linear" });
-  return a;
 }
 const RC = { on: false, els: [], an: [], T0: 0, raf: 0, inv: (t) => t };
 /* ---- what an animation lights up stands on the small layer: copies of its cards, and its lines, each opened by a mask that grows along the way ---- */
@@ -12711,23 +12829,28 @@ function rcStart(cards, pieces, end, fams = [], hls = [], solid) {
     g.setAttribute("class", "rvc");
     g.appendChild(tl.cloneNode(true));
     if (nm) g.appendChild(nm.cloneNode(true));
-    g.style.opacity = o.t > 0 && !solid ? 1 : 0;
+    g.classList.add("sa");
+    if (!(o.t > 0) || solid) g.classList.add("off");
     box.push([g, o]);
     if (!solid) hide(el, "wt");
   }
   fams.forEach((e) => hide(e, "wt"));
   hls.forEach((e) => hide(e, "wh"));
+  paleSync();
   RVW.setAttribute("transform", w.getAttribute("transform"));
-  RVW.replaceChildren(...box.map((q) => q[0]));
-  RVL.classList.add("on");
+  const first = document.createElementNS(RCS, "g"), wait = solid ? [] : box.filter((q) => q[1].t > 0).map((q) => q[0]);
+  first.append(...wait);
+  RVR.replaceChildren(first, ...box.map((q) => q[0]).filter((g) => !wait.includes(g)));
+  rvOn();
   /* the camera may still ask for more time (RC.inv), so everything is timed at the end of this step */
   queueMicrotask(() => {
     if (RC.tok !== tok) return;
     /* an animation is made only when its moment comes: one that waits would be looked through in every frame */
-    const add = (e, t, kf, opt, fin) => {
+    const add = (e, t, kf, opt, fin, pre) => {
       const go = () => {
         if (RC.tok !== tok) return;
-        const a = e.animate(kf, opt);
+        if (pre) pre();
+        const a = sAnim(e, kf, opt);
         RC.an.push(a);
         if (fin) a.onfinish = () => RC.tok === tok && fin(a);
       };
@@ -12736,17 +12859,14 @@ function rcStart(cards, pieces, end, fams = [], hls = [], solid) {
     }, E = "cubic-bezier(.3,1.3,.5,1)", past = performance.now() - RC.T0;
     const lines = document.createDocumentFragment();
     for (const p of pieces) lines.appendChild(rcLine(p, add, past));
-    RVW.prepend(lines);
+    RVR.prepend(lines);
+    if (wait.length) add(first, 0, [{ opacity: 1 }, { opacity: 0 }], { duration: Math.min(140, ...box.filter((q) => q[1].t > 0).map((q) => Math.max(1, RC.inv(q[1].t)))), fill: "forwards" }, (a) => {
+      wait.forEach((g) => g.classList.contains("up") || g.classList.add("off"));
+      a.cancel();
+    });
     for (const [g, o] of box) {
       const t = o.t > 0 ? RC.inv(o.t) : 0, tl = g.firstElementChild;
-      if (t && !solid) add(g, 0, [{ opacity: 1 }, { opacity: 0 }], { duration: Math.min(140, t), fill: "forwards" }, (a) => {
-        g.style.opacity = 0;
-        a.cancel();
-      });
-      add(g, t - past, [{ opacity: t ? 0 : 0.27, easing: E }, { opacity: 1, offset: 0.55 }, { opacity: 1 }], { duration: o.dur, fill: "forwards" }, (a) => {
-        g.style.opacity = 1;
-        a.cancel();
-      });
+      add(g, t - past, [{ opacity: t ? 0 : 0.27, easing: E }, { opacity: 1, offset: 0.55 }, { opacity: 1 }], { duration: o.dur }, null, () => (g.classList.add("up"), g.classList.remove("off")));
       add(tl, t - past, [{ transform: "scale(.92)", easing: E }, { transform: `scale(${o.sc})`, offset: 0.55, easing: "ease-in-out" }, { transform: "scale(1)" }], { duration: o.dur });
       for (const m of o.pulse || []) add(tl, RC.inv(m) - past, [{ transform: "scale(1)", easing: "ease-out" }, { transform: "scale(1.07)", offset: 0.4, easing: "ease-in-out" }, { transform: "scale(1)" }], { duration: 420 });
     }
@@ -12792,12 +12912,14 @@ function rcStop() {
   const w = document.getElementById("world");
   w.classList.add("nt");
   RC.els.forEach((e) => e.classList.remove("wt", "wh"));
-  RC.els.forEach((e) => getComputedStyle(e).opacity);
   RC.els = [];
+  paleSync();
   RC.an.forEach((a) => a.cancel());
   RC.an = [];
-  RVW.replaceChildren();
-  RVL.classList.remove("on");
+  if (RC.home) RC.home();
+  RC.home = null;
+  RVR.replaceChildren();
+  rvOn();
   requestAnimationFrame(() => w.classList.remove("nt"));
 }
 /* a few cards come forward one after another over a faded tree, and the tree comes back */
@@ -13726,7 +13848,7 @@ let TILT = null;
     }
     const b = layer(".bdg,.lk", 58);
     if (b && pill) b.y = low + 46;
-    const op = +getComputedStyle(card).opacity;
+    const op = isPale(card) ? PALEK : +getComputedStyle(card).opacity;
     if (op < 1) el.style.opacity = op;
     (host.id === "stage" ? $("#rvl") : host.lastElementChild).insertAdjacentElement("afterend", el);
     card.classList.add("tlt");
@@ -16775,7 +16897,7 @@ svg text{font-family:var(--fn,Inter)}svg text.title{font-family:var(--ft,Inter)}
 .lkr>span{display:block;font-size:13px;font-weight:600;color:var(--grey);margin-bottom:7px}.lkr>div{display:flex;flex-wrap:wrap;gap:6px}.lkr button{font-size:14.5px;font-weight:600;border:0;border-radius:12px;background:var(--soft);color:inherit;min-height:40px;padding:0 13px;cursor:pointer}.lkr button.on{background:var(--text);color:var(--bg)}.lkc{gap:8px!important}.lkr .lkc button{position:relative;width:44px;height:44px;min-height:0;padding:0;border-radius:50%!important;overflow:hidden;box-shadow:inset 0 0 0 1px var(--line);display:flex;align-items:center;justify-content:center;gap:2px}.lkc i{width:13px;height:18px;border-radius:4px}.lkc u{position:absolute;left:11px;right:11px;bottom:8px;height:2px}.lkc button.on{box-shadow:0 0 0 2px var(--panel),0 0 0 5px var(--text)}.lko .lkz{align-self:flex-start;min-height:40px}
 @media (max-width:720px){#themeMenu.lkm{top:auto;bottom:max(8px,env(safe-area-inset-bottom));left:8px!important;right:8px;width:auto;max-width:none;max-height:54dvh;border-radius:22px;transform-origin:bottom}.lkg{gap:12px 9px}.lkg b{font-size:12.5px}body.h-style :is(#pop,#intro,#bNames){visibility:hidden}}
 #world .nm{letter-spacing:normal}
-#world .card.hvn:not(.sel) .ring{opacity:.13}#world .card:not(.sel) .ring{transition:opacity .09s ease-out}
+#world .card.hvn:not(.sel) .ring{stroke-opacity:.13}#world .card:not(.sel) .ring{transition:stroke-opacity .09s ease-out}
 #pgs{position:fixed;left:0;right:0;top:0;z-index:54;display:none;background:var(--bg);color:var(--text);padding-top:env(safe-area-inset-top)}#pgs.on{display:block}.pgi{display:grid;grid-template-columns:44px minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;width:100%;max-width:1240px;box-sizing:border-box;margin:0 auto;padding:12px 20px}.pgb{width:44px;height:44px;border:0;border-radius:50%;background:var(--soft);color:inherit;display:grid;place-items:center;cursor:pointer}.pgb svg{width:20px;height:20px}#pgs h2{margin:0;font-family:var(--fn),sans-serif;font-size:24px;line-height:1.15;font-weight:800;letter-spacing:-.025em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#pgs h2 small{display:block;margin-top:2px;font-family:Inter,sans-serif;font-size:13px;font-weight:600;letter-spacing:0;color:var(--grey);overflow:hidden;text-overflow:ellipsis}.pgt{display:flex;gap:4px;padding:4px;border-radius:16px;background:var(--soft)}.pgt button{font:inherit;font-size:15px;font-weight:600;min-height:38px;padding:0 20px;border:0;border-radius:12px;background:none;color:inherit;opacity:.62;cursor:pointer;white-space:nowrap}.pgt button[aria-selected=true]{background:color-mix(in srgb,var(--text) var(--pgx,0%),var(--panel));opacity:1;box-shadow:var(--sh1)}.pga{justify-self:end;min-height:44px;display:flex;align-items:center}.pga .btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;width:auto;margin:0;padding:0 18px;border-radius:14px;font-size:15px}.pga .btn svg{width:20px;height:20px}.pgi.one{grid-template-columns:44px minmax(0,1fr)}.pgi.one .pga{display:none}body.pgon #lib,body.pgon #stats,body.pgon #mapv{top:var(--pgh,68px)}body.pgon #lib{padding-top:0}body.pgon #tdbar{display:none!important}body.pgon #lib .la,body.pgon #lib .lv{position:fixed}#lib .lbar{padding:4px 20px 12px}#stats{background:var(--bg)}#stats .sbd{display:none}#stats .ssh{left:0;top:0;bottom:0;width:100%;max-height:none;border-radius:0;box-shadow:none;transform:none!important;opacity:1!important;transition:none}#stats .sbody{flex:1;width:100%;max-width:1240px;box-sizing:border-box;margin:0 auto;padding:4px 20px max(32px,env(safe-area-inset-bottom))}#stats .sbody,#stats #sgeo{column-gap:32px}#stats .ss{break-inside:avoid}#stats .s3{column-span:all;gap:12px;grid-template-columns:repeat(auto-fit,minmax(90px,1fr))}#stats .sn{padding:18px 20px 16px}#stats .sn b{font-size:44px}#stats .sn span{font-size:14px}#stats .ss h3{font-size:17px;font-weight:800;letter-spacing:-.015em;color:var(--text);margin-bottom:12px}#stats .ss{margin-bottom:32px}@media (min-width:780px){#stats .sbody{columns:2}}@media (min-width:1160px){#stats .sbody{columns:3}}@media (min-width:780px){body.h-one #stats .sbody{columns:2;max-width:900px}body.h-one .pgi{max-width:900px}}#mapv .mtop{top:4px;left:50%;right:auto;transform:translateX(-50%);width:100%;max-width:1240px;box-sizing:border-box;padding:0 20px}#mapv .mf{gap:4px;padding:4px;border-radius:14px;background:var(--panel);box-shadow:var(--sh1)}#mapv .mf button{min-height:34px;padding:0 14px;font-size:14px;border-radius:10px;background:none;box-shadow:none}#mapv .mf button:not(.on){opacity:.75}@media (max-width:720px){.pgi{grid-template-columns:44px minmax(0,1fr) auto;gap:10px 12px;padding:8px 14px 10px}.pgt{grid-column:1/-1;grid-row:2}.pgt button{flex:1;padding:0 6px;font-size:14.500px;min-height:40px}#pgs h2{font-size:21px}.pga .btn{padding:0 14px;font-size:14.500px}#lib .lbar{padding:2px 14px 10px}#stats .sbody{padding-left:14px;padding-right:14px}#stats .s3{gap:8px}#stats .sn{padding:13px 13px 12px}#stats .sn b{font-size:32px}#stats .sn span{font-size:12.500px}#mapv .mtop{padding:0 14px}#mapv .mz{top:62px;right:14px}#mapv .mf button{padding:0 11px}#mapv .mp{left:14px;right:14px;bottom:14px}}@media (max-height:460px){#intro{max-height:calc(100dvh - 20px)}#intro .body{min-height:52px}}
 body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env(safe-area-inset-bottom),var(--ih,0px));max-height:calc(100dvh - 96px - var(--ih,0px) - var(--kb,0px))}}@media (min-width:900px) and (min-aspect-ratio:3/2){body.h-td #pop{max-height:calc(100dvh - 128px)}}
 @media (prefers-reduced-motion:reduce){#ob *,#intro *,.iring{animation:none!important;transition:none!important}}
