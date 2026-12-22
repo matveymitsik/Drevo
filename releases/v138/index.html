@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_BUILT=1797952586164;if(true)document.write('<script src="../testdrive.js?1797952586164"><\/script>');})();</script>
+window.DRV_BUILT=1797952972956;if(true)document.write('<script src="../testdrive.js?1797952972956"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -617,13 +617,13 @@ body.ed #svg * {
   height: 14px !important;
 }
 
-@media (max-width: 1290px) and (min-width: 1031px) {
+@media (max-width: 1310px) and (min-width: 1051px) {
   #bTrees .lbl, #bShare .lbl, #bRel .lbl, #bAlive .lbl, #gMode .lbl {
     display: none;
   }
 }
 
-@media (max-width: 1030px) and (min-width: 721px) {
+@media (max-width: 1050px) and (min-width: 721px) {
   .tb .lbl {
     display: none;
   }
@@ -3584,7 +3584,7 @@ textarea.t {
   </div>
   <div class="grp">
     <button class="tb" id="bView" title="Как показать древо"><span id="viewIc"></span><span class="lbl" id="viewName">Схема</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><path d="m6 9 6 6 6-6"/></svg></button>
-    <button class="tb" id="bFam" title="О семье: карта, статистика, библиотека"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v13M12 7c-1.500-1.600-4-2.500-8.500-2.500v13c4.500 0 7 .9 8.500 2.500 1.500-1.600 4-2.500 8.500-2.500v-13C16 4.500 13.500 5.400 12 7z"/></svg><span class="lbl">О семье</span></button>
+    <button class="tb" id="bFam" title="О семье: карта, статистика, библиотека"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v13M12 7c-1.500-1.600-4-2.500-8.500-2.500v13c4.500 0 7 .9 8.500 2.500 1.500-1.600 4-2.500 8.500-2.500v-13C16 4.500 13.500 5.400 12 7z"/></svg><span class="lbl">О семье</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><path d="m6 9 6 6 6-6"/></svg></button>
     <button class="tb" id="bTheme" title="Стиль: цвета, карточки, линии, буквы"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1.3-1-1.6-1-2.8 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10" cy="7" r="1.2" fill="currentColor"/><circle cx="15" cy="7.2" r="1.2" fill="currentColor"/></svg><span class="lbl opt">Стиль</span></button>
   </div>
   <div class="sp"></div>
@@ -9771,23 +9771,18 @@ stage.addEventListener("wheel", (e) => {
     treeZ.wheel(e.clientX, e.clientY, -e.deltaY * 0.01);
     return;
   }
-  treeZ.stop();
   const pan = !e.ctrlKey && (e.deltaX !== 0 || e.deltaMode === 0 && Math.abs(e.deltaY) < 40 && !Number.isInteger(e.deltaY));
   WHEEL = performance.now();
   holdMark();
   if (pan) {
+    treeZ.stop();
     view.x -= e.deltaX;
     view.y -= e.deltaY;
     holdView();
     applyView(true);
     return;
   }
-  const f = Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 15e-4)), k = Math.max(zLow(), Math.min(3, view.k * f));
-  view.x = e.clientX - (e.clientX - view.x) * k / view.k;
-  view.y = e.clientY - (e.clientY - view.y) * k / view.k;
-  view.k = k;
-  holdView();
-  applyView(true);
+  treeZ.wheel(e.clientX, e.clientY, -e.deltaY * 15e-4);
 }, { passive: false });
 (() => {
   let ps = 1;
@@ -11422,7 +11417,14 @@ function openMenu(which) {
 }
 $("#bView").onclick = () => openMenu("view");
 $("#bTheme").onclick = () => openMenu("theme");
-$("#bFam").onclick = () => PG.show();
+$("#bFam").onclick = () => {
+  const ic = (d) => `<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg></span>`;
+  const row = (k, d, t, n) => `<button class="mi" data-pgo="${k}">${ic(d)}<span><b>${t}</b><small>${n}</small></span></button>`;
+  toolMenu("bFam", "<h4>О семье</h4>" + row("map", '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>', "Карта", "Где родились, жили и переезжали") + row("stats", '<path d="M5 20V11M12 20V4M19 20v-6"/>', "Статистика", "Поколения, возраст, профессии, места") + row("lib", '<rect x="3.500" y="5" width="17" height="14" rx="3"/><circle cx="9" cy="10" r="1.600"/><path d="m4 17 5-4 3.500 2.500L16 12l4.500 4"/>', "Библиотека", "Старые фото, документы и записи из архивов"), (m) => m.querySelectorAll("[data-pgo]").forEach((x) => x.onclick = () => {
+    closeMenus();
+    PG.show(x.dataset.pgo);
+  }));
+};
 function moreMenu() {
   const ic = (id) => $("#" + id).querySelector("svg").outerHTML, dis = (id) => $("#" + id).disabled;
   const row = (a, id, t, on, off) => `<button class="mi mini${on ? " on" : ""}"${off ? " disabled" : ""} data-m="${a}"><span class="ic">${ic(id)}</span><span><b>${t}</b></span></button>`;
@@ -13373,7 +13375,6 @@ const PG = (() => {
   let cur = "";
   const shut = { map: () => mapClose(), stats: () => statsClose(), lib: () => LIBR.close() };
   const show = (k) => {
-    k = k || LS.get("drevo:page") || "map";
     if (k === cur && !el.querySelector(".pgt")) shut[k]();
     if (k === cur) return;
     ({ map: () => mapOpen(), stats: () => statsOpen(), lib: () => LIBR.open() })[k]();
@@ -13385,7 +13386,6 @@ const PG = (() => {
     if (was && was !== k) shut[was]();
     closeMenus();
     closeFind();
-    if (!o.title) LS.set("drevo:page", k);
     el.innerHTML = `<div class="pgi${o.title ? " one" : ""}"><button type="button" class="pgb" aria-label="Назад к древу">${BACK}</button><h2>${esc(o.title || "О семье")}${o.sub ? `<small>${esc(o.sub)}</small>` : ""}</h2>${o.title ? "" : `<div class="pgt" role="tablist">${TABS.map(([a, t]) => `<button type="button" role="tab" data-pgk="${a}" aria-selected="${a === k}">${t}</button>`).join("")}</div>`}<div class="pga"></div></div>`;
     el.querySelector(".pgb").onclick = () => shut[k]();
     el.querySelectorAll("[data-pgk]").forEach((b) => b.onclick = () => show(b.dataset.pgk));
@@ -15638,16 +15638,15 @@ function mapPanel() {
       mapZ.wheel(x, y, -e.deltaY * 0.01);
       return;
     }
-    mapZ.stop();
     const pan = e.deltaX !== 0 || e.deltaMode === 0 && Math.abs(e.deltaY) < 40 && !Number.isInteger(e.deltaY);
     if (pan) {
+      mapZ.stop();
       MV.x -= e.deltaX;
       MV.y -= e.deltaY;
       paintSoon();
       return;
     }
-    zoomAt(Math.exp(-e.deltaY * 22e-4), x, y);
-    paintSoon();
+    mapZ.wheel(x, y, -e.deltaY * 22e-4);
   }, { passive: false });
   (() => {
     let ps = 1;
@@ -16044,7 +16043,7 @@ function hovHit(x, y) {
 function hovMoved() {
   if (TILT) TILT.sync();
   if (HVX < 0) return hovMid();
-  if (performance.now() - WHEEL < 300 && VM === "scheme" && L && !pts.size && !REV.cam && !REL.on && !PICKV && !msel.size) {
+  if (performance.now() - WHEEL < 1200 && VM === "scheme" && L && !pts.size && !REV.cam && !REL.on && !PICKV && !msel.size) {
     const id = hovHit(HVX, HVY), el = id && cardEl(id);
     if (!el || mode === "edit" && id === sel) {
       if (HVID) hovFade();
