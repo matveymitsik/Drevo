@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_BUILT=1797951845888;if(true)document.write('<script src="../testdrive.js?1797951845888"><\/script>');})();</script>
+window.DRV_BUILT=1797952283224;if(true)document.write('<script src="../testdrive.js?1797952283224"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -6900,7 +6900,7 @@ function applyFocus() {
   kinPaint();
 }
 const WSVG = $("#svg");
-const SV = { er: new Map(), on: false, items: null, hl: true, idle: 0, end: 0, at: 0, ch: 0, un: 0, q: 1, sl: 0 };
+const SV = { pics: null, sets: [], job: null, rev: 0, er: new Map(), on: false, items: null, hl: true, idle: 0, end: 0, at: 0, ch: 0, un: 0, q: 1, sl: 0 };
 let VC = null, MRG = 0, commitT = 0, hudReq = 0, LIVE = 0;
 function layerSize() {
   MRG = Math.round(Math.min(480, Math.max(VW, VH) * 0.35));
@@ -6926,6 +6926,7 @@ function commitView() {
   WSVG.style.transform = "";
   farNames();
   if (SV.on) svStop();
+  svIdle();
 }
 /* far away the names inside the shapes are too small to read: draw them again at a readable size */
 let FARK = "";
@@ -6978,19 +6979,86 @@ const MOVED = [() => {
   if (TILT) TILT.now();
   if (HVID && HVX >= 0) hovSync();
 }];   // what stands on the cards and has to go along with them
+/* what the view may not leave: every card and every line of the main view, or the whole drawing in the others */
+let HOLD = { sc: null, r: [], d: 0, A: null, at: 0 };
+function holdFar() {
+  const now = performance.now(), k = view.k;
+  if (HOLD.sc !== SC) {
+    const R2 = [];
+    if (VM === "scheme" && L.rowTop) {
+      for (const p of T.people) if (!p.ghostOf && L.rowTop[p.gen] != null) R2.push([p.x - CW / 2, L.rowTop[p.gen], p.x + CW / 2, nameBottom(p)]);
+      document.querySelectorAll("#world .fam").forEach((e) => {
+        const g = FG.get(e.dataset.fam);
+        if (!g) return;
+        R2.push([g.cols[0], g.yb, g.cols[g.cols.length - 1], g.yb]);
+        for (const q of g.E) R2.push([q.x, Math.min(q.y, g.yb), q.x, Math.max(q.y, g.yb)]);
+      });
+    }
+    const b = SC.view || SC.box;
+    HOLD = { sc: SC, r: R2.length ? R2 : b ? [[b.x, b.y, b.x + b.w, b.y + b.h]] : [], A: null, at: 0 };
+  }
+  if (!HOLD.A || now - HOLD.at > 400) HOLD.A = area(), HOLD.at = now;
+  const A = HOLD.A, mx = (A.r - A.l) * 0.36, my = (A.b - A.t) * 0.36, l = (A.l + mx - view.x) / k, r2 = (A.r - mx - view.x) / k, t = (A.t + my - view.y) / k, b2 = (A.b - my - view.y) / k;
+  let bx = 0, by = 0, bd = Infinity;
+  for (const q of HOLD.r) {
+    const dx = q[0] > r2 ? r2 - q[0] : q[2] < l ? l - q[2] : 0, dy = q[1] > b2 ? b2 - q[1] : q[3] < t ? t - q[3] : 0, d = dx * dx + dy * dy;
+    if (d < bd) {
+      bd = d, bx = dx, by = dy;
+      if (!d) break;
+    }
+  }
+  return bd === Infinity ? null : [bx * k, by * k, Math.sqrt(bd) * k];
+}
+/* the person moves the view: "was" is how far off it stood before. It may come nearer, never go farther */
+let HELD = { x: 0, y: 0, k: 0, d: 0 };
+function holdView() {
+  if (!L || !SC) return null;
+  const same = HELD.x === view.x && HELD.y === view.y && HELD.k === view.k;
+  if (same) return null;
+  const v = HELD.v === SC ? HELD : null, n = { x: view.x, y: view.y, k: view.k };
+  let was = v ? v.d : 0;
+  const o = holdFar();
+  if (!o) return null;
+  let mvd = null;
+  if (o[2] > was + 0.5) {
+    const f = (o[2] - was) / o[2];
+    mvd = [o[0] * f, o[1] * f];
+    view.x += mvd[0];
+    view.y += mvd[1];
+    o[2] = was;
+  }
+  HELD = { x: view.x, y: view.y, k: view.k, d: o[2], v: SC };
+  return mvd;
+}
+/* before a move: where the view stands now, if something else has brought it there */
+function holdMark() {
+  if (!L || !SC || HELD.v === SC && HELD.x === view.x && HELD.y === view.y && HELD.k === view.k) return;
+  const o = holdFar();
+  if (o) HELD = { x: view.x, y: view.y, k: view.k, d: o[2], v: SC };
+}
+/* the smallest scale: the whole tree with some room around it */
+function zMin() {
+  const b = SC && (SC.view || SC.box), A = HOLD.A || (HOLD.at = performance.now(), HOLD.A = area());
+  return b ? Math.max(0.02, Math.min(1, 0.7 * Math.min((A.r - A.l) / b.w, (A.b - A.t) / b.h))) : 0.02;
+}
+const zLow = () => Math.min(zMin(), view.k);
 function applyView(live) {
   applyView2(live);
   for (const f of MOVED) f();
+}
+/* is the drawn part of the tree, with its margins, still enough for this view */
+function inLayer() {
+  const s = view.k / VC.k, tx = view.x - s * VC.x, ty = view.y - s * VC.y;
+  return tx <= s * MRG && ty <= s * MRG && tx >= VW - s * (VW + MRG) && ty >= VH - s * (VH + MRG);
 }
 function applyView2(live) {
   if (RC.on && !SV.on) rcDraw();
   viewMoved();
   ovSync();
-  if (live && VC && !reduceMotion() && (SV.on || Math.abs(view.k / VC.k - 1) > 0.01) && svCan()) {
+  if (live && VC && !reduceMotion() && (SV.on || Math.abs(view.k / VC.k - 1) > 0.01 || !inLayer()) && svCan()) {
     cancelAnimationFrame(SV.end);
     if (!SV.on) svStart();
     svDraw();
-    if (performance.now() - SV.un > 90) svUnder();
     clearTimeout(commitT);
     commitT = setTimeout(commitView, LIVE ? 300 : 260);
     queueHud();
@@ -7156,8 +7224,13 @@ function homeView(ms) {
 }
 function zoomBy(f) {
   REV.home = null;
-  const k = Math.max(0.02, Math.min(3, view.k * f)), cx = VW / 2, cy = VH / 2;
-  camTo(k, cx - (cx - view.x) * k / view.k, cy - (cy - view.y) * k / view.k, 340);
+  const k = Math.max(zLow(), Math.min(3, view.k * f)), cx = VW / 2, cy = VH / 2, v = { x: view.x, y: view.y, k: view.k };
+  holdMark();
+  Object.assign(view, { x: cx - (cx - view.x) * k / view.k, y: cy - (cy - view.y) * k / view.k, k });
+  holdView();
+  const to = { x: view.x, y: view.y };
+  Object.assign(view, v);
+  camTo(k, to.x, to.y, 340);
 }
 const PGAP = 28, mobile = () => VW <= 720;
 /* the free part of the screen: without the toolbar, the open card, the tour, the ruler */
@@ -7882,6 +7955,7 @@ const penIc = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 const avHtml = (p, col, small) => `<div class="avw"><div class="av" style="background-color:${col};${small ? "width:44px;height:60px;border-radius:14px" : ""}">${p.photo ? `<i style="background-image:url(${photoHref(p)})"></i>` : DUMMY}</div><button class="avedit" data-photo title="${p.photo ? "Изменить фото" : "Добавить фото"}">${penIc}</button></div>`;
 function fitLit() {
   svUnder();
+  svIdle();
   if (REV.cam || performance.now() < CAMEND) return;
   if (!sel || sel === "__title") return;
   const ids = /* @__PURE__ */ new Set([sel]);
@@ -9322,7 +9396,7 @@ stage.addEventListener("pointerdown", (e) => {
     return;
   }
   if (pts.size > 2) return;
-  const t = inPop || e.target.closest(".card,.handle,.title,.hit");
+  const under = SV.on && document.elementFromPoint(e.clientX, e.clientY) || e.target, t = inPop || under.closest(".card,.handle,.title,.hit");
   gest = { type: "tap", sx: e.clientX, sy: e.clientY, vx: view.x, vy: view.y, t, moved: false, add: e.shiftKey || e.ctrlKey || e.metaKey };
   if (e.pointerType !== "mouse" && t && t.classList.contains("card") && !REL.on) {   // hold a card: straight to editing
     const g = gest, id = t.dataset.id;
@@ -9365,8 +9439,11 @@ stage.addEventListener("pointermove", (e) => {
     }
   }
   if (gest.type === "pan") {
+    holdMark();
     view.x = gest.vx + dx;
     view.y = gest.vy + dy;
+    const back = holdView();
+    if (back) gest.vx += back[0], gest.vy += back[1];
     const t = performance.now();
     gest.vel = gest.vel || [];
     gest.vel.push([t, e.clientX, e.clientY]);
@@ -9555,12 +9632,14 @@ function makeZoom(ad) {
   return z;
 }
 const treeZ = makeZoom({ get: () => view, set: (k, x, y, live) => {
+  holdMark();
   view.k = k;
   view.x = x;
   view.y = y;
+  holdView();
   FLY = live ? 1 : 0;
   applyView(live);
-}, kmin: () => 0.02, kmax: () => 3 });
+}, kmin: zLow, kmax: () => 3 });
 function fling(v) {
   if (!v || v.length < 2 || reduceMotion()) return;
   const a = v[0], b = v[v.length - 1], dt = b[0] - a[0];
@@ -9571,8 +9650,10 @@ function fling(v) {
   const step = (t) => {
     const d = last ? Math.min(32, Math.max(1, t - last)) : 16;
     last = t;
+    holdMark();
     view.x += vx * d;
     view.y += vy * d;
+    if (holdView()) vx *= 0.7, vy *= 0.7;
     const f = Math.pow(0.995, d);
     vx *= f;
     vy *= f;
@@ -9692,16 +9773,19 @@ stage.addEventListener("wheel", (e) => {
   treeZ.stop();
   const pan = !e.ctrlKey && (e.deltaX !== 0 || e.deltaMode === 0 && Math.abs(e.deltaY) < 40 && !Number.isInteger(e.deltaY));
   WHEEL = performance.now();
+  holdMark();
   if (pan) {
     view.x -= e.deltaX;
     view.y -= e.deltaY;
+    holdView();
     applyView(true);
     return;
   }
-  const f = Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 15e-4)), k = Math.max(0.02, Math.min(3, view.k * f));
+  const f = Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 15e-4)), k = Math.max(zLow(), Math.min(3, view.k * f));
   view.x = e.clientX - (e.clientX - view.x) * k / view.k;
   view.y = e.clientY - (e.clientY - view.y) * k / view.k;
   view.k = k;
+  holdView();
   applyView(true);
 }, { passive: false });
 (() => {
@@ -13350,11 +13434,83 @@ function svPic(q) {
   RC.d = Math.min(2, window.devicePixelRatio || 1);
   q.im = rcSprite(q);
 }
+/* the light of the whole tree in one line, to know whether a picture still tells the truth. null: something is just changing */
+function svHl() {
+  if (!SV.hl) return;
+  SV.hl = false;
+  for (const q of SV.items) if (q.hl) Object.assign(q, q.el.firstChild ? svPiece(q.el) : { L: [], dots: [] });
+}
+function svSign() {
+  if (!SV.items || SV.n < SV.list.length) return null;
+  svHl();
+  if ( SV.er.size || RC.on || SV.ch && performance.now() - SV.ch < 400) return null;
+  let h = SV.rev, i = 0;
+  for (const q of SV.items) {
+    i++;
+    if (!q.kind || q.kind === 3) continue;
+    const to = svTo(q);
+    if (to !== 1) h = (h * 31 + i * (to ? 7 : 13)) % 2147483647;
+    if (q.kind === 2 && (q.pic.some((o) => !o.i.c))) return null;
+    if (q.el.classList.contains("sel")) h = (h * 31 + i * 17) % 2147483647;
+  }
+  return h + TH.bg + TH.text;
+}
+function svTop() {
+  const b = SC.view || SC.box, d = Math.min(2, window.devicePixelRatio || 1);
+  return Math.min(0.17 * d, Math.sqrt((mobile() ? 3e6 : 1e7) / ((b.w + 120) * (b.h + 120))), 8000 / (b.w + 120), 8000 / (b.h + 120));
+}
+/* the next picture worth having: first one at the very scale that is on the screen, then three smaller and smaller ones for zooming. True when all are there */
+function svPaintSets(until) {
+  const sg = svSign();
+  if (sg == null) {   // something is lit or raised just now: later
+    SV.job = null;
+    clearTimeout(SV.lt);
+    SV.lt = setTimeout(svIdle, 900);
+    return true;
+  }
+  if (SV.sg !== sg) SV.sg = sg, SV.sets = [], SV.job = null;
+  const top = svTop(), d = Math.min(2, window.devicePixelRatio || 1), now = view.k * d;
+  while (true) {
+    if (!SV.job) {
+      const z = [now, top, top / 2, top / 4].find((v, i) => v <= top * 1.001 && v > 0.004 && !SV.sets.some((s) => Math.abs(s.z / v - 1) < 0.002) && (i || v < top));
+      if (!z) return true;
+      const b = SC.view || SC.box, x = b.x - 60, y = b.y - 60, c = document.createElement("canvas");
+      c.width = Math.ceil((b.w + 120) * z);
+      c.height = Math.ceil((b.h + 120) * z);
+      c.style.cssText = "position:fixed;left:-99999px;visibility:hidden";
+      document.getElementById("stage").appendChild(c);
+      const g = c.getContext("2d", { alpha: false });
+      c.remove();
+      g.fillStyle = TH.bg;
+      g.fillRect(0, 0, c.width, c.height);
+      g.setTransform(z, 0, 0, z, -x * z, -y * z);
+      g.lineCap = g.lineJoin = "round";
+      g.imageSmoothingQuality = "medium";
+      SV.job = { z, x, y, w: c.width / z, h: c.height / z, c, g, i: 0, exact: z === now };
+    }
+    const J = SV.job, keep = rcTo;
+    rcTo = J.g;
+    try {
+      while (J.i < SV.items.length) {
+        if (until && until() < 2) return false;
+        for (let n = 0; n < 6 && J.i < SV.items.length; n++) {
+          const q = SV.items[J.i++], a = q.kind ? svTo(q) : 1;
+          if (q.kind !== 3 && a >= 0.01) svOne(J.g, q, a, J.z / d);
+        }
+      }
+    } finally {
+      rcTo = keep;
+    }
+    if (J.exact) SV.sets = SV.sets.filter((s) => !s.exact);
+    SV.sets.push(J);
+    SV.job = null;
+  }
+}
 function svIdle() {
   if (SV.idle || VM !== "scheme") return;
   const go = (d) => {
     SV.idle = 0;
-    if (VM !== "scheme" || svReady(() => d.timeRemaining())) return;
+    if (VM !== "scheme" || svReady(() => d.timeRemaining()) && (SV.on || svPaintSets(() => d.timeRemaining()))) return;
     SV.idle = 1;
     svLater(go);
   };
@@ -13365,6 +13521,7 @@ new MutationObserver((ms) => {
   for (const m of ms) {
     const t = m.target;
     if (t.id === "relg" || t.closest && t.closest("mask") || [...m.addedNodes, ...m.removedNodes].every((n) => n.tagName === "mask")) continue;   // a raised card changes nothing in the tree
+    SV.rev++;
     if (t.classList && t.classList.contains("hlg")) SV.hl = true;
     else if (t.closest && t.closest("#relg")) continue;
     else {
@@ -13403,11 +13560,12 @@ function svSize() {
 }
 /* the light of every part, kept so that a change can go on from where it was */
 function svLight() {
+  setTimeout(svIdle, 450);
   SV.ch = performance.now();
   if (SV.items) for (const q of SV.items) if (q.kind && q.kind !== 3) q.was = q.now == null ? 1 : q.now, q.now = svTo(q);
 }
 /* the lines of a family with a raised card: away over that card, back again in small steps */
-function svFade(c, q, er) {
+function svFade(c, q, er, al) {
   const all = () => {
     for (const l of q.L) {
       c.lineWidth = l.w;
@@ -13430,10 +13588,56 @@ function svFade(c, q, er) {
     all();
     c.restore();
   };
-  part(q.a, [q.b[0] - 99, q.b[1] - 99, q.b[2] - q.b[0] + 198, q.b[3] - q.b[1] + 198], ...er.map((e) => [e.x, e.top - 92, e.w, 70 + CH / 2]));
+  const m = view.k * SV.d, o = view.y * SV.d, snap = (y) => (Math.round(y * m + o) - o) / m, cut = (e, y0, y1) => [e.x, snap(y0), e.w, snap(y1) - snap(y0)];
+  part(al, [q.b[0] - 99, q.b[1] - 99, q.b[2] - q.b[0] + 198, q.b[3] - q.b[1] + 198], ...er.map((e) => cut(e, e.top - 92, e.top - 22 + CH / 2)));
   for (const e of er) for (let i = 0; i < 14; i++) {
     const t = (i + 0.5) / 14, d = t < 0.3 ? t / 0.3 * 0.16 : t < 0.7 ? 0.16 + (t - 0.3) / 0.4 * 0.68 : 0.84 + (t - 0.7) / 0.3 * 0.16;
-    part(q.a * (1 - d), [e.x, e.top - 92 + i * 5, e.w, 5]);
+    part(al * (1 - d), cut(e, e.top - 92 + i * 5, e.top - 87 + i * 5));
+  }
+}
+function svOne(c, q, a, k, live) {
+  const cl = q.el.classList;
+  if (q.kind === 0) rcPaint(q.ops, 1, false, k);
+  else if (q.kind === 1) {
+    c.globalAlpha = a;
+    const er = SV.er.get(q.el.dataset.fam);
+    if (er) {
+      svFade(c, q, er, a);
+      return;
+    }
+    for (const l of q.L) {
+      c.lineWidth = l.w;
+      c.strokeStyle = l.c;
+      if (l.cl) c.save(), c.beginPath(), c.rect(...l.cl), c.clip();
+      c.stroke(l.p);
+      if (l.cl) c.restore();
+    }
+    if (q.dots.length) {
+      c.lineWidth = SW;
+      c.fillStyle = TH.dot;
+      c.strokeStyle = TH.line;
+      for (const p of q.dots) c.fill(p), c.stroke(p);
+    }
+  } else if (q.kind === 2) {
+    if (live && (k < 0.15 || a < 0.3 && k < 0.35)) {
+      if (!q.im && SV.made < 6) SV.made++, svPic(q);
+      if (q.im) {
+        c.globalAlpha = a;
+        c.drawImage(q.im.c, q.im.x, q.im.y, q.im.w, q.im.h);
+        if (cl.contains("sel") && q.ring) rcPaint(q.ring, a);
+        return;
+      }
+    }
+    const up = cl.contains("tlt");
+    if (cl.contains("sel") && q.ring && !up) rcPaint(q.ring, a);
+    if (!up) rcPaint(q.ops, a, cl.contains("bx"), k);
+    rcPaint(q.nm, a, false, k);
+  } else {
+    c.globalAlpha = a;
+    c.fillStyle = q.f;
+    c.font = `900 ${q.fs}px ${q.ff}`;
+    c.textAlign = "center";
+    c.fillText(q.t, q.x, q.y);
   }
 }
 function svDraw() {
@@ -13443,10 +13647,7 @@ function svDraw() {
   if (SV.sl > 4 && SV.q > 0.6 && window.devicePixelRatio > 1.4) SV.q = SV.q > 0.8 ? 0.75 : 0.6, SV.sl = 0, svSize();
   SV.at = now;
   if (!SV.items || SV.n < SV.list.length) svReady();
-  if (SV.hl) {
-    SV.hl = false;
-    for (const q of SV.items) if (q.hl) Object.assign(q, q.el.firstChild ? svPiece(q.el) : { L: [], dots: [] });
-  }
+  svHl();
   c.setTransform(1, 0, 0, 1, 0, 0);
   c.globalAlpha = 1;
   c.fillStyle = TH.bg;
@@ -13455,7 +13656,17 @@ function svDraw() {
   c.lineCap = c.lineJoin = "round";
   c.imageSmoothingQuality = "medium";
   rcTo = c;
-  let made = 0;
+  SV.made = 0;
+  const sg = k * d <= svTop() * 1.12 ? svSign() : null, z = k * d, pic = sg && sg === SV.sg ? SV.sets.reduce((p, s) => s.z < z * 0.93 && s.z < svTop() * 0.999 || p && Math.abs(p.z - z) <= Math.abs(s.z - z) ? p : s, null) : null;
+  SV.used = pic && pic.z;
+  if (pic && pic.z > z * 0.88) {
+    c.drawImage(pic.c, pic.x, pic.y, pic.w, pic.h);
+    for (const q of SV.items) if (q.kind === 3) q.el.firstChild && svRel(c, q);
+    else if (q.kind) q.a = svTo(q);
+    rcTo = keep;
+    c.globalAlpha = 1;
+    return;
+  }
   try {
     for (const q of SV.items) {
       if (q.kind === 3) {
@@ -13468,48 +13679,7 @@ function svDraw() {
         q.a = cl.contains("wt") || Math.abs(to - q.a) < 0.01 ? to : q.a + (to - q.a) * ease;
       }
       if (q.a < 0.01 || q.b[2] < X0 || q.b[0] > X1 || q.b[3] < Y0 || q.b[1] > Y1) continue;
-      if (q.kind === 0) rcPaint(q.ops, 1);
-      else if (q.kind === 1) {
-        c.globalAlpha = q.a;
-        const er = SV.er.get(q.el.dataset.fam);
-        if (er) {
-          svFade(c, q, er);
-          continue;
-        }
-        for (const l of q.L) {
-          c.lineWidth = l.w;
-          c.strokeStyle = l.c;
-          if (l.cl) c.save(), c.beginPath(), c.rect(...l.cl), c.clip();
-          c.stroke(l.p);
-          if (l.cl) c.restore();
-        }
-        if (q.dots.length) {
-          c.lineWidth = SW;
-          c.fillStyle = TH.dot;
-          c.strokeStyle = TH.line;
-          for (const p of q.dots) c.fill(p), c.stroke(p);
-        }
-      } else if (q.kind === 2) {
-        if (!cl.contains("bx") && (k < (mobile() ? 0.15 : 0.08) || q.a < 0.3 && k < 0.35)) {
-          if (!q.im && made < 6) made++, svPic(q);
-          if (q.im) {
-            c.globalAlpha = q.a;
-            c.drawImage(q.im.c, q.im.x, q.im.y, q.im.w, q.im.h);
-            if (cl.contains("sel") && q.ring) rcPaint(q.ring, q.a);
-            continue;
-          }
-        }
-        const up = cl.contains("tlt");
-        if (cl.contains("sel") && q.ring && !up) rcPaint(q.ring, q.a);
-        if (!up) rcPaint(q.ops, q.a, cl.contains("bx"));
-        rcPaint(q.nm, q.a);
-      } else {
-        c.globalAlpha = q.a;
-        c.fillStyle = q.f;
-        c.font = `900 ${q.fs}px ${q.ff}`;
-        c.textAlign = "center";
-        c.fillText(q.t, q.x, q.y);
-      }
+      svOne(c, q, q.a, k, true);
     }
   } finally {
     rcTo = keep;
@@ -13563,6 +13733,7 @@ function svStop() {
       return;
     }
     SV.on = false;
+    svIdle();
     if (RC.on) RCV.style.display = "block", rcDraw();
     SCV.style.display = "none";
     document.getElementById("world").classList.remove("nt");
@@ -15716,6 +15887,7 @@ function hovNear(x, y) {
   return best;
 }
 function hovAt(t) {
+  if (SV.on && t && t.closest && t.closest("#svg")) t = cardEl(hovHit(HVX, HVY)) || $("#svg");
   if (REV.cam || msel.size || t && t.closest && t.closest("#pop")) return hovFade();
   const c = t && t.closest && t.closest("#world .card"), r = c && hovRect(c);
   if (r && r.width >= 88 && r.height >= 60 && !hovIn(r, HVX, HVY)) return HVID ? hovFade() : void 0;
@@ -15832,6 +16004,7 @@ function hovMoved() {
   clearTimeout(HVC);
   HVC = setTimeout(() => {
     if (HVX < 0 || pts.size) return;
+    if (SV.on) svUnder();
     const t = document.elementFromPoint(HVX, HVY);
     if (t && HV.contains(t)) return;
     if (performance.now() - WHEEL < 900) return hovAt(t);
