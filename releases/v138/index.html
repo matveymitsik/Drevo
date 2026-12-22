@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_BUILT=1797955460434;if(true)document.write('<script src="../testdrive.js?1797955460434"><\/script>');})();</script>
+window.DRV_BUILT=1797957735715;if(true)document.write('<script src="../testdrive.js?1797957735715"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -141,7 +141,7 @@ setTimeout(function(){if(!B.ready)B.fail('timeout','не запустилось 
 #mapv .ma .sk{width:34px;height:34px;border:0;border-radius:50%;background:var(--soft);color:var(--text);display:grid;place-items:center;cursor:pointer}#mapv .ma .sk svg{width:16px;height:16px}
 #mapv .ma .bar{grid-column:1/-1;height:3px;border-radius:2px;background:var(--soft);margin-top:12px;overflow:hidden}#mapv .ma .bar i{display:block;height:100%;background:var(--text);transform-origin:0 50%;transform:scaleX(0)}
 #mapv .mp,#mapv .mf,#mapv .mz{transition:opacity .35s}#mapv.ply .mp,#mapv.ply .mf,#mapv.ply .mz{opacity:0;pointer-events:none}
-#mapv .mf button{display:inline-flex;align-items:center;white-space:nowrap}#mapv .mf button svg{flex:none;width:12px;height:12px;margin:0 6px 0 0}body:has(#mapv.on) #tdbar{display:none!important}
+#mapv .mf button{display:inline-flex;align-items:center;white-space:nowrap}#mapv .mf button svg{flex:none;width:12px;height:12px;margin:0 6px 0 0}body.h-map #tdbar{display:none!important}
 @media(max-width:720px){#mapv .ma{left:8px;right:8px;width:auto;bottom:8px}}
 @media(max-width:720px){#mapv .mp{left:8px;right:8px;width:auto;bottom:8px}#mapv .mz{bottom:auto;top:110px;right:8px}#mapv .mtop>b{display:none}}
 #stats.on{display:block}
@@ -295,6 +295,11 @@ html, body {
 
 #hudsvg .handle:active .pl {
   transform: scale(.95);
+}
+
+#rvl.on {
+  display: block;
+  will-change: transform;
 }
 
 #ovsvg, #hudsvg {
@@ -3443,12 +3448,11 @@ textarea.t {
   transition: none;
 }
 
-#scv, #rcv {
+#rvl {
   position: absolute;
-  left: 0;
-  top: 0;
   pointer-events: none;
   display: none;
+  overflow: hidden;
 }
 
 #world .fam, #world .hlg {
@@ -3572,7 +3576,7 @@ textarea.t {
 <div id="boot"><div class="bx" id="bootbox"><div class="sp"></div><h1>Семейное древо</h1><p>Загрузка…</p>
 <p class="late"><b>Если дерево не появляется</b>, файл открыт в программе, которая не запускает сайты: так бывает в «Файлах» и «Сообщениях» на iPhone (там такие файлы не работают вообще), во встроенных просмотрщиках Android и в браузерах мессенджеров. Откройте приложение по ссылке в Safari или Chrome.</p>
 <noscript><style>#boot .sp{display:none}#boot .late{-webkit-animation:none;animation:none;opacity:1}</style><p>В этом браузере отключён JavaScript — приложение без него не работает. Включите его в настройках браузера.</p></noscript></div></div>
-<div id="stage"><svg id="svg"><defs><linearGradient id="rfade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--text);stop-opacity:0"/><stop offset=".02" style="stop-color:var(--text);stop-opacity:0"/><stop offset=".2" style="stop-color:var(--text)"/></linearGradient><linearGradient id="fade"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#2e2e2e"/><stop offset="1" stop-color="#fff"/></linearGradient><linearGradient id="fadeV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#2e2e2e"/><stop offset="1" stop-color="#fff"/></linearGradient></defs><g id="world"></g></svg><canvas id="scv"></canvas><canvas id="rcv"></canvas><svg id="ovsvg"><g id="ovw"><g id="kng" style="pointer-events:none"></g><g id="relt" style="pointer-events:none"></g></g></svg><div id="pop"></div><svg id="hudsvg"><g id="hud"></g></svg></div>
+<div id="stage"><svg id="svg"><defs><linearGradient id="rfade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--text);stop-opacity:0"/><stop offset=".02" style="stop-color:var(--text);stop-opacity:0"/><stop offset=".2" style="stop-color:var(--text)"/></linearGradient><linearGradient id="fade"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#2e2e2e"/><stop offset="1" stop-color="#fff"/></linearGradient><linearGradient id="fadeV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#2e2e2e"/><stop offset="1" stop-color="#fff"/></linearGradient></defs><g id="world"></g></svg><svg id="rvl"><g id="rvw"></g></svg><svg id="ovsvg"><g id="ovw"><g id="kng" style="pointer-events:none"></g><g id="relt" style="pointer-events:none"></g></g></svg><div id="pop"></div><svg id="hudsvg"><g id="hud"></g></svg></div>
 
 <div id="bar">
   <div class="grp">
@@ -6894,7 +6898,6 @@ function applyFocus() {
     const id = g.dataset.fam, pk = fo && fo.pk && fo.pk.get(id);
     g.innerHTML = pk && famPart(id, pk, fo.half) ? hlSvg(id, pk, fo.half) : "";
   });
-  svLight();
   const tt = document.querySelector("#world .title");
   if (tt) tt.classList.toggle("off", !!fo && sel !== "__title");
   const n = msel.size;
@@ -6904,12 +6907,35 @@ function applyFocus() {
   drawHud();
   kinPaint();
 }
-const WSVG = $("#svg");
-const SV = { pics: null, sets: [], job: null, rev: 0, er: new Map(), on: false, items: null, hl: true, idle: 0, end: 0, at: 0, ch: 0, un: 0, q: 1, sl: 0 };
+/* states of the page that its styles ask for */
+{
+  const B = document.body, G = (i) => document.getElementById(i), on = (i, c) => !!G(i) && G(i).classList.contains(c), seen = /* @__PURE__ */ new Set();
+  const set = () => {
+    const f = { "h-map": on("mapv", "on"), "h-rel": on("relp", "open"), "h-intro": on("intro", "on"), "h-style": on("themeMenu", "open"), "h-one": on("pgs", "one"), "h-td": !!G("tdbar"), "h-hits": on("find", "open") && !!G("hits") && !!G("hits").firstElementChild, "h-relf": !!document.activeElement && document.activeElement.matches("#relp input") };
+    for (const c in f) if (B.classList.contains(c) !== f[c]) B.classList.toggle(c, f[c]);
+  };
+  const mo = new MutationObserver(set), look = () => {
+    for (const i of ["mapv", "relp", "intro", "themeMenu", "pgs", "find", "hits"]) {
+      const e = G(i);
+      if (e && !seen.has(e)) seen.add(e), mo.observe(e, i === "hits" ? { childList: true } : { attributes: true, attributeFilter: ["class"] });
+    }
+    set();
+  };
+  new MutationObserver(look).observe(B, { childList: true });
+  addEventListener("focusin", set);
+  addEventListener("focusout", () => setTimeout(set));
+  look();
+}
+const WSVG = $("#svg"), RVL = $("#rvl"), RVW = $("#rvw");
+/* both layers of the tree always lie exactly on each other */
+const layT = (t) => {
+  WSVG.style.transform = t;
+  RVL.style.transform = t;
+};
 let VC = null, MRG = 0, commitT = 0, hudReq = 0, LIVE = 0;
 function layerSize() {
   MRG = Math.round(Math.min(480, Math.max(VW, VH) * 0.35));
-  Object.assign(WSVG.style, { left: -MRG + "px", top: -MRG + "px", width: VW + 2 * MRG + "px", height: VH + 2 * MRG + "px", transformOrigin: `${MRG}px ${MRG}px` });
+  for (const e of [WSVG, RVL]) Object.assign(e.style, { left: -MRG + "px", top: -MRG + "px", width: VW + 2 * MRG + "px", height: VH + 2 * MRG + "px", transformOrigin: `${MRG}px ${MRG}px` });
   VC = null;
 }
 const OVW = document.getElementById("ovw");
@@ -6929,14 +6955,9 @@ function commitView() {
   const w = $("#world");
   w.classList.toggle("far", view.k < 0.16);
   w.setAttribute("transform", `translate(${view.x + MRG} ${view.y + MRG}) scale(${view.k})`);
-  WSVG.style.transform = "";
+  RVW.setAttribute("transform", w.getAttribute("transform"));
+  layT("");
   farNames();
-  if (SV.on && (REV.cam || REL.cam)) {
-    commitT = setTimeout(commitView, 200);
-    return;
-  }
-  if (SV.on) svStop();
-  svIdle();
 }
 /* far away the names inside the shapes are too small to read: draw them again at a readable size */
 let FARK = "";
@@ -7062,23 +7083,13 @@ function inLayer() {
   return tx <= s * MRG && ty <= s * MRG && tx >= VW - s * (VW + MRG) && ty >= VH - s * (VH + MRG);
 }
 function applyView2(live) {
-  if (RC.on && !SV.on) rcDraw();
   viewMoved();
   ovSync();
-  if (live && VC && !reduceMotion() && (SV.on || Math.abs(view.k / VC.k - 1) > 0.01 || !inLayer()) && svCan()) {
-    cancelAnimationFrame(SV.end);
-    if (!SV.on) svStart();
-    svDraw();
-    clearTimeout(commitT);
-    commitT = setTimeout(commitView, LIVE ? 300 : 260);
-    queueHud();
-    return;
-  }
   if (live && VC && !reduceMotion()) {
     const s = view.k / VC.k, tx = view.x - s * VC.x, ty = view.y - s * VC.y, W = VW, H = VH;
     const ok = s > (FLY ? 0.36 : 0.5) && s < 2 && tx <= s * MRG && ty <= s * MRG && tx >= W - s * (W + MRG) && ty >= H - s * (H + MRG);
     if (ok) {
-      WSVG.style.transform = `translate3d(${tx}px,${ty}px,0) scale(${s})`;
+      layT(`translate3d(${tx}px,${ty}px,0) scale(${s})`);
       clearTimeout(commitT);
       commitT = setTimeout(commitView, LIVE ? 220 : 140);
     } else commitView();
@@ -7591,23 +7602,6 @@ function railBoxX(A, B, e, xr, cy, fs) {
   };
   return `<rect x="${(xr - w).toFixed(1)}" y="${(cy - h / 2).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="${(fs * 0.5).toFixed(1)}" fill="${TH.bg}" fill-opacity=".82"/>` + tx(A, Math.max(0, 1 - 2 * e), -fs * 0.6 * e) + tx(B, Math.max(0, 2 * e - 1), fs * 0.6 * (1 - e));
 }
-function railCv(c, A, B, e, xr, cy, fs, op) {
-  if (op < 0.01) return;
-  if (!A || e >= 1 || A.join("|") === B.join("|")) A = null, e = 1;
-  const px = fs * 0.8, py = fs * 0.4, wd = (l) => Math.max(...l.map((t) => txtW(t, fs))) + px * 2, hd = (l) => l.length * fs * 1.2 + py * 2, w = A ? wd(A) + (wd(B) - wd(A)) * e : wd(B), h = A ? hd(A) + (hd(B) - hd(A)) * e : hd(B);
-  c.globalAlpha = 0.82 * op;
-  c.fillStyle = TH.bg;
-  c.fill(rcRound(xr - w, cy - h / 2, w, h, fs * 0.5));
-  c.font = `600 ${fs}px Inter`;
-  c.textAlign = "right";
-  c.fillStyle = TH.sub;
-  const tx = (l, o, dy) => {
-    c.globalAlpha = o * op;
-    l.forEach((t, i) => c.fillText(t, xr - px, cy - hd(l) / 2 + py + fs * 1.2 * (i + 0.8) + dy));
-  };
-  if (A && e < 0.5) tx(A, 1 - 2 * e, -fs * 0.6 * e);
-  if (!A || e > 0.5) tx(B, A ? 2 * e - 1 : e, fs * 0.6 * (1 - e));
-}
 const RO = /* @__PURE__ */ new Map();
 function railEase(key, to) {
   const now = performance.now(), s = RO.get(key) || { v: to, t: now };
@@ -7638,7 +7632,7 @@ function railClear(it, xr) {
     a.o = railEase("g" + a.g, o);
   }
 }
-function railScheme(cv) {
+function railScheme() {
   const k = view.k, W = VW, bot = VH - 10, xr = W - 20, now = performance.now();
   const rg = railRef();
   if (RT.cur == null) RT.cur = rg;
@@ -7671,16 +7665,7 @@ function railScheme(cv) {
     if (need > (b - a) * 1.02 + (RV.to ? 0 : -6)) fits = false;
     if (b < RAIL_TOP || a > bot) continue;
     const va = Math.max(a, RAIL_TOP), vb = Math.min(b, bot), odd = (g - T.egoGen) % 2 === 0;
-    if (cv) {
-      cv.globalAlpha = odd ? 0.8 : 0.35;
-      cv.strokeStyle = TH.text;
-      cv.lineWidth = 5;
-      cv.lineCap = "round";
-      cv.beginPath();
-      cv.moveTo(W - 7, va + 2);
-      cv.lineTo(W - 7, Math.max(va + 2, vb - 2));
-      cv.stroke();
-    } else out += `<path d="M${W - 7} ${va + 2}V${Math.max(va + 2, vb - 2)}" stroke="${TH.text}" stroke-opacity="${odd ? 0.8 : 0.35}" stroke-width="5" stroke-linecap="round" fill="none"/>`;
+    out += `<path d="M${W - 7} ${va + 2}V${Math.max(va + 2, vb - 2)}" stroke="${TH.text}" stroke-opacity="${odd ? 0.8 : 0.35}" stroke-width="5" stroke-linecap="round" fill="none"/>`;
     let o = null;
     if (RT.prev != null) {
       o = l0 === lod ? titles(g, RT.prev) : l0 === 0 ? genZero(g, RT.prev) : genShort(g, RT.prev);
@@ -7691,8 +7676,7 @@ function railScheme(cv) {
   if (op > 0.01) {
     railSpread(it, RAIL_TOP, bot);
     railClear(it, xr);
-    if (cv) it.forEach((a) => railCv(cv, a.old && a.old.slice(0, a.lines.length), a.lines, e, xr, a.y, a.fs, op * a.o));
-    else out += `<g opacity="${op.toFixed(3)}">` + it.map((a) => `<g opacity="${a.o.toFixed(3)}">` + (a.old ? railBoxX(a.old.slice(0, a.lines.length), a.lines, e, xr, a.y, a.fs) : railBox(a.lines, xr, a.y, a.fs)) + "</g>").join("") + "</g>";
+    out += `<g opacity="${op.toFixed(3)}">` + it.map((a) => `<g opacity="${a.o.toFixed(3)}">` + (a.old ? railBoxX(a.old.slice(0, a.lines.length), a.lines, e, xr, a.y, a.fs) : railBox(a.lines, xr, a.y, a.fs)) + "</g>").join("") + "</g>";
   }
   return out + "</g>";
 }
@@ -7832,8 +7816,8 @@ function drawHud() {
   }
   if (p && dirStep() < 1) queueHud();
   h += dirG;
-  h += VM === "scheme" && RAILS.scheme && L && !(REL.on && mobile()) ? RC.on && RC.rail ? "" : railScheme() : VM === "time" && RAILS.time ? railTime() : "";
-  if (RC.on && RC.rail && drawHud.was === h) return;
+  h += VM === "scheme" && RAILS.scheme && L && !(REL.on && mobile()) ? railScheme() : VM === "time" && RAILS.time ? railTime() : "";
+  if (drawHud.was === h && hud.firstChild) return;   // nothing in it has moved
   drawHud.was = h;
   hud.innerHTML = h + `<rect id="mq" display="none" fill="rgba(128,128,128,.08)" stroke="${TH.text}" stroke-width="1.5" stroke-dasharray="6 5" rx="6"/>`;
 }
@@ -7970,8 +7954,6 @@ const DUMMY = '<svg class="dm" viewBox="0 0 52 70" preserveAspectRatio="xMidYMax
 const penIc = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';
 const avHtml = (p, col, small) => `<div class="avw"><div class="av" style="background-color:${col};${small ? "width:44px;height:60px;border-radius:14px" : ""}">${p.photo ? `<i style="background-image:url(${photoHref(p)})"></i>` : DUMMY}</div><button class="avedit" data-photo title="${p.photo ? "Изменить фото" : "Добавить фото"}">${penIc}</button></div>`;
 function fitLit() {
-  svUnder();
-  svIdle();
   if (REV.cam || performance.now() < CAMEND) return;
   if (!sel || sel === "__title") return;
   const ids = /* @__PURE__ */ new Set([sel]);
@@ -8659,7 +8641,7 @@ function kbGone(fn) {
   w();
 }
 function goFound(id) {
-  const pic = () => ["#svg", "#ovsvg", "#hudsvg", "#rcv", "#hv", "#peers"].map((q) => $(q)).filter(Boolean), p = P(id), A = area(), k = view.k, x = view.x + p.x * k, y = view.y + (L.rowTop[p.gen] + CH / 2) * k;
+  const pic = () => ["#svg", "#ovsvg", "#hudsvg", "#rvl", "#hv", "#peers"].map((q) => $(q)).filter(Boolean), p = P(id), A = area(), k = view.k, x = view.x + p.x * k, y = view.y + (L.rowTop[p.gen] + CH / 2) * k;
   const seen = k > 0.2 && x > A.l && x < A.r && y > A.t && y < A.b, still = reduceMotion();
   const out = seen || still ? [] : pic().map((e) => e.animate([{ opacity: getComputedStyle(e).opacity }, { opacity: 0 }], { duration: 130, fill: "forwards" }));
   kbGone(() => setTimeout(() => {
@@ -9412,7 +9394,7 @@ stage.addEventListener("pointerdown", (e) => {
     return;
   }
   if (pts.size > 2) return;
-  const under = SV.on && document.elementFromPoint(e.clientX, e.clientY) || e.target, t = inPop || under.closest(".card,.handle,.title,.hit");
+  const t = inPop || e.target.closest(".card,.handle,.title,.hit");
   gest = { type: "tap", sx: e.clientX, sy: e.clientY, vx: view.x, vy: view.y, t, moved: false, add: e.shiftKey || e.ctrlKey || e.metaKey };
   if (e.pointerType !== "mouse" && t && t.classList.contains("card") && !REL.on) {   // hold a card: straight to editing
     const g = gest, id = t.dataset.id;
@@ -12677,321 +12659,113 @@ function popCard(el, delay, dur, sc) {
   if (nm) a._n = nm.animate(kf.map((k) => ({ opacity: k.opacity, offset: k.offset })), { duration: tot, easing: "linear" });
   return a;
 }
-const RC = { on: false, cards: [], pieces: [], els: [], T0: 0, at: 0, raf: 0, off: 0 };
-const RCV = document.getElementById("rcv"), RCX = RCV.getContext("2d");
-const RCE = (() => {   // cubic-bezier(.3,1.3,.5,1) as a table
-  const a = [], b = (p, q, u) => 3 * p * u * (1 - u) ** 2 + 3 * q * u * u * (1 - u) + u ** 3;
-  let u = 0;
-  for (let i = 0; i <= 60; i++) {
-    while (u < 1 && b(0.3, 0.5, u) < i / 60) u += 2e-3;
-    a.push(b(1.3, 1, Math.min(1, u)));
-  }
-  return (x) => a[Math.round(Math.max(0, Math.min(1, x)) * 60)];
-})();
-const rcNum = (e, k, d = 0) => e.hasAttribute(k) ? +e.getAttribute(k) : d;
-const rcPhotos = /* @__PURE__ */ new Map();
-function rcPhoto(href) {
-  let o = rcPhotos.get(href);
-  if (!o) {
-    if (rcPhotos.size > 120) rcPhotos.clear();
-    rcPhotos.set(href, o = { c: null });
-    const m = new Image();
-    m.onload = () => {
-      const c = document.createElement("canvas"), W2 = 240, H2 = Math.round(240 * CH / CW), s = Math.max(W2 / m.width, H2 / m.height);
-      c.width = W2;
-      c.height = H2;
-      c.getContext("2d").drawImage(m, (W2 - m.width * s) / 2, (H2 - m.height * s) / 2, m.width * s, m.height * s);
-      o.c = c;
-    };
-    m.src = href;
-  }
-  return o;
-}
-function rcRound(x, y, w, h, rr) {
-  const q = new Path2D(), r2 = Math.min(rr, w / 2, h / 2);
-  q.moveTo(x + r2, y);
-  q.arcTo(x + w, y, x + w, y + h, r2);
-  q.arcTo(x + w, y + h, x, y + h, r2);
-  q.arcTo(x, y + h, x, y, r2);
-  q.arcTo(x, y, x + w, y, r2);
-  q.closePath();
-  return q;
-}
-/* what a card in the tree is made of, as drawing steps */
-/* a fill as the canvas knows it: the two soft gradients are made anew at the card's place */
-function rcFill(f, e) {
-  const m = /^url\(#(lk[mf])\)/.exec(f || ""), d = m && document.getElementById(m[1]);
-  if (!d) return f;
-  const y = rcNum(e, "y"), g = RCX.createLinearGradient(0, y, 0, y + rcNum(e, "height"));
-  [...d.children].forEach((q) => g.addColorStop(rcNum(q, "offset"), q.getAttribute("stop-color")));
-  return g;
-}
-function rcOps(g, out = [], dt = false) {
-  for (const e of g.children) {
-    const n = e.tagName, al = rcNum(e, "opacity", 1) * rcNum(e, "fill-opacity", 1), f = e.getAttribute("fill");
-    if (n === "g") rcOps(e, out, dt || e.classList.contains("dts"));
-    else if (!al) continue;
-    else if (n === "rect") out.push({ p: rcRound(rcNum(e, "x"), rcNum(e, "y"), rcNum(e, "width"), rcNum(e, "height"), rcNum(e, "rx")), f: rcFill(f, e), st: e.getAttribute("stroke"), sw: rcNum(e, "stroke-width"), sa: rcNum(e, "stroke-opacity", 1), al, dt });
-    else if (n === "circle") {
-      const p = new Path2D();
-      p.arc(rcNum(e, "cx"), rcNum(e, "cy"), rcNum(e, "r"), 0, 7);
-      out.push({ p, f, al, dt });
-    } else if (n === "path") {
-      const m = (e.getAttribute("transform") || "").match(/translate\(([-\d.]+) ([-\d.]+)\) scale\(([-\d.]+)\)/);
-      out.push({ p: new Path2D(e.getAttribute("d")), m: m && m.slice(1).map(Number), eo: e.getAttribute("fill-rule") === "evenodd" ? "evenodd" : "nonzero", f, al, dt });
-    } else if (n === "text") out.push({ t: e.textContent, x: rcNum(e, "x"), y: rcNum(e, "y"), fs: rcNum(e, "font-size", 16), w: e.isConnected && getComputedStyle(e).fontWeight || e.getAttribute("font-weight") || 400, an: e.getAttribute("text-anchor") === "middle" ? "center" : "left", f, al, dt });
-    else if (n === "image") {
-      const x = rcNum(e, "x"), y = rcNum(e, "y"), w = rcNum(e, "width"), h = rcNum(e, "height");
-      out.push({ i: rcPhoto(e.getAttribute("href")), x, y, w, h, p: rcRound(x, y, w, h, LK.make === "mat" ? CRI : CR), al, dt });
-    }
-  }
-  return out;
-}
-let rcTo = RCX, rcF = "";
-function rcPaint(ops, al, bx, k = view.k) {
-  const c = rcTo;
-  rcF = "";
-  for (const o of ops) {
-    if (o.dt && (bx || k < 0.05)) continue;
-    c.globalAlpha = al * o.al;
-    if (o.f && o.f !== "none") c.fillStyle = o.f;
-    if (o.t != null) {
-      if (o.fs * k < 1.1) continue;
-      if (rcF !== o.w + o.an + o.fs) rcF = o.w + o.an + o.fs, c.font = `${o.w} ${o.fs}px ${FN}`, c.textAlign = o.an;
-      c.fillText(o.t, o.x, o.y);
-    } else if (o.i) {
-      if (!o.i.c) continue;
-      c.save();
-      c.clip(o.p);
-      c.drawImage(o.i.c, o.x, o.y, o.w, o.h);
-      c.restore();
-      rcF = "";
-    } else if (o.m) {
-      c.save();
-      c.translate(o.m[0], o.m[1]);
-      c.scale(o.m[2], o.m[2]);
-      c.fill(o.p, o.eo);
-      c.restore();
-      rcF = "";
-    } else {
-      if (o.f !== "none") c.fill(o.p);
-      if (o.st && o.sw) {
-        const w = c.lineWidth;
-        c.globalAlpha *= o.sa;
-        c.strokeStyle = o.st;
-        c.lineWidth = o.sw;
-        c.stroke(o.p);
-        c.lineWidth = w;
-      }
-    }
-  }
-}
-/* far out a card is a small picture of itself, made once */
-function rcSprite(q) {
-  const z = 0.16 * RC.d, w = 330, y0 = q.y0 + 6, h = q.y1 - y0, c = document.createElement("canvas"), keep = RCX;
-  c.width = Math.ceil(w * z);
-  c.height = Math.ceil(h * z);
-  c.style.cssText = "position:fixed;left:-9999px";
-  document.getElementById("stage").appendChild(c);   // a canvas outside the page would smooth its letters its own way
-  const g = c.getContext("2d");
-  g.setTransform(z, 0, 0, z, -(q.x - w / 2) * z, -y0 * z);
-  rcTo = g;
-  try {
-    rcPaint(q.ops, 1, false, 0.16);
-    rcPaint(q.nm, 1, false, 0.16);
-  } finally {
-    rcTo = keep;
-    c.remove();
-  }
-  return { c, x: q.x - w / 2, y: y0, w: c.width / z, h: c.height / z };
-}
-/* a line that fades where it passes under another one */
-function rcFade(col, mask, vert, at, lo, hi) {
-  const rs = mask ? [...mask.querySelectorAll('rect[fill^="url"]')].map((e) => ({ a: rcNum(e, vert ? "y" : "x"), w: rcNum(e, vert ? "height" : "width"), c: rcNum(e, "x") + rcNum(e, "width") / 2 })).filter((q) => q.a < hi && q.a + q.w > lo && (!vert || Math.abs(q.c - at) < 30)).sort((p, q) => p.a - q.a) : [];
-  if (!rs.length || !/^#[0-9a-f]{6}$/i.test(col)) return col;
-  const a = Math.min(lo, rs[0].a), b = Math.max(hi, ...rs.map((q) => q.a + q.w)), g = vert ? RCX.createLinearGradient(0, a, 0, b) : RCX.createLinearGradient(a, 0, b, 0);
-  let end = a;
-  for (const q of rs) {
-    if (q.a < end) continue;
-    g.addColorStop((q.a - a) / (b - a), col);
-    g.addColorStop((q.a + q.w / 2 - a) / (b - a), col + "2e");
-    g.addColorStop((q.a + q.w - a) / (b - a), col);
-    end = q.a + q.w;
-  }
-  return g;
-}
-function rcPiece(id, html, routes) {
-  const b = document.createElementNS("http://www.w3.org/2000/svg", "g");
-  b.innerHTML = html;
-  const L2 = [], clip = b.querySelector("clipPath rect");
-  b.querySelectorAll("path").forEach((e) => {
-    const d = e.getAttribute("d"), h = !!e.closest("[clip-path]"), n = (d.match(/[MHVL][-\d. ]+|A[-\d. ]+/g) || []);
-    const x = +d.match(/^M([-\d.]+)/)[1], ys = [...d.matchAll(/M[-\d.]+ ([-\d.]+)|V([-\d.]+)/g)].map((m) => +(m[1] || m[2]));
-    const x0 = clip ? rcNum(clip, "x") : 0, x1 = clip ? x0 + rcNum(clip, "width") : 0, col = e.getAttribute("stroke");
-    L2.push({ p: new Path2D(d), cl: h && clip ? [x0, rcNum(clip, "y"), x1 - x0, rcNum(clip, "height")] : null, c: h ? rcFade(col, document.getElementById("mk_" + id), false, 0, x0, x1) : rcFade(col, document.getElementById("mv_" + id), true, x, Math.min(...ys), Math.max(...ys)) });
-  });
-  const dots = [...b.querySelectorAll("circle")].map((e) => {
-    const p = new Path2D();
-    p.arc(rcNum(e, "cx"), rcNum(e, "cy"), rcNum(e, "r"), 0, 7);
-    return p;
-  });
-  return { L: L2, dots, routes, end: Math.max(...routes.map((q) => q.t + q.len / q.v)) };
-}
-const rcShow = () => SV.on ? svDraw() : rcDraw();
-function rcDraw(now = performance.now()) {
-  if (!RC.on) return;
-  const c = SV.on ? SCX : RCX, t = RC.warp ? RC.warp(now - RC.T0) : now - RC.T0, d = SV.on ? SV.d : RC.d, k = view.k, X0 = -view.x / k, X1 = (VW - view.x) / k, Y0 = -view.y / k, Y1 = (VH - view.y) / k;
-  RC.at = now;
-  rcTo = c;
-  c.setTransform(1, 0, 0, 1, 0, 0);
-  c.globalAlpha = 1;
-  if (!SV.on) c.clearRect(0, 0, RCV.width, RCV.height);
-  c.setTransform(k * d, 0, 0, k * d, view.x * d, view.y * d);
-  c.lineWidth = SW;
-  c.lineJoin = "round";
-  c.lineCap = "butt";
-  for (const p of RC.pieces) {
-    if (!p.routes.some((q) => t > q.t)) continue;
-    c.save();
-    if (t < p.end) {
-      const z = new Path2D(), E = 22;
-      for (const q of p.routes) {
-        let left = (t - q.t) * q.v;
-        for (let i = 1; i < q.pts.length && left > 0; i++) {
-          const a = q.pts[i - 1], b = q.pts[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, u = Math.min(1, left / l), ux = (b[0] - a[0]) / l, uy = (b[1] - a[1]) / l;
-          const s = i > 1 ? -E : 0, e = l * u + (u === 1 && i < q.pts.length - 1 ? E : 0), x0 = a[0] + ux * s, y0 = a[1] + uy * s, x1 = a[0] + ux * e, y1 = a[1] + uy * e, hx = Math.abs(uy) * E, hy = Math.abs(ux) * E;
-          z.rect(Math.min(x0, x1) - hx, Math.min(y0, y1) - hy, Math.abs(x1 - x0) + 2 * hx, Math.abs(y1 - y0) + 2 * hy);
-          left -= l;
-        }
-      }
-      c.clip(z);
-    }
-    for (const l of p.L) {
-      if (l.cl) {
-        c.save();
-        c.beginPath();
-        c.rect(...l.cl);
-        c.clip();
-      }
-      c.strokeStyle = l.c;
-      c.stroke(l.p);
-      if (l.cl) c.restore();
-    }
-    c.fillStyle = TH.dot;
-    c.strokeStyle = TH.line;
-    for (const q of p.dots) c.fill(q), c.stroke(q);
-    c.restore();
-  }
-  let made = 0;
-  c.imageSmoothingQuality = "medium";
-  for (const q of RC.cards) {
-    if (q.ph === 0 && q.ops.every((o) => !o.i || o.i.c)) q.ph = 1;
-    if (q.x + 200 < X0 || q.x - 200 > X1 || q.y1 < Y0 || q.y0 > Y1) continue;
-    let s = 1, a = 1, u = (t - q.t) / q.dur;
-    if (u < 0) a = q.t > 0 ? 1 - Math.min(1, t / Math.min(140, q.t)) : 0, s = 1 - 0.08 * (1 - a);
-    else if (u < 0.55) {
-      const e = RCE(u / 0.55);
-      a = Math.min(1, (q.t > 0 ? 0 : 0.27) + e);
-      s = 0.92 + (q.sc - 0.92) * e;
-    } else if (u < 1) s = q.sc + (1 - q.sc) * (u - 0.55) / 0.45;
-    if (a <= 0) continue;
-    for (const m of q.pulse || []) {
-      const v = (t - m) / 420;
-      if (v > 0 && v < 1) s *= 1 + 0.07 * (v < 0.4 ? Math.sin(v / 0.4 * Math.PI / 2) : Math.cos((v - 0.4) / 0.6 * Math.PI / 2));
-    }
-    if (k < 0.15 && s === 1 && a === 1 && q.ph !== 0) {
-      if (!q.im && made < 6) made++, q.im = rcSprite(q);
-      if (q.im) {
-        c.globalAlpha = 1;
-        c.drawImage(q.im.c, q.im.x, q.im.y, q.im.w, q.im.h);
-        continue;
-      }
-    }
-    if (s !== 1) {
-      c.save();
-      c.translate(q.x, q.cy);
-      c.scale(s, s);
-      c.translate(-q.x, -q.cy);
-    }
-    rcPaint(q.ops, a, q.el.classList.contains("bx"));
-    if (s !== 1) c.restore();
-    rcPaint(q.nm, a);
-  }
-  c.globalAlpha = 1;
-  if (RC.rail && RAILS.scheme && VM === "scheme" && !(REL.on && mobile())) {
-    c.setTransform(d, 0, 0, d, 0, 0);
-    railScheme(c);
-  }
-}
-function rcSize() {
-  const d = Math.min(2, window.devicePixelRatio || 1), w = Math.round(VW * d), h = Math.round(VH * d);
-  RC.d = d;
-  if (RCV.width !== w || RCV.height !== h) {
-    RCV.width = w;
-    RCV.height = h;
-    RCV.style.width = VW + "px";
-    RCV.style.height = VH + "px";
-  }
-}
-/* cards: id -> { t, dur, sc, pulse }; pieces: lines of the families; hide: the same families in the tree */
+const RC = { on: false, els: [], an: [], T0: 0, raf: 0, inv: (t) => t };
+/* ---- what an animation lights up stands on the small layer: copies of its cards, and its lines, each opened by a mask that grows along the way ---- */
+const RCS = "http://www.w3.org/2000/svg";
+const rcPiece = (id, html, routes) => ({ id, html, routes, end: Math.max(...routes.map((q) => q.t + q.len / q.v)) });
+/* cards: id -> { t, dur, sc, pulse }; pieces: lines of the families; fams, hls: the same families in the tree */
 function rcStart(cards, pieces, end, fams = [], hls = [], solid) {
   rcStop();
   const w = document.getElementById("world");
-  if (!w) return;
-  RC.els = [];
-  RC.cards = [];
+  if (!w || !VC) return;
+  Object.assign(RC, { on: true, els: [], an: [], end, inv: (t) => t, T0: performance.now() });
+  const tok = RC.tok = {}, hide = (e, c) => (e.classList.add(c), RC.els.push(e));
+  const box = [];
   for (const [id, o] of cards) {
-    const el = w.querySelector(`.card[data-id="${CSS.escape(id)}"]`), p = P(id), tl = el && el.querySelector(":scope>.tl"), nm = el && el.querySelector(":scope>.nm");
+    const el = cardEl(id), p = P(id), tl = el && el.querySelector(":scope>.tl"), nm = el && el.querySelector(":scope>.nm");
     if (!tl || !p || L.rowTop[p.gen] == null) continue;
-    RC.cards.push({ ...o, el, x: p.x, cy: L.rowTop[p.gen] + CH / 2, y0: L.rowTop[p.gen] - 40, y1: nameBottom(p) + 40, ops: rcOps(tl), nm: nm ? rcOps(nm) : [] });
-    if (solid) continue;
-    el.classList.add("wt");
-    RC.els.push(el);
+    const g = document.createElementNS(RCS, "g");
+    g.setAttribute("class", "rvc");
+    g.appendChild(tl.cloneNode(true));
+    if (nm) g.appendChild(nm.cloneNode(true));
+    g.style.opacity = o.t > 0 && !solid ? 1 : 0;
+    box.push([g, o]);
+    if (!solid) hide(el, "wt");
   }
-  RC.cards.forEach((q) => q.ph = q.ops.some((o) => o.i && !o.i.c) ? 0 : 1);
-  fams.forEach((e) => (e.classList.add("wt"), RC.els.push(e)));
-  hls.forEach((e) => (e.classList.add("wh"), RC.els.push(e)));
-  RC.pieces = pieces;
-  RC.warp = null;
-  RC.T0 = performance.now();
-  RC.on = RC.rail = true;
-  rcSize();
-  RCV.style.display = SV.on ? "none" : "block";
-  rcShow();
-  const tick = (now) => {
-    if (!RC.on) return;
-    if (VM !== "scheme") return rcStop();
-    if (performance.now() - RC.T0 > end && !REV.cam && !REL.cam) return rcStop(true);
-    if (performance.now() - RC.at > 30 || !FLY) rcShow();   // while the view moves, it is drawn together with it
-    RC.raf = requestAnimationFrame(tick);
-  };
-  RC.raf = requestAnimationFrame(tick);
+  fams.forEach((e) => hide(e, "wt"));
+  hls.forEach((e) => hide(e, "wh"));
+  RVW.setAttribute("transform", w.getAttribute("transform"));
+  RVW.replaceChildren(...box.map((q) => q[0]));
+  RVL.classList.add("on");
+  /* the camera may still ask for more time (RC.inv), so everything is timed at the end of this step */
+  queueMicrotask(() => {
+    if (RC.tok !== tok) return;
+    /* an animation is made only when its moment comes: one that waits would be looked through in every frame */
+    const add = (e, t, kf, opt, fin) => {
+      const go = () => {
+        if (RC.tok !== tok) return;
+        const a = e.animate(kf, opt);
+        RC.an.push(a);
+        if (fin) a.onfinish = () => RC.tok === tok && fin(a);
+      };
+      if (t > 8) setTimeout(go, t);
+      else go();
+    }, E = "cubic-bezier(.3,1.3,.5,1)", past = performance.now() - RC.T0;
+    const lines = document.createDocumentFragment();
+    for (const p of pieces) lines.appendChild(rcLine(p, add, past));
+    RVW.prepend(lines);
+    for (const [g, o] of box) {
+      const t = o.t > 0 ? RC.inv(o.t) : 0, tl = g.firstElementChild;
+      if (t && !solid) add(g, 0, [{ opacity: 1 }, { opacity: 0 }], { duration: Math.min(140, t), fill: "forwards" }, (a) => {
+        g.style.opacity = 0;
+        a.cancel();
+      });
+      add(g, t - past, [{ opacity: t ? 0 : 0.27, easing: E }, { opacity: 1, offset: 0.55 }, { opacity: 1 }], { duration: o.dur, fill: "forwards" }, (a) => {
+        g.style.opacity = 1;
+        a.cancel();
+      });
+      add(tl, t - past, [{ transform: "scale(.92)", easing: E }, { transform: `scale(${o.sc})`, offset: 0.55, easing: "ease-in-out" }, { transform: "scale(1)" }], { duration: o.dur });
+      for (const m of o.pulse || []) add(tl, RC.inv(m) - past, [{ transform: "scale(1)", easing: "ease-out" }, { transform: "scale(1.07)", offset: 0.4, easing: "ease-in-out" }, { transform: "scale(1)" }], { duration: 420 });
+    }
+    const over = () => {
+      if (RC.tok !== tok) return;
+      if (REV.cam || REL.cam) return void (RC.raf = setTimeout(over, 60));
+      rcStop();
+    };
+    RC.raf = setTimeout(over, RC.inv(end) - past);
+  });
 }
-/* the tree takes over: first it is painted in full, only then the canvas goes */
-function rcStop(soft) {
+function rcLine(p, add, past) {
+  const ext = 44, g = document.createElementNS(RCS, "g"), xs = p.routes.flatMap((r2) => r2.pts.map((q) => q[0])), ys = p.routes.flatMap((r2) => r2.pts.map((q) => q[1])), x0 = Math.min(...xs) - 80, y0 = Math.min(...ys) - 80;
+  g.innerHTML = `<mask id="rm_${p.id}" maskUnits="userSpaceOnUse" x="${x0}" y="${y0}" width="${Math.max(...xs) + 80 - x0}" height="${Math.max(...ys) + 80 - y0}">` + p.routes.map((r2) => `<path d="M${r2.pts.map((q) => q[0].toFixed(1) + " " + q[1].toFixed(1)).join("L")}" fill="none" stroke="#fff" stroke-width="${ext}" stroke-linejoin="round" stroke-dasharray="${r2.len} ${r2.len}" stroke-dashoffset="${r2.len}"/>`).join("") + `</mask><g mask="url(#rm_${p.id})">${p.html.replace(/cp_/g, "rcp_")}</g>`;
+  const body = g.lastElementChild;
+  body.style.visibility = "hidden";
+  const first = Math.min(...p.routes.map((q) => q.t));
+  let left = p.routes.length;
+  p.routes.forEach((r2, i) => {
+    const e = g.firstElementChild.children[i], a = RC.inv(r2.t), len = r2.len, kf = [], d = Math.max(60, RC.inv(r2.t + len / r2.v) - a), N = 6;
+    for (let j = 0; j <= N; j++) kf.push({ strokeDashoffset: len * (1 - j / N), offset: Math.min(1, Math.max(0, (RC.inv(r2.t + len / r2.v * j / N) - a) / d)) });
+    kf[0].offset = 0;
+    kf[N].offset = 1;
+    add(e, a - past, kf, { duration: d, fill: "forwards" }, () => {
+      if (--left) return;
+      body.removeAttribute("mask");   // the whole line stands: from here on it costs nothing
+      g.firstElementChild.remove();
+    });
+  });
+  add(body, RC.inv(first) - past, [{ visibility: "visible" }, { visibility: "visible" }], { duration: 1, fill: "forwards" }, (a) => {
+    body.style.visibility = "";
+    a.cancel();
+  });
+  return g;
+}
+/* the tree takes over in the very same picture */
+function rcStop() {
   if (!RC.on) return;
   if (RC.dim) RC.dim.cancel(), RC.dim = null, clearTimeout(RC.dimT);
-  cancelAnimationFrame(RC.raf);
+  clearTimeout(RC.raf);
+  RC.on = false;
+  RC.tok = null;
+  const w = document.getElementById("world");
+  w.classList.add("nt");
   RC.els.forEach((e) => e.classList.remove("wt", "wh"));
+  RC.els.forEach((e) => getComputedStyle(e).opacity);
   RC.els = [];
-  RC.rail = false;
-  drawHud();
-  const off = () => {
-    RC.on = false;
-    RC.cards = [];
-    RC.pieces = [];
-    RCV.style.display = "none";
-  };
-  if (!soft) return off();
-  const T1 = RC.T0;
-  let n = 0;
-  const w = () => {
-    if (!RC.on || RC.T0 !== T1) return;
-    if (n++ > 3) return off();
-    rcShow();
-    RC.raf = requestAnimationFrame(w);
-  };
-  RC.raf = requestAnimationFrame(w);
+  RC.an.forEach((a) => a.cancel());
+  RC.an = [];
+  RVW.replaceChildren();
+  RVL.classList.remove("on");
+  requestAnimationFrame(() => w.classList.remove("nt"));
 }
 /* a few cards come forward one after another over a faded tree, and the tree comes back */
 function rcSpot(ids, gap) {
@@ -13481,7 +13255,13 @@ function revealAncestry() {
           }
           return (lo + Math.max(0, w2 - wall[lo]) / (wall[hi] - wall[lo])) * DT;
         };
-        RC.warp = at;
+        /* the same bridge the other way: when a step of the drawing comes on the clock */
+        RC.inv = (q) => {
+          const i = Math.max(0, q / DT), hi = wall.length - 1;
+          if (i >= hi) return wall[hi] + (i - hi) * DT;
+          const a = Math.floor(i);
+          return wall[a] + (wall[a + 1] - wall[a]) * (i - a);
+        };
         camEnd = endT + late;
         N = Math.ceil(camEnd / DT) + 2;
         clearTimeout(REV.t);
@@ -13634,454 +13414,6 @@ const PG = (() => {
     return cur;
   } };
 })();
-/* ---- the whole scheme on a canvas while the view moves ---- */
-const SCV = document.getElementById("scv"), SCX = SCV.getContext("2d", { alpha: false });
-const svWrap = (e) => ({ children: [e] });
-function svPiece(el) {
-  const L2 = [], id = el.dataset.fam;
-  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
-  for (const e of el.children) {
-    if (e.tagName !== "path" || e.classList.contains("hit") || !e.getAttribute("d")) continue;
-    const b = e.getBBox(), m = /#(m[kv]_[^)]+)\)/.exec(e.getAttribute("mask") || ""), mk = m && document.getElementById(m[1]), col = e.getAttribute("stroke");
-    x0 = Math.min(x0, b.x), y0 = Math.min(y0, b.y), x1 = Math.max(x1, b.x + b.width), y1 = Math.max(y1, b.y + b.height);
-    const cp = e.closest("[clip-path]"), cr = cp && document.querySelector(cp.getAttribute("clip-path").slice(4, -1) + " rect");
-    const vert = !!m && m[1][1] === "v";
-    L2.push({ p: new Path2D(e.getAttribute("d")), w: rcNum(e, "stroke-width", SW), c: mk ? rcFade(col, mk, vert, b.x, vert ? b.y : b.x, vert ? b.y + b.height : b.x + b.width) : col, cl: cr && ["x", "y", "width", "height"].map((k) => rcNum(cr, k)) });
-  }
-  for (const g of el.querySelectorAll(":scope>g")) {
-    const q = svPiece(g);
-    L2.push(...q.L);
-    if (q.L.length) x0 = Math.min(x0, q.b[0]), y0 = Math.min(y0, q.b[1]), x1 = Math.max(x1, q.b[2]), y1 = Math.max(y1, q.b[3]);
-  }
-  const rings = [], dots = [...el.querySelectorAll(":scope>circle")].map((e) => {
-    const p = new Path2D(), x = rcNum(e, "cx"), y = rcNum(e, "cy");
-    p.arc(x, y, rcNum(e, "r"), 0, 7);
-    x0 = Math.min(x0, x), y0 = Math.min(y0, y), x1 = Math.max(x1, x), y1 = Math.max(y1, y);
-    rings.push([x, y, rcNum(e, "r") + SW / 2]);
-    return p;
-  });
-  let out = null;
-  if (rings.length) {
-    out = new Path2D();
-    out.rect(x0 - 99, y0 - 99, x1 - x0 + 198, y1 - y0 + 198);
-    for (const [x, y, r] of rings) out.moveTo(x + r, y), out.arc(x, y, r, 0, 7);
-  }
-  return { kind: 1, el, L: L2, dots, out, b: [x0 - 30, y0 - 30, x1 + 30, y1 + 30], id };
-}
-function svItem(e) {
-  if (e.classList.contains("fam")) return svPiece(e);
-  if (e.classList.contains("hlg")) return { kind: 1, hl: true, el: e, L: [], dots: [], b: [0, 0, 0, 0] };
-  if (e.id === "relg") return { kind: 3, el: e, len: /* @__PURE__ */ new Map() };
-  if (e.classList.contains("card")) {
-    const p = P(e.dataset.id), tl = e.querySelector(":scope>.tl"), nm = e.querySelector(":scope>.nm"), ring = e.querySelector(":scope>.ring");
-    if (!p || !tl || L.rowTop[p.gen] == null) return null;
-    const ops = rcOps(tl), y0 = L.rowTop[p.gen] - 40, y1 = nameBottom(p) + 40;
-    return { kind: 2, el: e, x: p.x, y0, y1, b: [p.x - 200, y0, p.x + 200, y1], ops, nm: nm ? rcOps(nm) : [], ring: ring && rcOps(svWrap(ring)), pic: ops.filter((o) => o.i) };
-  }
-  if (e.classList.contains("title")) return { kind: 4, el: e, x: rcNum(e, "x"), y: rcNum(e, "y"), fs: rcNum(e, "font-size"), t: e.textContent, f: e.getAttribute("fill"), ff: getComputedStyle(e).fontFamily, b: [-1e9, rcNum(e, "y") - 2 * rcNum(e, "font-size"), 1e9, rcNum(e, "y") + rcNum(e, "font-size")] };
-  if (e.tagName === "rect") return { kind: 0, el: e, ops: rcOps(svWrap(e)), b: [rcNum(e, "x"), rcNum(e, "y"), rcNum(e, "x") + rcNum(e, "width"), rcNum(e, "y") + rcNum(e, "height")] };
-  return null;
-}
-/* made ready in small steps while nothing moves */
-const svLater = window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 1500 }) : (f) => setTimeout(() => f({ timeRemaining: () => 6 }), 60);
-function svReady(until) {
-  const w = document.getElementById("world");
-  if (!SV.items) SV.items = [], SV.list = [...w.children], SV.n = 0, SV.pics = 0;
-  while (SV.n < SV.list.length) {
-    if (until && until() < 2) return false;
-    const q = svItem(SV.list[SV.n++]);
-    if (q) q.now = svTo(q), q.a = q.now, SV.items.push(q);
-  }
-  if (!until) return true;
-  while (SV.pics < SV.items.length) {
-    if (until() < 3) return false;
-    svPic(SV.items[SV.pics++]);
-  }
-  return true;
-}
-function svPic(q) {
-  if (q.kind !== 2 || q.im || q.pic.some((o) => !o.i.c)) return;
-  RC.d = Math.min(2, window.devicePixelRatio || 1);
-  q.im = rcSprite(q);
-}
-/* the light of the whole tree in one line, to know whether a picture still tells the truth. null: something is just changing */
-function svHl() {
-  if (!SV.hl) return;
-  SV.hl = false;
-  for (const q of SV.items) if (q.hl) Object.assign(q, q.el.firstChild ? svPiece(q.el) : { L: [], dots: [] });
-}
-function svSign() {
-  if (!SV.items || SV.n < SV.list.length) return null;
-  svHl();
-  if ( SV.er.size || RC.on || SV.ch && performance.now() - SV.ch < 400) return null;
-  let h = SV.rev, i = 0;
-  for (const q of SV.items) {
-    i++;
-    if (!q.kind || q.kind === 3) continue;
-    const to = svTo(q);
-    if (to !== 1) h = (h * 31 + i * (Math.round(to * 100) + 13)) % 2147483647;
-    if (q.kind === 2 && (q.pic.some((o) => !o.i.c))) return null;
-    if (q.el.classList.contains("sel")) h = (h * 31 + i * 17) % 2147483647;
-  }
-  return h + TH.bg + TH.text;
-}
-function svTop() {
-  const b = SC.view || SC.box, d = Math.min(2, window.devicePixelRatio || 1);
-  return Math.min(0.17 * d, Math.sqrt((mobile() ? 3e6 : 1e7) / ((b.w + 120) * (b.h + 120))), 8000 / (b.w + 120), 8000 / (b.h + 120));
-}
-/* the next picture worth having: first one at the very scale that is on the screen, then three smaller and smaller ones for zooming. True when all are there */
-function svPaintSets(until) {
-  const sg = svSign();
-  if (sg == null) {   // something is lit or raised just now: later
-    SV.job = null;
-    clearTimeout(SV.lt);
-    SV.lt = setTimeout(svIdle, 900);
-    return true;
-  }
-  if (SV.sg !== sg) SV.sg = sg, SV.sets = [], SV.job = null;
-  const top = svTop(), d = Math.min(2, window.devicePixelRatio || 1), now = view.k * d;
-  while (true) {
-    if (!SV.job) {
-      const z = [now, top, top / 2, top / 4].find((v, i) => v <= top * 1.001 && v > 0.004 && !SV.sets.some((s) => Math.abs(s.z / v - 1) < 0.002) && (i || v < top));
-      if (!z) return true;
-      const b = SC.view || SC.box, x = b.x - 60, y = b.y - 60, c = document.createElement("canvas");
-      c.width = Math.ceil((b.w + 120) * z);
-      c.height = Math.ceil((b.h + 120) * z);
-      c.style.cssText = "position:fixed;left:-99999px;visibility:hidden";
-      document.getElementById("stage").appendChild(c);
-      const g = c.getContext("2d", { alpha: false });
-      c.remove();
-      g.fillStyle = TH.bg;
-      g.fillRect(0, 0, c.width, c.height);
-      g.setTransform(z, 0, 0, z, -x * z, -y * z);
-      g.lineCap = g.lineJoin = "round";
-      g.imageSmoothingQuality = "medium";
-      SV.job = { z, x, y, w: c.width / z, h: c.height / z, c, g, i: 0, exact: z === now };
-    }
-    const J = SV.job, keep = rcTo;
-    rcTo = J.g;
-    try {
-      while (J.i < SV.items.length) {
-        if (until && until() < 2) return false;
-        for (let n = 0; n < 6 && J.i < SV.items.length; n++) {
-          const q = SV.items[J.i++], a = q.kind ? svTo(q) : 1;
-          if (q.kind !== 3 && a >= 0.01) svOne(J.g, q, a, J.z / d);
-        }
-      }
-    } finally {
-      rcTo = keep;
-    }
-    if (J.exact) SV.sets = SV.sets.filter((s) => !s.exact);
-    SV.sets.push(J);
-    SV.job = null;
-  }
-}
-function svIdle() {
-  if (SV.idle || VM !== "scheme") return;
-  const go = (d) => {
-    SV.idle = 0;
-    if (VM !== "scheme" || svReady(() => d.timeRemaining()) && (SV.on || svPaintSets(() => d.timeRemaining()))) return;
-    SV.idle = 1;
-    svLater(go);
-  };
-  SV.idle = 1;
-  svLater(go);
-}
-new MutationObserver((ms) => {
-  for (const m of ms) {
-    const t = m.target;
-    if (t.id === "relg" || t.closest && t.closest("mask") || [...m.addedNodes, ...m.removedNodes].every((n) => n.tagName === "mask")) continue;   // a raised card changes nothing in the tree
-    SV.rev++;
-    if (t.classList && t.classList.contains("hlg")) SV.hl = true;
-    else if (t.closest && t.closest("#relg")) continue;
-    else {
-      SV.items = null;
-      SV.hl = true;
-      svIdle();
-      return;
-    }
-  }
-}).observe(document.getElementById("world"), { childList: true, subtree: true });
-const svCan = () => VM === "scheme" && !RC.dim && !msel.size && !(gest && gest.type === "drag") && (SV.on && SV.items || !document.querySelector("#world .card.mv, #world.anim, #world.dg"));
-const svTo = (q) => {
-  const c = q.el.classList;
-  if (q.kind === 4) return document.getElementById("world").classList.contains("kt") ? 0 : c.contains("off") ? 0.08 : 1;
-  return c.contains("wh") ? 0 : c.contains("dim") || c.contains("wt") ? 0.12 : 1;
-};
-function svStart() {
-  SV.on = true;
-  svReady();
-  for (const q of SV.items) if (q.kind && q.kind !== 3) {
-    const to = svTo(q), u = (performance.now() - SV.ch) / 350;
-    q.a = u < 1 && q.was != null && !q.el.classList.contains("wt") ? +getComputedStyle(q.el).opacity : to;   // in the middle of a change of light: from what is on the screen
-  }
-  document.getElementById("world").classList.add("nt");
-  SV.at = performance.now();
-  /* a phone that could not keep up last time draws this move a little less sharp; a computer is always sharp, and nothing changes size on the way */
-  SV.q = matchMedia("(pointer: coarse)").matches && SV.low ? 0.75 : 1;
-  SV.low = false;
-  SV.base = null;
-  svSize();
-  SV.sl = 0;
-  SCV.style.display = "block";
-  RCV.style.display = "none";
-}
-/* a weak phone draws the moving tree a little less sharp; standing still it is always sharp */
-function svSize() {
-  const d = Math.min(2, window.devicePixelRatio || 1) * SV.q, w = Math.round(VW * d), h = Math.round(VH * d);
-  SV.d = d;
-  if (SCV.width !== w || SCV.height !== h) SCV.width = w, SCV.height = h, SCV.style.width = VW + "px", SCV.style.height = VH + "px";
-}
-/* the light of every part, kept so that a change can go on from where it was */
-function svLight() {
-  setTimeout(svIdle, 450);
-  SV.ch = performance.now();
-  if (SV.items) for (const q of SV.items) if (q.kind && q.kind !== 3) q.was = q.now == null ? 1 : q.now, q.now = svTo(q);
-}
-/* the lines of a family with a raised card: away over that card, back again in small steps */
-function svFade(c, q, er, al) {
-  const all = (c) => {
-    c.lineCap = "butt";
-    for (const l of q.L) {
-      c.lineWidth = l.w;
-      c.strokeStyle = l.c;
-      if (l.cl) c.save(), c.beginPath(), c.rect(...l.cl), c.clip();
-      c.stroke(l.p);
-      if (l.cl) c.restore();
-    }
-    c.lineWidth = SW;
-    c.fillStyle = TH.dot;
-    c.strokeStyle = TH.line;
-    for (const p of q.dots) c.fill(p), c.stroke(p);
-  };
-  const part = (a, ...rects) => {
-    c.save();
-    c.beginPath();
-    for (const b of rects) c.rect(...b);
-    c.clip("evenodd");
-    c.globalAlpha = a;
-    all(c);
-    c.restore();
-  };
-  const m = view.k * SV.d, o = view.y * SV.d, snap = (y) => (Math.round(y * m + o) - o) / m, cut = (e, y0, y1) => [e.x, snap(y0), e.w, snap(y1) - snap(y0)];
-  part(al, [q.b[0] - 99, q.b[1] - 99, q.b[2] - q.b[0] + 198, q.b[3] - q.b[1] + 198], ...er.map((e) => cut(e, e.top - 92, e.top - 22 + CH / 2)));
-  const t = SV.tmp || (SV.tmp = document.createElement("canvas")), g = t.getContext("2d");
-  for (const e of er) {
-    const [x, y, w, h] = cut(e, e.top - 92, e.top - 22), W = Math.ceil(w * m), H = Math.round(h * m);
-    if (H < 1 || W > 4000) continue;
-    if (t.width < W || t.height < H) t.width = Math.max(t.width, W), t.height = Math.max(t.height, H);
-    g.setTransform(1, 0, 0, 1, 0, 0);
-    g.globalCompositeOperation = "source-over";
-    g.clearRect(0, 0, t.width, t.height);
-    g.setTransform(m, 0, 0, m, -x * m, -y * m);
-    g.lineCap = g.lineJoin = "round";
-    all(g);
-    const f = g.createLinearGradient(0, y, 0, y + h);
-    for (const [p, a] of [[0, 0], [0.3, 0.16], [0.7, 0.84], [1, 1]]) f.addColorStop(p, `rgba(0,0,0,${a})`);
-    g.globalCompositeOperation = "destination-out";
-    g.fillStyle = f;
-    g.fillRect(x, y, w, h);
-    c.globalAlpha = al;
-    c.drawImage(t, 0, 0, W, H, x, y, W / m, h);
-  }
-}
-function svOne(c, q, a, k, live) {
-  const cl = q.el.classList;
-  if (q.kind === 0) rcPaint(q.ops, 1, false, k);
-  else if (q.kind === 1) {
-    c.globalAlpha = a;
-    c.lineCap = "butt";
-    const er = SV.er.get(q.el.dataset.fam);
-    if (er) {
-      svFade(c, q, er, a);
-      c.lineCap = "round";
-      return;
-    }
-    const cut = a < 0.98 && q.out && c.getTransform().a > 1;
-    if (cut) c.save(), c.clip(q.out, "evenodd");
-    for (const l of q.L) {
-      c.lineWidth = l.w;
-      c.strokeStyle = l.c;
-      if (l.cl) c.save(), c.beginPath(), c.rect(...l.cl), c.clip();
-      c.stroke(l.p);
-      if (l.cl) c.restore();
-    }
-    if (cut) c.restore();
-    if (q.dots.length) {
-      c.lineWidth = SW;
-      c.fillStyle = TH.dot;
-      c.strokeStyle = TH.line;
-      for (const p of q.dots) c.fill(p), c.stroke(p);
-    }
-    c.lineCap = "round";
-  } else if (q.kind === 2) {
-    if (live && (k < 0.15 || a < 0.3 && k < 0.35)) {
-      if (!q.im && SV.made < 6) SV.made++, svPic(q);
-      if (q.im) {
-        c.globalAlpha = a;
-        c.drawImage(q.im.c, q.im.x, q.im.y, q.im.w, q.im.h);
-        if (cl.contains("sel") && q.ring) rcPaint(q.ring, a);
-        return;
-      }
-    }
-    const up = cl.contains("tlt");
-    if (cl.contains("sel") && q.ring && !up) rcPaint(q.ring, a);
-    else if (cl.contains("hvn") && q.ring && !up) rcPaint(q.ring, a * 0.13);
-    if (!up) rcPaint(q.ops, a, cl.contains("bx"), k);
-    rcPaint(q.nm, a, false, k);
-  } else {
-    c.globalAlpha = a;
-    c.fillStyle = q.f;
-    c.font = `900 ${q.fs}px ${q.ff}`;
-    c.textAlign = "center";
-    c.fillText(q.t, q.x, q.y);
-  }
-}
-/* While a choice is being shown most of the tree only stands there, dim. It is painted once, a little in each frame, and then laid down as one picture */
-function svStill(q) {
-  if (!q.kind) return true;
-  if (q.kind !== 1 && q.kind !== 2) return false;
-  const c = q.el.classList;
-  return c.contains("dim") && !c.contains("wt") && !c.contains("sel") && Math.abs(q.a - svTo(q)) < 0.01 && !(q.kind === 1 && SV.er.has(q.el.dataset.fam));
-}
-function svBase(z) {
-  if (!RC.on || performance.now() - SV.ch < 450) return null;
-  const key = [SV.rev, SV.ch, TH.bg, TH.text, SV.items.length].join();
-  let B = SV.base;
-  if (!B || B.key !== key || B.of !== SV.items) {
-    const top = svTop(), b = SC.view || SC.box, x = b.x - 60, y = b.y - 60, c = document.createElement("canvas");
-    c.width = Math.ceil((b.w + 120) * top);
-    c.height = Math.ceil((b.h + 120) * top);
-    const g = c.getContext("2d", { alpha: false });
-    g.fillStyle = TH.bg;
-    g.fillRect(0, 0, c.width, c.height);
-    g.setTransform(top, 0, 0, top, -x * top, -y * top);
-    g.lineCap = g.lineJoin = "round";
-    g.imageSmoothingQuality = "medium";
-    B = SV.base = { key, of: SV.items, z: top, x, y, w: c.width / top, h: c.height / top, c, g, i: 0, has: /* @__PURE__ */ new Set(), done: false };
-  }
-  if (z > B.z * 1.12) return null;
-  if (!B.done) {
-    const keep = rcTo, t0 = performance.now(), d = Math.min(2, window.devicePixelRatio || 1);
-    rcTo = B.g;
-    try {
-      while (B.i < SV.items.length && performance.now() - t0 < 7) {
-        const q = SV.items[B.i++];
-        if (!svStill(q)) continue;
-        svOne(B.g, q, q.kind ? q.a : 1, B.z / d);
-        B.has.add(q);
-      }
-    } finally {
-      rcTo = keep;
-    }
-    B.done = B.i >= SV.items.length;
-  }
-  return B.done ? B : null;
-}
-function svDraw() {
-  const now = performance.now(), c = SCX, d = SV.d, k = view.k, X0 = -view.x / k, X1 = (VW - view.x) / k, Y0 = -view.y / k, Y1 = (VH - view.y) / k, ease = 1 - Math.exp(-(now - SV.at) / 90), keep = rcTo;
-  if (now - SV.at > 40 && now - SV.at < 200) SV.sl++;
-  else if (SV.sl > 0) SV.sl -= 0.5;
-  if (SV.sl > 4) SV.low = true;
-  SV.at = now;
-  if (!SV.items || SV.n < SV.list.length) svReady();
-  svHl();
-  c.setTransform(1, 0, 0, 1, 0, 0);
-  c.globalAlpha = 1;
-  c.fillStyle = TH.bg;
-  c.fillRect(0, 0, SCV.width, SCV.height);
-  c.setTransform(k * d, 0, 0, k * d, view.x * d, view.y * d);
-  c.lineCap = c.lineJoin = "round";
-  c.imageSmoothingQuality = "medium";
-  rcTo = c;
-  SV.made = 0;
-  const sg = k * d <= svTop() * 1.12 ? svSign() : null, z = k * d, pic = sg && sg === SV.sg ? SV.sets.reduce((p, s) => s.z < z * 0.93 && s.z < svTop() * 0.999 || p && Math.abs(p.z - z) <= Math.abs(s.z - z) ? p : s, null) : null;
-  SV.used = pic && pic.z;
-  if (pic && pic.z > z * 0.88) {
-    c.drawImage(pic.c, pic.x, pic.y, pic.w, pic.h);
-    for (const q of SV.items) if (q.kind === 3) q.el.firstChild && svRel(c, q);
-    else if (q.kind) q.a = svTo(q);
-    rcTo = keep;
-    c.globalAlpha = 1;
-    return;
-  }
-  const base = svBase(z);
-  if (base) c.drawImage(base.c, base.x, base.y, base.w, base.h);
-  try {
-    for (const q of SV.items) {
-      if (base && base.has.has(q)) continue;
-      if (q.kind === 3) {
-        if (q.el.firstChild) svRel(c, q);
-        continue;
-      }
-      const cl = q.el.classList;
-      if (q.kind) {
-        const to = svTo(q);
-        q.a = cl.contains("wt") || Math.abs(to - q.a) < 0.01 ? to : q.a + (to - q.a) * ease;
-      }
-      if (q.a < 0.01 || q.b[2] < X0 || q.b[0] > X1 || q.b[3] < Y0 || q.b[1] > Y1) continue;
-      svOne(c, q, q.a, k, true);
-    }
-  } finally {
-    rcTo = keep;
-  }
-  c.globalAlpha = 1;
-  if (RC.on) rcDraw();
-}
-/* the kinship path draws itself: every part as far as it has come */
-function svRel(c, q) {
-  for (const e of q.el.children) {
-    const s = getComputedStyle(e), a = +s.opacity;
-    if (!a) continue;
-    c.globalAlpha = a;
-    c.lineWidth = parseFloat(s.strokeWidth) || SW;
-    c.strokeStyle = s.stroke;
-    if (e.tagName === "path") {
-      let o = q.len.get(e);
-      if (!o) q.len.set(e, o = { p: new Path2D(e.getAttribute("d")), n: e.getTotalLength() });
-      const off = s.strokeDasharray === "none" ? 0 : parseFloat(s.strokeDashoffset) || 0;
-      if (off >= 0.999) continue;
-      c.setLineDash(off ? [o.n * (1 - off), o.n * 2] : []);
-      c.stroke(o.p);
-      c.setLineDash([]);
-    } else if (e.tagName === "circle") {
-      const m = s.transform === "none" ? 1 : +/\(([-\d.e]+)/.exec(s.transform)[1];
-      c.lineWidth *= m;
-      c.beginPath();
-      c.arc(rcNum(e, "cx"), rcNum(e, "cy"), rcNum(e, "r") * m, 0, 7);
-      if (s.fill !== "none") c.fillStyle = s.fill, c.fill();
-      c.stroke();
-    }
-  }
-}
-/* the tree beneath goes along unseen, so that a press in passing meets the right card */
-function svUnder() {
-  if (!SV.on || !VC) return;
-  SV.un = performance.now();
-  const s = view.k / VC.k;
-  WSVG.style.transform = `translate3d(${view.x - s * VC.x}px,${view.y - s * VC.y}px,0) scale(${s})`;
-}
-stage.addEventListener("pointerdown", svUnder, { capture: true, passive: true });
-/* the drawing underneath is redone first; the canvas goes once it is on the screen */
-function svStop() {
-  cancelAnimationFrame(SV.end);
-  let n = 0;
-  const w = () => {
-    if (!SV.on) return;
-    if (n++ < 4) {
-      svDraw();
-      SV.end = requestAnimationFrame(w);
-      return;
-    }
-    SV.on = false;
-    SV.base = null;
-    svIdle();
-    if (RC.on) RCV.style.display = "block", rcDraw();
-    SCV.style.display = "none";
-    document.getElementById("world").classList.remove("nt");
-  };
-  SV.end = requestAnimationFrame(w);
-}
 /* the closer view: the card and the first lines from it; null when the card is large already */
 function nearFirst(down, force) {
   const p = P(sel), k0 = view.k, k = force ? 0.46 : Math.min(0.46, k0 * 1.9);
@@ -14249,7 +13581,6 @@ let TILT = null;
         q.getBoundingClientRect();
         q.classList.add("on");
         const o = { x, w: W, top };
-        SV.er.set(f.id, [...SV.er.get(f.id) || [], o]);
         return { m, q, g, o, f: f.id };
       }).filter(Boolean);
       return;
@@ -14257,8 +13588,6 @@ let TILT = null;
     const list = s.er;
     s.er = null;
     list.forEach(({ m, q, g, o, f }) => {
-      const rest = (SV.er.get(f) || []).filter((e) => e !== o);
-      rest.length ? SV.er.set(f, rest) : SV.er.delete(f);
       q.classList.remove("on");
       setTimeout(() => {
         q.remove();
@@ -14310,7 +13639,7 @@ let TILT = null;
     if (b && pill) b.y = low + 46;
     const op = +getComputedStyle(card).opacity;
     if (op < 1) el.style.opacity = op;
-    (host.id === "stage" ? $("#rcv") : host.lastElementChild).insertAdjacentElement("afterend", el);
+    (host.id === "stage" ? $("#rvl") : host.lastElementChild).insertAdjacentElement("afterend", el);
     card.classList.add("tlt");
     s = { el, lift, card, host, far, ax: 0, ay: 0, sc: 1, vx: 0, vy: 0, vs: 0, tx: 0, ty: 0, ts: 1 };
     T3.set(tl, s);
@@ -16229,7 +15558,6 @@ function hovNear(x, y) {
   return best;
 }
 function hovAt(t) {
-  if (SV.on && t && t.closest && t.closest("#svg")) t = cardEl(hovHit(HVX, HVY)) || $("#svg");
   if (REV.cam || msel.size || t && t.closest && t.closest("#pop")) return hovFade();
   const c = t && t.closest && t.closest("#world .card"), r = c && hovRect(c);
   if (r && r.width >= 88 && r.height >= 60 && !hovIn(r, HVX, HVY)) return HVID ? hovFade() : void 0;
@@ -16346,7 +15674,6 @@ function hovMoved() {
   clearTimeout(HVC);
   HVC = setTimeout(() => {
     if (HVX < 0 || pts.size) return;
-    if (SV.on) svUnder();
     const t = document.elementFromPoint(HVX, HVY);
     if (t && HV.contains(t)) return;
     if (performance.now() - WHEEL < 1500) {
@@ -16978,7 +16305,7 @@ const DRV = (() => {
 .ihow{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}.ihow li{display:flex;align-items:center;gap:12px;background:var(--soft);border-radius:14px;padding:9px 14px}.ihow svg{width:22px;height:22px;flex:none}.ihow b{display:block;font-size:15.500px;line-height:1.25}.ihow small{font-size:13px;opacity:.65}.iapp{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:50px;box-sizing:border-box;border-radius:14px;font-size:16px;font-weight:700;margin:6px 0 0}#intro footer .btn.lt{background:var(--soft);color:var(--text)}.iapp svg{width:21px;height:21px}#intro .li{font:inherit;color:inherit;text-align:left;border:0;background:var(--soft);border-radius:14px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer}#intro .li b{display:block;font-size:15.500px}#intro .li small{opacity:.6;font-size:13px}#intro .li em{font-style:normal;font-size:13px;opacity:.6;white-space:nowrap}
 #intro footer{display:flex;gap:8px;margin-top:auto;padding-top:8px}#intro footer .btn{flex:1;height:48px;border-radius:14px;font-size:16px;font-weight:700;margin:0}#intro footer .btn:disabled{opacity:.25;cursor:default}#intro .ibk{width:48px;height:48px;border:0;border-radius:14px;background:var(--soft);color:inherit;display:grid;place-items:center;cursor:pointer}#intro .ibk svg{width:20px;height:20px}
 .iglow{position:absolute;z-index:3;pointer-events:none;box-sizing:border-box;border:3px solid #2f7de1;opacity:0;animation:iglow 1.4s ease-in-out}@keyframes iglow{25%,60%{opacity:1;box-shadow:0 0 0 6px rgba(47,125,225,.22)}}#intro .li{transition:box-shadow .3s,background .3s}#intro .li.lit{box-shadow:inset 0 0 0 2px #2f7de1}.iring.ok{border-color:#2fa44f;animation:none}.iring{transition:border-color .25s;position:fixed;z-index:29;border:3px solid #2f7de1;box-sizing:border-box;pointer-events:none;animation:iring 1.4s ease-in-out infinite}@keyframes iring{50%{box-shadow:0 0 0 7px rgba(47,125,225,.22)}}
-.menu{z-index:32}body.psheet #modebar,body.pfull #who,body.pfull #gsw{display:none}body.psheet #tdbar{display:none!important}body.pside #gsw{left:386px}body:has(#relp.open) #tdbar{display:none!important}@media (max-width:720px){body:has(#intro.on) #acc{max-height:calc(100dvh - 146px - var(--ih,0px))}body:has(#intro.on) .menu{max-height:calc(100dvh - 90px - var(--top,0px) - var(--ih,0px))}#pop.peek{bottom:max(12px,env(safe-area-inset-bottom),var(--ih,0px))}}body:has(#intro.on):not(.inside) #relp{bottom:max(14px,var(--ih,0px))}@media (min-width:721px){body:has(#intro.on) #acc{max-height:calc(100dvh - 132px - var(--ih,0px))}}#ob{position:fixed;left:0;top:0;width:100%;height:100dvh;z-index:70;display:none;flex-direction:column;align-items:center;background:var(--bg);color:var(--text);overflow:hidden;overscroll-behavior:none}#ob.on{display:flex}#ob.bye{opacity:0;pointer-events:none;transition:opacity .4s}
+.menu{z-index:32}body.psheet #modebar,body.pfull #who,body.pfull #gsw{display:none}body.psheet #tdbar{display:none!important}body.pside #gsw{left:386px}body.h-rel #tdbar{display:none!important}@media (max-width:720px){body.h-intro #acc{max-height:calc(100dvh - 146px - var(--ih,0px))}body.h-intro .menu{max-height:calc(100dvh - 90px - var(--top,0px) - var(--ih,0px))}#pop.peek{bottom:max(12px,env(safe-area-inset-bottom),var(--ih,0px))}}body.h-intro:not(.inside) #relp{bottom:max(14px,var(--ih,0px))}@media (min-width:721px){body.h-intro #acc{max-height:calc(100dvh - 132px - var(--ih,0px))}}#ob{position:fixed;left:0;top:0;width:100%;height:100dvh;z-index:70;display:none;flex-direction:column;align-items:center;background:var(--bg);color:var(--text);overflow:hidden;overscroll-behavior:none}#ob.on{display:flex}#ob.bye{opacity:0;pointer-events:none;transition:opacity .4s}
 #ob .obt{flex:none;width:100%;max-width:460px;box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top)) 20px 0}#ob .obk{width:44px;height:44px;margin-left:-12px;border:0;background:none;color:inherit;display:grid;place-items:center;cursor:pointer}#ob .obk svg{width:24px;height:24px}
 #ob .obp{flex:1;height:4px;margin-right:32px;border-radius:9px;background:var(--soft);overflow:hidden}#ob .obp i{display:block;height:100%;border-radius:9px;background:var(--text);transform-origin:0 0;transform:scaleX(0);transition:transform .6s cubic-bezier(.22,1,.36,1)}#ob.start .obt{visibility:hidden}
 #ob .obh{position:relative;flex:1 1 0;width:100%;min-height:0;overflow:hidden;-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}#ob .obh>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
@@ -17007,11 +16334,11 @@ const DRV = (() => {
 #ob.tiny{overflow-y:auto}#ob.tiny .obh{display:none}#ob.tiny .obb{flex:none;max-width:640px}#ob.tiny .obs{flex:none!important}#ob.tiny #whol:not(.one):not(:empty){flex:none!important;height:auto;max-height:140px}
 body.obon #tdtab{left:auto!important;right:0;top:6px!important;padding:8px 3px!important;border-radius:8px 0 0 8px!important}
 #intro.mini{flex-direction:row;align-items:center;gap:10px;padding:8px 8px 8px 16px}#intro.mini .itop,#intro.mini .body,#intro.mini .ibk{display:none}#intro.mini h3{flex:1;min-width:0;margin:0;font-size:15px}#intro.mini footer{margin:0;padding:0;flex:none}#intro.mini footer .btn{flex:none;height:40px;padding:0 18px;font-size:15px}
-@media (max-width:720px) and (max-height:560px){body:has(#relp input:focus) #who{display:none}}
+@media (max-width:720px) and (max-height:560px){body.h-relf #who{display:none}}
 /* iPhone: the panels stand on the keyboard */
 #pop{margin-bottom:var(--kb,0px)}#relp{margin-bottom:var(--kb,0px)}@media (max-width:720px){#pop{max-height:calc(100dvh - 96px - var(--kb,0px))}.menu{max-height:calc(100dvh - 90px - var(--kb,0px))}
 #intro{padding:12px 16px 14px;border-radius:22px;gap:6px}#intro h3{font-size:18px;margin-top:2px}#intro p{font-size:14.500px;line-height:1.38}#intro footer .btn{height:44px;font-size:15.500px}#intro .ibk{width:44px;height:44px}#intro .ick{width:22px;height:22px;vertical-align:-4px}#intro .li{padding:8px 13px}#intro .li b{font-size:15px}}
-#hv.nob>span{box-sizing:border-box}#bNames{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));z-index:4;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--panel);color:var(--text);border:.5px solid var(--line);box-shadow:var(--sh1);opacity:0;visibility:hidden;transform:scale(.8);transition:opacity .2s,transform .2s,visibility 0s .2s}#bNames.on{opacity:1;visibility:visible;transform:none;transition:opacity .2s,transform .2s}#bNames svg{width:22px;height:22px;display:block}#bNames .no{opacity:0;transition:opacity .15s}#bNames.off{color:var(--grey)}#bNames.off .no{opacity:1}@media (max-width:720px){#find{border-radius:16px}#find>svg{width:22px;height:22px;margin:0 12px 0 16px}#find input{font-size:17px}#find .fx{width:52px;height:52px}body:has(#hits>*):has(#find.open) #who{opacity:0;pointer-events:none}#who{transition:opacity .15s}}#find.part{clip-path:inset(-60px 0 -100vh -60px)}#find.part #hits{clip-path:none}.lv>span{display:block;margin:0 0 6px;font-size:13px;font-weight:500;color:var(--grey)}.rpill.rph{visibility:hidden!important;animation:none!important}.lv>span i{font-style:normal;color:var(--grey);font-weight:500}.lrs{display:grid;gap:8px}.lr{display:grid;grid-template-columns:1fr 82px;gap:0 8px;align-items:start}.lr .gh{grid-column:1/-1}.lr .ly{text-align:center;padding-left:8px!important;padding-right:8px!important}.lr .ly.bad{box-shadow:inset 0 0 0 2px #d9480f}.ladd{display:inline-flex;align-items:center;gap:7px;margin-top:8px;min-height:40px;padding:0 14px 0 11px;border-radius:999px;background:var(--soft);font-size:14px;font-weight:600;color:var(--text)}.ladd svg{width:16px;height:16px}#ob .lv{text-align:left}#ob .lv>span,#ob .lv .fi{display:none}
+#hv.nob>span{box-sizing:border-box}#bNames{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));z-index:4;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--panel);color:var(--text);border:.5px solid var(--line);box-shadow:var(--sh1);opacity:0;visibility:hidden;transform:scale(.8);transition:opacity .2s,transform .2s,visibility 0s .2s}#bNames.on{opacity:1;visibility:visible;transform:none;transition:opacity .2s,transform .2s}#bNames svg{width:22px;height:22px;display:block}#bNames .no{opacity:0;transition:opacity .15s}#bNames.off{color:var(--grey)}#bNames.off .no{opacity:1}@media (max-width:720px){#find{border-radius:16px}#find>svg{width:22px;height:22px;margin:0 12px 0 16px}#find input{font-size:17px}#find .fx{width:52px;height:52px}body.h-hits #who{opacity:0;pointer-events:none}#who{transition:opacity .15s}}#find.part{clip-path:inset(-60px 0 -100vh -60px)}#find.part #hits{clip-path:none}.lv>span{display:block;margin:0 0 6px;font-size:13px;font-weight:500;color:var(--grey)}.rpill.rph{visibility:hidden!important;animation:none!important}.lv>span i{font-style:normal;color:var(--grey);font-weight:500}.lrs{display:grid;gap:8px}.lr{display:grid;grid-template-columns:1fr 82px;gap:0 8px;align-items:start}.lr .gh{grid-column:1/-1}.lr .ly{text-align:center;padding-left:8px!important;padding-right:8px!important}.lr .ly.bad{box-shadow:inset 0 0 0 2px #d9480f}.ladd{display:inline-flex;align-items:center;gap:7px;margin-top:8px;min-height:40px;padding:0 14px 0 11px;border-radius:999px;background:var(--soft);font-size:14px;font-weight:600;color:var(--text)}.ladd svg{width:16px;height:16px}#ob .lv{text-align:left}#ob .lv>span,#ob .lv .fi{display:none}
 .tgl{font-style:normal;font-weight:700;color:var(--text)}#mg .shl{display:flex;flex-direction:column;gap:8px;border-radius:16px;background:rgba(128,128,128,.12);padding:14px}#mg .shl>b{font-size:16px}#mg .shl>small{opacity:.6;font-size:13px;margin-top:-6px}#mg .shb{display:flex;gap:8px;flex-wrap:wrap}#mg .shb button{display:flex;align-items:center;justify-content:center;gap:8px;flex:1 1 auto;min-height:48px;border-radius:14px;font-size:15.500px;white-space:nowrap}#mg .shb svg{width:19px;height:19px;flex:none}#mg .shb .chip{background:var(--panel);color:var(--text);border:0;font-weight:700}#mg .lnk{align-self:center;font:inherit;font-size:13px;background:none;border:0;color:inherit;opacity:.6;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px 10px}#mg .shl .soc{margin:0;display:flex;flex-wrap:wrap;gap:8px}#mg .shl .soc a{flex:1 1 auto;justify-content:center;background:var(--panel)}
 #mg .fl2{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600}#mg .hint2{opacity:.6;font-size:12.5px;line-height:1.35;margin-top:-2px}#bc{display:flex;flex-wrap:wrap;gap:6px}#bc:empty,#br:empty,#bn:empty{display:none}#br{display:flex;flex-direction:column;gap:6px}#mg .cnt{display:grid;grid-template-columns:1fr 1fr;gap:8px}#mg .cnt span{background:rgba(128,128,128,.12);border-radius:14px;padding:12px;font-size:13px;line-height:1.3}#mg .cnt b{display:block;font-size:24px}#bn details{margin-top:8px;font-size:14px}#bn summary{cursor:pointer;padding:6px 0}#bn details p{max-height:160px;overflow:auto}#mg .go:disabled{opacity:.3}
 @media (max-width:720px){#who .pill{gap:4px;padding:4px}#who .st{max-width:34vw}}#who .st{white-space:nowrap}
@@ -17037,11 +16364,11 @@ svg text{font-family:var(--fn,Inter)}svg text.title{font-family:var(--ft,Inter)}
 #themeMenu.lkm{width:392px;padding:0 10px 12px}#themeMenu .lkt{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:6px;background:var(--panel);padding:10px 0 8px;margin:0}#themeMenu .lkt button{font:inherit;font-size:15px;font-weight:700;border:0;border-radius:99px;background:var(--soft);color:inherit;min-height:40px;padding:0 18px;cursor:pointer}#themeMenu .lkt .on{background:var(--text);color:var(--bg)}#themeMenu .lkt .lkx{margin-left:auto;width:40px;padding:0;display:grid;place-items:center}#themeMenu .lkx svg{width:14px;height:14px}
 .lkg{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 10px}.lkg button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:center;min-width:0}.lkg svg{display:block;width:100%;border-radius:12px;box-shadow:0 0 0 1px var(--line);overflow:hidden}.lkg b{display:block;margin-top:6px;font-size:13px;font-weight:600;line-height:1.2}.lkg .on svg{box-shadow:0 0 0 2px var(--panel),0 0 0 5px var(--text)}.lkg .on b{font-weight:800}.lko{display:none}.own .lkg{display:none}.own .lko{display:flex;flex-direction:column;gap:14px}
 .lkr>span{display:block;font-size:13px;font-weight:600;color:var(--grey);margin-bottom:7px}.lkr>div{display:flex;flex-wrap:wrap;gap:6px}.lkr button{font-size:14.5px;font-weight:600;border:0;border-radius:12px;background:var(--soft);color:inherit;min-height:40px;padding:0 13px;cursor:pointer}.lkr button.on{background:var(--text);color:var(--bg)}.lkc{gap:8px!important}.lkr .lkc button{position:relative;width:44px;height:44px;min-height:0;padding:0;border-radius:50%!important;overflow:hidden;box-shadow:inset 0 0 0 1px var(--line);display:flex;align-items:center;justify-content:center;gap:2px}.lkc i{width:13px;height:18px;border-radius:4px}.lkc u{position:absolute;left:11px;right:11px;bottom:8px;height:2px}.lkc button.on{box-shadow:0 0 0 2px var(--panel),0 0 0 5px var(--text)}.lko .lkz{align-self:flex-start;min-height:40px}
-@media (max-width:720px){#themeMenu.lkm{top:auto;bottom:max(8px,env(safe-area-inset-bottom));left:8px!important;right:8px;width:auto;max-width:none;max-height:54dvh;border-radius:22px;transform-origin:bottom}.lkg{gap:12px 9px}.lkg b{font-size:12.5px}body:has(#themeMenu.open) :is(#pop,#intro,#bNames){visibility:hidden}}
+@media (max-width:720px){#themeMenu.lkm{top:auto;bottom:max(8px,env(safe-area-inset-bottom));left:8px!important;right:8px;width:auto;max-width:none;max-height:54dvh;border-radius:22px;transform-origin:bottom}.lkg{gap:12px 9px}.lkg b{font-size:12.5px}body.h-style :is(#pop,#intro,#bNames){visibility:hidden}}
 #world .nm{letter-spacing:normal}
 #world .card.hvn:not(.sel) .ring{opacity:.13}#world .card:not(.sel) .ring{transition:opacity .09s ease-out}
-#pgs{position:fixed;left:0;right:0;top:0;z-index:54;display:none;background:var(--bg);color:var(--text);padding-top:env(safe-area-inset-top)}#pgs.on{display:block}.pgi{display:grid;grid-template-columns:44px minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;width:100%;max-width:1240px;box-sizing:border-box;margin:0 auto;padding:12px 20px}.pgb{width:44px;height:44px;border:0;border-radius:50%;background:var(--soft);color:inherit;display:grid;place-items:center;cursor:pointer}.pgb svg{width:20px;height:20px}#pgs h2{margin:0;font-family:var(--fn),sans-serif;font-size:24px;line-height:1.15;font-weight:800;letter-spacing:-.025em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#pgs h2 small{display:block;margin-top:2px;font-family:Inter,sans-serif;font-size:13px;font-weight:600;letter-spacing:0;color:var(--grey);overflow:hidden;text-overflow:ellipsis}.pgt{display:flex;gap:4px;padding:4px;border-radius:16px;background:var(--soft)}.pgt button{font:inherit;font-size:15px;font-weight:600;min-height:38px;padding:0 20px;border:0;border-radius:12px;background:none;color:inherit;opacity:.62;cursor:pointer;white-space:nowrap}.pgt button[aria-selected=true]{background:color-mix(in srgb,var(--text) var(--pgx,0%),var(--panel));opacity:1;box-shadow:var(--sh1)}.pga{justify-self:end;min-height:44px;display:flex;align-items:center}.pga .btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;width:auto;margin:0;padding:0 18px;border-radius:14px;font-size:15px}.pga .btn svg{width:20px;height:20px}.pgi.one{grid-template-columns:44px minmax(0,1fr)}.pgi.one .pga{display:none}body.pgon #lib,body.pgon #stats,body.pgon #mapv{top:var(--pgh,68px)}body.pgon #lib{padding-top:0}body.pgon #tdbar{display:none!important}body.pgon #lib .la,body.pgon #lib .lv{position:fixed}#lib .lbar{padding:4px 20px 12px}#stats{background:var(--bg)}#stats .sbd{display:none}#stats .ssh{left:0;top:0;bottom:0;width:100%;max-height:none;border-radius:0;box-shadow:none;transform:none!important;opacity:1!important;transition:none}#stats .sbody{flex:1;width:100%;max-width:1240px;box-sizing:border-box;margin:0 auto;padding:4px 20px max(32px,env(safe-area-inset-bottom))}#stats .sbody,#stats #sgeo{column-gap:32px}#stats .ss{break-inside:avoid}#stats .s3{column-span:all;gap:12px;grid-template-columns:repeat(auto-fit,minmax(90px,1fr))}#stats .sn{padding:18px 20px 16px}#stats .sn b{font-size:44px}#stats .sn span{font-size:14px}#stats .ss h3{font-size:17px;font-weight:800;letter-spacing:-.015em;color:var(--text);margin-bottom:12px}#stats .ss{margin-bottom:32px}@media (min-width:780px){#stats .sbody{columns:2}}@media (min-width:1160px){#stats .sbody{columns:3}}@media (min-width:780px){body:has(#pgs.one) #stats .sbody{columns:2;max-width:900px}body:has(#pgs.one) .pgi{max-width:900px}}#mapv .mtop{top:4px;left:50%;right:auto;transform:translateX(-50%);width:100%;max-width:1240px;box-sizing:border-box;padding:0 20px}#mapv .mf{gap:4px;padding:4px;border-radius:14px;background:var(--panel);box-shadow:var(--sh1)}#mapv .mf button{min-height:34px;padding:0 14px;font-size:14px;border-radius:10px;background:none;box-shadow:none}#mapv .mf button:not(.on){opacity:.75}@media (max-width:720px){.pgi{grid-template-columns:44px minmax(0,1fr) auto;gap:10px 12px;padding:8px 14px 10px}.pgt{grid-column:1/-1;grid-row:2}.pgt button{flex:1;padding:0 6px;font-size:14.500px;min-height:40px}#pgs h2{font-size:21px}.pga .btn{padding:0 14px;font-size:14.500px}#lib .lbar{padding:2px 14px 10px}#stats .sbody{padding-left:14px;padding-right:14px}#stats .s3{gap:8px}#stats .sn{padding:13px 13px 12px}#stats .sn b{font-size:32px}#stats .sn span{font-size:12.500px}#mapv .mtop{padding:0 14px}#mapv .mz{top:62px;right:14px}#mapv .mf button{padding:0 11px}#mapv .mp{left:14px;right:14px;bottom:14px}}@media (max-height:460px){#intro{max-height:calc(100dvh - 20px)}#intro .body{min-height:52px}}
-body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env(safe-area-inset-bottom),var(--ih,0px));max-height:calc(100dvh - 96px - var(--ih,0px) - var(--kb,0px))}}@media (min-width:900px) and (min-aspect-ratio:3/2){body:has(#tdbar) #pop{max-height:calc(100dvh - 128px)}}
+#pgs{position:fixed;left:0;right:0;top:0;z-index:54;display:none;background:var(--bg);color:var(--text);padding-top:env(safe-area-inset-top)}#pgs.on{display:block}.pgi{display:grid;grid-template-columns:44px minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;width:100%;max-width:1240px;box-sizing:border-box;margin:0 auto;padding:12px 20px}.pgb{width:44px;height:44px;border:0;border-radius:50%;background:var(--soft);color:inherit;display:grid;place-items:center;cursor:pointer}.pgb svg{width:20px;height:20px}#pgs h2{margin:0;font-family:var(--fn),sans-serif;font-size:24px;line-height:1.15;font-weight:800;letter-spacing:-.025em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#pgs h2 small{display:block;margin-top:2px;font-family:Inter,sans-serif;font-size:13px;font-weight:600;letter-spacing:0;color:var(--grey);overflow:hidden;text-overflow:ellipsis}.pgt{display:flex;gap:4px;padding:4px;border-radius:16px;background:var(--soft)}.pgt button{font:inherit;font-size:15px;font-weight:600;min-height:38px;padding:0 20px;border:0;border-radius:12px;background:none;color:inherit;opacity:.62;cursor:pointer;white-space:nowrap}.pgt button[aria-selected=true]{background:color-mix(in srgb,var(--text) var(--pgx,0%),var(--panel));opacity:1;box-shadow:var(--sh1)}.pga{justify-self:end;min-height:44px;display:flex;align-items:center}.pga .btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;width:auto;margin:0;padding:0 18px;border-radius:14px;font-size:15px}.pga .btn svg{width:20px;height:20px}.pgi.one{grid-template-columns:44px minmax(0,1fr)}.pgi.one .pga{display:none}body.pgon #lib,body.pgon #stats,body.pgon #mapv{top:var(--pgh,68px)}body.pgon #lib{padding-top:0}body.pgon #tdbar{display:none!important}body.pgon #lib .la,body.pgon #lib .lv{position:fixed}#lib .lbar{padding:4px 20px 12px}#stats{background:var(--bg)}#stats .sbd{display:none}#stats .ssh{left:0;top:0;bottom:0;width:100%;max-height:none;border-radius:0;box-shadow:none;transform:none!important;opacity:1!important;transition:none}#stats .sbody{flex:1;width:100%;max-width:1240px;box-sizing:border-box;margin:0 auto;padding:4px 20px max(32px,env(safe-area-inset-bottom))}#stats .sbody,#stats #sgeo{column-gap:32px}#stats .ss{break-inside:avoid}#stats .s3{column-span:all;gap:12px;grid-template-columns:repeat(auto-fit,minmax(90px,1fr))}#stats .sn{padding:18px 20px 16px}#stats .sn b{font-size:44px}#stats .sn span{font-size:14px}#stats .ss h3{font-size:17px;font-weight:800;letter-spacing:-.015em;color:var(--text);margin-bottom:12px}#stats .ss{margin-bottom:32px}@media (min-width:780px){#stats .sbody{columns:2}}@media (min-width:1160px){#stats .sbody{columns:3}}@media (min-width:780px){body.h-one #stats .sbody{columns:2;max-width:900px}body.h-one .pgi{max-width:900px}}#mapv .mtop{top:4px;left:50%;right:auto;transform:translateX(-50%);width:100%;max-width:1240px;box-sizing:border-box;padding:0 20px}#mapv .mf{gap:4px;padding:4px;border-radius:14px;background:var(--panel);box-shadow:var(--sh1)}#mapv .mf button{min-height:34px;padding:0 14px;font-size:14px;border-radius:10px;background:none;box-shadow:none}#mapv .mf button:not(.on){opacity:.75}@media (max-width:720px){.pgi{grid-template-columns:44px minmax(0,1fr) auto;gap:10px 12px;padding:8px 14px 10px}.pgt{grid-column:1/-1;grid-row:2}.pgt button{flex:1;padding:0 6px;font-size:14.500px;min-height:40px}#pgs h2{font-size:21px}.pga .btn{padding:0 14px;font-size:14.500px}#lib .lbar{padding:2px 14px 10px}#stats .sbody{padding-left:14px;padding-right:14px}#stats .s3{gap:8px}#stats .sn{padding:13px 13px 12px}#stats .sn b{font-size:32px}#stats .sn span{font-size:12.500px}#mapv .mtop{padding:0 14px}#mapv .mz{top:62px;right:14px}#mapv .mf button{padding:0 11px}#mapv .mp{left:14px;right:14px;bottom:14px}}@media (max-height:460px){#intro{max-height:calc(100dvh - 20px)}#intro .body{min-height:52px}}
+body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env(safe-area-inset-bottom),var(--ih,0px));max-height:calc(100dvh - 96px - var(--ih,0px) - var(--kb,0px))}}@media (min-width:900px) and (min-aspect-ratio:3/2){body.h-td #pop{max-height:calc(100dvh - 128px)}}
 @media (prefers-reduced-motion:reduce){#ob *,#intro *,.iring{animation:none!important;transition:none!important}}
 @media (max-width:720px){#who{top:84px;right:10px}#acc{right:10px;top:136px;max-height:calc(100dvh - 150px)}}`;
   document.head.appendChild(css);
