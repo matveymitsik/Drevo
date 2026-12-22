@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_BUILT=1797953581969;if(true)document.write('<script src="../testdrive.js?1797953581969"><\/script>');})();</script>
+window.DRV_BUILT=1797953862496;if(true)document.write('<script src="../testdrive.js?1797953862496"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -7579,7 +7579,7 @@ function railBoxX(A, B, e, xr, cy, fs) {
     const hh = hd(l);
     return `<g opacity="${o.toFixed(3)}" transform="translate(0 ${dy.toFixed(1)})">` + l.map((t, i) => `<text x="${(xr - px).toFixed(1)}" y="${(cy - hh / 2 + py + fs * 1.2 * (i + 0.8)).toFixed(1)}" font-size="${fs}" font-weight="600" fill="${TH.sub}" text-anchor="end" font-family="Inter">${esc(t)}</text>`).join("") + "</g>";
   };
-  return `<rect x="${(xr - w).toFixed(1)}" y="${(cy - h / 2).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="${(fs * 0.5).toFixed(1)}" fill="${TH.bg}" fill-opacity=".82"/>` + tx(A, 1 - e, -fs * 0.6 * e) + tx(B, e, fs * 0.6 * (1 - e));
+  return `<rect x="${(xr - w).toFixed(1)}" y="${(cy - h / 2).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="${(fs * 0.5).toFixed(1)}" fill="${TH.bg}" fill-opacity=".82"/>` + tx(A, Math.max(0, 1 - 2 * e), -fs * 0.6 * e) + tx(B, Math.max(0, 2 * e - 1), fs * 0.6 * (1 - e));
 }
 function railCv(c, A, B, e, xr, cy, fs, op) {
   if (op < 0.01) return;
@@ -7595,8 +7595,8 @@ function railCv(c, A, B, e, xr, cy, fs, op) {
     c.globalAlpha = o * op;
     l.forEach((t, i) => c.fillText(t, xr - px, cy - hd(l) / 2 + py + fs * 1.2 * (i + 0.8) + dy));
   };
-  if (A) tx(A, 1 - e, -fs * 0.6 * e);
-  tx(B, e, fs * 0.6 * (1 - e));
+  if (A && e < 0.5) tx(A, 1 - 2 * e, -fs * 0.6 * e);
+  if (!A || e > 0.5) tx(B, A ? 2 * e - 1 : e, fs * 0.6 * (1 - e));
 }
 const RO = /* @__PURE__ */ new Map();
 function railEase(key, to) {
@@ -13727,12 +13727,16 @@ const svTo = (q) => {
 function svStart() {
   SV.on = true;
   svReady();
-  document.getElementById("world").classList.add("nt");
   for (const q of SV.items) if (q.kind && q.kind !== 3) {
     const to = svTo(q), u = (performance.now() - SV.ch) / 350;
-    q.a = u < 1 && q.was != null && !q.el.classList.contains("wt") ? q.was + (to - q.was) * u : to;   // in the middle of a change of light
+    q.a = u < 1 && q.was != null && !q.el.classList.contains("wt") ? +getComputedStyle(q.el).opacity : to;   // in the middle of a change of light: from what is on the screen
   }
+  document.getElementById("world").classList.add("nt");
   SV.at = performance.now();
+  /* a phone that could not keep up last time draws this move a little less sharp; a computer is always sharp, and nothing changes size on the way */
+  SV.q = matchMedia("(pointer: coarse)").matches && SV.low ? 0.75 : 1;
+  SV.low = false;
+  SV.base = null;
   svSize();
   SV.sl = 0;
   SCV.style.display = "block";
@@ -13855,11 +13859,52 @@ function svOne(c, q, a, k, live) {
     c.fillText(q.t, q.x, q.y);
   }
 }
+/* While a choice is being shown most of the tree only stands there, dim. It is painted once, a little in each frame, and then laid down as one picture */
+function svStill(q) {
+  if (!q.kind) return true;
+  if (q.kind !== 1 && q.kind !== 2) return false;
+  const c = q.el.classList;
+  return c.contains("dim") && !c.contains("wt") && !c.contains("sel") && Math.abs(q.a - svTo(q)) < 0.01 && !(q.kind === 1 && SV.er.has(q.el.dataset.fam));
+}
+function svBase(z) {
+  if (!RC.on || performance.now() - SV.ch < 450) return null;
+  const key = [SV.rev, SV.ch, TH.bg, TH.text, SV.items.length].join();
+  let B = SV.base;
+  if (!B || B.key !== key) {
+    const top = svTop(), b = SC.view || SC.box, x = b.x - 60, y = b.y - 60, c = document.createElement("canvas");
+    c.width = Math.ceil((b.w + 120) * top);
+    c.height = Math.ceil((b.h + 120) * top);
+    const g = c.getContext("2d", { alpha: false });
+    g.fillStyle = TH.bg;
+    g.fillRect(0, 0, c.width, c.height);
+    g.setTransform(top, 0, 0, top, -x * top, -y * top);
+    g.lineCap = g.lineJoin = "round";
+    g.imageSmoothingQuality = "medium";
+    B = SV.base = { key, z: top, x, y, w: c.width / top, h: c.height / top, c, g, i: 0, has: /* @__PURE__ */ new Set(), done: false };
+  }
+  if (z > B.z * 1.12) return null;
+  if (!B.done) {
+    const keep = rcTo, t0 = performance.now(), d = Math.min(2, window.devicePixelRatio || 1);
+    rcTo = B.g;
+    try {
+      while (B.i < SV.items.length && performance.now() - t0 < 7) {
+        const q = SV.items[B.i++];
+        if (!svStill(q)) continue;
+        svOne(B.g, q, q.kind ? q.a : 1, B.z / d);
+        B.has.add(q);
+      }
+    } finally {
+      rcTo = keep;
+    }
+    B.done = B.i >= SV.items.length;
+  }
+  return B.done ? B : null;
+}
 function svDraw() {
   const now = performance.now(), c = SCX, d = SV.d, k = view.k, X0 = -view.x / k, X1 = (VW - view.x) / k, Y0 = -view.y / k, Y1 = (VH - view.y) / k, ease = 1 - Math.exp(-(now - SV.at) / 90), keep = rcTo;
   if (now - SV.at > 40 && now - SV.at < 200) SV.sl++;
   else if (SV.sl > 0) SV.sl -= 0.5;
-  if (SV.sl > 4 && SV.q > 0.6 && window.devicePixelRatio > 1.4) SV.q = SV.q > 0.8 ? 0.75 : 0.6, SV.sl = 0, svSize();
+  if (SV.sl > 4) SV.low = true;
   SV.at = now;
   if (!SV.items || SV.n < SV.list.length) svReady();
   svHl();
@@ -13882,8 +13927,11 @@ function svDraw() {
     c.globalAlpha = 1;
     return;
   }
+  const base = svBase(z);
+  if (base) c.drawImage(base.c, base.x, base.y, base.w, base.h);
   try {
     for (const q of SV.items) {
+      if (base && base.has.has(q)) continue;
       if (q.kind === 3) {
         if (q.el.firstChild) svRel(c, q);
         continue;
@@ -13948,6 +13996,7 @@ function svStop() {
       return;
     }
     SV.on = false;
+    SV.base = null;
     svIdle();
     if (RC.on) RCV.style.display = "block", rcDraw();
     SCV.style.display = "none";
