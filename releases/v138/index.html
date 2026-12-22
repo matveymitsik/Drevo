@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_BUILT=1797953999773;if(true)document.write('<script src="../testdrive.js?1797953999773"><\/script>');})();</script>
+window.DRV_BUILT=1797954277414;if(true)document.write('<script src="../testdrive.js?1797954277414"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -7132,8 +7132,14 @@ function relScale() {
     const g = document.getElementById(id);
     if (g && g.firstChild) g.style.setProperty("--ls", id === "kng" ? Math.max(1, Math.min(12, 17 / (72 * view.k))).toFixed(3) : v);
   }
-  if (KIN && KIN.on && KIN.mw && (Math.abs(kinMw() / KIN.mw - 1) > 0.12 || KIN.sx == null || Math.abs(view.x - KIN.sx) > 40 || Math.abs(view.k / KIN.sk - 1) > 0.1)) kinPaint();
+  if (KIN && KIN.on && KIN.mw && (Math.abs(kinMw() / KIN.mw - 1) > 0.12 || KIN.sx == null || Math.abs(view.x - KIN.sx) > 40 || Math.abs(view.k / KIN.sk - 1) > 0.1)) kinLater();
   relPlace();
+}
+/* under a finger or a mouse button the note simply goes along with the tree; it is set out afresh once the hand lets go */
+function kinLater() {
+  clearTimeout(KIN.tm);
+  if (pts.size || performance.now() - WHEEL < 200) KIN.tm = setTimeout(() => KIN && KIN.on && kinLater(), 180);
+  else kinPaint();
 }
 function queueHud() {
   if (!hudReq) hudReq = requestAnimationFrame(() => {
@@ -13078,8 +13084,13 @@ const wrapTxt = (t, fs, mw) => {
 };
 function kinMw() {
   const ls = Math.max(1, Math.min(12, 17 / (72 * view.k)));
-  const A = area();
-  return Math.max(400, Math.min(3600, (A.r - A.l - 20) / (view.k * ls)));
+  let w = KIN && KIN.aw;
+  if (!w) {
+    const A = area();
+    w = A.r - A.l;
+    if (KIN) KIN.aw = w;
+  }
+  return Math.max(400, Math.min(3600, (w - 20) / (view.k * ls)));
 }
 function kinPaint() {
   const g = document.getElementById("kng");
@@ -13091,6 +13102,8 @@ function kinPaint() {
     if (w0) w0.classList.remove("kt");
     return;
   }
+  const A0 = area();
+  KIN.aw = A0.r - A0.l;
   const n = KIN, top = n.side === "top", FS2 = 72, FS22 = 58, LH = 88, mw = kinMw(), rows = [...wrapTxt(n.l1, FS2, mw).map((t) => ({ t, fs: FS2, w: 600, c: TH.text })), ...wrapTxt(n.l2 || "", FS22, mw).map((t) => ({ t, fs: FS22, w: 500, c: TH.sub }))];
   KIN.mw = mw;
   KIN.sx = view.x;
@@ -13101,7 +13114,7 @@ function kinPaint() {
     const y = top ? -66 - (N - 1 - i) * LH : 104 + i * LH;
     s += `<text x="0" y="${y}" font-size="${r.fs}" font-weight="${r.w}" fill="${r.c}" text-anchor="middle" font-family="Inter">${esc(r.t)}</text>`;
   });
-  const ls = Math.max(1, Math.min(12, 17 / (72 * view.k))), hw = Math.max(...rows.map((r) => txtW(r.t, r.fs))) * view.k * ls / 2, sx = view.x + n.x * view.k, A = area(), cx = hw * 2 + 8 > A.r - A.l ? (A.l + A.r) / 2 : Math.max(A.l + hw + 4, Math.min(A.r - hw - 4, sx)), nx = (cx - view.x) / view.k;
+  const ls = Math.max(1, Math.min(12, 17 / (72 * view.k))), hw = Math.max(...rows.map((r) => txtW(r.t, r.fs))) * view.k * ls / 2, sx = view.x + n.x * view.k, A = A0, cx = hw * 2 + 8 > A.r - A.l ? (A.l + A.r) / 2 : Math.max(A.l + hw + 4, Math.min(A.r - hw - 4, sx)), nx = (cx - view.x) / view.k;
   g.innerHTML = `<g transform="translate(${nx.toFixed(1)} ${y0.toFixed(1)})"><g style="transform:scale(var(--ls,1));transform-origin:0 0">${s}</g></g>`;
   let hit = false;
   {
