@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_BUILT=1797944261194;if(true)document.write('<script src="../testdrive.js?1797944261194"><\/script>');})();</script>
+window.DRV_BUILT=1797947120778;if(true)document.write('<script src="../testdrive.js?1797947120778"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -141,7 +141,7 @@ setTimeout(function(){if(!B.ready)B.fail('timeout','не запустилось 
 #mapv .ma .sk{width:34px;height:34px;border:0;border-radius:50%;background:var(--soft);color:var(--text);display:grid;place-items:center;cursor:pointer}#mapv .ma .sk svg{width:16px;height:16px}
 #mapv .ma .bar{grid-column:1/-1;height:3px;border-radius:2px;background:var(--soft);margin-top:12px;overflow:hidden}#mapv .ma .bar i{display:block;height:100%;background:var(--text);transform-origin:0 50%;transform:scaleX(0)}
 #mapv .mp,#mapv .mf,#mapv .mz{transition:opacity .35s}#mapv.ply .mp,#mapv.ply .mf,#mapv.ply .mz{opacity:0;pointer-events:none}
-#mapv .mf button svg{width:12px;height:12px;margin:-1px 6px 0 0;vertical-align:-1px}
+#mapv .mf button{display:inline-flex;align-items:center;white-space:nowrap}#mapv .mf button svg{flex:none;width:12px;height:12px;margin:0 6px 0 0}body:has(#mapv.on) #tdbar{display:none!important}
 @media(max-width:720px){#mapv .ma{left:8px;right:8px;width:auto;bottom:8px}}
 @media(max-width:720px){#mapv .mp{left:8px;right:8px;width:auto;bottom:8px}#mapv .mz{bottom:auto;top:110px;right:8px}#mapv .mtop>b{display:none}}
 #stats.on{display:block}
@@ -418,6 +418,10 @@ svg {
 
 .hve.on {
   opacity: 1;
+}
+
+.card .dts, .tilt .dts {
+  transition: opacity .2s ease-out;
 }
 
 .bx .dts {
@@ -712,7 +716,7 @@ body.ed #svg * {
   }
 }
 
-.menu, #find {
+.menu {
   top: calc(var(--top) + 50px);
   background: var(--panel);
   border: .5px solid var(--line);
@@ -727,7 +731,7 @@ body.ed #svg * {
   transform: translateY(-6px) scale(.98);
 }
 
-.menu.open, #find.open {
+.menu.open {
   opacity: 1;
   visibility: visible;
   transition: opacity .16s var(--ease),transform .2s var(--ease),visibility 0s;
@@ -836,31 +840,72 @@ body.ed #svg * {
 }
 
 #find {
-  transform-origin: 100% 0;
-  width: 340px;
-  max-width: calc(100% - 24px);
-  padding: 8px;
-  right: 12px;
+  position: fixed;
+  display: none;
+  align-items: center;
+  z-index: 32;
+  background: var(--panel);
+  border: .5px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--sh1);
+}
+
+#find.vis {
+  display: flex;
+}
+
+#find > svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0 10px 0 14px;
 }
 
 #find input {
-  background: var(--soft);
-  width: 100%;
-  height: 42px;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  background: none;
   color: var(--text);
   font: inherit;
   border: 0;
-  border-radius: 10px;
   outline: none;
-  padding: 0 12px;
+  padding: 0;
   font-size: 16px;
 }
 
+#find .fx {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  color: var(--grey);
+}
+
+#find .fx svg {
+  width: 18px;
+  height: 18px;
+}
+
 #hits {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  padding: 6px;
+  background: var(--panel);
+  border: .5px solid var(--line);
+  border-radius: 16px;
+  box-shadow: var(--sh2);
   overscroll-behavior: contain;
-  max-height: 50vh;
-  margin-top: 4px;
+  max-height: min(420px, calc(100dvh - var(--fb,70px) - 24px - var(--kb,0px) - var(--ih,0px)));
   overflow: auto;
+}
+
+#hits:empty {
+  display: none;
 }
 
 .hitrow {
@@ -900,7 +945,7 @@ body.ed #svg * {
 }
 
 @media (max-width: 720px) {
-  .menu, #find {
+  .menu {
     top: calc(var(--top) + 72px);
     width: auto;
     max-width: none;
@@ -3388,6 +3433,24 @@ textarea.t {
   transition: transform .6s var(--ease),opacity .4s;
 }
 
+#world .card.wt > .tl, #world .card.wt > .nm, #world .fam.wt {
+  opacity: .12;
+  transition: none;
+}
+
+#world .hlg.wh {
+  opacity: 0 !important;
+  transition: none;
+}
+
+#rcv {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  display: none;
+}
+
 #world .fam, #world .hlg {
   transition: opacity .35s;
 }
@@ -3509,7 +3572,7 @@ textarea.t {
 <div id="boot"><div class="bx" id="bootbox"><div class="sp"></div><h1>Семейное древо</h1><p>Загрузка…</p>
 <p class="late"><b>Если дерево не появляется</b>, файл открыт в программе, которая не запускает сайты: так бывает в «Файлах» и «Сообщениях» на iPhone (там такие файлы не работают вообще), во встроенных просмотрщиках Android и в браузерах мессенджеров. Откройте приложение по ссылке в Safari или Chrome.</p>
 <noscript><style>#boot .sp{display:none}#boot .late{-webkit-animation:none;animation:none;opacity:1}</style><p>В этом браузере отключён JavaScript — приложение без него не работает. Включите его в настройках браузера.</p></noscript></div></div>
-<div id="stage"><svg id="svg"><defs><linearGradient id="rfade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--text);stop-opacity:0"/><stop offset=".02" style="stop-color:var(--text);stop-opacity:0"/><stop offset=".2" style="stop-color:var(--text)"/></linearGradient><linearGradient id="fade"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#2e2e2e"/><stop offset="1" stop-color="#fff"/></linearGradient><linearGradient id="fadeV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#2e2e2e"/><stop offset="1" stop-color="#fff"/></linearGradient></defs><g id="world"></g></svg><svg id="ovsvg"><g id="ovw"><g id="kng" style="pointer-events:none"></g><g id="relt" style="pointer-events:none"></g></g></svg><div id="pop"></div><svg id="hudsvg"><g id="hud"></g></svg></div>
+<div id="stage"><svg id="svg"><defs><linearGradient id="rfade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--text);stop-opacity:0"/><stop offset=".02" style="stop-color:var(--text);stop-opacity:0"/><stop offset=".2" style="stop-color:var(--text)"/></linearGradient><linearGradient id="fade"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#2e2e2e"/><stop offset="1" stop-color="#fff"/></linearGradient><linearGradient id="fadeV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#2e2e2e"/><stop offset="1" stop-color="#fff"/></linearGradient></defs><g id="world"></g></svg><canvas id="rcv"></canvas><svg id="ovsvg"><g id="ovw"><g id="kng" style="pointer-events:none"></g><g id="relt" style="pointer-events:none"></g></g></svg><div id="pop"></div><svg id="hudsvg"><g id="hud"></g></svg></div>
 
 <div id="bar">
   <div class="grp">
@@ -3546,7 +3609,7 @@ textarea.t {
 </div>
 
 <div id="toolMenu" class="menu"></div><div id="viewMenu" class="menu"></div><div id="themeMenu" class="menu"></div><div id="gsw" role="group" aria-label="Поколения на линейке"><button type="button" data-gs="ru">Россия</button><button type="button" data-gs="world">Мир</button></div><div id="modebar"></div>
-<div id="find"><input id="q" placeholder="Фамилия, имя или отчество" autocomplete="off"><div id="hits"></div></div>
+<div id="find" role="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="q" placeholder="Фамилия, имя или отчество" autocomplete="off" enterkeyhint="search"><button type="button" class="fx" aria-label="Закрыть поиск"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div id="hits"></div></div>
 <div id="selbar"><span id="selN"></span><button id="selClear">Снять</button></div>
 <div id="relp"></div>
 <div id="warn"></div>
@@ -3683,6 +3746,7 @@ function relStop() {
   REL.ctok = (REL.ctok || 0) + 1;
   cancelAnimationFrame(REL.craf);
   REL.cam = false;
+  rcStop();
   clearTimeout(REL.rt);
   REL.hold = false;
   REL.run = false;
@@ -6897,6 +6961,7 @@ function farNames() {
   treeNames(els);
 }
 function applyView(live) {
+  if (RC.on) rcDraw();
   viewMoved();
   ovSync();
   if (live && VC && !reduceMotion()) {
@@ -6947,7 +7012,7 @@ function relScale() {
   const v = Math.max(1, Math.min(3, 15 / (54 * view.k))).toFixed(3);
   for (const id of ["relg", "relt", "kng"]) {
     const g = document.getElementById(id);
-    if (g) g.style.setProperty("--ls", id === "kng" ? Math.max(1, Math.min(12, 17 / (72 * view.k))).toFixed(3) : v);
+    if (g && g.firstChild) g.style.setProperty("--ls", id === "kng" ? Math.max(1, Math.min(12, 17 / (72 * view.k))).toFixed(3) : v);
   }
   if (KIN && KIN.on && KIN.mw && (Math.abs(kinMw() / KIN.mw - 1) > 0.12 || KIN.sx == null || Math.abs(view.x - KIN.sx) > 40 || Math.abs(view.k / KIN.sk - 1) > 0.1)) kinPaint();
   relPlace();
@@ -7294,7 +7359,12 @@ function placePop() {
   }
   popAt(el, left, top);
 }
-const RAIL_TOP = 78;
+let RAIL_TOP = 78;
+setInterval(() => {
+  if (document.hidden) return;
+  const q = boxOf("#who"), t = q && q.right > VW - 90 && q.top < VH / 3 ? Math.round(q.bottom + 8) : 78;
+  if (t !== RAIL_TOP) RAIL_TOP = t, queueHud();
+}, 300);
 let HVIS = 1;
 const _mc = document.createElement("canvas").getContext("2d");
 const TXW = /* @__PURE__ */ new Map();
@@ -7400,6 +7470,23 @@ function railBoxX(A, B, e, xr, cy, fs) {
   };
   return `<rect x="${(xr - w).toFixed(1)}" y="${(cy - h / 2).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="${(fs * 0.5).toFixed(1)}" fill="${TH.bg}" fill-opacity=".82"/>` + tx(A, 1 - e, -fs * 0.6 * e) + tx(B, e, fs * 0.6 * (1 - e));
 }
+function railCv(c, A, B, e, xr, cy, fs, op) {
+  if (op < 0.01) return;
+  if (!A || e >= 1 || A.join("|") === B.join("|")) A = null, e = 1;
+  const px = fs * 0.8, py = fs * 0.4, wd = (l) => Math.max(...l.map((t) => txtW(t, fs))) + px * 2, hd = (l) => l.length * fs * 1.2 + py * 2, w = A ? wd(A) + (wd(B) - wd(A)) * e : wd(B), h = A ? hd(A) + (hd(B) - hd(A)) * e : hd(B);
+  c.globalAlpha = 0.82 * op;
+  c.fillStyle = TH.bg;
+  c.fill(rcRound(xr - w, cy - h / 2, w, h, fs * 0.5));
+  c.font = `600 ${fs}px Inter`;
+  c.textAlign = "right";
+  c.fillStyle = TH.sub;
+  const tx = (l, o, dy) => {
+    c.globalAlpha = o * op;
+    l.forEach((t, i) => c.fillText(t, xr - px, cy - hd(l) / 2 + py + fs * 1.2 * (i + 0.8) + dy));
+  };
+  if (A) tx(A, 1 - e, -fs * 0.6 * e);
+  tx(B, e, fs * 0.6 * (1 - e));
+}
 const RO = /* @__PURE__ */ new Map();
 function railEase(key, to) {
   const now = performance.now(), s = RO.get(key) || { v: to, t: now };
@@ -7430,7 +7517,7 @@ function railClear(it, xr) {
     a.o = railEase("g" + a.g, o);
   }
 }
-function railScheme() {
+function railScheme(cv) {
   const k = view.k, W = VW, bot = VH - 10, xr = W - 20, now = performance.now();
   const rg = railRef();
   if (RT.cur == null) RT.cur = rg;
@@ -7463,7 +7550,16 @@ function railScheme() {
     if (need > (b - a) * 1.02 + (RV.to ? 0 : -6)) fits = false;
     if (b < RAIL_TOP || a > bot) continue;
     const va = Math.max(a, RAIL_TOP), vb = Math.min(b, bot), odd = (g - T.egoGen) % 2 === 0;
-    out += `<path d="M${W - 7} ${va + 2}V${Math.max(va + 2, vb - 2)}" stroke="${TH.text}" stroke-opacity="${odd ? 0.8 : 0.35}" stroke-width="5" stroke-linecap="round" fill="none"/>`;
+    if (cv) {
+      cv.globalAlpha = odd ? 0.8 : 0.35;
+      cv.strokeStyle = TH.text;
+      cv.lineWidth = 5;
+      cv.lineCap = "round";
+      cv.beginPath();
+      cv.moveTo(W - 7, va + 2);
+      cv.lineTo(W - 7, Math.max(va + 2, vb - 2));
+      cv.stroke();
+    } else out += `<path d="M${W - 7} ${va + 2}V${Math.max(va + 2, vb - 2)}" stroke="${TH.text}" stroke-opacity="${odd ? 0.8 : 0.35}" stroke-width="5" stroke-linecap="round" fill="none"/>`;
     let o = null;
     if (RT.prev != null) {
       o = l0 === lod ? titles(g, RT.prev) : l0 === 0 ? genZero(g, RT.prev) : genShort(g, RT.prev);
@@ -7474,7 +7570,8 @@ function railScheme() {
   if (op > 0.01) {
     railSpread(it, RAIL_TOP, bot);
     railClear(it, xr);
-    out += `<g opacity="${op.toFixed(3)}">` + it.map((a) => `<g opacity="${a.o.toFixed(3)}">` + (a.old ? railBoxX(a.old.slice(0, a.lines.length), a.lines, e, xr, a.y, a.fs) : railBox(a.lines, xr, a.y, a.fs)) + "</g>").join("") + "</g>";
+    if (cv) it.forEach((a) => railCv(cv, a.old && a.old.slice(0, a.lines.length), a.lines, e, xr, a.y, a.fs, op * a.o));
+    else out += `<g opacity="${op.toFixed(3)}">` + it.map((a) => `<g opacity="${a.o.toFixed(3)}">` + (a.old ? railBoxX(a.old.slice(0, a.lines.length), a.lines, e, xr, a.y, a.fs) : railBox(a.lines, xr, a.y, a.fs)) + "</g>").join("") + "</g>";
   }
   return out + "</g>";
 }
@@ -7614,7 +7711,9 @@ function drawHud() {
   }
   if (p && dirStep() < 1) queueHud();
   h += dirG;
-  h += VM === "scheme" && RAILS.scheme && L && !(REL.on && mobile()) ? railScheme() : VM === "time" && RAILS.time ? railTime() : "";
+  h += VM === "scheme" && RAILS.scheme && L && !(REL.on && mobile()) ? RC.on && RC.rail ? "" : railScheme() : VM === "time" && RAILS.time ? railTime() : "";
+  if (RC.on && RC.rail && drawHud.was === h) return;
+  drawHud.was = h;
   hud.innerHTML = h + `<rect id="mq" display="none" fill="rgba(128,128,128,.08)" stroke="${TH.text}" stroke-width="1.5" stroke-dasharray="6 5" rx="6"/>`;
 }
 const xIcon = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
@@ -7623,7 +7722,7 @@ const fullName = (p) => [p.last, p.first, p.middle].filter(Boolean).join(" ") ||
 const INFO = [
   ["nick", "Прозвище", "как звали дома", "tag"],
   ["bplace", "Место рождения", "город или село", "pin", 1],
-  ["live", "Места жизни", "города через точку с запятой", "home", 2],
+  ["live", "Места жизни", "город или село", "home", 2],
   ["dplace", "Место смерти", "город или село", "pin", 1],
   ["grave", "Место захоронения", "кладбище, город", "grave", 1],
   ["job", "Профессия", "кем работал", "job"],
@@ -7802,6 +7901,50 @@ function dirRow(p) {
   const ic = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
   return `<div class="dir" role="group" aria-label="Что показать"><button type="button" data-dir="up" class="${FLIP ? "" : "on"}">${ic("M12 5v14M6 13l6 6 6-6")}Предки</button><button type="button" data-dir="down" class="${FLIP ? "on" : ""}">${ic("M12 19V5M6 11l6-6 6 6")}Потомки</button></div>`;
 }
+/* where someone lived: a line for each town, with the year of moving there */
+const liveRow = (o, i) => `<div class="lr" data-i="${i}"><div class="iw">${fic("home")}<input class="t" data-lr="${i}" data-pl="1" value="${esc(o.v)}" placeholder="${i ? "куда переехали" : "город или село"}" autocomplete="off" autocapitalize="words" aria-label="Город или село"></div><input class="t ly" data-ly="${i}" value="${o.y || ""}" placeholder="с года" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="С какого года"><small class="gh" data-gh="lr${i}"></small></div>`;
+const liveList = (v) => {
+  const s = String(v || "").trim(), a = !s || s === "--" ? [] : (GZ ? geoSplit(s) : s.split(/[;\n]/)).map(liveYear).filter((x) => x.v);
+  return a.length ? a : [{ v: "", y: null }];
+};
+const liveUi = (p, k) => `<div class="f lv"><span>Места жизни <i>— город и год переезда</i></span><div class="lrs">${liveList(p[k]).map(liveRow).join("")}</div><button type="button" class="ladd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Ещё город</button><input type="hidden" data-k="${k}" value="${esc(p[k] || "")}"></div>`;
+function liveWire(el, p) {
+  const f = el.querySelector(".lv"), h = f && f.querySelector("[data-k]");
+  if (!f) return;
+  const put = () => {
+    const v = [...f.querySelectorAll(".lr")].map((r) => {
+      const t = r.querySelector("[data-lr]").value.replace(/;/g, ",").trim(), y = r.querySelector("[data-ly]").value.trim();
+      return t && t + (/^(1[5-9]|20)\d\d$/.test(y) ? ` (с ${y})` : "");
+    }).filter(Boolean).join("; ");
+    if (v === h.value) return;
+    h.value = v;
+    h.dispatchEvent(new Event("input"));
+  };
+  const wire = (r) => {
+    const t = r.querySelector("[data-lr]"), y = r.querySelector("[data-ly]");
+    t.addEventListener("focus", () => h.onfocus && h.onfocus());
+    y.addEventListener("focus", () => h.onfocus && h.onfocus());
+    t.addEventListener("input", put);
+    y.addEventListener("input", () => {
+      const d = y.value.replace(/\D/g, "").slice(0, 4);
+      if (d !== y.value) y.value = d;
+      const bad = d.length === 4 && (!/^(1[5-9]|20)\d\d$/.test(d) || +d > NOW);
+      y.classList.toggle("bad", bad);
+      put();
+    });
+    t.addEventListener("blur", () => h.onblur && h.onblur());
+    geoWire(r, p);
+  };
+  f.querySelectorAll(".lr").forEach(wire);
+  f.querySelector(".ladd").onclick = () => {
+    const n = f.querySelectorAll(".lr").length, e = [...f.querySelectorAll("[data-lr]")].find((x) => !x.value.trim());
+    if (e) return e.focus();
+    f.querySelector(".lrs").insertAdjacentHTML("beforeend", liveRow({ v: "", y: null }, n));
+    const r = f.querySelector(".lrs").lastElementChild;
+    wire(r);
+    r.querySelector("input").focus();
+  };
+}
 function editFields(p) {
   const v = (k) => esc(p[k] || ""), inp = (k, l, ph, ic, pl2) => `<label class="f${pl2 ? " pl" : ""}"><span>${l}</span><div class="iw">${fic(ic)}<input class="t" data-k="${k}" value="${v(k)}"${ph ? ` placeholder="${ph}"` : ""} autocomplete="off"${pl2 ? ' data-pl="' + pl2 + '"' : ""}></div>${pl2 ? `<small class="gh" data-gh="${k}"></small>` : ""}</label>`;
   const I = Object.fromEntries(INFO.map((x) => [x[0], x])), f = (k) => {
@@ -7811,7 +7954,7 @@ function editFields(p) {
   return `<section class="eg"><h5>Имя</h5>${inp("last", "Фамилия", "", "user")}${inp("first", "Имя", "", "user")}${inp("middle", "Отчество", "", "user")}${f("nick")}</section>
   <section class="eg"><h5>Даты</h5><div class="row2">${inp("birth", "Рождение", "дд.мм.гггг", "born")}${inp("death", "Смерть", "дд.мм.гггг", "died")}</div></section>
   ${netFields(p)}
-  <section class="eg"><h5>Места <i>— попадут на карту</i></h5>${f("bplace")}${f("live")}${f("dplace")}${f("grave")}</section>
+  <section class="eg"><h5>Места <i>— попадут на карту</i></h5>${f("bplace")}${liveUi(p, "live")}${f("dplace")}${f("grave")}</section>
   <section class="eg"><h5>Жизнь</h5>${f("job")}${f("edu")}${f("serve")}</section>
   <section class="eg"><h5>Происхождение</h5><div class="row2">${f("nat")}${f("faith")}</div></section>
   <section class="eg"><h5>Заметки</h5><label class="f"><span>Пустая строка разделяет записи</span><div class="iw ta">${fic("note")}<textarea class="t" data-k="notes">${esc(p.notes)}</textarea></div></label></section>`;
@@ -8061,6 +8204,7 @@ function renderPop(focusName) {
       flushLayout();
     };
     geoWire(el, p);
+    liveWire(el, p);
     netWire(el);
     if (focusName && VW > 720) q('[data-k="first"]').focus();
   }
@@ -8348,7 +8492,7 @@ function editP(id, key) {
     camBack(h);
     if (!mobile()) setTimeout(() => sel === id && mode === "edit" && revealNode(id), 460);
   } else if (!mobile()) revealNode(id);
-  const i = key && $("#pop").querySelector(key === "sex" ? "[data-sex]" : `[data-k="${key}"]`);
+  const i = key && $("#pop").querySelector(key === "sex" ? "[data-sex]" : key === "live" ? "[data-lr]" : `[data-k="${key}"]`);
   if (i) {
     i.focus({ preventScroll: true });
     formTo(i);
@@ -8383,7 +8527,42 @@ function select(id, nav) {
   if (nav && !REV.cam) revealNode(id);
   placePop();
 }
-function go(id) {
+/* once the keyboard has gone: the room for the picture is known only then */
+function kbGone(fn) {
+  const t0 = performance.now(), H = () => window.visualViewport ? Math.min(innerHeight, visualViewport.height) : innerHeight;
+  if (!mobile() || H() >= FINDH - 60) return requestAnimationFrame(fn);
+  const w = () => H() >= FINDH - 60 || performance.now() - t0 > 600 ? requestAnimationFrame(fn) : requestAnimationFrame(w);
+  w();
+}
+function goFound(id) {
+  const pic = () => ["#svg", "#ovsvg", "#hudsvg", "#rcv", "#hv", "#peers"].map((q) => $(q)).filter(Boolean), p = P(id), A = area(), k = view.k, x = view.x + p.x * k, y = view.y + (L.rowTop[p.gen] + CH / 2) * k;
+  const seen = k > 0.2 && x > A.l && x < A.r && y > A.t && y < A.b, still = reduceMotion();
+  const out = seen || still ? [] : pic().map((e) => e.animate([{ opacity: getComputedStyle(e).opacity }, { opacity: 0 }], { duration: 130, fill: "forwards" }));
+  kbGone(() => setTimeout(() => {
+    if (!P(id)) return void out.forEach((a) => a.cancel());
+    REV.cut = !seen;
+    if (sel === id) {
+      sel = null;
+      selFam = null;
+    }
+    hovOff();
+    select(id, true);
+    if (REV.cut) cutNear();   // nobody above or below: no lines to wait for
+    REV.cut = false;
+    out.forEach((a) => a.cancel());
+    if (out.length) pic().forEach((e) => {
+      const o = +getComputedStyle(e).opacity;
+      if (o) e.animate([{ opacity: 0 }, { opacity: o }], { duration: 240, easing: "ease-out" });
+    });
+  }, out.length ? 130 : 0));
+}
+function cutNear(down) {
+  const n = nearFirst(down, true);
+  REV.cut = false;
+  if (n) camTo(n.k, n.x, n.y, 0);
+  return null;
+}
+function go(id, from) {
   if (PICKV) return pickDone(id);
   msel.clear();
   closeFind();
@@ -8392,6 +8571,7 @@ function go(id) {
     return;
   }
   const one = VM === "tree" || VM === "fan" || VM === "family";
+  if (from && VM === "scheme" && !pickRoot && P(id)) return goFound(id);
   if (pickRoot || one && (VM === "family" || !SC.nodes[id])) {
     pickRoot = false;
     $("#q").placeholder = "Фамилия, имя или отчество";
@@ -8887,19 +9067,58 @@ function blurMask(m, w, h, r) {
 }
 const norm = (s) => String(s || "").toLowerCase().replace(/ё/g, "е");
 let hitIdx = 0;
+let FINDH = 0, FINDA = null;
+/* where the line lies: on a phone over the whole toolbar, on a computer to the left of its button, as far as the row is free */
+function findBox() {
+  const b = $("#bFind").getBoundingClientRect();
+  if (mobile()) {
+    const r = $("#bar").getBoundingClientRect();
+    return { b, l: r.left, r: r.right, t: r.top, h: r.height };
+  }
+  const g = $("#bFind").closest(".grp"), G = g.getBoundingClientRect();
+  let lim = 12;
+  for (const q of document.querySelectorAll("#bar .grp")) {
+    const z = q.getBoundingClientRect();
+    if (q !== g && z.width && z.right <= G.left + 1) lim = Math.max(lim, z.right + 8);
+  }
+  let r = b.right, l = Math.max(lim, r - 360);
+  if (r - l < 260) r = G.right, l = Math.max(lim, r - 360);
+  return { b, l, r, t: G.top, h: G.height, part: r < G.right - 4 };
+}
+function findPlace() {
+  const f = $("#find"), q = findBox();
+  f.style.cssText = `left:${q.l}px;top:${q.t}px;width:${q.r - q.l}px;height:${q.h}px`;
+  f.classList.toggle("part", !!q.part);
+  document.body.style.setProperty("--fb", q.t + q.h + "px");
+  return q;
+}
 function openFind() {
   closeMenus();
-  $("#find").classList.add("open");
-  $("#bFind").classList.add("on");
-  const q = $("#q");
+  const f = $("#find"), q = $("#q");
+  FINDH = Math.max(innerHeight, window.visualViewport ? visualViewport.height : 0);
+  if (FINDA) FINDA.cancel();
+  f.classList.add("vis", "open");
+  const z = findPlace();
   q.value = "";
   showHits();
   q.focus();
+  if (reduceMotion()) return;
+  FINDA = f.animate([{ left: z.b.left + "px", width: z.b.width + "px" }, { left: z.l + "px", width: z.r - z.l + "px" }], { duration: 300, easing: "cubic-bezier(.22,.8,.3,1)" });
+  [q, f.querySelector(".fx")].forEach((e) => e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay: 90, fill: "backwards" }));
 }
 function closeFind() {
-  $("#find").classList.remove("open");
-  $("#bFind").classList.remove("on");
+  const f = $("#find");
+  if (!f.classList.contains("open")) return;
+  f.classList.remove("open");
+  $("#hits").innerHTML = "";
+  $("#q").blur();
+  if (reduceMotion()) return f.classList.remove("vis");
+  const z = findPlace();
+  if (FINDA) FINDA.cancel();
+  const a = FINDA = f.animate([{ left: z.l + "px", width: z.r - z.l + "px", opacity: 1 }, { left: z.b.left + "px", width: z.b.width + "px", opacity: 1, offset: 0.85 }, { left: z.b.left + "px", width: z.b.width + "px", opacity: 0 }], { duration: 240, easing: "cubic-bezier(.3,.7,.3,1)" });
+  a.onfinish = () => f.classList.contains("open") || f.classList.remove("vis");
 }
+addEventListener("resize", () => $("#find").classList.contains("open") && findPlace());
 function showHits() {
   const words = norm($("#q").value).split(/\s+/).filter(Boolean);
   const res = words.length ? T.people.filter((p) => {
@@ -8907,10 +9126,11 @@ function showHits() {
     return words.every((w) => s.includes(w));
   }).slice(0, 30) : [];
   hitIdx = 0;
-  $("#hits").innerHTML = !words.length ? '<div class="empty">Начните вводить имя</div>' : res.length ? res.map((p, i) => `<button class="hitrow${i ? "" : " cur"}" data-go="${p.id}"><i style="background:${cardFill(p)}"></i><span>${esc(fullName(p))}${p.birth || p.death || p.job && p.job.trim() ? `<small>${esc([[p.birth, p.death].filter(Boolean).join(" — "), p.job && p.job.trim()].filter(Boolean).join(" · "))}</small>` : ""}</span></button>`).join("") : '<div class="empty">Никого не нашлось</div>';
-  $("#hits").querySelectorAll("[data-go]").forEach((b) => b.onclick = () => go(b.dataset.go));
+  $("#hits").innerHTML = !words.length ? "" : res.length ? res.map((p, i) => `<button class="hitrow${i ? "" : " cur"}" data-go="${p.id}"><i style="background:${cardFill(p)}"></i><span>${esc(fullName(p))}${p.birth || p.death || p.job && p.job.trim() ? `<small>${esc([[p.birth, p.death].filter(Boolean).join(" — "), p.job && p.job.trim()].filter(Boolean).join(" · "))}</small>` : ""}</span></button>`).join("") : '<div class="empty">Никого не нашлось</div>';
+  $("#hits").querySelectorAll("[data-go]").forEach((b) => b.onclick = () => go(b.dataset.go, 1));
 }
 $("#q").oninput = showHits;
+$("#find .fx").onclick = () => closeFind();
 $("#q").onkeydown = (e) => {
   const rows = [...$("#hits").querySelectorAll(".hitrow")];
   if (e.key === "ArrowDown" || e.key === "ArrowUp") {
@@ -9424,6 +9644,14 @@ const up = (e) => {
 };
 stage.addEventListener("pointerup", up);
 stage.addEventListener("pointercancel", up);
+let PADT = -1e9;
+function wheelPans(e) {
+  const mode = e.deltaMode, w = Math.abs(e.wheelDeltaY || 0), dy = Math.abs(e.deltaY), now = performance.now();
+  const notch = mode === 1 || w >= 120 && w % 120 === 0 && Math.abs(w - 3 * dy) > 1 && !e.deltaX;   // a wheel turns in whole notches, a touchpad never does
+  if (notch && now - PADT > 400) return false;
+  PADT = now;   // the rest of the same glide, its run-out too
+  return true;
+}
 stage.addEventListener("wheel", (e) => {
   if (e.target.closest("#pop")) return;
   e.preventDefault();
@@ -9436,7 +9664,7 @@ stage.addEventListener("wheel", (e) => {
     return;
   }
   treeZ.stop();
-  const pan = !e.ctrlKey && (e.deltaX !== 0 || e.deltaMode === 0 && Math.abs(e.deltaY) < 40 && !Number.isInteger(e.deltaY));
+  const pan = wheelPans(e);
   WHEEL = performance.now();
   if (pan) {
     view.x -= e.deltaX;
@@ -9444,7 +9672,7 @@ stage.addEventListener("wheel", (e) => {
     applyView(true);
     return;
   }
-  const f = Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 15e-4)), k = Math.max(0.02, Math.min(3, view.k * f));
+  const f = Math.exp(-e.deltaY * (e.deltaMode === 1 ? 0.05 : 15e-4)), k = Math.max(0.02, Math.min(3, view.k * f));
   view.x = e.clientX - (e.clientX - view.x) * k / view.k;
   view.y = e.clientY - (e.clientY - view.y) * k / view.k;
   view.k = k;
@@ -11710,7 +11938,9 @@ function relPaint(anim) {
   const lastA = arms.length === 2 && arms[0][arms[0].length - 1], lastB = arms.length === 2 && arms[1][arms[1].length - 1];
   const pairBus = !!(lastA && br.length === 1 && br[0].f === lastA.f && lastB.f === lastA.f && SO.get(lastA.f));
   if (pairBus && lastB.to !== nodes[i2]) arms[1][arms[1].length - 1] = __spreadProps(__spreadValues({}, lastB), { to: nodes[i2] });
-  const V = 1.4, DOTT = 0.12, LAG = 0.08, POP = 0.22, NEXT = 0.1, W = 0.75, PAIR = 0.5;
+  const V = 1.4, DOTT = 0.12, LAG = 0.08, POP = 0.22, NEXT = 0.1, PAIR = 0.5;
+  const F0 = anim && !reduceMotion() ? relTarget() : null, ST = arms.map((a, i) => [i ? hops[hops.length - 1].to : hops[0].from, a.length]).sort((a, b) => b[1] - a[1]).map((a) => a[0]).filter((id, i, a) => P(id) && a.indexOf(id) === i);
+  const NR = F0 && ST.length ? relNear(ST, F0) : null, W = NR ? Math.max(900, camMs(NR.k, NR.x, NR.y)) / 1e3 + 0.35 : 0.75;
   const lines = [], dots = [], when = /* @__PURE__ */ new Map([[hops[0].from, 0], [hops[hops.length - 1].to, 0]]), seen = /* @__PURE__ */ new Map();
   const dot = (p, t) => {
     if (!p) return -1;
@@ -11915,10 +12145,7 @@ function relPaint(anim) {
       REL.pops.push(a);
     }
   };
-  const cardPulse = (id, T2) => {
-    const c = w && w.querySelector(`.card[data-id="${id}"] .tl`);
-    pulse(c, [{ transform: "scale(1)" }, { transform: "scale(1.07)", offset: 0.4 }, { transform: "scale(1)" }], T2, 420);
-  };
+  const PU = /* @__PURE__ */ new Map(), cardPulse = (id, T2) => PU.set(id, (PU.get(id) || []).concat(T2 * 1e3));
   for (const u of up2) {
     const r = u.r;
     if (u.first) cardPulse(r.h.to, u.T);
@@ -11927,12 +12154,32 @@ function relPaint(anim) {
     pulse(ch[nL + r.dA], [{ transform: "scale(1)" }, { transform: "scale(1.45)", offset: 0.4 }, { transform: "scale(1)" }], u.T + 0.08, 300);
     cardPulse(r.h.from, u.T + 0.1);
   }
-  [...REL.res.lit].forEach((id) => {
-    const c = w && w.querySelector(`.card[data-id="${id}"] .tl`);
-    if (!c) return;
-    const a = popCard(c, (when.get(id) || 0) * 1e3, 660, 1.05);
-    if (a) REL.pops.push(a);
-  });
+  const RCC = /* @__PURE__ */ new Map([...REL.res.lit].map((id) => [id, { t: (when.get(id) || 0) * 1e3, dur: 660, sc: 1.05, pulse: PU.get(id) }]));
+  rcStart(RCC, [], end * 1e3 + 500);
+  if (!NR) return;
+  /* the camera: everything drawn so far stays in sight, and the whole path at the end */
+  camTo(NR.k, NR.x, NR.y, 900);
+  const T0 = performance.now(), M = 90, first = when.get(ST[0]) || 0;
+  const tm = [...when].map(([id, t]) => [P(id), (id === ST[0] ? 0 : t || Math.max(0, ...lines.length ? [Math.min(...lines.filter((l) => Math.abs(l.a.x - P(id).x) < CW).map((l) => l.t)) - 0.5] : [0])) * 1e3]).filter((q) => q[0] && isFinite(q[1]));
+  const boxAt = (t) => {
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    const add = (x, y) => {
+      x0 = Math.min(x0, x);
+      x1 = Math.max(x1, x);
+      y0 = Math.min(y0, y);
+      y1 = Math.max(y1, y);
+    };
+    for (const [q, at] of tm) if (at <= t) add(q.x - slotW(q) / 2, L.rowTop[q.gen]), add(q.x + slotW(q) / 2, nameBottom(q));
+    for (const l of lines) {
+      const u = Math.max(0, Math.min(1, (t / 1e3 - l.t) / l.dur));
+      if (u) add(l.a.x, l.a.y), add(l.a.x + (l.b.x - l.a.x) * u, l.a.y + (l.b.y - l.a.y) * u);
+    }
+    return [x0 - M, y0 - M, x1 + M, y1 + M];
+  };
+  followPhone(REL.ctok, T0, boxAt, Math.max(2600, (apexT + 0.5) * 1e3), (W + 0.25) * 1e3, { wx: NR.wx, wy: NR.wy, far: () => {
+    const A = area();
+    return { ...(relTarget() || F0), l: A.l, r: A.r, t: A.t, b: A.b };
+  } });
 }
 function pairLabel(a, b) {
   const A = P(a), B = P(b), k1 = kinOf(a, b), k2 = kinOf(b, a);
@@ -11997,6 +12244,317 @@ function popCard(el, delay, dur, sc) {
   const a = el.animate(kf, { duration: tot, easing: "linear" }), nm = el.parentNode && el.parentNode.querySelector(":scope>.nm");
   if (nm) a._n = nm.animate(kf.map((k) => ({ opacity: k.opacity, offset: k.offset })), { duration: tot, easing: "linear" });
   return a;
+}
+const RC = { on: false, cards: [], pieces: [], els: [], T0: 0, at: 0, raf: 0, off: 0 };
+const RCV = document.getElementById("rcv"), RCX = RCV.getContext("2d");
+const RCE = (() => {   // cubic-bezier(.3,1.3,.5,1) as a table
+  const a = [], b = (p, q, u) => 3 * p * u * (1 - u) ** 2 + 3 * q * u * u * (1 - u) + u ** 3;
+  let u = 0;
+  for (let i = 0; i <= 60; i++) {
+    while (u < 1 && b(0.3, 0.5, u) < i / 60) u += 2e-3;
+    a.push(b(1.3, 1, Math.min(1, u)));
+  }
+  return (x) => a[Math.round(Math.max(0, Math.min(1, x)) * 60)];
+})();
+const rcNum = (e, k, d = 0) => e.hasAttribute(k) ? +e.getAttribute(k) : d;
+const rcPhotos = /* @__PURE__ */ new Map();
+function rcPhoto(href) {
+  let o = rcPhotos.get(href);
+  if (!o) {
+    if (rcPhotos.size > 120) rcPhotos.clear();
+    rcPhotos.set(href, o = { c: null });
+    const m = new Image();
+    m.onload = () => {
+      const c = document.createElement("canvas"), W2 = 240, H2 = Math.round(240 * CH / CW), s = Math.max(W2 / m.width, H2 / m.height);
+      c.width = W2;
+      c.height = H2;
+      c.getContext("2d").drawImage(m, (W2 - m.width * s) / 2, (H2 - m.height * s) / 2, m.width * s, m.height * s);
+      o.c = c;
+    };
+    m.src = href;
+  }
+  return o;
+}
+function rcRound(x, y, w, h, rr) {
+  const q = new Path2D(), r2 = Math.min(rr, w / 2, h / 2);
+  q.moveTo(x + r2, y);
+  q.arcTo(x + w, y, x + w, y + h, r2);
+  q.arcTo(x + w, y + h, x, y + h, r2);
+  q.arcTo(x, y + h, x, y, r2);
+  q.arcTo(x, y, x + w, y, r2);
+  q.closePath();
+  return q;
+}
+/* what a card in the tree is made of, as drawing steps */
+function rcOps(g, out = [], dt = false) {
+  for (const e of g.children) {
+    const n = e.tagName, al = rcNum(e, "opacity", 1) * rcNum(e, "fill-opacity", 1), f = e.getAttribute("fill");
+    if (n === "g") rcOps(e, out, dt || e.classList.contains("dts"));
+    else if (!al) continue;
+    else if (n === "rect") out.push({ p: rcRound(rcNum(e, "x"), rcNum(e, "y"), rcNum(e, "width"), rcNum(e, "height"), rcNum(e, "rx")), f, al, dt });
+    else if (n === "circle") {
+      const p = new Path2D();
+      p.arc(rcNum(e, "cx"), rcNum(e, "cy"), rcNum(e, "r"), 0, 7);
+      out.push({ p, f, al, dt });
+    } else if (n === "path") {
+      const m = (e.getAttribute("transform") || "").match(/translate\(([-\d.]+) ([-\d.]+)\) scale\(([-\d.]+)\)/);
+      out.push({ p: new Path2D(e.getAttribute("d")), m: m && m.slice(1).map(Number), f, al, dt });
+    } else if (n === "text") out.push({ t: e.textContent, x: rcNum(e, "x"), y: rcNum(e, "y"), fs: rcNum(e, "font-size", 16), w: e.getAttribute("font-weight") || 400, an: e.getAttribute("text-anchor") === "middle" ? "center" : "left", f, al, dt });
+    else if (n === "image") {
+      const x = rcNum(e, "x"), y = rcNum(e, "y"), w = rcNum(e, "width"), h = rcNum(e, "height");
+      out.push({ i: rcPhoto(e.getAttribute("href")), x, y, w, h, p: rcRound(x, y, w, h, CR), al, dt });
+    }
+  }
+  return out;
+}
+let rcTo = RCX, rcF = "";
+function rcPaint(ops, al, bx) {
+  const c = rcTo, k = view.k;
+  rcF = "";
+  for (const o of ops) {
+    if (o.dt && (bx || k < 0.05)) continue;
+    c.globalAlpha = al * o.al;
+    if (o.f) c.fillStyle = o.f;
+    if (o.t != null) {
+      if (o.fs * k < 1.1) continue;
+      if (rcF !== o.w + o.an + o.fs) rcF = o.w + o.an + o.fs, c.font = `${o.w} ${o.fs}px Inter`, c.textAlign = o.an;
+      c.fillText(o.t, o.x, o.y);
+    } else if (o.i) {
+      if (!o.i.c) continue;
+      c.save();
+      c.clip(o.p);
+      c.drawImage(o.i.c, o.x, o.y, o.w, o.h);
+      c.restore();
+      rcF = "";
+    } else if (o.m) {
+      c.save();
+      c.translate(o.m[0], o.m[1]);
+      c.scale(o.m[2], o.m[2]);
+      c.fill(o.p, "evenodd");
+      c.restore();
+      rcF = "";
+    } else c.fill(o.p);
+  }
+}
+/* far out a card is a small picture of itself, made once */
+function rcSprite(q) {
+  const z = 0.16 * RC.d, w = 330, y0 = q.y0 + 6, h = q.y1 - y0, c = document.createElement("canvas"), keep = RCX, k = view.k;
+  c.width = Math.ceil(w * z);
+  c.height = Math.ceil(h * z);
+  const g = c.getContext("2d");
+  g.setTransform(z, 0, 0, z, -(q.x - w / 2) * z, -y0 * z);
+  rcTo = g;
+  try {
+    rcPaint(q.ops, 1, q.el.classList.contains("bx"));
+    rcPaint(q.nm, 1);
+  } finally {
+    rcTo = keep;
+  }
+  return { c, x: q.x - w / 2, y: y0, w: c.width / z, h: c.height / z };
+}
+/* a line that fades where it passes under another one */
+function rcFade(col, mask, vert, at, lo, hi) {
+  const rs = mask ? [...mask.querySelectorAll('rect[fill^="url"]')].map((e) => ({ a: rcNum(e, vert ? "y" : "x"), w: rcNum(e, vert ? "height" : "width"), c: rcNum(e, "x") + rcNum(e, "width") / 2 })).filter((q) => q.a < hi && q.a + q.w > lo && (!vert || Math.abs(q.c - at) < 30)).sort((p, q) => p.a - q.a) : [];
+  if (!rs.length || !/^#[0-9a-f]{6}$/i.test(col)) return col;
+  const a = Math.min(lo, rs[0].a), b = Math.max(hi, ...rs.map((q) => q.a + q.w)), g = vert ? RCX.createLinearGradient(0, a, 0, b) : RCX.createLinearGradient(a, 0, b, 0);
+  let end = a;
+  for (const q of rs) {
+    if (q.a < end) continue;
+    g.addColorStop((q.a - a) / (b - a), col);
+    g.addColorStop((q.a + q.w / 2 - a) / (b - a), col + "2e");
+    g.addColorStop((q.a + q.w - a) / (b - a), col);
+    end = q.a + q.w;
+  }
+  return g;
+}
+function rcPiece(id, html, routes) {
+  const b = document.createElementNS("http://www.w3.org/2000/svg", "g");
+  b.innerHTML = html;
+  const L2 = [], clip = b.querySelector("clipPath rect");
+  b.querySelectorAll("path").forEach((e) => {
+    const d = e.getAttribute("d"), h = !!e.closest("[clip-path]"), n = (d.match(/[MHVL][-\d. ]+|A[-\d. ]+/g) || []);
+    const x = +d.match(/^M([-\d.]+)/)[1], ys = [...d.matchAll(/M[-\d.]+ ([-\d.]+)|V([-\d.]+)/g)].map((m) => +(m[1] || m[2]));
+    const x0 = clip ? rcNum(clip, "x") : 0, x1 = clip ? x0 + rcNum(clip, "width") : 0, col = e.getAttribute("stroke");
+    L2.push({ p: new Path2D(d), cl: h && clip ? [x0, rcNum(clip, "y"), x1 - x0, rcNum(clip, "height")] : null, c: h ? rcFade(col, document.getElementById("mk_" + id), false, 0, x0, x1) : rcFade(col, document.getElementById("mv_" + id), true, x, Math.min(...ys), Math.max(...ys)) });
+  });
+  const dots = [...b.querySelectorAll("circle")].map((e) => {
+    const p = new Path2D();
+    p.arc(rcNum(e, "cx"), rcNum(e, "cy"), rcNum(e, "r"), 0, 7);
+    return p;
+  });
+  return { L: L2, dots, routes, end: Math.max(...routes.map((q) => q.t + q.len / q.v)) };
+}
+function rcDraw(now = performance.now()) {
+  if (!RC.on) return;
+  const c = RCX, t = now - RC.T0, d = RC.d, k = view.k, X0 = -view.x / k, X1 = (VW - view.x) / k, Y0 = -view.y / k, Y1 = (VH - view.y) / k;
+  RC.at = now;
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.globalAlpha = 1;
+  c.clearRect(0, 0, RCV.width, RCV.height);
+  c.setTransform(k * d, 0, 0, k * d, view.x * d, view.y * d);
+  c.lineWidth = SW;
+  c.lineCap = c.lineJoin = "round";
+  for (const p of RC.pieces) {
+    if (!p.routes.some((q) => t > q.t)) continue;
+    c.save();
+    if (t < p.end) {
+      const z = new Path2D(), E = 22;
+      for (const q of p.routes) {
+        let left = (t - q.t) * q.v;
+        for (let i = 1; i < q.pts.length && left > 0; i++) {
+          const a = q.pts[i - 1], b = q.pts[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, u = Math.min(1, left / l), ux = (b[0] - a[0]) / l, uy = (b[1] - a[1]) / l;
+          const s = i > 1 ? -E : 0, e = l * u + (u === 1 && i < q.pts.length - 1 ? E : 0), x0 = a[0] + ux * s, y0 = a[1] + uy * s, x1 = a[0] + ux * e, y1 = a[1] + uy * e, hx = Math.abs(uy) * E, hy = Math.abs(ux) * E;
+          z.rect(Math.min(x0, x1) - hx, Math.min(y0, y1) - hy, Math.abs(x1 - x0) + 2 * hx, Math.abs(y1 - y0) + 2 * hy);
+          left -= l;
+        }
+      }
+      c.clip(z);
+    }
+    for (const l of p.L) {
+      if (l.cl) {
+        c.save();
+        c.beginPath();
+        c.rect(...l.cl);
+        c.clip();
+      }
+      c.strokeStyle = l.c;
+      c.stroke(l.p);
+      if (l.cl) c.restore();
+    }
+    c.fillStyle = TH.dot;
+    c.strokeStyle = TH.line;
+    for (const q of p.dots) c.fill(q), c.stroke(q);
+    c.restore();
+  }
+  let made = 0;
+  c.imageSmoothingQuality = "medium";
+  for (const q of RC.cards) {
+    if (q.ph === 0 && q.ops.every((o) => !o.i || o.i.c)) q.ph = 1;
+    if (q.x + 200 < X0 || q.x - 200 > X1 || q.y1 < Y0 || q.y0 > Y1) continue;
+    let s = 1, a = 1, u = (t - q.t) / q.dur;
+    if (u < 0) a = q.t > 0 ? 1 - Math.min(1, t / Math.min(140, q.t)) : 0, s = 1 - 0.08 * (1 - a);
+    else if (u < 0.55) {
+      const e = RCE(u / 0.55);
+      a = Math.min(1, (q.t > 0 ? 0 : 0.27) + e);
+      s = 0.92 + (q.sc - 0.92) * e;
+    } else if (u < 1) s = q.sc + (1 - q.sc) * (u - 0.55) / 0.45;
+    if (a <= 0) continue;
+    for (const m of q.pulse || []) {
+      const v = (t - m) / 420;
+      if (v > 0 && v < 1) s *= 1 + 0.07 * (v < 0.4 ? Math.sin(v / 0.4 * Math.PI / 2) : Math.cos((v - 0.4) / 0.6 * Math.PI / 2));
+    }
+    if (k < 0.15 && s === 1 && a === 1 && q.ph !== 0) {
+      if (!q.im && made < 6) made++, q.im = rcSprite(q);
+      if (q.im) {
+        c.globalAlpha = 1;
+        c.drawImage(q.im.c, q.im.x, q.im.y, q.im.w, q.im.h);
+        continue;
+      }
+    }
+    if (s !== 1) {
+      c.save();
+      c.translate(q.x, q.cy);
+      c.scale(s, s);
+      c.translate(-q.x, -q.cy);
+    }
+    rcPaint(q.ops, a, q.el.classList.contains("bx"));
+    if (s !== 1) c.restore();
+    rcPaint(q.nm, a);
+  }
+  c.globalAlpha = 1;
+  if (RC.rail && RAILS.scheme && VM === "scheme" && !(REL.on && mobile())) {
+    c.setTransform(d, 0, 0, d, 0, 0);
+    railScheme(c);
+  }
+}
+function rcSize() {
+  const d = Math.min(2, window.devicePixelRatio || 1), w = Math.round(VW * d), h = Math.round(VH * d);
+  RC.d = d;
+  if (RCV.width !== w || RCV.height !== h) {
+    RCV.width = w;
+    RCV.height = h;
+    RCV.style.width = VW + "px";
+    RCV.style.height = VH + "px";
+  }
+}
+/* cards: id -> { t, dur, sc, pulse }; pieces: lines of the families; hide: the same families in the tree */
+function rcStart(cards, pieces, end, fams = [], hls = [], solid) {
+  rcStop();
+  const w = document.getElementById("world");
+  if (!w) return;
+  RC.els = [];
+  RC.cards = [];
+  for (const [id, o] of cards) {
+    const el = w.querySelector(`.card[data-id="${CSS.escape(id)}"]`), p = P(id), tl = el && el.querySelector(":scope>.tl"), nm = el && el.querySelector(":scope>.nm");
+    if (!tl || !p || L.rowTop[p.gen] == null) continue;
+    RC.cards.push({ ...o, el, x: p.x, cy: L.rowTop[p.gen] + CH / 2, y0: L.rowTop[p.gen] - 40, y1: nameBottom(p) + 40, ops: rcOps(tl), nm: nm ? rcOps(nm) : [] });
+    if (solid) continue;
+    el.classList.add("wt");
+    RC.els.push(el);
+  }
+  RC.cards.forEach((q) => q.ph = q.ops.some((o) => o.i && !o.i.c) ? 0 : 1);
+  fams.forEach((e) => (e.classList.add("wt"), RC.els.push(e)));
+  hls.forEach((e) => (e.classList.add("wh"), RC.els.push(e)));
+  RC.pieces = pieces;
+  RC.T0 = performance.now();
+  RC.on = RC.rail = true;
+  rcSize();
+  RCV.style.display = "block";
+  rcDraw();
+  const tick = (now) => {
+    if (!RC.on) return;
+    if (VM !== "scheme") return rcStop();
+    if (performance.now() - RC.T0 > end && !REV.cam && !REL.cam) return rcStop(true);
+    if (performance.now() - RC.at > 30 || !FLY) rcDraw();   // while the view moves, it is drawn together with it
+    RC.raf = requestAnimationFrame(tick);
+  };
+  RC.raf = requestAnimationFrame(tick);
+}
+/* the tree takes over: first it is painted in full, only then the canvas goes */
+function rcStop(soft) {
+  if (!RC.on) return;
+  if (RC.dim) RC.dim.cancel(), RC.dim = null, clearTimeout(RC.dimT);
+  cancelAnimationFrame(RC.raf);
+  RC.els.forEach((e) => e.classList.remove("wt", "wh"));
+  RC.els = [];
+  RC.rail = false;
+  drawHud();
+  const off = () => {
+    RC.on = false;
+    RC.cards = [];
+    RC.pieces = [];
+    RCV.style.display = "none";
+  };
+  if (!soft) return off();
+  const T1 = RC.T0;
+  let n = 0;
+  const w = () => {
+    if (!RC.on || RC.T0 !== T1) return;
+    if (n++ > 3) return off();
+    rcDraw();
+    RC.raf = requestAnimationFrame(w);
+  };
+  RC.raf = requestAnimationFrame(w);
+}
+/* a few cards come forward one after another over a faded tree, and the tree comes back */
+function rcSpot(ids, gap) {
+  const end = 250 + (ids.length - 1) * gap + 1500, back = 520, m = new Map(ids.map((id, i) => [id, { t: 250 + i * gap, dur: 700, sc: 1.1 }]));
+  rcStart(m, [], end + back, [], [], true);
+  const a = RC.dim = $("#svg").animate([{ opacity: 1 }, { opacity: 0.22 }], { duration: 260, easing: "ease-out", fill: "forwards" });
+  RC.dimT = setTimeout(() => {
+    if (RC.dim !== a) return;
+    RC.dim = $("#svg").animate([{ opacity: 0.22 }, { opacity: 1 }], { duration: back, easing: "ease-in-out", fill: "forwards" });
+    a.cancel();
+  }, end);
+}
+const CEL = /* @__PURE__ */ new Map();
+function cardEl(id) {
+  let e = CEL.get(id);
+  if (e && e.isConnected) return e;
+  if (CEL.size > 400) CEL.clear();
+  e = document.querySelector(`#world .card[data-id="${CSS.escape(id)}"]`);
+  if (e) CEL.set(id, e);
+  return e;
 }
 const REV = { home: null, an: [], ov: [], t: 0, cam: false, raf: 0, tok: 0 };
 let NOTE_T = 0;
@@ -12139,13 +12697,14 @@ function farView(b, zoomIn) {
   return { k, x, y, l: A.l, r: A.r, t, b: bt };
 }
 /* the camera's way to that view, as one smooth run: at every moment as close as the lines drawn so far allow */
-function followPhone(tok, T0, boxAt, tEnd, HOLD) {
-  const p = P(sel), DT = 33, box = litBox();
-  if (!p || !box) return;
+function followPhone(tok, T0, boxAt, tEnd, HOLD, R) {
+  const p = R ? null : P(sel), DT = 33, box = R ? null : litBox();
+  if (!R && (!p || !box)) return;
   let u = null, a = null, last = null, N = 0;
-  const wx = p.x, wy = (L.rowTop[p.gen] + nameBottom(p)) / 2;
+  const wx = R ? R.wx : p.x, wy = R ? R.wy : (L.rowTop[p.gen] + nameBottom(p)) / 2, S = R ? REL : REV, my = () => R ? REL.ctok === tok : REV.tok === tok;
+  const next = (f) => R ? REL.craf = requestAnimationFrame(f) : REV.raf = requestAnimationFrame(f);
   const plan = () => {
-    const F = farView(box), k0 = view.k, D = Math.log(k0 / F.k);
+    const F = R ? R.far() : farView(box), k0 = view.k, D = Math.log(k0 / F.k);
     a = { l0: Math.log(k0), l1: Math.log(F.k), x0: view.x + wx * k0, y0: view.y + wy * k0, x1: F.x + wx * F.k, y1: F.y + wy * F.k };
     /* what the last view shows of the path: the part that has to be in sight on the way as well */
     const w = [(F.l - F.x) / F.k, (F.t - F.y) / F.k, (F.r - F.x) / F.k, (F.b - F.y) / F.k], rate = DT / 1e3 * Math.min(0.9, 1 / Math.max(0.6, D)), n0 = Math.ceil(tEnd / DT) + 2;
@@ -12177,14 +12736,14 @@ function followPhone(tok, T0, boxAt, tEnd, HOLD) {
     if (s < 1) u = u.map((x) => Math.max(0, (x - s) / (1 - s)));
   };
   const stop = () => {
-    if (REV.tok === tok) REV.cam = false;
+    if (my()) S.cam = false;
     FLY = 0;
   };
-  REV.cam = true;
+  S.cam = true;
   const step = (now) => {
-    if (REV.tok !== tok) return;
+    if (!my()) return;
     const t = now - T0;
-    if (now < CAMEND || t < 420) return void (REV.raf = requestAnimationFrame(step));
+    if (now < CAMEND || t < 420) return void next(step);
     if (last && Math.abs(view.k - last.k) / last.k + Math.abs(view.x - last.x) + Math.abs(view.y - last.y) > 1e-6) return stop();
     if (!u) plan();
     const f = Math.max(0, Math.min(N - 1.001, t / DT)), i = Math.floor(f), w = u[i] + (u[i + 1] - u[i]) * (f - i), k = Math.exp(a.l0 + (a.l1 - a.l0) * w);
@@ -12194,11 +12753,26 @@ function followPhone(tok, T0, boxAt, tEnd, HOLD) {
     last = { k: view.k, x: view.x, y: view.y };
     FLY = 1;
     applyView(true);
-    if (f < N - 1.01 && w < 0.9995) return void (REV.raf = requestAnimationFrame(step));
+    if (f < N - 1.01 && w < 0.9995) return void next(step);
     stop();
     commitView();
   };
-  REV.raf = requestAnimationFrame(step);
+  next(step);
+}
+/* the first picture of a kinship path: both people if they stand close enough, otherwise the one whose line starts first */
+function relNear(ids, F) {
+  const A = area(), W = A.r - A.l, H = A.b - A.t, fr = (l) => {
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    for (const q of l.map(P)) x0 = Math.min(x0, q.x - slotW(q) / 2), x1 = Math.max(x1, q.x + slotW(q) / 2), y0 = Math.min(y0, L.rowTop[q.gen]), y1 = Math.max(y1, nameBottom(q));
+    const k = Math.min(0.46, W / (x1 - x0 + 160), H / (y1 - y0 + 260));
+    return { k, x: (A.l + A.r) / 2 - (x0 + x1) / 2 * k, y: (A.t + A.b) / 2 - (y0 + y1) / 2 * k - Math.min(H * 0.12, 60), wx: (x0 + x1) / 2, wy: (y0 + y1) / 2 };
+  };
+  let n = fr(ids);
+  if (n.k < F.k * 1.6) n = fr(ids.slice(0, 1));
+  n.k = Math.min(n.k, Math.max(F.k * 7, 0.2));   // not deeper than the way back can stay gentle
+  n.x = (A.l + A.r) / 2 - n.wx * n.k;
+  n.y = (A.t + A.b) / 2 - n.wy * n.k - Math.min(H * 0.12, 60);
+  return n.k > F.k * 1.15 ? n : null;
 }
 function litCentre(ms, zoomIn) {
   const b = litBox();
@@ -12225,7 +12799,8 @@ function noteShow(delay) {
     kinPaint();
     return;
   }
-  NOTE_T = setTimeout(() => {
+  NOTE_T = setTimeout(function show() {
+    if (REV.cam && KIN) return void (NOTE_T = setTimeout(show, 120));   // once the view has come to rest
     if (KIN) {
       KIN.on = true;
       kinPaint();
@@ -12248,8 +12823,7 @@ function revealStop() {
     }
   });
   REV.an = [];
-  REV.ov.forEach((o) => o.remove());
-  REV.ov = [];
+  if (!REL.on) rcStop();
   clearTimeout(REV.t);
 }
 function revealAncestry() {
@@ -12262,7 +12836,7 @@ function revealAncestry() {
     return;
   }
   const NSV = "http://www.w3.org/2000/svg", PK = fo.pk, down = !!fo.down;
-  const pieces = /* @__PURE__ */ new Map(), NEAR = nearFirst(down), SH0 = NEAR ? 620 : 250, EXT = 22;
+  const pieces = /* @__PURE__ */ new Map(), CUT = !!REV.cut, NEAR = CUT ? cutNear(down) : nearFirst(down), SH0 = NEAR || CUT ? 620 : 250, EXT = 22;
   for (const id of fo.fams) {
     const g = FG.get(id), pk = PK.get(id);
     if (!g || !pk || !g.vc) continue;
@@ -12323,13 +12897,9 @@ function revealAncestry() {
   REV.v = v;
   REV.n = r.tp.size;
   noteShow(Math.max(NEAR ? 3200 : 0, r.end - 500));
-  const keep = (a) => {
-    if (a) REV.an.push(a);
-  };
-  for (const [pid, t] of r.tp) {
-    const c = w.querySelector(`.card[data-id="${pid}"] .tl`);
-    keep(popCard(c, t, pid === sel ? 780 : 660, pid === sel ? 1.08 : 1.05));
-  }
+  REV.an = [{ cancel() {} }];
+  const RCC = /* @__PURE__ */ new Map(), RCP = [], RCF = [], RCH = [];
+  for (const [pid, t] of r.tp) RCC.set(pid, { t, dur: pid === sel ? 780 : 660, sc: pid === sel ? 1.08 : 1.05 });
   const byF = /* @__PURE__ */ new Map();
   r.routes.forEach((x) => {
     if (!byF.has(x.fid)) byF.set(x.fid, []);
@@ -12345,29 +12915,19 @@ function revealAncestry() {
   for (const [id, p] of pieces) {
     const rs = byF.get(id), hg = hlSvg(id, p.pk);
     if (!rs || !hg) continue;
-    const xs = rs.flatMap((x) => x.pts.map((q) => q[0])), ys = rs.flatMap((x) => x.pts.map((q) => q[1])), x0 = Math.min(...xs) - 80, y0 = Math.min(...ys) - 80;
-    const mk = `<mask id="rm_${id}" maskUnits="userSpaceOnUse" x="${x0}" y="${y0}" width="${Math.max(...xs) + 80 - x0}" height="${Math.max(...ys) + 80 - y0}">` + rs.map((x) => `<path data-r d="M${ext(x.pts).map((q) => q[0].toFixed(1) + " " + q[1].toFixed(1)).join("L")}" fill="none" stroke="#fff" stroke-width="${2 * EXT}" stroke-linejoin="round"/>`).join("") + "</mask>";
-    const ov = document.createElementNS(NSV, "g");
-    ov.setAttribute("class", "rv");
-    ov.innerHTML = mk + `<g mask="url(#rm_${id})">${hg.replace(/cp_/g, "rcp_")}</g>`;
-    p.fam.after(ov);
-    REV.ov.push(ov);
-    [...ov.querySelectorAll("[data-r]")].forEach((el, i) => {
-      const len = el.getTotalLength();
-      el.setAttribute("stroke-dasharray", len + " " + len);
-      keep(el.animate([{ strokeDashoffset: len, opacity: 0, offset: 0 }, { strokeDashoffset: len, opacity: 1, offset: 1e-3 }, { strokeDashoffset: 0, opacity: 1, offset: 1 }], { duration: Math.max(60, len / v), delay: Math.max(0, rs[i].t0 - EXT / v), easing: "linear", fill: "both" }));
-    });
-    const fe = (r.fe.get(id) || 0) + 80;
-    if (p.part && p.hl) keep(p.hl.animate([{ opacity: 0 }, { opacity: 0 }], { duration: fe }));
-    else if (!p.part) keep(p.fam.animate([{ opacity: 1 }, { opacity: 0.12, offset: Math.min(0.5, 140 / fe) }, { opacity: 0.12 }], { duration: fe, easing: "linear" }));
+    RCP.push(rcPiece(id, hg, rs.map((x) => {
+      const pts2 = ext(x.pts);
+      return { pts: pts2, len: polyLen(pts2), v, t: Math.max(0, x.t0 - EXT / v) };
+    })));
+    if (p.part && p.hl) RCH.push(p.hl);
+    else if (!p.part) RCF.push(p.fam);
   }
+  rcStart(RCC, RCP, r.end + 100, RCF, RCH);
   REV.t = setTimeout(() => {
-    REV.ov.forEach((o) => o.remove());
-    REV.ov = [];
     REV.an = [];
   }, r.end + 400);
   if (NEAR) camTo(NEAR.k, NEAR.x, NEAR.y, 900);
-  const sp = P(sel), tok = ++REV.tok, T0 = performance.now(), HOLD = NEAR ? CAMEND - T0 + 500 : 600, endT = r.end - 700 + 300, M = 70, DT = 33, R2 = 1.05;
+  const sp = P(sel), tok = ++REV.tok, T0 = performance.now(), HOLD = NEAR ? CAMEND - T0 + 500 : CUT ? 1300 : 600, endT = r.end - 700 + 300, M = 70, DT = 33, R2 = 1.05;
   if (sp && L) {
     const wx = sp.x, wy = (L.rowTop[sp.gen] + nameBottom(sp)) / 2, rect = (q) => [q.x - slotW(q) / 2, L.rowTop[q.gen], q.x + slotW(q) / 2, nameBottom(q)];
     const A = area(), NH = noteH(Math.min(view.k, 0.12)), L0 = A.l, R0 = A.r, T0y = A.t + 14 + (down ? NH : 0), B0 = Math.max(T0y + 100, A.b - 8 - (down ? 0 : NH)), k0 = NEAR ? NEAR.k : view.k, N = Math.ceil(endT / DT) + 2;
@@ -12505,9 +13065,9 @@ function revealAncestry() {
   }
 }
 /* the closer view: the card and the first lines from it; null when the card is large already */
-function nearFirst(down) {
-  const p = P(sel), k0 = view.k, k = Math.min(0.46, k0 * 1.9);
-  if (!p || L.rowTop[p.gen] == null || k < k0 * 1.25) return null;
+function nearFirst(down, force) {
+  const p = P(sel), k0 = view.k, k = force ? 0.46 : Math.min(0.46, k0 * 1.9);
+  if (!p || L.rowTop[p.gen] == null || !force && k < k0 * 1.25) return null;
   const A = area(), top = L.rowTop[p.gen], bot = nameBottom(p), cy = (A.t + A.b) / 2, my = (top + bot) / 2, lean = Math.min((A.b - A.t) * 0.2, (bot - top) * k * 0.6);
   return { id: sel, k, x: (A.l + A.r) / 2 - p.x * k, y: cy + (down ? lean : -lean) - my * k };
 }
@@ -13488,6 +14048,7 @@ function gazBuild(z) {
 }
 const gCountry = (e) => GZ.C[e.c], gRegion = (e) => e.r >= 0 ? GZ.R[e.r] : null;
 function geoOne(raw) {
+  raw = liveYear(raw).v;
   const key = gN(raw);
   if (!key) return null;
   const pin = T.geo && T.geo[key];
@@ -13528,6 +14089,12 @@ const gLabel = (e) => {
   const r = gRegion(e), c = gCountry(e);
   return [e.ru, r && gN(r.ru) !== gN(e.ru) ? r.ru : "", c ? c.ru : ""].filter(Boolean).join(", ");
 };
+/* "Ярославль (с 1985)": the town and the year of moving there */
+const LYR = /[\s,]*\(?\s*(?:с|в|от)\s+(\d{4})(?:\s*(?:года|г\.?))?\s*\)?\s*$/i;
+const liveYear = (s) => {
+  const m = LYR.exec(String(s || ""));
+  return m && m.index ? { v: s.slice(0, m.index).trim(), y: +m[1] } : { v: String(s || "").trim(), y: null };
+};
 function geoSplit(raw) {
   const s = String(raw || "").trim();
   if (!s || s === "--") return [];
@@ -13567,10 +14134,10 @@ function geoSuggest(q, n = 6) {
   return res;
 }
 function geoWire(el, p) {
-  const fields = [...el.querySelectorAll("input[data-pl]")];
+  const fields = [...el.querySelectorAll("input[data-pl]")].filter((i) => !i._gw && (i._gw = 1));
   if (!fields.length) return;
   const hint = (i) => {
-    const h = el.querySelector(`[data-gh="${i.dataset.k}"]`);
+    const h = el.querySelector(`[data-gh="${i.dataset.k || "lr" + i.dataset.lr}"]`);
     if (!h || !GZ) return;
     const ps = geoSplit(i.value);
     if (!ps.length) {
@@ -13602,6 +14169,11 @@ function geoWire(el, p) {
     const pick = (x) => {
       const sg = seg();
       i.value = sg.pre + x.v;
+      if (i.dataset.lr) {
+        box.classList.remove("on");
+        hint(i);
+        return void i.dispatchEvent(new Event("input"));
+      }
       p[i.dataset.k] = i.value;
       dirty = true;
       persist();
@@ -13674,7 +14246,8 @@ function geoGather() {
         if (k === "bplace" && !first) first = g;
         if (k !== "grave") {
           last = g;
-          if (!st.length || st[st.length - 1].sk !== sk) st.push(__spreadProps(__spreadValues({}, g), { sk }));
+          if (!st.length || st[st.length - 1].sk !== sk) st.push(__spreadProps(__spreadValues({}, g), { sk, y: k === "live" ? liveYear(raw).y : null, k }));
+          else if (k === "live" && liveYear(raw).y && !st[st.length - 1].y && st[st.length - 1].k === "live") st[st.length - 1].y = liveYear(raw).y;
         }
       }
     }
@@ -13850,7 +14423,10 @@ function mapLegs(D, pr) {
     for (let i = 0; i < n - 1; i++) {
       const a = t.stops[i], b = t.stops[i + 1], pa = pr([a.lon, a.lat]), pb = pr([b.lon, b.lat]);
       if (!pa || !pb || !isFinite(pa[0] + pb[0] + pa[1] + pb[1])) continue;
-      const y = Math.min(NOW, s.b + (s.d - s.b) * (0.15 + 0.6 * i / (n - 1))), L2 = Math.hypot(pb[0] - pa[0], pb[1] - pa[1]) || 1, bend = Math.min(60, L2 * 0.18), mx = (pa[0] + pb[0]) / 2, my = (pa[1] + pb[1]) / 2;
+      const guess = (j) => Math.min(NOW, t.stops[j].k === "dplace" ? s.d - 1 : s.b + (s.d - s.b) * (0.15 + 0.6 * (j - 1) / (n - 1)));
+      let lo = s.b, hi = Math.min(NOW, s.d);
+      for (let j = 0; j < n; j++) if (t.stops[j].y) j <= i ? lo = Math.max(lo, t.stops[j].y) : j > i + 1 && (hi = Math.min(hi, t.stops[j].y));
+      const y = b.y || Math.max(lo, Math.min(hi, guess(i + 1))), L2 = Math.hypot(pb[0] - pa[0], pb[1] - pa[1]) || 1, bend = Math.min(60, L2 * 0.18), mx = (pa[0] + pb[0]) / 2, my = (pa[1] + pb[1]) / 2;
       legs.push({ p: t.p, a, b, y, km: geoKm(a, b), d: `M${pa[0].toFixed(1)} ${pa[1].toFixed(1)}Q${(mx - (pb[1] - pa[1]) / L2 * bend).toFixed(1)} ${(my + (pb[0] - pa[0]) / L2 * bend).toFixed(1)} ${pb[0].toFixed(1)} ${pb[1].toFixed(1)}`, pa, pb });
     }
   }
@@ -14331,7 +14907,7 @@ function mapPanel() {
       return;
     }
     mapZ.stop();
-    const pan = e.deltaX !== 0 || e.deltaMode === 0 && Math.abs(e.deltaY) < 40 && !Number.isInteger(e.deltaY);
+    const pan = wheelPans(e);
     if (pan) {
       MV.x -= e.deltaX;
       MV.y -= e.deltaY;
@@ -14544,6 +15120,8 @@ function hovOff(soft) {
 }
 /* the black box tells the dates, so the card under it does not repeat them */
 function boxOn(el) {
+  if (mobile() && (pts.size || FLY || performance.now() - MIDV < 200)) return void (BXP = el);   // on a phone the dates come and go once the tree stands still
+  BXP = void 0;
   document.querySelectorAll("#world .card.bx").forEach((c) => c !== el && c.classList.remove("bx"));
   if (el && !el.classList.contains("bx")) el.classList.add("bx");
   if (TILT) TILT.sync();
@@ -14556,7 +15134,7 @@ function hovAnim(was) {
   HV.getAnimations({ subtree: true }).forEach((a) => a instanceof CSSTransition || a.cancel());
   if (!HVP || was && fast || reduceMotion()) return;
   const ease = "cubic-bezier(.22,.8,.3,1)";
-  if (was && Math.hypot(dx, dy) < 420) return HV.animate([{ translate: `${dx}px ${dy}px` }, { translate: "0 0" }], { duration: 240, easing: ease });
+  if (was && Math.hypot(dx, dy) < 420) return HV.animate([{ translate: `${dx}px ${dy}px` }, { translate: "0 0" }], { duration: MID ? 320 : 240, easing: ease });
   HV.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: "ease-out" });
   const up = (e, d, s) => e.animate([{ translate: "0 9px", scale: s, opacity: 0 }, { translate: "0 0", scale: 1, opacity: 1 }], { duration: 230, delay: d, easing: ease, fill: "backwards" });
   HV.querySelectorAll("button").forEach((b, i) => up(b, i * 35, 0.7));
@@ -14566,7 +15144,7 @@ const hovRect = (el) => [...el.querySelectorAll(".tl>rect,.tl>path,.fl rect"), .
 /* the name and the buttons sit on the card and follow it through every move and zoom of the view */
 function hovSync() {
   if (!HVID) return;
-  const el = document.querySelector(`#world .card[data-id="${CSS.escape(HVID)}"]`), p = P(HVID), r = el && (MID && p ? midRect(p) : hovRect(el));
+  const el = cardEl(HVID), p = P(HVID), r = el && (MID && p ? midRect(p) : hovRect(el));
   if (!r || !p) return hovOff();
   const big = r.width >= 88 && r.height >= 60, pick = REL.on || !!PICKV, key = HVID + big + pick;
   if (pick && (big || REL.res) || !big && HVID === sel && !MID) {
@@ -14576,7 +15154,7 @@ function hovSync() {
   if (TILT && HVB != null && HVB !== big && HVC1 === HVID) TILT.clear();   // zoomed across the limit: the raised copy is made anew
   HVB = big;
   HVC1 = HVID;
-  if (!big !== el.classList.contains("bx") && !(MID && (pts.size || FLY || performance.now() - MIDV < 200))) boxOn(big ? null : el);   // on a phone only once the tree stands still
+  if (!big !== el.classList.contains("bx")) boxOn(big ? null : el);
   if (HV.dataset.k !== key) {
     HV.dataset.k = key;
     HV.classList.toggle("sm", !big);
@@ -14594,11 +15172,18 @@ function hovSync() {
 }
 function hovOn(id) {
   clearTimeout(HVT);
-  const was = HV.classList.contains("on") ? HVP : null, same = HVID === id;
+  const was = HV.classList.contains("on") ? HVP : null, same = HVID === id, w0 = was ? HV.firstChild.offsetWidth : 0;
   HVID = id;
   HVP = null;
   hovSync();
-  if (HV.classList.contains("on") && !(same && was)) hovAnim(was);
+  if (HV.classList.contains("on") && !(same && was)) {
+    hovAnim(was);
+    const s = HV.firstChild, w1 = s.offsetWidth;
+    if (MID && w0 && w1 && !reduceMotion()) {
+      s.animate([{ width: w0 + "px", overflow: "hidden" }, { width: w1 + "px", overflow: "hidden" }], { duration: 300, easing: "cubic-bezier(.22,.8,.3,1)" });
+      [...s.children].forEach((c) => c.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, delay: 60, easing: "ease-out", fill: "backwards" }));
+    }
+  }
 }
 /* far away the cards are tiny: the nearest one to the cursor counts */
 function hovNear(x, y) {
@@ -14625,13 +15210,36 @@ function hovAt(t) {
   }
 }
 /* Phones have no cursor. Far out, where the cards can't be read, one box names the opened person, or else whoever is nearest the middle. */
+const MIDLO = 0.155, MIDHI = 0.185;   // comes below the first zoom, goes above the second: in between nothing changes
+let MSP = 0, MSX = 0, MSY = 0, MST = 0, BXP;
 let MID = false, MIDA = null, MIDAT = 0, MIDV = 0, MIDW = 0;
+const namesOff = () => !!LS.get("drevo:names0");
+const NMB = document.createElement("button");
+NMB.id = "bNames";
+NMB.type = "button";
+NMB.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.500 5h13A2.500 2.500 0 0 1 21 7.500v5a2.500 2.500 0 0 1-2.500 2.500H15l-3 3.600L9 15H5.500A2.500 2.500 0 0 1 3 12.500v-5A2.500 2.500 0 0 1 5.500 5z"/><path d="M7.500 10h9"/><path class="no" d="M4 20.500 20 3.500"/></svg>';
+document.body.appendChild(NMB);
+NMB.onclick = () => {
+  const off = !namesOff();
+  LS.set("drevo:names0", off ? "1" : "");
+  toast(off ? "Имена у середины экрана выключены" : "Имя того, кто ближе к середине, снова видно");
+  hovMid();
+  nmbSync();
+};
+/* it is there only where it does something: far out, on a phone, with nobody opened */
+function nmbSync() {
+  const on = mobile() && VM === "scheme" && !!L && view.k < MIDHI && !sel && !selFam && !REL.on && !msel.size && !PICKV && !document.querySelector("#intro.on,.menu.open,#find.open,#acc.on,#mapv.on,#stats.on,#ped.open,#mg,.toast.on") && !document.body.matches(".obon");
+  NMB.classList.toggle("on", on);
+  NMB.classList.toggle("off", namesOff());
+  const t = namesOff() ? "Показывать имя у середины экрана" : "Не показывать имя у середины экрана";
+  if (NMB.title !== t) NMB.title = t, NMB.setAttribute("aria-label", t);
+}
 const midRect = (p) => {
   const w = CW * view.k, h = CH * view.k, left = view.x + p.x * view.k - w / 2, top = view.y + L.rowTop[p.gen] * view.k;
   return { left, top, width: w, height: h, right: left + w, bottom: top + h };
 };
 function midPick() {
-  if (!mobile() || VM !== "scheme" || !L || !L.rowTop || view.k >= 0.25 || REL.res || msel.size || $("#marks").firstChild) return null;
+  if (!mobile() || VM !== "scheme" || !L || !L.rowTop || view.k >= (MID ? MIDHI : MIDLO) || REL.res || msel.size || $("#marks").firstChild) return null;
   const now = performance.now();
   if (!MIDA || now - MIDAT > 400) MIDA = area(), MIDAT = now;
   if (MIDA.b - MIDA.t < 130) return null;   // no room for a name between the panels
@@ -14643,9 +15251,12 @@ function midPick() {
   };
   const s = sel && sel !== "__title" && P(sel);
   if (s && L.rowTop[s.gen] != null && inside(s)) return s.id;
-  const cur = MID && HVID && P(HVID), held = cur && L.rowTop[cur.gen] != null && inside(cur);
-  if (held && (FLY || now - HVS < 220)) return HVID;   // no flicker of names while the tree rushes by
-  let best = null, bd = held ? off(cur) * 0.88 - 5 : 1e9;
+  if (namesOff() || RC.dim) return null;
+  const cur = MID && HVID && P(HVID), held = cur && L.rowTop[cur.gen] != null && inside(cur), od = held ? off(cur) : 0, calm = Math.max(44, Math.min(92, Math.min(A.r - A.l, A.b - A.t) * 0.17));
+  /* a name keeps its place until its person is well away from the middle, stays for a moment at least, and never changes while the tree rushes by */
+  if (held && (FLY || od < calm || now - HVS < 480 || MSP > 1.1 && od < calm * 2.2)) return HVID;
+  if (!held && (FLY || MSP > 1.1)) return null;
+  let best = null, bd = held ? od * 0.62 : 1e9;
   for (const p of T.people) {
     if (p.ghostOf || L.rowTop[p.gen] == null) continue;
     const d = off(p);
@@ -14656,7 +15267,15 @@ function midPick() {
 function hovMid() {
   if (HVX >= 0) return void (MID = false);
   const id = midPick(), v = view.x + "," + view.y + "," + view.k;
-  if (v !== hovMid.v) MIDV = performance.now(), hovMid.v = v;
+  const nw = performance.now(), dt = nw - MST;
+  if (dt > 8) {
+    const d = Math.hypot(view.x - MSX, view.y - MSY) / dt;   // how fast the tree slides, px a millisecond
+    MSP = dt > 160 ? 0 : MSP * 0.65 + d * 0.35;
+    MSX = view.x;
+    MSY = view.y;
+    MST = nw;
+  }
+  if (v !== hovMid.v) MIDV = nw, hovMid.v = v;
   if (!id) {
     if (MID) MID = false, hovOff(true), queueHud();
     return;
@@ -14669,7 +15288,9 @@ setInterval(() => {
   if (document.hidden || HVX >= 0 || !mobile()) return;
   MIDA = null;
   hovMid();
+  if (BXP !== void 0) boxOn(BXP);
 }, 300);
+setInterval(() => document.hidden || nmbSync(), 250);
 /* the view moved under a resting cursor */
 function hovMoved() {
   if (TILT) TILT.sync();
@@ -14696,6 +15317,7 @@ stage.addEventListener("pointermove", (e) => {
 }, { passive: true });
 stage.addEventListener("pointerdown", () => MID || hovOff());
 stage.addEventListener("pointerleave", (e) => {
+  if (e.pointerType !== "mouse") return;   // a lifted finger takes nothing away
   clearTimeout(HVT);
   if (!(e.relatedTarget && HV.contains(e.relatedTarget))) {
     HVX = -1;
@@ -15261,7 +15883,7 @@ const DRV = (() => {
 .ihow{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}.ihow li{display:flex;align-items:center;gap:12px;background:var(--soft);border-radius:14px;padding:9px 14px}.ihow svg{width:22px;height:22px;flex:none}.ihow b{display:block;font-size:15.500px;line-height:1.25}.ihow small{font-size:13px;opacity:.65}.iapp{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:50px;box-sizing:border-box;border-radius:14px;font-size:16px;font-weight:700;margin:6px 0 0}#intro footer .btn.lt{background:var(--soft);color:var(--text)}.iapp svg{width:21px;height:21px}#intro .li{font:inherit;color:inherit;text-align:left;border:0;background:var(--soft);border-radius:14px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer}#intro .li b{display:block;font-size:15.500px}#intro .li small{opacity:.6;font-size:13px}#intro .li em{font-style:normal;font-size:13px;opacity:.6;white-space:nowrap}
 #intro footer{display:flex;gap:8px;margin-top:auto;padding-top:8px}#intro footer .btn{flex:1;height:48px;border-radius:14px;font-size:16px;font-weight:700;margin:0}#intro footer .btn:disabled{opacity:.25;cursor:default}#intro .ibk{width:48px;height:48px;border:0;border-radius:14px;background:var(--soft);color:inherit;display:grid;place-items:center;cursor:pointer}#intro .ibk svg{width:20px;height:20px}
 .iglow{position:absolute;z-index:3;pointer-events:none;box-sizing:border-box;border:3px solid #2f7de1;opacity:0;animation:iglow 1.4s ease-in-out}@keyframes iglow{25%,60%{opacity:1;box-shadow:0 0 0 6px rgba(47,125,225,.22)}}#intro .li{transition:box-shadow .3s,background .3s}#intro .li.lit{box-shadow:inset 0 0 0 2px #2f7de1}.iring.ok{border-color:#2fa44f;animation:none}.iring{transition:border-color .25s;position:fixed;z-index:29;border:3px solid #2f7de1;box-sizing:border-box;pointer-events:none;animation:iring 1.4s ease-in-out infinite}@keyframes iring{50%{box-shadow:0 0 0 7px rgba(47,125,225,.22)}}
-.menu,#find{z-index:32}body.psheet #modebar,body.pfull #who,body.pfull #gsw{display:none}body.psheet #tdbar{display:none!important}body.pside #gsw{left:386px}body:has(#relp.open) #tdbar{display:none!important}@media (max-width:720px){body:has(#intro.on) #acc{max-height:calc(100dvh - 146px - var(--ih,0px))}body:has(#intro.on) .menu,body:has(#intro.on) #find{max-height:calc(100dvh - 90px - var(--top,0px) - var(--ih,0px))}#pop.peek{bottom:max(12px,env(safe-area-inset-bottom),var(--ih,0px))}}body:has(#intro.on):not(.inside) #relp{bottom:max(14px,var(--ih,0px))}@media (min-width:721px){body:has(#intro.on) #acc{max-height:calc(100dvh - 132px - var(--ih,0px))}body:has(#intro.on) #find{max-height:calc(100dvh - 90px - var(--ih,0px))}}#ob{position:fixed;left:0;top:0;width:100%;height:100dvh;z-index:70;display:none;flex-direction:column;align-items:center;background:var(--bg);color:var(--text);overflow:hidden;overscroll-behavior:none}#ob.on{display:flex}#ob.bye{opacity:0;pointer-events:none;transition:opacity .4s}
+.menu{z-index:32}body.psheet #modebar,body.pfull #who,body.pfull #gsw{display:none}body.psheet #tdbar{display:none!important}body.pside #gsw{left:386px}body:has(#relp.open) #tdbar{display:none!important}@media (max-width:720px){body:has(#intro.on) #acc{max-height:calc(100dvh - 146px - var(--ih,0px))}body:has(#intro.on) .menu{max-height:calc(100dvh - 90px - var(--top,0px) - var(--ih,0px))}#pop.peek{bottom:max(12px,env(safe-area-inset-bottom),var(--ih,0px))}}body:has(#intro.on):not(.inside) #relp{bottom:max(14px,var(--ih,0px))}@media (min-width:721px){body:has(#intro.on) #acc{max-height:calc(100dvh - 132px - var(--ih,0px))}}#ob{position:fixed;left:0;top:0;width:100%;height:100dvh;z-index:70;display:none;flex-direction:column;align-items:center;background:var(--bg);color:var(--text);overflow:hidden;overscroll-behavior:none}#ob.on{display:flex}#ob.bye{opacity:0;pointer-events:none;transition:opacity .4s}
 #ob .obt{flex:none;width:100%;max-width:460px;box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top)) 20px 0}#ob .obk{width:44px;height:44px;margin-left:-12px;border:0;background:none;color:inherit;display:grid;place-items:center;cursor:pointer}#ob .obk svg{width:24px;height:24px}
 #ob .obp{flex:1;height:4px;margin-right:32px;border-radius:9px;background:var(--soft);overflow:hidden}#ob .obp i{display:block;height:100%;border-radius:9px;background:var(--text);transform-origin:0 0;transform:scaleX(0);transition:transform .6s cubic-bezier(.22,1,.36,1)}#ob.start .obt{visibility:hidden}
 #ob .obh{position:relative;flex:1 1 0;width:100%;min-height:0;overflow:hidden;-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}#ob .obh>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
@@ -15292,8 +15914,9 @@ body.obon #tdtab{left:auto!important;right:0;top:6px!important;padding:8px 3px!i
 #intro.mini{flex-direction:row;align-items:center;gap:10px;padding:8px 8px 8px 16px}#intro.mini .itop,#intro.mini .body,#intro.mini .ibk{display:none}#intro.mini h3{flex:1;min-width:0;margin:0;font-size:15px}#intro.mini footer{margin:0;padding:0;flex:none}#intro.mini footer .btn{flex:none;height:40px;padding:0 18px;font-size:15px}
 @media (max-width:720px) and (max-height:560px){body:has(#relp input:focus) #who{display:none}}
 /* iPhone: the panels stand on the keyboard */
-#pop{margin-bottom:var(--kb,0px)}#relp{margin-bottom:var(--kb,0px)}@media (max-width:720px){#pop{max-height:calc(100dvh - 96px - var(--kb,0px))}.menu,#find{max-height:calc(100dvh - 90px - var(--kb,0px))}
+#pop{margin-bottom:var(--kb,0px)}#relp{margin-bottom:var(--kb,0px)}@media (max-width:720px){#pop{max-height:calc(100dvh - 96px - var(--kb,0px))}.menu{max-height:calc(100dvh - 90px - var(--kb,0px))}
 #intro{padding:12px 16px 14px;border-radius:22px;gap:6px}#intro h3{font-size:18px;margin-top:2px}#intro p{font-size:14.500px;line-height:1.38}#intro footer .btn{height:44px;font-size:15.500px}#intro .ibk{width:44px;height:44px}#intro .ick{width:22px;height:22px;vertical-align:-4px}#intro .li{padding:8px 13px}#intro .li b{font-size:15px}}
+#hv.nob>span{box-sizing:border-box}#bNames{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));z-index:4;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--panel);color:var(--text);border:.5px solid var(--line);box-shadow:var(--sh1);opacity:0;visibility:hidden;transform:scale(.8);transition:opacity .2s,transform .2s,visibility 0s .2s}#bNames.on{opacity:1;visibility:visible;transform:none;transition:opacity .2s,transform .2s}#bNames svg{width:22px;height:22px;display:block}#bNames .no{opacity:0;transition:opacity .15s}#bNames.off{color:var(--grey)}#bNames.off .no{opacity:1}@media (max-width:720px){#find{border-radius:16px}#find>svg{width:22px;height:22px;margin:0 12px 0 16px}#find input{font-size:17px}#find .fx{width:52px;height:52px}body:has(#hits>*):has(#find.open) #who{opacity:0;pointer-events:none}#who{transition:opacity .15s}}#find.part{clip-path:inset(-60px 0 -100vh -60px)}#find.part #hits{clip-path:none}.lv>span{display:block;margin:0 0 6px;font-size:13px;font-weight:500;color:var(--grey)}.rpill.rph{visibility:hidden!important;animation:none!important}.lv>span i{font-style:normal;color:var(--grey);font-weight:500}.lrs{display:grid;gap:8px}.lr{display:grid;grid-template-columns:1fr 82px;gap:0 8px;align-items:start}.lr .gh{grid-column:1/-1}.lr .ly{text-align:center;padding-left:8px!important;padding-right:8px!important}.lr .ly.bad{box-shadow:inset 0 0 0 2px #d9480f}.ladd{display:inline-flex;align-items:center;gap:7px;margin-top:8px;min-height:40px;padding:0 14px 0 11px;border-radius:999px;background:var(--soft);font-size:14px;font-weight:600;color:var(--text)}.ladd svg{width:16px;height:16px}#ob .lv{text-align:left}#ob .lv>span,#ob .lv .fi{display:none}
 @media (max-height:460px){#intro{max-height:calc(100dvh - 20px)}#intro .body{min-height:52px}}
 body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env(safe-area-inset-bottom),var(--ih,0px));max-height:calc(100dvh - 96px - var(--ih,0px) - var(--kb,0px))}}@media (min-width:900px) and (min-aspect-ratio:3/2){body:has(#tdbar) #pop{max-height:calc(100dvh - 128px)}}
 @media (prefers-reduced-motion:reduce){#ob *,#intro *,.iring{animation:none!important;transition:none!important}}
@@ -15392,6 +16015,11 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   }
   /* a mark goes around the card itself, not its name: the same gap, line and corners at every zoom and in every view */
   const markBox = (el) => {
+    const id = (FLY || RC.on) && VM === "scheme" && el.dataset.id, pp = id && P(id);
+    if (pp && L.rowTop[pp.gen] != null) {
+      const w = CW * view.k, h = CH * view.k;
+      return { l: view.x + pp.x * view.k - w / 2, t: view.y + L.rowTop[pp.gen] * view.k, w, h, r: CR * view.k, g: Math.max(1.5, Math.min(8, w * 0.05)), b: Math.max(1.5, Math.min(4, w * 0.035)) };
+    }
     const e = [...el.querySelectorAll(".fl rect,.tl>rect,.tl>path"), ...[...el.children].filter((c) => /^(rect|path)$/.test(c.tagName) && !/ring|msr/.test(c.getAttribute("class") || ""))].find((c) => {
       const q = c.getBoundingClientRect();
       return q.width > 1 && q.height > 1 && c.getAttribute("fill") !== "rgba(0,0,0,0)";
@@ -15413,19 +16041,33 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
       return;
     }
     const covered = document.querySelector("#mg,#mapv.on,#stats.on"), novice = IN || !LS.get("drevo:intro");
+    if (FLY && layer.firstChild && layer.B && VM === "scheme" && !covered) {
+      for (const d of layer.children) {
+        const b = layer.B.get(d.dataset.k), pp = P(d.dataset.id);
+        if (!b || !pp || L.rowTop[pp.gen] == null) continue;
+        const w = CW * view.k;
+        d.style.transform = `translate(${(view.x + pp.x * view.k - w / 2 - b.l * w / b.w).toFixed(2)}px,${(view.y + L.rowTop[pp.gen] * view.k - b.t * w / b.w).toFixed(2)}px) scale(${(w / b.w).toFixed(4)})`;
+      }
+      lastL = "";
+      raf = requestAnimationFrame(outline);
+      return;
+    }
+    const B2 = layer.B = /* @__PURE__ */ new Map();
     let h = "";
     if (!covered && !novice) for (const p of peers) {
-      const el = p.sel && document.querySelector(`#world .card[data-id="${CSS.escape(p.sel)}"]`), m = el && markBox(el);
+      const el = p.sel && cardEl(p.sel), m = el && markBox(el);
       if (!m) continue;
       const c = hue(p.u || p.c);
-      h += `<div style="${markCss(m)};border-color:${c}">${m.w > 34 ? `<span style="background:${c}">${esc(p.name)}</span>` : ""}</div>`;
+      B2.set("s" + p.sel, m);
+      h += `<div data-k="s${esc(p.sel)}" data-id="${esc(p.sel)}" style="${markCss(m)};border-color:${c}">${m.w > 34 ? `<span style="background:${c}">${esc(p.name)}</span>` : ""}</div>`;
     }
     /* a green dot on the card of everyone who is in the app right now, on the curve of its corner */
     if (!covered) for (const p of peers) {
-      const el = p.me && document.querySelector(`#world .card[data-id="${CSS.escape(p.me)}"]`), m = el && !el.classList.contains("dim") && markBox(el);
+      const el = p.me && cardEl(p.me), m = el && !el.classList.contains("dim") && markBox(el);
       if (!m) continue;
       const held = !novice && peers.some((q) => q.sel === p.me), g = held ? m.g + m.b / 2 : 0, z = Math.max(5, Math.min(18, m.w * 0.11, m.h * 0.42)), c = (m.r + g) * 0.293 - g - z / 2;
-      h += `<i class="on2" style="left:${(m.l + c).toFixed(1)}px;top:${(m.t + c).toFixed(1)}px;width:${z.toFixed(1)}px;height:${z.toFixed(1)}px;box-shadow:0 0 0 ${Math.max(1.2, z * 0.16).toFixed(1)}px var(--bg)"></i>`;
+      B2.set("m" + p.me, m);
+      h += `<i class="on2" data-k="m${esc(p.me)}" data-id="${esc(p.me)}" style="left:${(m.l + c).toFixed(1)}px;top:${(m.t + c).toFixed(1)}px;width:${z.toFixed(1)}px;height:${z.toFixed(1)}px;box-shadow:0 0 0 ${Math.max(1.2, z * 0.16).toFixed(1)}px var(--bg)"></i>`;
     }
     if (h !== lastL) layer.innerHTML = lastL = h;
     raf = requestAnimationFrame(outline);
@@ -15815,7 +16457,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     ["middle", "Ваше отчество?", "", "Отчество", "У меня нет отчества"],
     ["birth", "Когда вы родились?", "По дате древо посчитает возраст и напомнит, кто чьё поколение.", "дд.мм.гггг", ""],
     ["bplace", "Где вы родились?", "Это место появится на карте семьи.", "Город или село", ""],
-    ["live", "Где вы живёте?", "Если жили в разных городах, перечислите их через точку с запятой.", "Город", ""],
+    ["live", "Где вы живёте?", "Если переезжали, добавьте прежние города и год переезда.", "Город", ""],
     ["job", "Кем вы работаете?", "Или кем работали дольше всего.", "Профессия", "Я пока не работаю"],
     ["edu", "Где вы учились?", "Школа, институт или специальность.", "Образование", "Мне пока рано"],
     ["photo", "Последнее: ваше фото", "Так вас быстрее найдут на древе.", "", "Добавлю позже"]
@@ -15861,7 +16503,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
       at: 0.3 + 0.7 * done / total,
       h,
       p: hint,
-      body: k === "photo" ? '<input type="file" accept="image/*" hidden>' : `<div class="iw"><input data-k="${k}" placeholder="${ph}" autocomplete="off"${k === "birth" ? ' inputmode="numeric" maxlength="10"' : ' autocapitalize="sentences"'}${pl2 ? ` data-pl="${pl2}"` : ""}></div>${pl2 ? `<small class="gh" data-gh="${k}"></small>` : ""}`,
+      body: k === "photo" ? '<input type="file" accept="image/*" hidden>' : k === "live" ? liveUi(P(id) || {}, k) : `<div class="iw"><input data-k="${k}" placeholder="${ph}" autocomplete="off"${k === "birth" ? ' inputmode="numeric" maxlength="10"' : ' autocapitalize="sentences"'}${pl2 ? ` data-pl="${pl2}"` : ""}></div>${pl2 ? `<small class="gh" data-gh="${k}"></small>` : ""}`,
       go: k === "photo" ? "Выбрать фото" : "Далее",
       focus: true,
       alt: none,
@@ -15897,7 +16539,8 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
           }
           ch();
         });
-        if (pl2) {
+        if (k === "live") liveWire(c.f, {});
+        else if (pl2) {
           geoWire(c.f, {});
           c.f.addEventListener("mousedown", () => setTimeout(ch, 0));
         }
@@ -16722,11 +17365,10 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     camTo(k, fit1(A.l, A.r, x0, x1, q.x), fit1(A.t, A.b, y0, y1, (L.rowTop[q.gen] + nameBottom(q)) / 2), 900);
   }
   function litNear(ids) {
-    const step = IN.i, live = () => IN && IN.i === step && introEl.querySelector("[data-q]"), gap = reduceMotion() ? 0 : 520;
+    const step = IN.i, live = () => IN && IN.i === step && introEl.querySelector("[data-q]"), gap = reduceMotion() ? 0 : 900;
     const one = (id) => {
       const c = live() && document.querySelector(`#world .card[data-id="${CSS.escape(id)}"]`), b = c && introEl.querySelector(`[data-q="${CSS.escape(id)}"]`), r = c && hovRect(c);
       if (!r) return;
-      popCard(c.querySelector(".tl"), 0, 700, 1.1);
       const d = document.createElement("div"), g = 5;
       d.className = "iglow";
       d.style.cssText = `left:${r.left - g}px;top:${r.top - g}px;width:${r.width + 2 * g}px;height:${r.height + 2 * g}px;border-radius:${r.width * 0.25 + g}px`;
@@ -16740,7 +17382,11 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     };
     clearTimeout(IN.lt);
     const at = GMOVE;
-    IN.lt = setTimeout(() => ids.forEach((id, i) => setTimeout(() => GMOVE === at && one(id), i * gap)), Math.max(0, CAMEND - performance.now()) + 150);
+    IN.lt = setTimeout(() => {
+      if (GMOVE !== at || !live()) return;
+      if (!reduceMotion() && VM === "scheme" && !REL.on && !sel) rcSpot(ids, gap);
+      ids.forEach((id, i) => setTimeout(() => GMOVE === at && one(id), 250 + i * gap));
+    }, Math.max(0, CAMEND - performance.now()) + 150);
   }
   function near(me) {
     const seen = /* @__PURE__ */ new Set([me.id]), out = [];
@@ -16903,6 +17549,10 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   const quiet = (q) => {   // where a panel will be once its own opening animation is over
     const e = $(q), r = boxOf(q);
     if (!r) return null;
+    if (q === "#find.open") {
+      const z = findBox(), hb = $("#hits").firstChild ? $("#hits").offsetHeight + 8 : 0;
+      return { left: z.l, top: z.t, right: z.r, bottom: z.t + z.h + hb, width: z.r - z.l, height: z.h + hb };
+    }
     const w = e.offsetWidth, h = e.offsetHeight, t = e.offsetTop, l = r.left + (r.width - w) / 2;
     return { left: l, top: t, right: l + w, bottom: t + h, width: w, height: h };
   };
