@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_BUILT=1797954277414;if(true)document.write('<script src="../testdrive.js?1797954277414"><\/script>');})();</script>
+window.DRV_BUILT=1797954525727;if(true)document.write('<script src="../testdrive.js?1797954525727"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -6489,7 +6489,7 @@ const kidYp = (p) => L.rowTop[p.gen] + CH + GAP + nameLines(p).length * NAME_LH 
 const nameBottom = (p) => L.rowTop[p.gen] + CH + GAP + L.lines[p.gen] * NAME_LH;
 const busY = (o) => (L.kidY[o.ch] + L.parY[o.ch + 1]) / 2 + (o.off || 0) * LANE;
 /* where a line meets a dot it stops inside the ring, never in the middle */
-const dotEnd = (y, to) => y + Math.sign(to - y) * Math.min(Math.abs(to - y) / 2, DOT + SW / 2 - 1);
+const dotEnd = (y, to) => y + Math.sign(to - y) * Math.min(Math.abs(to - y) / 2, Math.sqrt(DOT * DOT + DOT * SW));   // the two corners of the flat end rest on the outer edge of the ring
 function famPath(o, yb) {
   const E = [...o.kids.map((k, i) => ({ x: o.kx[i], y: kidYp(k), up: 1 })), ...o.pars.map((p, i) => ({ x: o.px[i], y: L.parY[p.gen], up: 0 }))];
   const cols = [...new Set(E.map((e) => e.x))].sort((a, b) => a - b);
@@ -6531,7 +6531,7 @@ function famPath(o, yb) {
   return { v: v.join(""), h, E, cols, gaps, vc: cols.map((x, i) => ({ x, d: v[i] })) };
 }
 function famSvg(o, ex) {
-  const yb = busY(o), { v, h, E, cols, vc, gaps } = famPath(o, yb), st = `fill="none" stroke="${TH.line}" stroke-width="${SW}" stroke-linecap="round" stroke-linejoin="round"`;
+  const yb = busY(o), { v, h, E, cols, vc, gaps } = famPath(o, yb), st = `fill="none" stroke="${TH.line}" stroke-width="${SW}" stroke-linecap="butt" stroke-linejoin="round"`;
   let s = `<g class="fam" data-fam="${o.f.id}">`, mask = "";
   FG.set(o.f.id, { o, vc, h, E, cols, gaps, yb, st, mask: "" });
   if (o.cross && o.cross.length && h) {
@@ -10744,7 +10744,7 @@ function bracket(E, yb) {
   if (barR > cur) h += `M${cur} ${yb}H${barR}`;
   return v.join("") + h;
 }
-const lineAttrs = (w) => `fill="none" stroke="${TH.line}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`;
+const lineAttrs = (w) => `fill="none" stroke="${TH.line}" stroke-width="${w}" stroke-linecap="butt" stroke-linejoin="round"`;
 const dotSvg = (x, y, r = DOT, w = SW) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${TH.dot}" stroke="${TH.line}" stroke-width="${w}"/>`;
 const titleSvg = (x, y, fs) => `<text class="title" x="${x}" y="${y}" font-size="${fs}" font-weight="900" fill="${TH.text}" text-anchor="middle" font-family="Inter" style="cursor:pointer">${esc(T.title || "Семейное древо")}</text>`;
 function famIdBetween(childId, parentId) {
@@ -12856,7 +12856,8 @@ function rcDraw(now = performance.now()) {
   if (!SV.on) c.clearRect(0, 0, RCV.width, RCV.height);
   c.setTransform(k * d, 0, 0, k * d, view.x * d, view.y * d);
   c.lineWidth = SW;
-  c.lineCap = c.lineJoin = "round";
+  c.lineJoin = "round";
+  c.lineCap = "butt";
   for (const p of RC.pieces) {
     if (!p.routes.some((q) => t > q.t)) continue;
     c.save();
@@ -13601,13 +13602,20 @@ function svPiece(el) {
     L2.push(...q.L);
     if (q.L.length) x0 = Math.min(x0, q.b[0]), y0 = Math.min(y0, q.b[1]), x1 = Math.max(x1, q.b[2]), y1 = Math.max(y1, q.b[3]);
   }
-  const dots = [...el.querySelectorAll(":scope>circle")].map((e) => {
+  const rings = [], dots = [...el.querySelectorAll(":scope>circle")].map((e) => {
     const p = new Path2D(), x = rcNum(e, "cx"), y = rcNum(e, "cy");
     p.arc(x, y, rcNum(e, "r"), 0, 7);
     x0 = Math.min(x0, x), y0 = Math.min(y0, y), x1 = Math.max(x1, x), y1 = Math.max(y1, y);
+    rings.push([x, y, rcNum(e, "r") + SW / 2]);
     return p;
   });
-  return { kind: 1, el, L: L2, dots, b: [x0 - 30, y0 - 30, x1 + 30, y1 + 30], id };
+  let out = null;
+  if (rings.length) {
+    out = new Path2D();
+    out.rect(x0 - 99, y0 - 99, x1 - x0 + 198, y1 - y0 + 198);
+    for (const [x, y, r] of rings) out.moveTo(x + r, y), out.arc(x, y, r, 0, 7);
+  }
+  return { kind: 1, el, L: L2, dots, out, b: [x0 - 30, y0 - 30, x1 + 30, y1 + 30], id };
 }
 function svItem(e) {
   if (e.classList.contains("fam")) return svPiece(e);
@@ -13782,6 +13790,7 @@ function svLight() {
 /* the lines of a family with a raised card: away over that card, back again in small steps */
 function svFade(c, q, er, al) {
   const all = (c) => {
+    c.lineCap = "butt";
     for (const l of q.L) {
       c.lineWidth = l.w;
       c.strokeStyle = l.c;
@@ -13830,11 +13839,15 @@ function svOne(c, q, a, k, live) {
   if (q.kind === 0) rcPaint(q.ops, 1, false, k);
   else if (q.kind === 1) {
     c.globalAlpha = a;
+    c.lineCap = "butt";
     const er = SV.er.get(q.el.dataset.fam);
     if (er) {
       svFade(c, q, er, a);
+      c.lineCap = "round";
       return;
     }
+    const cut = a < 0.98 && q.out && c.getTransform().a > 1;
+    if (cut) c.save(), c.clip(q.out, "evenodd");
     for (const l of q.L) {
       c.lineWidth = l.w;
       c.strokeStyle = l.c;
@@ -13842,12 +13855,14 @@ function svOne(c, q, a, k, live) {
       c.stroke(l.p);
       if (l.cl) c.restore();
     }
+    if (cut) c.restore();
     if (q.dots.length) {
       c.lineWidth = SW;
       c.fillStyle = TH.dot;
       c.strokeStyle = TH.line;
       for (const p of q.dots) c.fill(p), c.stroke(p);
     }
+    c.lineCap = "round";
   } else if (q.kind === 2) {
     if (live && (k < 0.15 || a < 0.3 && k < 0.35)) {
       if (!q.im && SV.made < 6) SV.made++, svPic(q);
