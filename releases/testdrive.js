@@ -92,8 +92,8 @@ addEventListener('DOMContentLoaded',()=>{
       upd.textContent=`Открыть новую: v${top.v} · ${hm(top.built)}`;if(tabEl){tabEl.textContent='Есть новее';tabEl.style.background='#111';}}}catch(e){}};
   setInterval(()=>{if(!document.hidden)look();},20000);look();
   document.addEventListener('visibilitychange',async()=>{if(document.hidden)return;await look();if(newer)goNew();});
-  for(const [r,t] of [['admin','Админ'],['rel','Родственник'],['new','Новичок']])btn(t,role()===r,()=>{session(r);if(r!=='new')ls.setItem('drevo:intro','1');r==='new'?ls.setItem('drevo:tdnew','1'):ls.removeItem('drevo:tdnew');ls.removeItem('drevo:news');location.reload();});
-  btn('Сброс',false,()=>{['drevo:share','drevo:news','drevo:last','drevo:tdnew'].forEach(k=>ls.removeItem(k));location.reload();});
+  for(const [r,t] of [['admin','Админ'],['rel','Родственник'],['new','Новичок']])btn(t,role()===r,()=>{session(r);if(r!=='new')ls.setItem('drevo:intro','1');r==='new'?ls.setItem('drevo:tdnew','1'):ls.removeItem('drevo:tdnew');['drevo:news','drevo:introAt','drevo:none'].forEach(k=>ls.removeItem(k));location.reload();});
+  btn('Сброс',false,()=>{['drevo:share','drevo:news','drevo:last','drevo:tdnew','drevo:introAt','drevo:none'].forEach(k=>ls.removeItem(k));location.reload();});
   document.body.appendChild(bar);
   if(innerWidth<=720){   // on a phone: a tab on the edge, so it covers nothing
     const full=bar.style.cssText,small='position:fixed;left:0;top:46%;z-index:99;background:#c2410c;color:#fff;border:0;font:700 11px sans-serif;padding:10px 4px;border-radius:0 8px 8px 0;writing-mode:vertical-rl';
