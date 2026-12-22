@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_BUILT=1797952283224;if(true)document.write('<script src="../testdrive.js?1797952283224"><\/script>');})();</script>
+window.DRV_BUILT=1797952368454;if(true)document.write('<script src="../testdrive.js?1797952368454"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -13566,7 +13566,7 @@ function svLight() {
 }
 /* the lines of a family with a raised card: away over that card, back again in small steps */
 function svFade(c, q, er, al) {
-  const all = () => {
+  const all = (c) => {
     for (const l of q.L) {
       c.lineWidth = l.w;
       c.strokeStyle = l.c;
@@ -13585,14 +13585,29 @@ function svFade(c, q, er, al) {
     for (const b of rects) c.rect(...b);
     c.clip("evenodd");
     c.globalAlpha = a;
-    all();
+    all(c);
     c.restore();
   };
   const m = view.k * SV.d, o = view.y * SV.d, snap = (y) => (Math.round(y * m + o) - o) / m, cut = (e, y0, y1) => [e.x, snap(y0), e.w, snap(y1) - snap(y0)];
   part(al, [q.b[0] - 99, q.b[1] - 99, q.b[2] - q.b[0] + 198, q.b[3] - q.b[1] + 198], ...er.map((e) => cut(e, e.top - 92, e.top - 22 + CH / 2)));
-  for (const e of er) for (let i = 0; i < 14; i++) {
-    const t = (i + 0.5) / 14, d = t < 0.3 ? t / 0.3 * 0.16 : t < 0.7 ? 0.16 + (t - 0.3) / 0.4 * 0.68 : 0.84 + (t - 0.7) / 0.3 * 0.16;
-    part(al * (1 - d), cut(e, e.top - 92 + i * 5, e.top - 87 + i * 5));
+  const t = SV.tmp || (SV.tmp = document.createElement("canvas")), g = t.getContext("2d");
+  for (const e of er) {
+    const [x, y, w, h] = cut(e, e.top - 92, e.top - 22), W = Math.ceil(w * m), H = Math.round(h * m);
+    if (H < 1 || W > 4000) continue;
+    if (t.width < W || t.height < H) t.width = Math.max(t.width, W), t.height = Math.max(t.height, H);
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.globalCompositeOperation = "source-over";
+    g.clearRect(0, 0, t.width, t.height);
+    g.setTransform(m, 0, 0, m, -x * m, -y * m);
+    g.lineCap = g.lineJoin = "round";
+    all(g);
+    const f = g.createLinearGradient(0, y, 0, y + h);
+    for (const [p, a] of [[0, 0], [0.3, 0.16], [0.7, 0.84], [1, 1]]) f.addColorStop(p, `rgba(0,0,0,${a})`);
+    g.globalCompositeOperation = "destination-out";
+    g.fillStyle = f;
+    g.fillRect(x, y, w, h);
+    c.globalAlpha = al;
+    c.drawImage(t, 0, 0, W, H, x, y, W / m, h);
   }
 }
 function svOne(c, q, a, k, live) {
