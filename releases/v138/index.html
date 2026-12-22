@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_BUILT=1797952368454;if(true)document.write('<script src="../testdrive.js?1797952368454"><\/script>');})();</script>
+window.DRV_BUILT=1797952586164;if(true)document.write('<script src="../testdrive.js?1797952586164"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -617,13 +617,13 @@ body.ed #svg * {
   height: 14px !important;
 }
 
-@media (max-width: 1250px) and (min-width: 981px) {
+@media (max-width: 1290px) and (min-width: 1031px) {
   #bTrees .lbl, #bShare .lbl, #bRel .lbl, #bAlive .lbl, #gMode .lbl {
     display: none;
   }
 }
 
-@media (max-width: 980px) and (min-width: 721px) {
+@media (max-width: 1030px) and (min-width: 721px) {
   .tb .lbl {
     display: none;
   }
@@ -3583,7 +3583,8 @@ textarea.t {
     <button class="tb" id="bShare" title="Отправить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg><span class="lbl">Отправить</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
   </div>
   <div class="grp">
-    <button class="tb" id="bView" title="Вид, карта и статистика"><span id="viewIc"></span><span class="lbl" id="viewName">Схема</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><path d="m6 9 6 6 6-6"/></svg></button>
+    <button class="tb" id="bView" title="Как показать древо"><span id="viewIc"></span><span class="lbl" id="viewName">Схема</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><path d="m6 9 6 6 6-6"/></svg></button>
+    <button class="tb" id="bFam" title="О семье: карта, статистика, библиотека"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v13M12 7c-1.500-1.600-4-2.500-8.500-2.500v13c4.500 0 7 .9 8.500 2.500 1.500-1.600 4-2.500 8.500-2.500v-13C16 4.500 13.500 5.400 12 7z"/></svg><span class="lbl">О семье</span></button>
     <button class="tb" id="bTheme" title="Стиль: цвета, карточки, линии, буквы"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1.3-1-1.6-1-2.8 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10" cy="7" r="1.2" fill="currentColor"/><circle cx="15" cy="7.2" r="1.2" fill="currentColor"/></svg><span class="lbl opt">Стиль</span></button>
   </div>
   <div class="sp"></div>
@@ -3608,13 +3609,13 @@ textarea.t {
   </div>
 </div>
 
-<div id="toolMenu" class="menu"></div><div id="viewMenu" class="menu"></div><div id="themeMenu" class="menu"></div><div id="gsw" role="group" aria-label="Поколения на линейке"><button type="button" data-gs="ru">Россия</button><button type="button" data-gs="world">Мир</button></div><div id="modebar"></div>
+<div id="pgs"></div><div id="toolMenu" class="menu"></div><div id="viewMenu" class="menu"></div><div id="themeMenu" class="menu"></div><div id="gsw" role="group" aria-label="Поколения на линейке"><button type="button" data-gs="ru">Россия</button><button type="button" data-gs="world">Мир</button></div><div id="modebar"></div>
 <div id="find" role="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="q" placeholder="Фамилия, имя или отчество" autocomplete="off" enterkeyhint="search"><button type="button" class="fx" aria-label="Закрыть поиск"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div id="hits"></div></div>
 <div id="selbar"><span id="selN"></span><button id="selClear">Снять</button></div>
 <div id="relp"></div>
 <div id="warn"></div>
-<div id="stats" aria-hidden="true"><div class="sbd"></div><div class="ssh" role="dialog" aria-label="Факты о древе"><div class="shd"><div><b>Факты о древе</b><small></small></div><button class="sx" type="button" aria-label="Закрыть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="sbody"></div></div></div><div id="tour" aria-live="polite"><div class="tring"></div><div class="tc"><b class="tt"></b><p class="tp"></p><div class="tf"><span class="td"></span><button class="tskip" type="button">Пропустить</button><button class="tnext" type="button">Далее</button></div></div></div><div id="toast"></div>
-<div id="mapv" aria-label="Карта семьи"><svg></svg><div class="mtop"><button class="mx" type="button" aria-label="Закрыть карту"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><b>Карта семьи</b><div class="mf"></div></div><div class="mz"><button type="button" data-z="in" aria-label="Приблизить">+</button><button type="button" data-z="out" aria-label="Отдалить">−</button><button type="button" data-z="fit" aria-label="Вся карта"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div><div class="mp"></div><div class="ma"><div class="yr"></div><div class="who"><b></b><small></small></div><button class="cl" type="button" aria-label="Свернуть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><button class="sk" type="button" aria-label="Пропустить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5l9 7-9 7zM19 5v14"/></svg></button>
+<div id="stats" aria-hidden="true"><div class="sbd"></div><div class="ssh" role="dialog" aria-label="Статистика"><div class="sbody"></div></div></div><div id="tour" aria-live="polite"><div class="tring"></div><div class="tc"><b class="tt"></b><p class="tp"></p><div class="tf"><span class="td"></span><button class="tskip" type="button">Пропустить</button><button class="tnext" type="button">Далее</button></div></div></div><div id="toast"></div>
+<div id="mapv" aria-label="Карта семьи"><svg></svg><div class="mtop"><div class="mf"></div></div><div class="mz"><button type="button" data-z="in" aria-label="Приблизить">+</button><button type="button" data-z="out" aria-label="Отдалить">−</button><button type="button" data-z="fit" aria-label="Вся карта"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div><div class="mp"></div><div class="ma"><div class="yr"></div><div class="who"><b></b><small></small></div><button class="cl" type="button" aria-label="Свернуть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><button class="sk" type="button" aria-label="Пропустить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5l9 7-9 7zM19 5v14"/></svg></button>
 <div class="bar"><i></i></div></div></div>
 <div id="print"></div>
 <input type="file" id="fileIn" hidden>
@@ -11416,18 +11417,12 @@ function openMenu(which) {
   m.style.left = Math.max(12, Math.min(VW - 392, r.left)) + "px";
   m.classList.add("open");
   b.classList.add("on");
-  if (which === "view") {
-    m.insertAdjacentHTML("beforeend", `<div class="sep"></div><h4>Что узнать о древе</h4><button class="mi" data-d="map"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg></span><span><b>Карта семьи</b><small>Где родились, жили и переезжали</small></span></button><button class="mi" data-d="stats"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V11M12 20V4M19 20v-6"/></svg></span><span><b>Статистика</b><small>Поколения, возраст, профессии, места</small></span></button><button class="mi" data-d="lib"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h4v15H4zM8 5h4v15H8zM12.500 6l4-1 3.500 14-4 1z"/></svg></span><span><b>Библиотека</b><small>Документы и старые фото, у каждого видно, о ком он</small></span></button>`);
-    m.querySelectorAll("[data-d]").forEach((x) => x.onclick = () => {
-      closeMenus();
-      setTimeout({ map: mapOpen, stats: statsOpen, lib: () => LIBR.open() }[x.dataset.d], 60);
-    });
-  }
   m.querySelectorAll("[data-v]").forEach((x) => x.onclick = () => setView(x.dataset.v));
 
 }
 $("#bView").onclick = () => openMenu("view");
 $("#bTheme").onclick = () => openMenu("theme");
+$("#bFam").onclick = () => PG.show();
 function moreMenu() {
   const ic = (id) => $("#" + id).querySelector("svg").outerHTML, dis = (id) => $("#" + id).disabled;
   const row = (a, id, t, on, off) => `<button class="mi mini${on ? " on" : ""}"${off ? " disabled" : ""} data-m="${a}"><span class="ic">${ic(id)}</span><span><b>${t}</b></span></button>`;
@@ -13371,6 +13366,55 @@ function revealAncestry() {
     REV.raf = requestAnimationFrame(frame);
   }
 }
+/* ---- the pages about the family: one top for all of them ---- */
+const PG = (() => {
+  const el = document.getElementById("pgs"), TABS = [["map", "Карта"], ["stats", "Статистика"], ["lib", "Библиотека"]];
+  const BACK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
+  let cur = "";
+  const shut = { map: () => mapClose(), stats: () => statsClose(), lib: () => LIBR.close() };
+  const show = (k) => {
+    k = k || LS.get("drevo:page") || "map";
+    if (k === cur && !el.querySelector(".pgt")) shut[k]();
+    if (k === cur) return;
+    ({ map: () => mapOpen(), stats: () => statsOpen(), lib: () => LIBR.open() })[k]();
+  };
+  /* o.title: a page about one person, without the tabs; o.act: the button on the right */
+  function head(k, o = {}) {
+    const was = cur;
+    cur = k;
+    if (was && was !== k) shut[was]();
+    closeMenus();
+    closeFind();
+    if (!o.title) LS.set("drevo:page", k);
+    el.innerHTML = `<div class="pgi${o.title ? " one" : ""}"><button type="button" class="pgb" aria-label="Назад к древу">${BACK}</button><h2>${esc(o.title || "О семье")}${o.sub ? `<small>${esc(o.sub)}</small>` : ""}</h2>${o.title ? "" : `<div class="pgt" role="tablist">${TABS.map(([a, t]) => `<button type="button" role="tab" data-pgk="${a}" aria-selected="${a === k}">${t}</button>`).join("")}</div>`}<div class="pga"></div></div>`;
+    el.querySelector(".pgb").onclick = () => shut[k]();
+    el.querySelectorAll("[data-pgk]").forEach((b) => b.onclick = () => show(b.dataset.pgk));
+    if (o.act) el.querySelector(".pga").append(o.act);
+    el.style.setProperty("--pgx", TH.dark ? "16%" : "0%");
+    el.classList.add("on");
+    el.classList.toggle("one", !!o.title);
+    document.body.classList.add("pgon");
+    document.documentElement.style.setProperty("--pgh", el.offsetHeight + "px");
+    el.querySelector(".pgb").focus({ preventScroll: true });
+  }
+  function off(k) {
+    if (cur !== k) return;
+    cur = "";
+    el.classList.remove("on");
+    el.innerHTML = "";
+    document.body.classList.remove("pgon");
+  }
+  /* Escape pressed on the common top belongs to the page beneath it */
+  el.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || cur !== "lib") return;
+    e.stopPropagation();
+    document.getElementById("lib").dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: false }));
+  });
+  addEventListener("resize", () => cur && document.documentElement.style.setProperty("--pgh", el.offsetHeight + "px"));
+  return { show, head, off, get cur() {
+    return cur;
+  } };
+})();
 /* ---- the whole scheme on a canvas while the view moves ---- */
 const SCV = document.getElementById("scv"), SCX = SCV.getContext("2d", { alpha: false });
 const svWrap = (e) => ({ children: [e] });
@@ -14082,7 +14126,7 @@ let TILT = null;
 const TOUR = [
   { t: ["bTrees"], h: "Деревья", p: "Ваши деревья и готовое для примера: Романовы. Здесь же начинают новое." },
   { t: ["bSave", "bShare"], h: "Сохранить и отправить", p: "Файлом, картинкой или PDF. Можно сразу отправить родным." },
-  { t: ["bView"], h: "Вид", p: "Схема, Дерево, Время, Веер: одно древо четырьмя способами. Здесь же карта семьи, статистика и библиотека." },
+  { t: ["bView"], h: "Вид", p: "Схема, Дерево, Время, Веер: одно древо четырьмя способами. Рядом, в «О семье»: карта, статистика и библиотека." },
   { t: ["bTheme"], h: "Стиль", p: "Двадцать готовых стилей: цвета, карточки, линии и буквы. Можно собрать и свой." },
   { t: ["bFind"], h: "Найти", p: "Поиск человека по имени." },
   { t: ["bRel"], h: "Родство", p: "Выберите двоих, и увидите, кем они приходятся друг другу." },
@@ -14538,14 +14582,11 @@ function statsOpen(pid) {
   if (!D) return;
   closeMenus();
   closeFind();
-  const hb = root2.querySelector(".shd b");
   if (pid) {
-    hb.textContent = D.name;
-    root2.querySelector(".shd small").textContent = [D.p.birth, D.p.death].filter(Boolean).join(" — ") || "Факты об этом человеке";
+    PG.head("stats", { title: D.name, sub: [D.p.birth, D.p.death].filter(Boolean).join(" — ") || "Факты об этом человеке" });
     body.innerHTML = personHtml(D);
   } else {
-    hb.textContent = "Факты о древе";
-    root2.querySelector(".shd small").textContent = T.title || "";
+    PG.head("stats");
     body.innerHTML = statsHtml(D);
   }
   body.scrollTop = 0;
@@ -14564,7 +14605,6 @@ function statsOpen(pid) {
   root2.setAttribute("aria-hidden", "false");
   void root2.offsetWidth;
   root2.classList.add("in");
-  root2.querySelector(".sx").focus({ preventScroll: true });
 }
 async function geoStats(host) {
   const { svg, D } = await geoMini(host);
@@ -14641,18 +14681,14 @@ function genOpen(i) {
   root2.setAttribute("aria-hidden", "false");
   void root2.offsetWidth;
   root2.classList.add("in");
-  root2.querySelector(".sx").focus({ preventScroll: true });
 }
 function statsClose() {
   const root2 = $("#stats");
   if (!root2.classList.contains("on")) return;
-  root2.classList.remove("in");
+  root2.classList.remove("in", "on");
   root2.setAttribute("aria-hidden", "true");
-  setTimeout(() => {
-    if (!root2.classList.contains("in")) root2.classList.remove("on");
-  }, 320);
+  PG.off("stats");
 }
-$("#stats .sx").onclick = statsClose;
 $("#stats .sbd").onclick = statsClose;
 addEventListener("keydown", (e) => {
   if (e.key === "Escape" && $("#stats").classList.contains("on") && !TR) {
@@ -15068,8 +15104,8 @@ async function mapOpen(o = {}) {
     return;
   }
   const root2 = $("#mapv");
+  if (PG.cur !== "map") PG.head("map");
   root2.classList.add("on");
-  statsClose();
   const svg = root2.querySelector("svg"), W = root2.clientWidth, H = root2.clientHeight;
   const D = geoGather(), pr = geoProj(D.spots, W, H, Math.min(W, H) * 0.12, true), B = geoBase(pr), bb = B.path.bounds({ type: "Sphere" });
   MV = { D, pr, B, W, H, k: 1, x: 0, y: 0, sel: null, pin: o.pin || null, bb, kmin: Math.min(0.8, 0.96 * Math.min((W - 24) / (bb[1][0] - bb[0][0]), (H - 24) / (bb[1][1] - bb[0][1]))) };
@@ -15308,6 +15344,7 @@ function mapClose() {
   const r = $("#mapv");
   r.classList.remove("on", "ply");
   MV = null;
+  PG.off("map");
 }
 function mapPaint() {
   if (!MV) return;
@@ -15532,7 +15569,6 @@ function mapPanel() {
     raf = 0;
     mapZ.stop();
   };
-  root2.querySelector(".mx").onclick = mapClose;
   addEventListener("keydown", (e) => {
     if (e.key === "Escape" && MV) {
       e.preventDefault();
@@ -16690,7 +16726,7 @@ body.obon #tdtab{left:auto!important;right:0;top:6px!important;padding:8px 3px!i
 #lib .lbar{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:2px 20px 12px;width:100%;max-width:1240px;margin:0 auto}#lib .lq{display:flex;align-items:center;gap:8px;flex:0 1 280px;height:42px;padding:0 14px;border-radius:14px;background:var(--soft)}#lib .lq input{flex:1;min-width:0;border:0;background:none;outline:0;color:inherit;font:inherit;font-size:16px}#lib .lq:focus-within{box-shadow:inset 0 0 0 2px var(--text)}
 #lib .tabs{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--soft);width:fit-content;max-width:100%}#lib .tabs button{font:inherit;font-size:14px;font-weight:600;border:0;background:none;color:inherit;border-radius:10px;min-height:34px;padding:0 14px;cursor:pointer;opacity:.6}#lib .tabs button.on{background:var(--panel);opacity:1;box-shadow:var(--sh1)}#lib .lkind:empty{display:none}#lib .lsort svg{width:16px;height:16px}#lib .lsort{display:flex;align-items:center;gap:6px;font:inherit;font-size:14px;font-weight:600;border:0;background:none;color:var(--grey);cursor:pointer;min-height:36px;margin-left:auto}
 #lib main{flex:1;overflow:auto;overscroll-behavior:contain;padding:6px 20px 40px;width:100%;max-width:1240px;margin:0 auto}#lib main h4{margin:18px 0 10px;font-size:19px;font-weight:800;letter-spacing:-.02em}#lib .lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:22px 16px}
-#lib:not(:has(h2)){background:none}.lc{position:relative;display:flex;flex-direction:column;gap:3px;font:inherit;color:inherit;text-align:left;background:none;border:0;padding:0;cursor:pointer;min-width:0}.lc>b{font-size:15px;line-height:1.25;margin-top:7px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.lc>small{font-size:13px;color:var(--grey)}.lc .ln{position:absolute;right:8px;top:8px;font-style:normal;font-size:12px;font-weight:700;background:var(--panel);color:var(--text);border-radius:99px;padding:3px 9px;box-shadow:var(--sh1)}
+#lib:not(:has(.lbar)){background:none}.lc{position:relative;display:flex;flex-direction:column;gap:3px;font:inherit;color:inherit;text-align:left;background:none;border:0;padding:0;cursor:pointer;min-width:0}.lc>b{font-size:15px;line-height:1.25;margin-top:7px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.lc>small{font-size:13px;color:var(--grey)}.lc .ln{position:absolute;right:8px;top:8px;font-style:normal;font-size:12px;font-weight:700;background:var(--panel);color:var(--text);border-radius:99px;padding:3px 9px;box-shadow:var(--sh1)}
 .lt{display:block;width:100%;aspect-ratio:1;border-radius:16px;overflow:hidden;background:var(--soft);transition:transform .25s var(--ease)}.lt img{width:100%;height:100%;object-fit:cover;display:block}.lt.pg{padding:14px 14px 0}.lt.pg img{object-position:top;border-radius:4px 4px 0 0;box-shadow:0 1px 10px #0003;background:#fff}.lt.no{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--grey)}.lt.no svg{width:38%!important;height:auto!important;stroke-width:1.300}.lt.no em{font-style:normal;font-weight:700;font-size:13px}@media(hover:hover){.lc:hover .lt{transform:scale(1.02)}}
 .lw{display:flex;align-items:center;gap:7px;font-size:13px;margin-top:3px;min-width:0}.lw>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lw.none{color:var(--grey)}.lfc{width:24px;height:24px;border-radius:8px;flex:none;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:700;color:var(--on);background:center/cover}.lw .lfc+.lfc{margin-left:-13px;box-shadow:0 0 0 2px var(--bg)}
 #lib .lempty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding:9vh 12px;max-width:420px;margin:0 auto}#lib .lempty h3{margin:0;font-size:24px;letter-spacing:-.02em;text-wrap:balance}#lib .lempty p{margin:0 0 8px;color:var(--grey);font-size:16px;line-height:1.45;text-wrap:pretty}.lfan{display:flex;margin-bottom:10px}.lfan i{width:84px;height:108px;border-radius:14px;display:grid;place-items:center;background:var(--f);color:var(--on);transform:rotate(-9deg) translateY(8px)}.lfan i:nth-child(2){background:var(--panel);color:var(--text);box-shadow:var(--sh2);transform:none;z-index:1;margin:0 -16px}.lfan i:nth-child(3){background:var(--m);transform:rotate(9deg) translateY(8px)}#lib .lfan svg{width:34px;height:34px;stroke-width:1.600}
@@ -16709,7 +16745,7 @@ svg text{font-family:var(--fn,Inter)}svg text.title{font-family:var(--ft,Inter)}
 .lkr>span{display:block;font-size:13px;font-weight:600;color:var(--grey);margin-bottom:7px}.lkr>div{display:flex;flex-wrap:wrap;gap:6px}.lkr button{font-size:14.5px;font-weight:600;border:0;border-radius:12px;background:var(--soft);color:inherit;min-height:40px;padding:0 13px;cursor:pointer}.lkr button.on{background:var(--text);color:var(--bg)}.lkc{gap:8px!important}.lkr .lkc button{position:relative;width:44px;height:44px;min-height:0;padding:0;border-radius:50%!important;overflow:hidden;box-shadow:inset 0 0 0 1px var(--line);display:flex;align-items:center;justify-content:center;gap:2px}.lkc i{width:13px;height:18px;border-radius:4px}.lkc u{position:absolute;left:11px;right:11px;bottom:8px;height:2px}.lkc button.on{box-shadow:0 0 0 2px var(--panel),0 0 0 5px var(--text)}.lko .lkz{align-self:flex-start;min-height:40px}
 @media (max-width:720px){#themeMenu.lkm{top:auto;bottom:max(8px,env(safe-area-inset-bottom));left:8px!important;right:8px;width:auto;max-width:none;max-height:54dvh;border-radius:22px;transform-origin:bottom}.lkg{gap:12px 9px}.lkg b{font-size:12.5px}body:has(#themeMenu.open) :is(#pop,#intro,#bNames){visibility:hidden}}
 #world .nm{letter-spacing:normal}
-@media (max-height:460px){#intro{max-height:calc(100dvh - 20px)}#intro .body{min-height:52px}}
+#pgs{position:fixed;left:0;right:0;top:0;z-index:54;display:none;background:var(--bg);color:var(--text);padding-top:env(safe-area-inset-top)}#pgs.on{display:block}.pgi{display:grid;grid-template-columns:44px minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;width:100%;max-width:1240px;box-sizing:border-box;margin:0 auto;padding:12px 20px}.pgb{width:44px;height:44px;border:0;border-radius:50%;background:var(--soft);color:inherit;display:grid;place-items:center;cursor:pointer}.pgb svg{width:20px;height:20px}#pgs h2{margin:0;font-family:var(--fn),sans-serif;font-size:24px;line-height:1.15;font-weight:800;letter-spacing:-.025em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#pgs h2 small{display:block;margin-top:2px;font-family:Inter,sans-serif;font-size:13px;font-weight:600;letter-spacing:0;color:var(--grey);overflow:hidden;text-overflow:ellipsis}.pgt{display:flex;gap:4px;padding:4px;border-radius:16px;background:var(--soft)}.pgt button{font:inherit;font-size:15px;font-weight:600;min-height:38px;padding:0 20px;border:0;border-radius:12px;background:none;color:inherit;opacity:.62;cursor:pointer;white-space:nowrap}.pgt button[aria-selected=true]{background:color-mix(in srgb,var(--text) var(--pgx,0%),var(--panel));opacity:1;box-shadow:var(--sh1)}.pga{justify-self:end;min-height:44px;display:flex;align-items:center}.pga .btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;width:auto;margin:0;padding:0 18px;border-radius:14px;font-size:15px}.pga .btn svg{width:20px;height:20px}.pgi.one{grid-template-columns:44px minmax(0,1fr)}.pgi.one .pga{display:none}body.pgon #lib,body.pgon #stats,body.pgon #mapv{top:var(--pgh,68px)}body.pgon #lib{padding-top:0}body.pgon #tdbar{display:none!important}body.pgon #lib .la,body.pgon #lib .lv{position:fixed}#lib .lbar{padding:4px 20px 12px}#stats{background:var(--bg)}#stats .sbd{display:none}#stats .ssh{left:0;top:0;bottom:0;width:100%;max-height:none;border-radius:0;box-shadow:none;transform:none!important;opacity:1!important;transition:none}#stats .sbody{flex:1;width:100%;max-width:1240px;box-sizing:border-box;margin:0 auto;padding:4px 20px max(32px,env(safe-area-inset-bottom))}#stats .sbody,#stats #sgeo{column-gap:32px}#stats .ss{break-inside:avoid}#stats .s3{column-span:all;gap:12px;grid-template-columns:repeat(auto-fit,minmax(90px,1fr))}#stats .sn{padding:18px 20px 16px}#stats .sn b{font-size:44px}#stats .sn span{font-size:14px}#stats .ss h3{font-size:17px;font-weight:800;letter-spacing:-.015em;color:var(--text);margin-bottom:12px}#stats .ss{margin-bottom:32px}@media (min-width:780px){#stats .sbody{columns:2}}@media (min-width:1160px){#stats .sbody{columns:3}}@media (min-width:780px){body:has(#pgs.one) #stats .sbody{columns:2;max-width:900px}body:has(#pgs.one) .pgi{max-width:900px}}#mapv .mtop{top:4px;left:50%;right:auto;transform:translateX(-50%);width:100%;max-width:1240px;box-sizing:border-box;padding:0 20px}#mapv .mf{gap:4px;padding:4px;border-radius:14px;background:var(--panel);box-shadow:var(--sh1)}#mapv .mf button{min-height:34px;padding:0 14px;font-size:14px;border-radius:10px;background:none;box-shadow:none}#mapv .mf button:not(.on){opacity:.75}@media (max-width:720px){.pgi{grid-template-columns:44px minmax(0,1fr) auto;gap:10px 12px;padding:8px 14px 10px}.pgt{grid-column:1/-1;grid-row:2}.pgt button{flex:1;padding:0 6px;font-size:14.500px;min-height:40px}#pgs h2{font-size:21px}.pga .btn{padding:0 14px;font-size:14.500px}#lib .lbar{padding:2px 14px 10px}#stats .sbody{padding-left:14px;padding-right:14px}#stats .s3{gap:8px}#stats .sn{padding:13px 13px 12px}#stats .sn b{font-size:32px}#stats .sn span{font-size:12.500px}#mapv .mtop{padding:0 14px}#mapv .mz{top:62px;right:14px}#mapv .mf button{padding:0 11px}#mapv .mp{left:14px;right:14px;bottom:14px}}@media (max-height:460px){#intro{max-height:calc(100dvh - 20px)}#intro .body{min-height:52px}}
 body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env(safe-area-inset-bottom),var(--ih,0px));max-height:calc(100dvh - 96px - var(--ih,0px) - var(--kb,0px))}}@media (min-width:900px) and (min-aspect-ratio:3/2){body:has(#tdbar) #pop{max-height:calc(100dvh - 128px)}}
 @media (prefers-reduced-motion:reduce){#ob *,#intro *,.iring{animation:none!important;transition:none!important}}
 @media (max-width:720px){#who{top:84px;right:10px}#acc{right:10px;top:136px;max-height:calc(100dvh - 150px)}}`;
@@ -18390,7 +18426,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     };
     const btn = [
       { id: "save", ring: () => ["bSave", "bShare"].map(shownEl), h: () => "Сохранить и Отправить", p: "Файл, картинка или PDF на память. Само древо сохраняется без кнопок." },
-      { id: "view", ring: () => shownEl("bView"), h: () => nm("bView"), p: "Меняет вид: то же древо схемой, деревом, веером или по годам. Там же карта семьи, статистика и библиотека." },
+      { id: "view", ring: () => shownEl("bView"), h: () => nm("bView"), p: "Меняет вид: то же древо схемой, деревом, веером или по годам. Рядом «О семье»: карта, статистика и библиотека." },
       { id: "find", ring: () => shownEl("bFind"), h: () => "Найти", p: "Откроет любого родного по имени, городу или профессии." },
       { id: "rel", mh: () => IN.ok ? "Вот кем они приходятся" : "Выберите двоих", mp: () => IN.ok ? "Так можно сравнить любых двоих родных." : REL.a ? "Нажмите на второго человека на древе." : "Нажмите на первого человека на древе.", done: () => !!(REL.on && REL.a && REL.b && REL.res), ring: () => shownEl("bRel"), h: () => "Родство", p: "Выберите двоих, и увидите, кем они приходятся друг другу." },
       { id: "more", ring: () => shownEl("bMore"), h: () => "Ещё", p: "Сохранить файл, отправить картинку, цвета и остальные настройки." },
@@ -18563,7 +18599,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   }
   function introLoop() {
     if (!IN || !IN.steps) return;
-    const st = IN.steps[IN.i], hid = PL || document.querySelector("#mapv.on,#stats.on,#ped.open,#mg");
+    const st = IN.steps[IN.i], hid = PL || document.querySelector("#mapv.on,#stats.on,#lib.on,#ped.open,#mg");
     introEl.classList.toggle("away", !!hid);
     rings(st.ring && !hid && !introEl.classList.contains("kbd") ? [].concat(st.ring()) : []);
     if (!(IN.n++ % 6)) {
@@ -18946,6 +18982,7 @@ const LIBR = (() => {
     if (!el) return;
     el.classList.remove("on");
     el.innerHTML = "";
+    PG.off("lib");
   };
   async function open(o = {}) {
     closeMenus();
@@ -18955,9 +18992,13 @@ const LIBR = (() => {
     tab = "all";
     q = "";
     shell();
-    el.innerHTML = `<header><button type="button" class="lb" data-x aria-label="Назад к древу">${G.back}</button><h2>Библиотека</h2><button type="button" class="btn" data-add>${G.plus}Добавить</button></header><div class="lbar"><label class="lq">${G.look}<input placeholder="Название, имя, год" autocomplete="off" enterkeyhint="search"></label><div class="tabs">${[["all", "Все"], ["photo", "Фото"], ["doc", "Документы"]].map(([k, t]) => `<button type="button" data-tab="${k}">${t}</button>`).join("")}</div><button type="button" class="lsort"></button><span class="lwho"></span></div><main></main>`;
-    el.querySelector("[data-x]").onclick = close;
-    el.querySelector("[data-add]").onclick = () => pick(who ? [who] : []);
+    el.innerHTML = `<div class="lbar"><label class="lq">${G.look}<input placeholder="Название, имя, год" autocomplete="off" enterkeyhint="search"></label><div class="tabs">${[["all", "Все"], ["photo", "Фото"], ["doc", "Документы"]].map(([k, t]) => `<button type="button" data-tab="${k}">${t}</button>`).join("")}</div><button type="button" class="lsort"></button><span class="lwho"></span></div><main></main>`;
+    const add = document.createElement("button");
+    add.type = "button";
+    add.className = "btn";
+    add.innerHTML = G.plus + "<span>Добавить</span>";
+    add.onclick = () => pick(who ? [who] : []);
+    PG.head("lib", { act: add });
     el.querySelector(".lq input").oninput = (e) => {
       q = e.target.value;
       grid();
@@ -19055,7 +19096,7 @@ const LIBR = (() => {
     const leave = () => {
       if (st.busy) return;
       w.remove();
-      if (!el.querySelector("header h2")) close();
+      if (!el.querySelector(".lbar")) close();
     };
     const draw = () => {
       const img = st.packs.filter((p) => p.photo).length, n = st.packs.length;
@@ -19141,7 +19182,7 @@ const LIBR = (() => {
       if (!good) return;
       w.remove();
       toast(st.rec.length > 1 ? `Добавлено: ${st.rec.length}` : "Добавлено в библиотеку");
-      if (el.querySelector("header h2")) grid();
+      if (el.querySelector(".lbar")) grid();
       else close();
     };
     setTimeout(() => f.click(), 60);
@@ -19161,7 +19202,7 @@ const LIBR = (() => {
     const z = w.querySelector(".lz");
     w.querySelector("[data-x]").onclick = () => {
       w.remove();
-      el.querySelector("header h2") ? grid() : close();
+      el.querySelector(".lbar") ? grid() : close();
     };
     const put1 = (h) => z.innerHTML = h;
     const show = async () => {
@@ -19284,7 +19325,7 @@ const LIBR = (() => {
           return toast("Нет связи");
         }
         w.remove();
-        el.querySelector("header h2") ? grid() : close();
+        el.querySelector(".lbar") ? grid() : close();
         toast("Убрано из библиотеки");
       };
     };
@@ -19306,7 +19347,7 @@ const LIBR = (() => {
     const l = c.querySelector("[data-lall]");
     if (l) l.onclick = () => open({ who: id });
   }
-  return { open, pull, cardRow, wireCard, count: () => (ready(), items.length) };
+  return { open, close, pull, cardRow, wireCard, count: () => (ready(), items.length) };
 })();
 if ("serviceWorker" in navigator && location.protocol.startsWith("http") && window.self === window.top) navigator.serviceWorker.register("sw.js").catch(() => {
 });
