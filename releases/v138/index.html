@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_BUILT=1797949996531;if(true)document.write('<script src="../testdrive.js?1797949996531"><\/script>');})();</script>
+window.DRV_BUILT=1797951100439;if(true)document.write('<script src="../testdrive.js?1797951100439"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -3443,7 +3443,7 @@ textarea.t {
   transition: none;
 }
 
-#rcv {
+#scv, #rcv {
   position: absolute;
   left: 0;
   top: 0;
@@ -3572,7 +3572,7 @@ textarea.t {
 <div id="boot"><div class="bx" id="bootbox"><div class="sp"></div><h1>Семейное древо</h1><p>Загрузка…</p>
 <p class="late"><b>Если дерево не появляется</b>, файл открыт в программе, которая не запускает сайты: так бывает в «Файлах» и «Сообщениях» на iPhone (там такие файлы не работают вообще), во встроенных просмотрщиках Android и в браузерах мессенджеров. Откройте приложение по ссылке в Safari или Chrome.</p>
 <noscript><style>#boot .sp{display:none}#boot .late{-webkit-animation:none;animation:none;opacity:1}</style><p>В этом браузере отключён JavaScript — приложение без него не работает. Включите его в настройках браузера.</p></noscript></div></div>
-<div id="stage"><svg id="svg"><defs><linearGradient id="rfade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--text);stop-opacity:0"/><stop offset=".02" style="stop-color:var(--text);stop-opacity:0"/><stop offset=".2" style="stop-color:var(--text)"/></linearGradient><linearGradient id="fade"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#2e2e2e"/><stop offset="1" stop-color="#fff"/></linearGradient><linearGradient id="fadeV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#2e2e2e"/><stop offset="1" stop-color="#fff"/></linearGradient></defs><g id="world"></g></svg><canvas id="rcv"></canvas><svg id="ovsvg"><g id="ovw"><g id="kng" style="pointer-events:none"></g><g id="relt" style="pointer-events:none"></g></g></svg><div id="pop"></div><svg id="hudsvg"><g id="hud"></g></svg></div>
+<div id="stage"><svg id="svg"><defs><linearGradient id="rfade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--text);stop-opacity:0"/><stop offset=".02" style="stop-color:var(--text);stop-opacity:0"/><stop offset=".2" style="stop-color:var(--text)"/></linearGradient><linearGradient id="fade"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#2e2e2e"/><stop offset="1" stop-color="#fff"/></linearGradient><linearGradient id="fadeV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#2e2e2e"/><stop offset="1" stop-color="#fff"/></linearGradient></defs><g id="world"></g></svg><canvas id="scv"></canvas><canvas id="rcv"></canvas><svg id="ovsvg"><g id="ovw"><g id="kng" style="pointer-events:none"></g><g id="relt" style="pointer-events:none"></g></g></svg><div id="pop"></div><svg id="hudsvg"><g id="hud"></g></svg></div>
 
 <div id="bar">
   <div class="grp">
@@ -6465,7 +6465,9 @@ function layout() {
   const lx = x1 + 250, lw = 2100, tfs = Math.max(140, Math.min(370, (lx + lw - x0) * 0.02));
   const rowTop = {}, kidY = {}, parY = {}, bandTop = {}, bandBot = {};
   const top0 = tfs * 1.7;
-  rowTop[g0] = top0 + BAND_PAD;
+  const nTop = nl[g0 - 1] || 0;
+  rowTop[g0] = top0 + (nTop ? Math.max(BAND_PAD, GAP + LANE_PAD + (nTop - 1) * LANE / 2 + 5 * U) : BAND_PAD);
+  if (nTop) kidY[g0 - 1] = rowTop[g0] - GAP - 2 * LANE_PAD - (nTop - 1) * LANE;
   for (let g = g0; g <= g1; g++) {
     parY[g] = rowTop[g] - GAP;
     kidY[g] = rowTop[g] + CH + GAP + lines[g] * NAME_LH + GAP;
@@ -6883,6 +6885,7 @@ function applyFocus() {
     const id = g.dataset.fam, pk = fo && fo.pk && fo.pk.get(id);
     g.innerHTML = pk && famPart(id, pk) ? hlSvg(id, pk) : "";
   });
+  svLight();
   const tt = document.querySelector("#world .title");
   if (tt) tt.classList.toggle("off", !!fo && sel !== "__title");
   const n = msel.size;
@@ -6893,6 +6896,7 @@ function applyFocus() {
   kinPaint();
 }
 const WSVG = $("#svg");
+const SV = { on: false, items: null, hl: true, idle: 0, end: 0, at: 0, ch: 0, un: 0, q: 1, sl: 0 };
 let VC = null, MRG = 0, commitT = 0, hudReq = 0, LIVE = 0;
 function layerSize() {
   MRG = Math.round(Math.min(480, Math.max(VW, VH) * 0.35));
@@ -6917,6 +6921,7 @@ function commitView() {
   w.setAttribute("transform", `translate(${view.x + MRG} ${view.y + MRG}) scale(${view.k})`);
   WSVG.style.transform = "";
   farNames();
+  if (SV.on) svStop();
 }
 /* far away the names inside the shapes are too small to read: draw them again at a readable size */
 let FARK = "";
@@ -6965,10 +6970,25 @@ function farNames() {
   }
   treeNames(els);
 }
+const MOVED = [];   // what stands on the cards and has to go along with them
 function applyView(live) {
-  if (RC.on) rcDraw();
+  applyView2(live);
+  for (const f of MOVED) f();
+}
+function applyView2(live) {
+  if (RC.on && !SV.on) rcDraw();
   viewMoved();
   ovSync();
+  if (live && VC && !reduceMotion() && (SV.on || Math.abs(view.k / VC.k - 1) > 0.01) && svCan()) {
+    cancelAnimationFrame(SV.end);
+    if (!SV.on) svStart();
+    svDraw();
+    if (performance.now() - SV.un > 90) svUnder();
+    clearTimeout(commitT);
+    commitT = setTimeout(commitView, LIVE ? 300 : 260);
+    queueHud();
+    return;
+  }
   if (live && VC && !reduceMotion()) {
     const s = view.k / VC.k, tx = view.x - s * VC.x, ty = view.y - s * VC.y, W = VW, H = VH;
     const ok = s > (FLY ? 0.36 : 0.5) && s < 2 && tx <= s * MRG && ty <= s * MRG && tx >= W - s * (W + MRG) && ty >= H - s * (H + MRG);
@@ -7854,6 +7874,7 @@ const DUMMY = '<svg class="dm" viewBox="0 0 52 70" preserveAspectRatio="xMidYMax
 const penIc = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';
 const avHtml = (p, col, small) => `<div class="avw"><div class="av" style="background-color:${col};${small ? "width:44px;height:60px;border-radius:14px" : ""}">${p.photo ? `<i style="background-image:url(${photoHref(p)})"></i>` : DUMMY}</div><button class="avedit" data-photo title="${p.photo ? "Изменить фото" : "Добавить фото"}">${penIc}</button></div>`;
 function fitLit() {
+  svUnder();
   if (REV.cam || performance.now() < CAMEND) return;
   if (!sel || sel === "__title") return;
   const ids = /* @__PURE__ */ new Set([sel]);
@@ -9655,7 +9676,7 @@ const MACW = /Mac/.test(navigator.platform || "");
 /* "pad", "mouse", or "" when one event alone can't tell */
 function wheelKind(e) {
   const w = Math.abs(e.wheelDeltaY || 0), dy = Math.abs(e.deltaY), whole = (v, t) => Math.abs(v - Math.round(v)) < t;
-  if (e.metaKey || e.deltaMode === 1) return "mouse";
+  if (e.deltaMode === 1) return "mouse";
   if (e.deltaX || !dy) return "pad";
   if (!MACW) return w >= 120 && w % 120 === 0 && Math.abs(w - 3 * dy) > 1 ? "mouse" : "pad";
   /* on a Mac a touchpad counts whole pixels; a mouse wheel counts parts of a 40 px line, as little as a tenth for a slow notch */
@@ -9666,7 +9687,7 @@ function wheelKind(e) {
 }
 let WKIND = "", WMODE = "";   // "" the app works it out, or the person's own choice: "mouse", "pad"
 function wheelPans(e) {
-  if (WMODE) return WMODE === "pad" ? !e.metaKey : !e.deltaY;
+  if (WMODE) return WMODE === "pad" || !e.deltaY;
   const now = performance.now(), fresh = now - PADT > 400, k = wheelKind(e);
   PADT = now;
   if (MACW) WKIND = k || (fresh ? "mouse" : WKIND);   // a touchpad never starts with a jump of whole lines
@@ -12499,7 +12520,7 @@ function rcOps(g, out = [], dt = false) {
       out.push({ p, f, al, dt });
     } else if (n === "path") {
       const m = (e.getAttribute("transform") || "").match(/translate\(([-\d.]+) ([-\d.]+)\) scale\(([-\d.]+)\)/);
-      out.push({ p: new Path2D(e.getAttribute("d")), m: m && m.slice(1).map(Number), f, al, dt });
+      out.push({ p: new Path2D(e.getAttribute("d")), m: m && m.slice(1).map(Number), eo: e.getAttribute("fill-rule") === "evenodd" ? "evenodd" : "nonzero", f, al, dt });
     } else if (n === "text") out.push({ t: e.textContent, x: rcNum(e, "x"), y: rcNum(e, "y"), fs: rcNum(e, "font-size", 16), w: e.getAttribute("font-weight") || 400, an: e.getAttribute("text-anchor") === "middle" ? "center" : "left", f, al, dt });
     else if (n === "image") {
       const x = rcNum(e, "x"), y = rcNum(e, "y"), w = rcNum(e, "width"), h = rcNum(e, "height");
@@ -12531,7 +12552,7 @@ function rcPaint(ops, al, bx) {
       c.save();
       c.translate(o.m[0], o.m[1]);
       c.scale(o.m[2], o.m[2]);
-      c.fill(o.p, "evenodd");
+      c.fill(o.p, o.eo);
       c.restore();
       rcF = "";
     } else {
@@ -12595,13 +12616,15 @@ function rcPiece(id, html, routes) {
   });
   return { L: L2, dots, routes, end: Math.max(...routes.map((q) => q.t + q.len / q.v)) };
 }
+const rcShow = () => SV.on ? svDraw() : rcDraw();
 function rcDraw(now = performance.now()) {
   if (!RC.on) return;
-  const c = RCX, t = now - RC.T0, d = RC.d, k = view.k, X0 = -view.x / k, X1 = (VW - view.x) / k, Y0 = -view.y / k, Y1 = (VH - view.y) / k;
+  const c = SV.on ? SCX : RCX, t = now - RC.T0, d = SV.on ? SV.d : RC.d, k = view.k, X0 = -view.x / k, X1 = (VW - view.x) / k, Y0 = -view.y / k, Y1 = (VH - view.y) / k;
   RC.at = now;
+  rcTo = c;
   c.setTransform(1, 0, 0, 1, 0, 0);
   c.globalAlpha = 1;
-  c.clearRect(0, 0, RCV.width, RCV.height);
+  if (!SV.on) c.clearRect(0, 0, RCV.width, RCV.height);
   c.setTransform(k * d, 0, 0, k * d, view.x * d, view.y * d);
   c.lineWidth = SW;
   c.lineCap = c.lineJoin = "round";
@@ -12710,13 +12733,13 @@ function rcStart(cards, pieces, end, fams = [], hls = [], solid) {
   RC.T0 = performance.now();
   RC.on = RC.rail = true;
   rcSize();
-  RCV.style.display = "block";
-  rcDraw();
+  RCV.style.display = SV.on ? "none" : "block";
+  rcShow();
   const tick = (now) => {
     if (!RC.on) return;
     if (VM !== "scheme") return rcStop();
     if (performance.now() - RC.T0 > end && !REV.cam && !REL.cam) return rcStop(true);
-    if (performance.now() - RC.at > 30 || !FLY) rcDraw();   // while the view moves, it is drawn together with it
+    if (performance.now() - RC.at > 30 || !FLY) rcShow();   // while the view moves, it is drawn together with it
     RC.raf = requestAnimationFrame(tick);
   };
   RC.raf = requestAnimationFrame(tick);
@@ -12742,7 +12765,7 @@ function rcStop(soft) {
   const w = () => {
     if (!RC.on || RC.T0 !== T1) return;
     if (n++ > 3) return off();
-    rcDraw();
+    rcShow();
     RC.raf = requestAnimationFrame(w);
   };
   RC.raf = requestAnimationFrame(w);
@@ -13274,6 +13297,252 @@ function revealAncestry() {
     };
     REV.raf = requestAnimationFrame(frame);
   }
+}
+/* ---- the whole scheme on a canvas while the view moves ---- */
+const SCV = document.getElementById("scv"), SCX = SCV.getContext("2d", { alpha: false });
+const svWrap = (e) => ({ children: [e] });
+function svPiece(el) {
+  const L2 = [], id = el.dataset.fam;
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  for (const e of el.children) {
+    if (e.tagName !== "path" || e.classList.contains("hit") || !e.getAttribute("d")) continue;
+    const b = e.getBBox(), m = /#(m[kv]_[^)]+)\)/.exec(e.getAttribute("mask") || ""), mk = m && document.getElementById(m[1]), col = e.getAttribute("stroke");
+    x0 = Math.min(x0, b.x), y0 = Math.min(y0, b.y), x1 = Math.max(x1, b.x + b.width), y1 = Math.max(y1, b.y + b.height);
+    const cp = e.closest("[clip-path]"), cr = cp && document.querySelector(cp.getAttribute("clip-path").slice(4, -1) + " rect");
+    const vert = !!m && m[1][1] === "v";
+    L2.push({ p: new Path2D(e.getAttribute("d")), w: rcNum(e, "stroke-width", SW), c: mk ? rcFade(col, mk, vert, b.x, vert ? b.y : b.x, vert ? b.y + b.height : b.x + b.width) : col, cl: cr && ["x", "y", "width", "height"].map((k) => rcNum(cr, k)) });
+  }
+  for (const g of el.querySelectorAll(":scope>g")) {
+    const q = svPiece(g);
+    L2.push(...q.L);
+    if (q.L.length) x0 = Math.min(x0, q.b[0]), y0 = Math.min(y0, q.b[1]), x1 = Math.max(x1, q.b[2]), y1 = Math.max(y1, q.b[3]);
+  }
+  const dots = [...el.querySelectorAll(":scope>circle")].map((e) => {
+    const p = new Path2D(), x = rcNum(e, "cx"), y = rcNum(e, "cy");
+    p.arc(x, y, rcNum(e, "r"), 0, 7);
+    x0 = Math.min(x0, x), y0 = Math.min(y0, y), x1 = Math.max(x1, x), y1 = Math.max(y1, y);
+    return p;
+  });
+  return { kind: 1, el, L: L2, dots, b: [x0 - 30, y0 - 30, x1 + 30, y1 + 30], id };
+}
+function svItem(e) {
+  if (e.classList.contains("fam")) return svPiece(e);
+  if (e.classList.contains("hlg")) return { kind: 1, hl: true, el: e, L: [], dots: [], b: [0, 0, 0, 0] };
+  if (e.id === "relg") return { kind: 3, el: e, len: /* @__PURE__ */ new Map() };
+  if (e.classList.contains("card")) {
+    const p = P(e.dataset.id), tl = e.querySelector(":scope>.tl"), nm = e.querySelector(":scope>.nm"), ring = e.querySelector(":scope>.ring");
+    if (!p || !tl || L.rowTop[p.gen] == null) return null;
+    const ops = rcOps(tl), y0 = L.rowTop[p.gen] - 40, y1 = nameBottom(p) + 40;
+    return { kind: 2, el: e, x: p.x, y0, y1, b: [p.x - 200, y0, p.x + 200, y1], ops, nm: nm ? rcOps(nm) : [], ring: ring && rcOps(svWrap(ring)), pic: ops.filter((o) => o.i) };
+  }
+  if (e.classList.contains("title")) return { kind: 4, el: e, x: rcNum(e, "x"), y: rcNum(e, "y"), fs: rcNum(e, "font-size"), t: e.textContent, f: e.getAttribute("fill"), ff: getComputedStyle(e).fontFamily, b: [-1e9, rcNum(e, "y") - 2 * rcNum(e, "font-size"), 1e9, rcNum(e, "y") + rcNum(e, "font-size")] };
+  if (e.tagName === "rect") return { kind: 0, el: e, ops: rcOps(svWrap(e)), b: [rcNum(e, "x"), rcNum(e, "y"), rcNum(e, "x") + rcNum(e, "width"), rcNum(e, "y") + rcNum(e, "height")] };
+  return null;
+}
+/* made ready in small steps while nothing moves */
+const svLater = window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 1500 }) : (f) => setTimeout(() => f({ timeRemaining: () => 6 }), 60);
+function svReady(until) {
+  const w = document.getElementById("world");
+  if (!SV.items) SV.items = [], SV.list = [...w.children], SV.n = 0, SV.pics = 0;
+  while (SV.n < SV.list.length) {
+    if (until && until() < 2) return false;
+    const q = svItem(SV.list[SV.n++]);
+    if (q) q.a = 1, q.now = svTo(q), SV.items.push(q);
+  }
+  if (!until) return true;
+  while (SV.pics < SV.items.length) {
+    if (until() < 3) return false;
+    svPic(SV.items[SV.pics++]);
+  }
+  return true;
+}
+function svPic(q) {
+  if (q.kind !== 2 || q.im || q.pic.some((o) => !o.i.c)) return;
+  RC.d = Math.min(2, window.devicePixelRatio || 1);
+  q.im = rcSprite(q);
+}
+function svIdle() {
+  if (SV.idle || VM !== "scheme") return;
+  const go = (d) => {
+    SV.idle = 0;
+    if (VM !== "scheme" || svReady(() => d.timeRemaining())) return;
+    SV.idle = 1;
+    svLater(go);
+  };
+  SV.idle = 1;
+  svLater(go);
+}
+new MutationObserver((ms) => {
+  for (const m of ms) {
+    const t = m.target;
+    if (t.id === "relg") continue;
+    if (t.classList && t.classList.contains("hlg")) SV.hl = true;
+    else if (t.closest && t.closest("#relg")) continue;
+    else {
+      SV.items = null;
+      SV.hl = true;
+      svIdle();
+      return;
+    }
+  }
+}).observe(document.getElementById("world"), { childList: true, subtree: true });
+const svCan = () => VM === "scheme" && !RC.dim && !msel.size && !(gest && gest.type === "drag") && (SV.on && SV.items || !document.querySelector("#world .card.mv, #world.anim, #world.dg"));
+const svTo = (q) => {
+  const c = q.el.classList;
+  if (q.kind === 4) return document.getElementById("world").classList.contains("kt") ? 0 : c.contains("off") ? 0.08 : 1;
+  return c.contains("wh") ? 0 : c.contains("dim") || c.contains("wt") ? 0.12 : 1;
+};
+function svStart() {
+  SV.on = true;
+  svReady();
+  document.getElementById("world").classList.add("nt");
+  for (const q of SV.items) if (q.kind && q.kind !== 3) {
+    const to = svTo(q), u = (performance.now() - SV.ch) / 350;
+    q.a = u < 1 && q.was != null && !q.el.classList.contains("wt") ? q.was + (to - q.was) * u : to;   // in the middle of a change of light
+  }
+  SV.at = performance.now();
+  svSize();
+  SV.sl = 0;
+  SCV.style.display = "block";
+  RCV.style.display = "none";
+}
+/* a weak phone draws the moving tree a little less sharp; standing still it is always sharp */
+function svSize() {
+  const d = Math.min(2, window.devicePixelRatio || 1) * SV.q, w = Math.round(VW * d), h = Math.round(VH * d);
+  SV.d = d;
+  if (SCV.width !== w || SCV.height !== h) SCV.width = w, SCV.height = h, SCV.style.width = VW + "px", SCV.style.height = VH + "px";
+}
+/* the light of every part, kept so that a change can go on from where it was */
+function svLight() {
+  SV.ch = performance.now();
+  if (SV.items) for (const q of SV.items) if (q.kind && q.kind !== 3) q.was = q.now == null ? 1 : q.now, q.now = svTo(q);
+}
+function svDraw() {
+  const now = performance.now(), c = SCX, d = SV.d, k = view.k, X0 = -view.x / k, X1 = (VW - view.x) / k, Y0 = -view.y / k, Y1 = (VH - view.y) / k, ease = 1 - Math.exp(-(now - SV.at) / 90), keep = rcTo;
+  if (now - SV.at > 40 && now - SV.at < 200) SV.sl++;
+  else if (SV.sl > 0) SV.sl -= 0.5;
+  if (SV.sl > 4 && SV.q > 0.6 && window.devicePixelRatio > 1.4) SV.q = SV.q > 0.8 ? 0.75 : 0.6, SV.sl = 0, svSize();
+  SV.at = now;
+  if (!SV.items || SV.n < SV.list.length) svReady();
+  if (SV.hl) {
+    SV.hl = false;
+    for (const q of SV.items) if (q.hl) Object.assign(q, q.el.firstChild ? svPiece(q.el) : { L: [], dots: [] });
+  }
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.globalAlpha = 1;
+  c.fillStyle = TH.bg;
+  c.fillRect(0, 0, SCV.width, SCV.height);
+  c.setTransform(k * d, 0, 0, k * d, view.x * d, view.y * d);
+  c.lineCap = c.lineJoin = "round";
+  c.imageSmoothingQuality = "medium";
+  rcTo = c;
+  let made = 0;
+  try {
+    for (const q of SV.items) {
+      if (q.kind === 3) {
+        if (q.el.firstChild) svRel(c, q);
+        continue;
+      }
+      const cl = q.el.classList;
+      if (q.kind) {
+        const to = svTo(q);
+        q.a = cl.contains("wt") || Math.abs(to - q.a) < 0.01 ? to : q.a + (to - q.a) * ease;
+      }
+      if (q.a < 0.01 || q.b[2] < X0 || q.b[0] > X1 || q.b[3] < Y0 || q.b[1] > Y1) continue;
+      if (q.kind === 0) rcPaint(q.ops, 1);
+      else if (q.kind === 1) {
+        c.globalAlpha = q.a;
+        for (const l of q.L) {
+          c.lineWidth = l.w;
+          c.strokeStyle = l.c;
+          if (l.cl) c.save(), c.beginPath(), c.rect(...l.cl), c.clip();
+          c.stroke(l.p);
+          if (l.cl) c.restore();
+        }
+        if (q.dots.length) {
+          c.lineWidth = SW;
+          c.fillStyle = TH.dot;
+          c.strokeStyle = TH.line;
+          for (const p of q.dots) c.fill(p), c.stroke(p);
+        }
+      } else if (q.kind === 2) {
+        if (k < 0.15 || q.a < 0.3 && k < 0.35) {
+          if (!q.im && made < 6) made++, svPic(q);
+          if (q.im) {
+            c.globalAlpha = q.a;
+            c.drawImage(q.im.c, q.im.x, q.im.y, q.im.w, q.im.h);
+            if (cl.contains("sel") && q.ring) rcPaint(q.ring, q.a);
+            continue;
+          }
+        }
+        if (cl.contains("sel") && q.ring) rcPaint(q.ring, q.a);
+        rcPaint(q.ops, q.a, cl.contains("bx"));
+        rcPaint(q.nm, q.a);
+      } else {
+        c.globalAlpha = q.a;
+        c.fillStyle = q.f;
+        c.font = `900 ${q.fs}px ${q.ff}`;
+        c.textAlign = "center";
+        c.fillText(q.t, q.x, q.y);
+      }
+    }
+  } finally {
+    rcTo = keep;
+  }
+  c.globalAlpha = 1;
+  if (RC.on) rcDraw();
+}
+/* the kinship path draws itself: every part as far as it has come */
+function svRel(c, q) {
+  for (const e of q.el.children) {
+    const s = getComputedStyle(e), a = +s.opacity;
+    if (!a) continue;
+    c.globalAlpha = a;
+    c.lineWidth = parseFloat(s.strokeWidth) || SW;
+    c.strokeStyle = s.stroke;
+    if (e.tagName === "path") {
+      let o = q.len.get(e);
+      if (!o) q.len.set(e, o = { p: new Path2D(e.getAttribute("d")), n: e.getTotalLength() });
+      const off = s.strokeDasharray === "none" ? 0 : parseFloat(s.strokeDashoffset) || 0;
+      if (off >= 0.999) continue;
+      c.setLineDash(off ? [o.n * (1 - off), o.n * 2] : []);
+      c.stroke(o.p);
+      c.setLineDash([]);
+    } else if (e.tagName === "circle") {
+      const m = s.transform === "none" ? 1 : +/\(([-\d.e]+)/.exec(s.transform)[1];
+      c.lineWidth *= m;
+      c.beginPath();
+      c.arc(rcNum(e, "cx"), rcNum(e, "cy"), rcNum(e, "r") * m, 0, 7);
+      if (s.fill !== "none") c.fillStyle = s.fill, c.fill();
+      c.stroke();
+    }
+  }
+}
+/* the tree beneath goes along unseen, so that a press in passing meets the right card */
+function svUnder() {
+  if (!SV.on || !VC) return;
+  SV.un = performance.now();
+  const s = view.k / VC.k;
+  WSVG.style.transform = `translate3d(${view.x - s * VC.x}px,${view.y - s * VC.y}px,0) scale(${s})`;
+}
+stage.addEventListener("pointerdown", svUnder, { capture: true, passive: true });
+/* the drawing underneath is redone first; the canvas goes once it is on the screen */
+function svStop() {
+  cancelAnimationFrame(SV.end);
+  let n = 0;
+  const w = () => {
+    if (!SV.on) return;
+    if (n++ < 4) {
+      svDraw();
+      SV.end = requestAnimationFrame(w);
+      return;
+    }
+    SV.on = false;
+    if (RC.on) RCV.style.display = "block", rcDraw();
+    SCV.style.display = "none";
+    document.getElementById("world").classList.remove("nt");
+  };
+  SV.end = requestAnimationFrame(w);
 }
 /* the closer view: the card and the first lines from it; null when the card is large already */
 function nearFirst(down, force) {
@@ -15366,7 +15635,13 @@ function hovAnim(was) {
   HV.querySelectorAll("button").forEach((b, i) => up(b, i * 35, 0.7));
   if (HV.firstChild.innerHTML) up(HV.firstChild, 45, 0.92);
 }
-const hovRect = (el) => [...el.querySelectorAll(".tl>rect,.tl>path,.fl rect"), ...[...el.children].filter((c) => /^(rect|path)$/.test(c.tagName) && !/ring|msr/.test(c.getAttribute("class") || ""))].map((c) => c.getBoundingClientRect()).find((c) => c.width && c.height);
+const hovRect = (el) => {
+  const p = VM === "scheme" && !el.classList.contains("mv") && P(el.dataset.id);
+  if (!p || L.rowTop[p.gen] == null) return domRect(el);
+  const k = view.k, l = view.x + (p.x - CW / 2) * k, t = view.y + L.rowTop[p.gen] * k, w = CW * k, h = CH * k;
+  return { left: l, top: t, width: w, height: h, right: l + w, bottom: t + h, x: l, y: t };
+};
+const domRect = (el) => [...el.querySelectorAll(".tl>rect,.tl>path,.fl rect"), ...[...el.children].filter((c) => /^(rect|path)$/.test(c.tagName) && !/ring|msr/.test(c.getAttribute("class") || ""))].map((c) => c.getBoundingClientRect()).find((c) => c.width && c.height);
 /* the name and the buttons sit on the card and follow it through every move and zoom of the view */
 function hovSync() {
   if (!HVID) return;
@@ -16313,7 +16588,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   }
   /* a mark goes around the card itself, not its name: the same gap, line and corners at every zoom and in every view */
   const markBox = (el) => {
-    const id = (FLY || RC.on) && VM === "scheme" && el.dataset.id, pp = id && P(id);
+    const id = VM === "scheme" && !el.classList.contains("mv") && el.dataset.id, pp = id && P(id);
     if (pp && L.rowTop[pp.gen] != null) {
       const w = CW * view.k, h = CH * view.k;
       return { l: view.x + pp.x * view.k - w / 2, t: view.y + L.rowTop[pp.gen] * view.k, w, h, r: CR * view.k, g: Math.max(1.5, Math.min(8, w * 0.05)), b: Math.max(1.5, Math.min(4, w * 0.035)) };
@@ -16331,6 +16606,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     return `left:${(m.l - o).toFixed(1)}px;top:${(m.t - o).toFixed(1)}px;width:${(m.w + 2 * o).toFixed(1)}px;height:${(m.h + 2 * o).toFixed(1)}px;border-width:${m.b.toFixed(1)}px;border-radius:${(m.r + o).toFixed(1)}px`;
   };
   let lastL = "";
+  MOVED.push(() => raf && (cancelAnimationFrame(raf), outline()), () => mraf && (cancelAnimationFrame(mraf), mloop()));
   function outline() {
     raf = 0;
     const peers = near2();
@@ -16338,25 +16614,12 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
       layer.innerHTML = lastL = "";
       return;
     }
-    const covered = document.querySelector("#mg,#mapv.on,#stats.on"), novice = IN || !LS.get("drevo:intro");
-    if (FLY && layer.firstChild && layer.B && VM === "scheme" && !covered) {
-      for (const d of layer.children) {
-        const b = layer.B.get(d.dataset.k), pp = P(d.dataset.id);
-        if (!b || !pp || L.rowTop[pp.gen] == null) continue;
-        const w = CW * view.k;
-        d.style.transform = `translate(${(view.x + pp.x * view.k - w / 2 - b.l * w / b.w).toFixed(2)}px,${(view.y + L.rowTop[pp.gen] * view.k - b.t * w / b.w).toFixed(2)}px) scale(${(w / b.w).toFixed(4)})`;
-      }
-      lastL = "";
-      raf = requestAnimationFrame(outline);
-      return;
-    }
-    const B2 = layer.B = /* @__PURE__ */ new Map();
+    const covered = $("#mg") || ["mapv", "stats", "lib"].some((q) => (q = document.getElementById(q)) && q.classList.contains("on")), novice = IN || !LS.get("drevo:intro");
     let h = "";
     if (!covered && !novice) for (const p of peers) {
       const el = p.sel && cardEl(p.sel), m = el && markBox(el);
       if (!m) continue;
       const c = hue(p.u || p.c);
-      B2.set("s" + p.sel, m);
       h += `<div data-k="s${esc(p.sel)}" data-id="${esc(p.sel)}" style="${markCss(m)};border-color:${c}">${m.w > 34 ? `<span style="background:${c}">${esc(p.name)}</span>` : ""}</div>`;
     }
     /* a green dot on the card of everyone who is in the app right now, on the curve of its corner */
@@ -16364,10 +16627,17 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
       const el = p.me && cardEl(p.me), m = el && !el.classList.contains("dim") && markBox(el);
       if (!m) continue;
       const held = !novice && peers.some((q) => q.sel === p.me), g = held ? m.g + m.b / 2 : 0, z = Math.max(5, Math.min(18, m.w * 0.11, m.h * 0.42)), c = (m.r + g) * 0.293 - g - z / 2;
-      B2.set("m" + p.me, m);
       h += `<i class="on2" data-k="m${esc(p.me)}" data-id="${esc(p.me)}" style="left:${(m.l + c).toFixed(1)}px;top:${(m.t + c).toFixed(1)}px;width:${z.toFixed(1)}px;height:${z.toFixed(1)}px;box-shadow:0 0 0 ${Math.max(1.2, z * 0.16).toFixed(1)}px var(--bg)"></i>`;
     }
-    if (h !== lastL) layer.innerHTML = lastL = h;
+    if (h !== lastL) {
+      lastL = h;
+      const t = document.createElement("template");
+      t.innerHTML = h;
+      const a = [...layer.children], b = [...t.content.children];
+      if (a.length === b.length && a.every((e, i) => e.dataset.k === b[i].dataset.k && e.innerHTML === b[i].innerHTML)) b.forEach((e, i) => a[i].style.cssText = e.style.cssText);
+      else layer.replaceChildren(...b);
+    }
+    cancelAnimationFrame(raf);
     raf = requestAnimationFrame(outline);
   }
   function dlg(title, sub, body, foot2, lock) {
@@ -17062,6 +17332,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
       d.style.cssText = `--c:${m.c};--b:${r.b.toFixed(1)}px;display:block;${markCss(r)}`;
       d.classList.toggle("tiny", r.w < 34);
     });
+    cancelAnimationFrame(mraf);
     mraf = requestAnimationFrame(mloop);
   }
   let ft = 0;
