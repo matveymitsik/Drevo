@@ -13,19 +13,20 @@ function sha(str){const K=[],H=[];let n=2,c=0;const fr=x=>((x-Math.floor(x))*429
   const out=[];H.forEach(v=>{for(let s=24;s>=0;s-=8){const x=(v>>>s)&255;out.push(x>127?x-256:x);}});return out;}
 const hex=s=>sha(s).map(x=>(x&255).toString(16).padStart(2,'0')).join('');
 let S={files:{},props:{},cache:{},n:0};
-const api=id=>({getId:()=>id,getName:()=>S.files[id].name,setContent:s=>{S.files[id].body=s;},getBlob:()=>({getDataAsString:()=>S.files[id].body}),makeCopy:nm=>mk(nm,S.files[id].body),setTrashed:()=>{delete S.files[id];}});
-const mk=(name,body)=>{const id='f'+(++S.n);S.files[id]={name,body};return api(id);};
-const folder={getId:()=>'dir',createFile:mk,getFiles:()=>{const a=Object.keys(S.files).map(api);let i=0;return{hasNext:()=>i<a.length,next:()=>a[i++]};}};
+const api=id=>({getId:()=>id,getName:()=>S.files[id].name,setContent:s=>{S.files[id].body=s;},getBlob:()=>({getDataAsString:()=>S.files[id].body,getBytes:()=>({b64:S.files[id].body})}),makeCopy:(nm,d)=>mk(nm,S.files[id].body,d&&d.getId()),setTrashed:()=>{delete S.files[id];}});
+const mk=(name,body,dir)=>{const id='f'+(++S.n);S.files[id]={name,body,dir:dir||'dir'};return api(id);};
+const folder=(dir='dir')=>({getId:()=>dir,createFile:(n,b)=>b===undefined?mk(n.n,n.b.b64,dir):mk(n,b,dir),getFiles:()=>{const a=Object.keys(S.files).filter(k=>(S.files[k].dir||'dir')===dir).map(api);let i=0;return{hasNext:()=>i<a.length,next:()=>a[i++]};}});
 const env={PropertiesService:{getScriptProperties:()=>({getProperty:k=>S.props[k]||null,setProperty:(k,v)=>{S.props[k]=v;}})},
-  DriveApp:{createFolder:()=>folder,getFolderById:()=>folder,getFileById:api},
+  DriveApp:{createFolder:()=>folder(S.n?'dir'+(++S.n):'dir'),getFolderById:folder,getFileById:api},
   CacheService:{getScriptCache:()=>({get:k=>S.cache[k]||null,put:(k,v)=>{S.cache[k]=v;}})},
   LockService:{getScriptLock:()=>({waitLock(){},releaseLock(){}})},
-  Utilities:{getUuid:()=>crypto.randomUUID(),DigestAlgorithm:{SHA_256:1},Charset:{UTF_8:1},computeDigest:(a,s)=>sha(s)},
+  Utilities:{newBlob:(b,m,n)=>({b,m,n}),base64Decode:s=>({b64:s}),base64Encode:b=>b.b64,getUuid:()=>crypto.randomUUID(),DigestAlgorithm:{SHA_256:1},Charset:{UTF_8:1},computeDigest:(a,s)=>sha(s)},
   Logger:{log(){}},ContentService:{MimeType:{JSON:1},createTextOutput:s=>({s,setMimeType(){return this;}})}};
 const fresh=!ls.getItem('drevo:share');
 const session=role=>role==='new'?(ls.setItem('drevo:share',JSON.stringify({url:URL_,code:'test',client:'c-new'+Math.random().toString(36).slice(2,8),rev:0})),['drevo:intro','drevo:last','drevo:news'].forEach(k=>ls.removeItem(k))):ls.setItem('drevo:share',JSON.stringify({url:URL_,code:'test',client:'c-'+role+Math.random().toString(36).slice(2,8),token:'t-'+role,rev:0}));
 if(fresh){session('admin');ls.setItem('drevo:intro','1');}
 const role=()=>{const t=JSON.parse(ls.getItem('drevo:share')||'{}').token;return t==='t-rel'?'rel':t==='t-admin'?'admin':'new';};
+const two=()=>(JSON.parse(ls.getItem('drevo:share')||'{}').code||'test')===S.props.Z_CODE,slot=()=>!!JSON.parse(ls.getItem('drevo:share')||'{}').slot;
 const open_=(name,up)=>new Promise((ok,no)=>{const r=indexedDB.open(name,1);if(up)r.onupgradeneeded=()=>up(r.result);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});
 const req=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});
 const store=()=>open_('drevo-testdrive',d=>d.createObjectStore('s'));
@@ -36,7 +37,7 @@ async function localTree(){
     const trees=all.map(r=>{try{return JSON.parse(r.data);}catch(e){return null;}}).filter(t=>t&&t.people&&t.families);
     return trees.find(t=>t.id===ls.getItem('drevo:cur'))||trees.sort((a,b)=>b.people.length-a.people.length)[0];}catch(e){return null;}
 }
-let server;
+let server,TWO=()=>{};
 const ready=(async()=>{
   const code=await (await fetch('Code.gs',{cache:'no-store'})).text();
   server=new Function(...Object.keys(env),code+';return {setup:setup,post:doPost};')(...Object.values(env));
@@ -64,7 +65,7 @@ const ready=(async()=>{
    and take them back when you return to their role. Pressing «Новичок» is a first visit again: earlier newcomers step off too. */
 function seats(){
   const f=S.files[S.props.ACC];if(!f)return;
-  const A=JSON.parse(f.body),r=role(),again=r==='new'&&ls.getItem('drevo:tdnew'),test=u=>['admin','rel','rel2'].includes(u.id);
+  if(two())return;const A=JSON.parse(f.body),r=role(),again=r==='new'&&ls.getItem('drevo:tdnew'),test=u=>['admin','rel','rel2'].includes(u.id);
   const off=u=>{u.seat=u.me;u.me='';};
   if(r==='new'){
     const go=A.users.filter(u=>u.me&&u.hash&&(test(u)||again));   // an empty hash: the admin has reset it, so the card is open already
@@ -84,7 +85,7 @@ function here(){
   S.cache.pres=JSON.stringify(all);
 }
 const real=window.fetch.bind(window);
-window.fetch=async(u,o)=>{if(u!==URL_)return real(u,o);await ready;seats();here();const out=server.post({postData:{contents:o.body}});await save();return new Response(out.s,{headers:{'Content-Type':'application/json'}});};
+window.fetch=async(u,o)=>{if(u!==URL_)return real(u,o);await ready;seats();here();const out=server.post({postData:{contents:o.body}});await save();TWO();return new Response(out.s,{headers:{'Content-Type':'application/json'}});};
 addEventListener('DOMContentLoaded',()=>{
   const bar=document.createElement('div');bar.id='tdbar';
   bar.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;display:flex;gap:4px;align-items:center;background:#c2410c;color:#fff;font:700 12px sans-serif;padding:4px 4px 4px 10px;border-radius:99px;flex-wrap:wrap;max-width:calc(100vw - 16px);box-sizing:border-box;transform-origin:left bottom';
@@ -99,8 +100,10 @@ addEventListener('DOMContentLoaded',()=>{
       upd.textContent=`Открыть новую: v${top.v} · ${hm(top.built)}`;if(tabEl){tabEl.textContent='Есть новее';tabEl.style.background='#111';}}}catch(e){}};
   setInterval(()=>{if(!document.hidden)look();},20000);look();
   document.addEventListener('visibilitychange',async()=>{if(document.hidden)return;await look();if(newer)goNew();});
-  for(const [r,t] of [['admin','Админ'],['rel','Родственник'],['new','Новичок']])btn(t,role()===r,()=>{session(r);if(r!=='new')ls.setItem('drevo:intro','1');r==='new'?ls.setItem('drevo:tdnew','1'):ls.removeItem('drevo:tdnew');['drevo:news','drevo:introAt','drevo:none'].forEach(k=>ls.removeItem(k));location.reload();});
-  btn('Сброс',false,()=>{['drevo:share','drevo:news','drevo:last','drevo:tdnew','drevo:introAt','drevo:none'].forEach(k=>ls.removeItem(k));location.reload();});
+  for(const [r,t] of [['admin','Админ'],['rel','Родственник'],['new','Новичок']])btn(t,role()===r&&!slot(),()=>{session(r);ls.removeItem('drevo:shares');if(r!=='new')ls.setItem('drevo:intro','1');r==='new'?ls.setItem('drevo:tdnew','1'):ls.removeItem('drevo:tdnew');['drevo:news','drevo:introAt','drevo:none'].forEach(k=>ls.removeItem(k));location.reload();});
+  // once the administrator has made a second tree: a first visit by its link
+  TWO=()=>{if(!S.props.Z_CODE||[...bar.children].some(b=>b.textContent==='Вторая ссылка'))return;btn('Вторая ссылка',two(),()=>{session('new');ls.setItem('drevo:share',JSON.stringify({url:URL_,code:S.props.Z_CODE,client:'c-z'+Math.random().toString(36).slice(2,8),slot:'z'+Date.now(),rev:0}));['drevo:introAt','drevo:none','drevo:shares'].forEach(k=>ls.removeItem(k));location.reload();});bar.insertBefore(bar.lastChild,[...bar.children].find(b=>b.textContent==='Сброс'));};ready.then(TWO);
+  btn('Сброс',false,()=>{['drevo:shares','drevo:share','drevo:news','drevo:last','drevo:tdnew','drevo:introAt','drevo:none'].forEach(k=>ls.removeItem(k));location.reload();});
   document.body.appendChild(bar);
   if(innerWidth<=720){   // on a phone: a tab on the edge, so it covers nothing
     const full=bar.style.cssText,small='position:fixed;left:0;top:46%;z-index:99;background:#c2410c;color:#fff;border:0;font:700 11px sans-serif;padding:10px 4px;border-radius:0 8px 8px 0;writing-mode:vertical-rl';

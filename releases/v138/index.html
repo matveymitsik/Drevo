@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_BUILT=1797947120778;if(true)document.write('<script src="../testdrive.js?1797947120778"><\/script>');})();</script>
+window.DRV_BUILT=1797948486929;if(true)document.write('<script src="../testdrive.js?1797948486929"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -7999,7 +7999,7 @@ function popHtml() {
     const sideUi = splitUi(p);
     return `<div class="ph">${avHtml(p, col)}
       <div class="nm"><span>${nameLines(p).map(esc).join(" <br>")}</span>${`<small>${dates}${DRV.whoBtn("_")}</small>`}</div><button class="qe" type="button" data-ek="" aria-label="Изменить" title="Изменить">${PEN}</button><button class="tg" type="button" aria-label="Открыть или свернуть карточку"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button></div>
-      ${netRow(p)}${factRow(p)}${infoRows(p)}${notes.map((n, i) => `<div class="note" data-ek="notes" title="Изменить">${esc(n)}${i ? "" : DRV.whoBtn("notes")}</div>`).join("")}${addRow(p)}${sideUi}
+      ${netRow(p)}${factRow(p)}${infoRows(p)}${notes.map((n, i) => `<div class="note" data-ek="notes" title="Изменить">${esc(n)}${i ? "" : DRV.whoBtn("notes")}</div>`).join("")}${LIBR.cardRow(p)}${addRow(p)}${sideUi}
       ${(VM === "tree" || VM === "fan") && sel !== (VM === "tree" ? trunkId() : rootId()) ? `<div class="acts"><button class="chip" data-grow>${VM === "tree" ? "Вырастить дерево отсюда" : "Показать предков этого человека"}</button></div>` : ""}
       <div class="acts two"><button class="chip ego${T.ego === p.id ? " on" : ""}" data-ego title="Подписи поколений считаются от этого человека">Это я</button><button class="btn" data-edit><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Изменить</button></div>`;
   }
@@ -8068,6 +8068,7 @@ function renderPop(focusName) {
   renderPop.key = key;
   if (was) renderPop.t = setTimeout(() => el.classList.remove("glide"), 300);
   const p = sel !== "__title" && P(sel), q = (s) => el.querySelector(s);
+  LIBR.wireCard();
   const xb = q("[data-close]");
   if (xb) xb.onclick = () => {
     sel = null;
@@ -11134,10 +11135,10 @@ function openMenu(which) {
   m.classList.add("open");
   b.classList.add("on");
   if (which === "view") {
-    m.insertAdjacentHTML("beforeend", `<div class="sep"></div><h4>Что узнать о древе</h4><button class="mi" data-d="map"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg></span><span><b>Карта семьи</b><small>Где родились, жили и переезжали</small></span></button><button class="mi" data-d="stats"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V11M12 20V4M19 20v-6"/></svg></span><span><b>Статистика</b><small>Поколения, возраст, профессии, места</small></span></button>`);
+    m.insertAdjacentHTML("beforeend", `<div class="sep"></div><h4>Что узнать о древе</h4><button class="mi" data-d="map"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg></span><span><b>Карта семьи</b><small>Где родились, жили и переезжали</small></span></button><button class="mi" data-d="stats"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V11M12 20V4M19 20v-6"/></svg></span><span><b>Статистика</b><small>Поколения, возраст, профессии, места</small></span></button><button class="mi" data-d="lib"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h4v15H4zM8 5h4v15H8zM12.500 6l4-1 3.500 14-4 1z"/></svg></span><span><b>Библиотека</b><small>Документы и старые фото, у каждого видно, о ком он</small></span></button>`);
     m.querySelectorAll("[data-d]").forEach((x) => x.onclick = () => {
       closeMenus();
-      setTimeout(x.dataset.d === "map" ? mapOpen : statsOpen, 60);
+      setTimeout({ map: mapOpen, stats: statsOpen, lib: () => LIBR.open() }[x.dataset.d], 60);
     });
   }
   m.querySelectorAll("[data-v]").forEach((x) => x.onclick = () => setView(x.dataset.v));
@@ -11404,8 +11405,8 @@ async function treesMenu() {
   const list = (await libList()).sort((a, b) => (a.ord == null ? 99 : a.ord) - (b.ord == null ? 99 : b.ord) || b.updated - a.updated), ids = new Set(list.map((x) => x.id));
   const rows = list.map((t) => {
     const cur = t.id === T.id;
-    return `<div class="mi row${cur ? " on" : ""}" role="button" tabindex="0" data-open="${t.id}"><span class="dot${cur ? "" : " o"}"></span><span><b>${esc(t.title)}</b><small>${t.n} ${pl(t.n, "человек", "человека", "человек")} · ${cur ? "открыто сейчас" : t.updated ? ago(t.updated) : "готовое дерево"}</small></span><button class="tr" data-del="${t.id}" title="Убрать из списка" aria-label="Убрать из списка">${IC.trash}</button></div>`;
-  }).join("");
+    return `<div class="mi row${cur ? " on" : ""}" role="button" tabindex="0" data-open="${t.id}"><span class="dot${cur ? "" : " o"}"></span><span><b>${esc(t.title)}</b><small>${DRV.label(t.id) ? `<em class="tgl">${esc(DRV.label(t.id))}</em> · ` : ""}${t.n} ${pl(t.n, "человек", "человека", "человек")} · ${cur ? "открыто сейчас" : t.updated ? ago(t.updated) : "готовое дерево"}</small></span><button class="tr" data-del="${t.id}" title="Убрать из списка" aria-label="Убрать из списка">${IC.trash}</button></div>`;
+  }).join("") + (DRV.branch() ? `<div class="mi row" role="button" tabindex="0" data-br><span class="dot o"></span><span><b>Семейное древо</b><small><em class="tgl">${esc(DRV.branch())}</em> · открыть</small></span></div>` : "");
   const back = BUILTIN.filter((b) => !ids.has(b.id)).map((b) => `<button class="mi" data-ex="${b.id}"><span class="ic">${IC.drevo}</span><span><b>${esc(b.title)}</b><small>${esc(b.note)}</small></span></button>`).join("");
   toolMenu("bTrees", `<h4>Мои деревья</h4>${rows || '<div class="empty">Пока только это дерево</div>'}<div class="sep"></div>${DRV.framed ? "" : `<button class="mi mini" data-a="share"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.700 1.900 6.500 5.500M16 4.800a3.500 3.500 0 0 1 0 6.400M18 14.800c2 .8 3.200 2.600 3.600 5.200"/></svg></span><span><b>Общий доступ</b></span></button>`}<button class="mi mini" data-a="new"><span class="ic">${IC.plus}</span><span><b>Новое дерево</b></span></button><button class="mi mini" data-a="open"><span class="ic">${IC.folder}</span><span><b>Открыть файл<span class="fmt">drevo</span></b></span></button><button class="mi mini" data-a="merge"><span class="ic">${IC.merge}</span><span><b>Объединить с файлом<span class="fmt">drevo</span></b><small>Добавить данные родственника</small></span></button><button class="mi mini mobonly" data-a="save"><span class="ic">${IC.pdf}</span><span><b>Сохранить и отправить</b></span></button><button class="mi mini" data-a="tour"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/></svg></span><span><b>Подсказки по кнопкам</b></span></button>${back ? '<div class="sep"></div><h4>Вернуть готовое дерево</h4>' + back : ""}`, (m2) => {
     m2.querySelector("[data-a=tour]").onclick = () => {
@@ -11415,6 +11416,10 @@ async function treesMenu() {
     m2.querySelector("[data-a=save]").onclick = () => {
       closeMenus();
       setTimeout(() => fmtMenu("bTrees", "save"), 30);
+    };
+    if (m2.querySelector("[data-br]")) m2.querySelector("[data-br]").onclick = () => {
+      closeMenus();
+      DRV.toBranch();
     };
     m2.querySelectorAll("[data-open]").forEach((x) => {
       x.onclick = (e) => {
@@ -11459,6 +11464,8 @@ async function treesMenu() {
 async function openTree(id) {
   if (id === T.id) return;
   if (REL.on) relClose();
+  const own = DRV.owner(id);
+  if (own) return DRV.swap(own);
   await libPut();
   const d = await libGet(id);
   if (!d) {
@@ -13384,9 +13391,9 @@ let TILT = null;
   } };
 })();
 const TOUR = [
-  { t: ["bTrees"], h: "Деревья", p: "Три готовых дерева, новое дерево, файл и факты о древе." },
+  { t: ["bTrees"], h: "Деревья", p: "Ваши деревья и готовое для примера: Романовы. Здесь же начинают новое." },
   { t: ["bSave", "bShare"], h: "Сохранить и отправить", p: "Файлом, картинкой или PDF. Можно сразу отправить родным." },
-  { t: ["bView"], h: "Вид", p: "Схема, Дерево, Время, Веер: одно древо четырьмя способами. Здесь же карта семьи и статистика." },
+  { t: ["bView"], h: "Вид", p: "Схема, Дерево, Время, Веер: одно древо четырьмя способами. Здесь же карта семьи, статистика и библиотека." },
   { t: ["bTheme"], h: "Цвета", p: "Тема оформления." },
   { t: ["bFind"], h: "Найти", p: "Поиск человека по имени." },
   { t: ["bRel"], h: "Родство", p: "Выберите двоих, и увидите, кем они приходятся друг другу." },
@@ -15547,7 +15554,25 @@ var SYNCORE = /* @__PURE__ */ (function() {
     });
     return T2;
   }
-  return { diff, apply, copy, STRUCT };
+  /* the part of a tree that is left when nothing above the people in «cuts» is taken */
+  function part(T,cuts){
+    var R=copy(T);['ego','egoGen','splits','seps','dec','arranged'].forEach(function(k){delete R[k];});
+    var own={};R.people.forEach(function(p){own[p.id]=p.ghostOf||p.id;});
+    var cut=function(i){return cuts.indexOf(i)>=0||cuts.indexOf(own[i])>=0;};
+    R.families.forEach(function(f){f.children=f.children.filter(function(i){return !cut(i);});});
+    var near={},link=function(a,b){(near[a]||(near[a]=[])).push(b);(near[b]||(near[b]=[])).push(a);};
+    R.families.forEach(function(f){var m=f.parents.concat(f.children);m.forEach(function(i){link(m[0],i);});});
+    R.people.forEach(function(p){if(p.ghostOf)link(p.id,p.ghostOf);});
+    var seen={},todo=cuts.slice(0,1);
+    while(todo.length){var i=todo.pop();if(seen[i])continue;seen[i]=1;(near[i]||[]).forEach(function(k){if(!seen[k])todo.push(k);});}
+    R.people=R.people.filter(function(p){return seen[p.id];});
+    R.families=R.families.filter(function(f){return f.parents.concat(f.children).every(function(i){return seen[i];})&&f.parents.length+f.children.length>1;});
+    if(R.geo){   // places only the others lived in stay behind
+      var low=function(s){return String(s||'').toLowerCase().replace(/ё/g,'е');},txt=low(R.people.map(function(p){return [p.live,p.bplace,p.dplace,p.grave].join(' ; ');}).join(' ; '));
+      Object.keys(R.geo).forEach(function(k){if(txt.indexOf(low(k))<0)delete R.geo[k];});}
+    return R;
+  }
+  return { diff, apply, copy, STRUCT, part };
 })();
 const DRV = (() => {
   const framed = window.self !== window.top;
@@ -15558,22 +15583,32 @@ const DRV = (() => {
       return null;
     }
   };
-  let C2 = rd(), base = null, busy = false, again = false, timer = 0, peers = [], state = "", layDirty = false, undoQ = [], by = {}, greeted = false, raf = 0, asked = false, META = { meta: null, born: 0, claims: {} }, warned = false, claimKey = null, showWho = false;
+  let C2 = rd(), base = null, busy = false, again = false, timer = 0, peers = [], state = "", layDirty = false, undoQ = [], by = {}, greeted = false, raf = 0, asked = false, META = { meta: null, born: 0, claims: {} }, warned = false, claimKey = null, showWho = false, BRN = null;
   const keep = () => LS.set("drevo:share", JSON.stringify(C2));
+  /* One device can hold several links to one site, for example the whole tree and its branch. The open one is C2, the others wait in the list with everything they need. */
+  const slotKey = (k) => "share:" + k + (C2 && C2.slot ? ":" + C2.slot : "");
+  const parked = () => {
+    try {
+      return JSON.parse(LS.get("drevo:shares") || "[]");
+    } catch (e) {
+      return [];
+    }
+  };
+  const park = (add, drop) => LS.set("drevo:shares", JSON.stringify([...parked().filter((x) => x.code !== (drop || {}).code && x.code !== (add || {}).code), ...add ? [add] : []]));
   const saveBase = async () => {
     const s = JSON.stringify(base);
     if (on()) await libPut();
     const db = await LIBP;
-    if (!db) LS.set("drevo:share:base", s);
-    else await idb(["d"], "readwrite", (d) => d.put({ id: "share:base", data: s }));
+    if (!db) LS.set("drevo:" + slotKey("base"), s);
+    else await idb(["d"], "readwrite", (d) => d.put({ id: slotKey("base"), data: s }));
   };
   const loadBase = async () => {
     try {
       const db = await LIBP;
       let s = null;
-      if (!db) s = LS.get("drevo:share:base");
+      if (!db) s = LS.get("drevo:" + slotKey("base"));
       else {
-        const r = await idb(["d"], "readonly", (d) => d.get("share:base"));
+        const r = await idb(["d"], "readonly", (d) => d.get(slotKey("base")));
         s = r && r.data;
       }
       return s ? JSON.parse(s) : null;
@@ -15595,16 +15630,16 @@ const DRV = (() => {
   };
   const saveMeta = async () => {
     const s = JSON.stringify(META), db = await LIBP;
-    if (!db) LS.set("drevo:share:meta", s);
-    else await idb(["d"], "readwrite", (d) => d.put({ id: "share:meta", data: s }));
+    if (!db) LS.set("drevo:" + slotKey("meta"), s);
+    else await idb(["d"], "readwrite", (d) => d.put({ id: slotKey("meta"), data: s }));
   };
   const loadMeta = async () => {
     try {
       const db = await LIBP;
       let s = null;
-      if (!db) s = LS.get("drevo:share:meta");
+      if (!db) s = LS.get("drevo:" + slotKey("meta"));
       else {
-        const r = await idb(["d"], "readonly", (d) => d.get("share:meta"));
+        const r = await idb(["d"], "readonly", (d) => d.get(slotKey("meta")));
         s = r && r.data;
       }
       if (s) META = JSON.parse(s);
@@ -15615,7 +15650,7 @@ const DRV = (() => {
   async function call(body) {
     const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 45e3);
     try {
-      const r = await fetch(C2.url, { method: "POST", body: JSON.stringify(Object.assign({ token: C2.token || void 0 }, body)), signal: ctl.signal });
+      const r = await fetch(C2.url, { method: "POST", body: JSON.stringify(Object.assign({ token: C2.token || void 0, code: C2.code }, body)), signal: ctl.signal });
       const j = await r.json();
       return j;
     } finally {
@@ -15710,6 +15745,8 @@ const DRV = (() => {
       claimKey = null;
       toast(res.claimed_admin ? "Вы администратор" : "Код администратора не подошёл");
     }
+    BRN = res.branch || null;
+    if (res.lib && base) LIBR.pull(res.lib);
     const claims = res.claims || {};
     let touched = JSON.stringify(claims) !== JSON.stringify(META.claims);
     META.claims = claims;
@@ -15752,9 +15789,12 @@ const DRV = (() => {
     }
     paint();
     landed();
+    /* somebody came through the other link, or the tree has just been cut out: whoever is here first arranges it for all */
+    if (res.relay && !JOB && T.arranged !== false && mine() && !busyHand()) layDirty = true;
   }
   async function first(res) {
-    const d = SYNCORE.copy(res.tree);
+    const d = SYNCORE.copy(res.tree), quick = res.relay && !(res.you && res.you.admin && !res.branch);   // the administrator's own first look at the cut-out tree arranges it at length, everyone else gets the quick way
+    if (res.relay) d.arranged = quick;
     d.app = "drevo";
     C2.tid = d.id;
     C2.rev = res.rev;
@@ -15771,6 +15811,14 @@ const DRV = (() => {
     const old = T, blankOld = old.people.length === 1 && !old.people[0].first && !old.people[0].last && old.id !== d.id;
     await libPut();
     load(d);
+    if (quick) {
+      const a = C2.me && P(C2.me) ? C2.me : (T.people[0] || {}).id;
+      placeBest([], a);
+      settle(a);
+      render(false, null, false, true);
+      homeView();
+      refine(a, { anneal: 2500, budget: 5e3 });
+    }
     if (blankOld) await libDel(old.id);
     await libPut();
     LS.set("drevo:cur", d.id);
@@ -15917,6 +15965,26 @@ body.obon #tdtab{left:auto!important;right:0;top:6px!important;padding:8px 3px!i
 #pop{margin-bottom:var(--kb,0px)}#relp{margin-bottom:var(--kb,0px)}@media (max-width:720px){#pop{max-height:calc(100dvh - 96px - var(--kb,0px))}.menu{max-height:calc(100dvh - 90px - var(--kb,0px))}
 #intro{padding:12px 16px 14px;border-radius:22px;gap:6px}#intro h3{font-size:18px;margin-top:2px}#intro p{font-size:14.500px;line-height:1.38}#intro footer .btn{height:44px;font-size:15.500px}#intro .ibk{width:44px;height:44px}#intro .ick{width:22px;height:22px;vertical-align:-4px}#intro .li{padding:8px 13px}#intro .li b{font-size:15px}}
 #hv.nob>span{box-sizing:border-box}#bNames{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));z-index:4;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--panel);color:var(--text);border:.5px solid var(--line);box-shadow:var(--sh1);opacity:0;visibility:hidden;transform:scale(.8);transition:opacity .2s,transform .2s,visibility 0s .2s}#bNames.on{opacity:1;visibility:visible;transform:none;transition:opacity .2s,transform .2s}#bNames svg{width:22px;height:22px;display:block}#bNames .no{opacity:0;transition:opacity .15s}#bNames.off{color:var(--grey)}#bNames.off .no{opacity:1}@media (max-width:720px){#find{border-radius:16px}#find>svg{width:22px;height:22px;margin:0 12px 0 16px}#find input{font-size:17px}#find .fx{width:52px;height:52px}body:has(#hits>*):has(#find.open) #who{opacity:0;pointer-events:none}#who{transition:opacity .15s}}#find.part{clip-path:inset(-60px 0 -100vh -60px)}#find.part #hits{clip-path:none}.lv>span{display:block;margin:0 0 6px;font-size:13px;font-weight:500;color:var(--grey)}.rpill.rph{visibility:hidden!important;animation:none!important}.lv>span i{font-style:normal;color:var(--grey);font-weight:500}.lrs{display:grid;gap:8px}.lr{display:grid;grid-template-columns:1fr 82px;gap:0 8px;align-items:start}.lr .gh{grid-column:1/-1}.lr .ly{text-align:center;padding-left:8px!important;padding-right:8px!important}.lr .ly.bad{box-shadow:inset 0 0 0 2px #d9480f}.ladd{display:inline-flex;align-items:center;gap:7px;margin-top:8px;min-height:40px;padding:0 14px 0 11px;border-radius:999px;background:var(--soft);font-size:14px;font-weight:600;color:var(--text)}.ladd svg{width:16px;height:16px}#ob .lv{text-align:left}#ob .lv>span,#ob .lv .fi{display:none}
+.tgl{font-style:normal;font-weight:700;color:var(--text)}#mg .shl{display:flex;flex-direction:column;gap:8px;border-radius:16px;background:rgba(128,128,128,.12);padding:14px}#mg .shl>b{font-size:16px}#mg .shl>small{opacity:.6;font-size:13px;margin-top:-6px}#mg .shb{display:flex;gap:8px;flex-wrap:wrap}#mg .shb button{display:flex;align-items:center;justify-content:center;gap:8px;flex:1 1 auto;min-height:48px;border-radius:14px;font-size:15.500px;white-space:nowrap}#mg .shb svg{width:19px;height:19px;flex:none}#mg .shb .chip{background:var(--panel);color:var(--text);border:0;font-weight:700}#mg .lnk{align-self:center;font:inherit;font-size:13px;background:none;border:0;color:inherit;opacity:.6;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px 10px}#mg .shl .soc{margin:0;display:flex;flex-wrap:wrap;gap:8px}#mg .shl .soc a{flex:1 1 auto;justify-content:center;background:var(--panel)}
+#mg .fl2{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600}#mg .hint2{opacity:.6;font-size:12.5px;line-height:1.35;margin-top:-2px}#bc{display:flex;flex-wrap:wrap;gap:6px}#bc:empty,#br:empty,#bn:empty{display:none}#br{display:flex;flex-direction:column;gap:6px}#mg .cnt{display:grid;grid-template-columns:1fr 1fr;gap:8px}#mg .cnt span{background:rgba(128,128,128,.12);border-radius:14px;padding:12px;font-size:13px;line-height:1.3}#mg .cnt b{display:block;font-size:24px}#bn details{margin-top:8px;font-size:14px}#bn summary{cursor:pointer;padding:6px 0}#bn details p{max-height:160px;overflow:auto}#mg .go:disabled{opacity:.3}
+@media (max-width:720px){#who .pill{gap:4px;padding:4px}#who .st{max-width:34vw}}#who .st{white-space:nowrap}
+#lib{position:fixed;inset:0;z-index:56;display:none;flex-direction:column;background:var(--bg);color:var(--text);padding-top:env(safe-area-inset-top)}#lib.on{display:flex}#lib svg{width:20px;height:20px;flex:none}#lib .lb{width:44px;height:44px;border:0;border-radius:50%;background:var(--soft);color:inherit;display:grid;place-items:center;cursor:pointer;flex:none}
+#lib>header{display:flex;align-items:center;gap:12px;padding:14px 20px 10px;width:100%;max-width:1240px;margin:0 auto}#lib h2{margin:0;flex:1;font-size:26px;font-weight:800;letter-spacing:-.025em}#lib .btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;width:auto;flex:none;padding:0 18px;border-radius:14px;font-size:15px;text-decoration:none}#lib .btn:disabled{opacity:.3}#lib .chip{display:inline-flex;align-items:center;gap:7px;min-height:36px}
+#lib .lbar{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:2px 20px 12px;width:100%;max-width:1240px;margin:0 auto}#lib .lq{display:flex;align-items:center;gap:8px;flex:0 1 280px;height:42px;padding:0 14px;border-radius:14px;background:var(--soft)}#lib .lq input{flex:1;min-width:0;border:0;background:none;outline:0;color:inherit;font:inherit;font-size:16px}#lib .lq:focus-within{box-shadow:inset 0 0 0 2px var(--text)}
+#lib .tabs{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--soft);width:fit-content;max-width:100%}#lib .tabs button{font:inherit;font-size:14px;font-weight:600;border:0;background:none;color:inherit;border-radius:10px;min-height:34px;padding:0 14px;cursor:pointer;opacity:.6}#lib .tabs button.on{background:var(--panel);opacity:1;box-shadow:var(--sh1)}#lib .lkind:empty{display:none}#lib .lsort svg{width:16px;height:16px}#lib .lsort{display:flex;align-items:center;gap:6px;font:inherit;font-size:14px;font-weight:600;border:0;background:none;color:var(--grey);cursor:pointer;min-height:36px;margin-left:auto}
+#lib main{flex:1;overflow:auto;overscroll-behavior:contain;padding:6px 20px 40px;width:100%;max-width:1240px;margin:0 auto}#lib main h4{margin:18px 0 10px;font-size:19px;font-weight:800;letter-spacing:-.02em}#lib .lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:22px 16px}
+#lib:not(:has(h2)){background:none}.lc{position:relative;display:flex;flex-direction:column;gap:3px;font:inherit;color:inherit;text-align:left;background:none;border:0;padding:0;cursor:pointer;min-width:0}.lc>b{font-size:15px;line-height:1.25;margin-top:7px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.lc>small{font-size:13px;color:var(--grey)}.lc .ln{position:absolute;right:8px;top:8px;font-style:normal;font-size:12px;font-weight:700;background:var(--panel);color:var(--text);border-radius:99px;padding:3px 9px;box-shadow:var(--sh1)}
+.lt{display:block;width:100%;aspect-ratio:1;border-radius:16px;overflow:hidden;background:var(--soft);transition:transform .25s var(--ease)}.lt img{width:100%;height:100%;object-fit:cover;display:block}.lt.pg{padding:14px 14px 0}.lt.pg img{object-position:top;border-radius:4px 4px 0 0;box-shadow:0 1px 10px #0003;background:#fff}.lt.no{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--grey)}.lt.no svg{width:38%!important;height:auto!important;stroke-width:1.300}.lt.no em{font-style:normal;font-weight:700;font-size:13px}@media(hover:hover){.lc:hover .lt{transform:scale(1.02)}}
+.lw{display:flex;align-items:center;gap:7px;font-size:13px;margin-top:3px;min-width:0}.lw>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lw.none{color:var(--grey)}.lf{width:24px;height:24px;border-radius:8px;flex:none;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:700;color:var(--on);background:center/cover}.lw .lf+.lf{margin-left:-13px;box-shadow:0 0 0 2px var(--bg)}
+#lib .lempty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding:9vh 12px;max-width:420px;margin:0 auto}#lib .lempty h3{margin:0;font-size:24px;letter-spacing:-.02em;text-wrap:balance}#lib .lempty p{margin:0 0 8px;color:var(--grey);font-size:16px;line-height:1.45;text-wrap:pretty}.lfan{display:flex;margin-bottom:10px}.lfan i{width:84px;height:108px;border-radius:14px;display:grid;place-items:center;background:var(--f);color:var(--on);transform:rotate(-9deg) translateY(8px)}.lfan i:nth-child(2){background:var(--panel);color:var(--text);box-shadow:var(--sh2);transform:none;z-index:1;margin:0 -16px}.lfan i:nth-child(3){background:var(--m);transform:rotate(9deg) translateY(8px)}#lib .lfan svg{width:34px;height:34px;stroke-width:1.600}
+#lib .la,#lib .lv{position:absolute;inset:0;z-index:2;background:var(--bg);display:flex}#lib .la{background:rgba(0,0,0,.4);align-items:center;justify-content:center}.lpan{display:flex;flex-direction:column;width:min(560px,100%);max-height:min(860px,94%);background:var(--panel);border-radius:24px;overflow:hidden}.lpan>header{display:flex;align-items:center;gap:12px;padding:14px 16px}.lpan h3{margin:0;font-size:20px;letter-spacing:-.02em}.lpan .lsc{overflow:auto;padding:2px 20px 16px;display:flex;flex-direction:column;gap:14px;flex:1;min-height:0}.lpan .lsc>*{flex:none}.lpan .lsc>:empty{display:none}.lpan>footer{padding:12px 20px calc(16px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}#lib .lpan>footer .btn{width:100%;min-height:50px;font-size:16px}
+.ldrop{display:flex;flex-direction:column;align-items:center;gap:4px;padding:26px;border:2px dashed var(--line);border-radius:18px;background:var(--soft);color:inherit;font:inherit;cursor:pointer}#lib .ldrop svg{width:30px;height:30px}.ldrop b{font-size:16px}.ldrop small{color:var(--grey);font-size:13px}.ldrop.sm{flex-direction:row;justify-content:center;padding:11px}.ldrop.sm small{display:none}.lprev{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}.lpv{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--soft)}.lpv img{width:100%;height:100%;object-fit:cover;object-position:top}.lpv em{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;height:100%;padding:6px;font-style:normal;font-size:11px;text-align:center;overflow:hidden;overflow-wrap:anywhere}.lpv button{position:absolute;right:4px;top:4px;width:28px;height:28px;border:0;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;display:grid;place-items:center;cursor:pointer}#lib .lpv button svg{width:13px;height:13px;stroke-width:3}
+.lfd{display:flex;flex-direction:column;gap:6px}.lfd>span{font-size:13px;font-weight:600;color:var(--grey)}#lib .t{width:100%;border:1.5px solid var(--line);border-radius:13px;background:var(--bg);color:inherit;font:inherit;font-size:16px;padding:11px 13px;outline:0;resize:vertical;user-select:text;-webkit-user-select:text}#lib .t:focus{border-color:var(--text)}.lps{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.lps:empty{display:none}.lhits{display:flex;flex-direction:column;gap:4px;margin-top:6px}.lhits:empty{display:none}.lhits button,.lppl2 button{display:flex;align-items:center;gap:11px;font:inherit;font-size:15px;color:inherit;text-align:left;border:0;border-radius:13px;background:var(--soft);padding:8px 12px 8px 8px;min-height:48px;cursor:pointer;width:100%}.lhits small,.lppl2 small{display:block;font-size:12.5px;color:var(--grey)}.lhits .lf,.lppl2 .lf{width:32px;height:36px;border-radius:9px;font-size:14px}.lhint{margin:0;font-size:13px;line-height:1.4;color:var(--grey)}
+.lpic{position:relative;flex:1;min-width:0;background:var(--soft);display:flex}.lpic>.lb{position:absolute!important;left:14px;top:14px;background:var(--panel)!important;box-shadow:var(--sh1);z-index:1}.lz{flex:1;min-width:0;overflow:auto;display:flex;align-items:center;justify-content:center;position:relative}.lz img{max-width:100%;max-height:100%;display:block;cursor:zoom-in;user-select:none;-webkit-user-drag:none}.lz img.soft{width:100%;height:100%;object-fit:contain;filter:blur(8px);opacity:.7}.lz.big{display:block}.lz.big img{max-width:none;max-height:none;cursor:grab}.lspin{position:absolute;left:50%;top:50%;width:36px;height:36px;margin:-18px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--text);animation:lsp .8s linear infinite}@keyframes lsp{to{transform:rotate(1turn)}}
+.lfile{display:flex;flex-direction:column;align-items:center;gap:14px;color:var(--text)}#lib .lfile>svg{width:74px;height:74px;stroke-width:1.200;color:var(--grey)}.lnav{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:var(--panel);border-radius:99px;box-shadow:var(--sh2);padding:4px;font-size:14px;font-weight:600;white-space:nowrap}.lnav:empty{display:none}.lnav button{width:40px;height:40px;border:0;border-radius:50%;background:var(--soft);color:inherit;display:grid;place-items:center;cursor:pointer}.lnav button:disabled{opacity:.3}.lnav .fw svg{transform:scaleX(-1)}
+.linf{width:360px;flex:none;overflow:auto;padding:22px 22px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}.linf>*{flex:none}.linf h3{margin:0;font-size:22px;line-height:1.2;letter-spacing:-.02em;overflow-wrap:anywhere}.linf h5{margin:10px 0 0;font-size:13px;font-weight:600;color:var(--grey)}.linf p{margin:0;font-size:15.500px;line-height:1.45;overflow-wrap:anywhere}.linf a{color:inherit;font-weight:600}.linf .ldate{color:var(--grey);margin-top:-6px}.lnote{white-space:pre-wrap;user-select:text;-webkit-user-select:text}.lppl2{display:flex;flex-direction:column;gap:6px}.lppl2 .lplus{background:none;color:var(--grey);min-height:44px}.lplus svg{margin:0 6px}.linf .lby{font-size:13px;color:var(--grey);margin-top:8px}.linf .lnone{color:var(--grey)}.lacts{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}#lib .lacts .btn{flex:1 1 auto}#lib .lacts .chip{min-height:44px;border-radius:14px}
+.ldocs{margin-top:12px}.ldocs h5{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px;font-size:13px;font-weight:600;color:var(--grey)}.ldocs h5 button{font:inherit;color:var(--text);border:0;background:none;cursor:pointer;padding:6px 0}.lstrip{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -2px;padding:2px}.lstrip::-webkit-scrollbar{display:none}.ls{flex:none;width:72px;height:72px;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}.ls .lt{border-radius:13px}.ls .lt.pg{padding:7px 7px 0}.ls .lt.no{gap:2px}.ls .lt.no em{font-size:11px}.ls.plus{display:flex;align-items:center;justify-content:center;gap:9px;border-radius:13px;background:var(--soft);color:var(--grey)}.ls.plus svg{width:20px;height:20px}.ls.plus.wide{width:100%;height:44px;font-size:14px;font-weight:600}
+@media (max-width:720px){#lib>header{padding:10px 14px 8px}#lib h2{font-size:21px}#lib .lbar{padding:0 14px 10px;gap:8px}#lib .lq{flex:1 1 100%}#lib .tabs button{padding:0 11px;font-size:13.5px}#lib .lsort svg{width:16px;height:16px}#lib .lsort{display:flex;align-items:center;gap:6px;font-size:13px}#lib main{padding:4px 14px 40px}#lib .lgrid{grid-template-columns:1fr 1fr;gap:18px 12px}#lib .la{align-items:stretch}.lpan{max-height:none;border-radius:0;width:100%}#lib .lv{flex-direction:column}.lpic{flex:0 0 52%;min-height:0}.lz{min-height:0}#lib .lv:has(.lz.big):not(:has(.lkind)) .linf{display:none}#lib .lv:has(.lz.big):not(:has(.lkind)) .lpic{flex:1}.linf{width:100%;flex:1;min-height:0;padding:16px 18px calc(24px + env(safe-area-inset-bottom))}#lib .lv:has(.lkind) .lpic{flex-basis:26%}}
 @media (max-height:460px){#intro{max-height:calc(100dvh - 20px)}#intro .body{min-height:52px}}
 body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env(safe-area-inset-bottom),var(--ih,0px));max-height:calc(100dvh - 96px - var(--ih,0px) - var(--kb,0px))}}@media (min-width:900px) and (min-aspect-ratio:3/2){body:has(#tdbar) #pop{max-height:calc(100dvh - 128px)}}
 @media (prefers-reduced-motion:reduce){#ob *,#intro *,.iring{animation:none!important;transition:none!important}}
@@ -15973,15 +16041,19 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   const fresh = () => Object.entries(by).some(([u, t]) => u !== C2.uid && t > seenTs());
   /* the portrait of someone who is online: the photo from their card, or their initials */
   const onP = (q) => q.me && P(q.me) && P(q.me).photo ? P(q.me) : null, pic = (q) => onP(q) ? `background:var(--soft) center/cover url(${photoHref(onP(q))})` : `background:${hue(q.u || q.c)}`, face = (q) => onP(q) ? "" : esc(initials(q.name));
+  const bLabel = (o, sep = " · ") => o && o.b && BRN && BRN.label ? sep + BRN.label : "";
   let lastWho = "";
   /* a newcomer meets the people who are online at their step of the introduction, not before */
   const met = () => IN && !IN.free ? !!IN.met : !!LS.get("drevo:intro");
   const near2 = () => met() ? peers : [];
+  /* the word that tells the two trees apart; whoever has only one of them never sees it */
+  const FULL = "Полное", nameTag = (c) => c.label || (c === C2 && C2.admin && BRN || [C2, ...parked()].some((x) => x && x !== c && x.label && x.url === c.url) ? FULL : "");
+  const tag = () => C2 ? nameTag(C2) : "";
   function paint() {
     const show = on(), peers = near2();
     who.classList.toggle("on", show);
-    const txt = state === "login" ? "Войти" : state === "blocked" ? "Доступ закрыт" : state === "code" ? "Нет доступа" : state === "off" ? "Нет связи" : state === "save" ? "Сохраняю…" : "Сохранено";
-    const h = show ? `<div class="pill"><button class="st ${state === "ok" ? "" : state === "off" || state === "login" ? "off" : state === "save" ? "save" : "code"}" data-s title="Сохранение"><i></i>${txt}</button>` + (peers.length ? `<span class="pg">` : "") + peers.slice(0, 6).map((p, i) => `<button class="${i ? "pe" : ""}" data-p="${i}" style="${pic(p)}" title="${esc(p.name)}: в сети" aria-label="${esc(p.name)}: в сети">${face(p)}<i class="on1"></i></button>`).join("") + (peers.length > 6 ? `<b>+${peers.length - 6}</b>` : "") + (peers.length ? "</span>" : "") + `<button class="h" data-h${C2.token ? "" : " hidden"} title="Последние изменения" aria-label="Последние изменения">${IC2.clock}${fresh() ? '<i class="dt"></i>' : ""}</button></div>` + (C2.token ? `<button id="bAcc" style="${avStyle()}" title="Ваш аккаунт" aria-label="Ваш аккаунт">${avText()}</button>` : "") : "";
+    const txt = state === "login" ? "Войти" : state === "blocked" ? "Доступ закрыт" : state === "code" ? "Нет доступа" : state === "off" ? "Нет связи" : state === "save" ? "Сохраняю…" : esc(tag() || "Сохранено");
+    const h = show ? `<div class="pill"><button class="st ${state === "ok" ? "" : state === "off" || state === "login" ? "off" : state === "save" ? "save" : "code"}" data-s title="Сохранение"><i></i>${txt}</button>` + (peers.length ? `<span class="pg">` : "") + peers.slice(0, 6).map((p, i) => `<button class="${i ? "pe" : ""}" data-p="${i}" style="${pic(p)}" title="${esc(p.name + bLabel(p))}: в сети" aria-label="${esc(p.name)}: в сети">${face(p)}<i class="on1"></i></button>`).join("") + (peers.length > 6 ? `<b>+${peers.length - 6}</b>` : "") + (peers.length ? "</span>" : "") + `<button class="h" data-sh${C2.token && web() && met() ? "" : " hidden"} title="Поделиться ссылкой на древо" aria-label="Поделиться ссылкой на древо">${IC2.share}</button><button class="h" data-h${C2.token ? "" : " hidden"} title="Последние изменения" aria-label="Последние изменения">${IC2.clock}${fresh() ? '<i class="dt"></i>' : ""}</button></div>` + (C2.token ? `<button id="bAcc" style="${avStyle()}" title="Ваш аккаунт" aria-label="Ваш аккаунт">${avText()}</button>` : "") : "";
     if (h !== lastWho) {
       lastWho = h;
       who.innerHTML = h;
@@ -15994,6 +16066,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
       };
       f("[data-s]", () => C2.token ? panel() : signIn());
       f("[data-h]", feed);
+      f("[data-sh]", shareDlg);
       f("#bAcc", account);
     }
     if (!raf && show && peers.some((p) => p.sel || p.me)) raf = requestAnimationFrame(outline);
@@ -16262,7 +16335,14 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     asked = true;
     let r;
     try {
-      r = await call({ act: "people", code: C2.code });
+      const e = C2.was && parked().find((x) => x.code === C2.was && x.url === C2.url);
+      r = await call({ act: "people", code: C2.code, token: e ? e.token : void 0 });
+      if (e && r.same) {   // the link was replaced, the tree is the same: stay signed in
+        park(null, e);
+        C2 = { ...e, code: C2.code };
+        await resume();
+        return;
+      }
     } catch (e) {
       asked = false;
       state = "off";
@@ -16575,10 +16655,11 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     for (const e of log) {
       const k = [e.pid, e.uid || e.who, e.undone ? 1 : 0, new Date(e.ts).toDateString(), e.what.includes("restore") ? e.id : ""].join("|");
       let g = m.get(k);
-      if (!g) m.set(k, g = { pid: e.pid, uid: e.uid, who: e.who, ts: e.ts, name: e.name, undone: e.undone, ids: [], what: /* @__PURE__ */ new Set(), d: /* @__PURE__ */ new Map(), links: 0 });
+      if (!g) m.set(k, g = { pid: e.pid, uid: e.uid, who: e.who, ts: e.ts, name: e.name, undone: e.undone, b: e.b, ids: [], what: /* @__PURE__ */ new Set(), d: /* @__PURE__ */ new Map(), links: 0 });
       g.ids.push(e.id);
       e.what.forEach((x) => g.what.add(x));
       g.links += e.links.length;
+      if (e.b) g.b = 1;
       for (const [f, a, b] of e.d) {
         const o = g.d.get(f);
         if (o) o[0] = a;
@@ -16678,8 +16759,8 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
       const all = bundle(log), list = tab === "mine" ? all.filter((g) => g.uid === C2.uid) : tab === "all" ? all : all.filter((g) => g.uid === tab);
       const T_ = [["all", "Все"], ["mine", "Мои"], ...tab !== "all" && tab !== "mine" ? [[tab, (all.find((g) => g.uid === tab) || {}).who || "Участник"]] : []];
       body.innerHTML = `<div class="tabs">${T_.map(([k, t]) => `<button data-tab="${esc(k)}" class="${k === tab ? "on" : ""}">${esc(t)}</button>`).join("")}</div>` + (list.slice(0, 120).map((g, i) => {
-        const p = P(g.pid), rows = rowsOf(g), can = !g.undone && !g.what.has("restore") && (C2.admin || g.uid === C2.uid);
-        return `<div class="edt${g.undone ? " u" : ""}" data-i="${i}"><button class="top" data-act="show"${p ? "" : " disabled"}><span class="ava s" style="background:${hue(g.uid || g.who)}">${esc(initials(g.who))}</span><span>${headHtml(rows)}<b>${esc(nameOf(g))}</b><small>${esc(g.who)} · ${at(g.ts)}${g.undone ? " · отменено" : ""}</small></span></button>` + (rows.length ? rowsHtml(rows, 99) : "") + (can ? `<div class="edo"><button data-act="undo">Отменить</button></div>` : "") + `</div>`;
+        const p = P(g.pid), rows = rowsOf(g), can = !g.undone && !g.b && !g.what.has("restore") && (C2.admin || g.uid === C2.uid);
+        return `<div class="edt${g.undone ? " u" : ""}" data-i="${i}"><button class="top" data-act="show"${p ? "" : " disabled"}><span class="ava s" style="background:${hue(g.uid || g.who)}">${esc(initials(g.who))}</span><span>${headHtml(rows)}<b>${esc(nameOf(g))}</b><small>${esc(g.who + bLabel(g))} · ${at(g.ts)}${g.undone ? " · отменено" : ""}</small></span></button>` + (rows.length ? rowsHtml(rows, 99) : "") + (can ? `<div class="edo"><button data-act="undo">Отменить</button></div>` : "") + `</div>`;
       }).join("") || `<div class="hi">Изменений пока нет</div>`);
       body.querySelectorAll("[data-tab]").forEach((b) => b.onclick = () => {
         tab = b.dataset.tab;
@@ -16727,7 +16808,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
       FEED = true;
       play([g]);
     });
-    sheet("feed", `<div class="fh"><b>Что нового</b>${list.length > 1 ? `<button class="btn" data-a="play">${IC2.play}Показать</button>` : ""}<button class="fx" data-a="x" aria-label="Закрыть">${IC2.x}</button></div>` + (list.map((g, i) => `<button class="mi2 fr" data-a="g${i}"><span class="ava s" style="background:${hue(g.uid || g.who)}">${esc(initials(g.who))}</span><span>${headHtml(rowsOf(g))}<b>${esc(nameOf(g))}</b><small>${esc(g.who)} · ${at(g.ts)}</small>${rowsHtml(rowsOf(g), 2)}</span>${g.ts > was && g.uid !== C2.uid ? '<i class="dt"></i>' : ""}</button>`).join("") || '<div class="hi">Изменений пока нет</div>') + (log.length ? `<div class="end">${item("all", "clock", "Все изменения", "здесь их можно отменить")}</div>` : ""), acts);
+    sheet("feed", `<div class="fh"><b>Что нового</b>${list.length > 1 ? `<button class="btn" data-a="play">${IC2.play}Показать</button>` : ""}<button class="fx" data-a="x" aria-label="Закрыть">${IC2.x}</button></div>` + (list.map((g, i) => `<button class="mi2 fr" data-a="g${i}"><span class="ava s" style="background:${hue(g.uid || g.who)}">${esc(initials(g.who))}</span><span>${headHtml(rowsOf(g))}<b>${esc(nameOf(g))}</b><small>${esc(g.who + bLabel(g))} · ${at(g.ts)}</small>${rowsHtml(rowsOf(g), 2)}</span>${g.ts > was && g.uid !== C2.uid ? '<i class="dt"></i>' : ""}</button>`).join("") || '<div class="hi">Изменений пока нет</div>') + (log.length ? `<div class="end">${item("all", "clock", "Все изменения", "здесь их можно отменить")}</div>` : ""), acts);
     if (!IN) marks(list.slice().reverse().filter((g) => P(g.pid)).map((g) => ({ id: g.pid, c: hue(g.uid || g.who), w: didWhat(rowsOf(g)) })));
     markSeen();
   }
@@ -16831,7 +16912,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     const show = () => {
       if (!PL || PL.list[PL.i] !== g) return;
       if (p) marks([{ id: p.id, c, w: didWhat(rows), t: `${g.who}: ${didWhat(rows).t.toLowerCase()}`, big: 1 }]);
-      plEl.innerHTML = (n > 1 ? `<div class="sg">${PL.list.map((_, i) => `<i class="${i < PL.i ? "d" : i === PL.i ? "n" : ""}"></i>`).join("")}</div>` : "") + `<div class="ph2"><span class="ava s" style="background:${c}">${esc(initials(g.who))}</span><span>${headHtml(rows)}<b>${esc(nameOf(g))}</b><small>${esc(g.who)} · ${at(g.ts)}</small></span><button data-x aria-label="Закрыть">${IC2.x}</button></div>${rowsHtml(rows, 4)}<footer>${p ? '<button class="chip" data-o>Открыть карточку</button>' : ""}${n > 1 ? `<span></span><button class="rb" data-b aria-label="Назад"${PL.i ? "" : " disabled"}>${IC2.prev}</button><button class="rb" data-r aria-label="${PL.run ? "Пауза" : "Продолжить"}">${PL.run ? IC2.pause : IC2.play}</button><button class="rb" data-n aria-label="Дальше"${PL.i < n - 1 ? "" : " disabled"}>${IC2.next}</button>` : ""}</footer>`;
+      plEl.innerHTML = (n > 1 ? `<div class="sg">${PL.list.map((_, i) => `<i class="${i < PL.i ? "d" : i === PL.i ? "n" : ""}"></i>`).join("")}</div>` : "") + `<div class="ph2"><span class="ava s" style="background:${c}">${esc(initials(g.who))}</span><span>${headHtml(rows)}<b>${esc(nameOf(g))}</b><small>${esc(g.who + bLabel(g))} · ${at(g.ts)}</small></span><button data-x aria-label="Закрыть">${IC2.x}</button></div>${rowsHtml(rows, 4)}<footer>${p ? '<button class="chip" data-o>Открыть карточку</button>' : ""}${n > 1 ? `<span></span><button class="rb" data-b aria-label="Назад"${PL.i ? "" : " disabled"}>${IC2.prev}</button><button class="rb" data-r aria-label="${PL.run ? "Пауза" : "Продолжить"}">${PL.run ? IC2.pause : IC2.play}</button><button class="rb" data-n aria-label="Дальше"${PL.i < n - 1 ? "" : " disabled"}>${IC2.next}</button>` : ""}</footer>`;
       plEl.className = "on" + (PL.run ? " run" : "");
       plEl.style.setProperty("--h", HOLD + "ms");
       const f = (q, fn) => {
@@ -16971,7 +17052,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   const item = (a, ic, t, sm, n) => `<button class="mi2" data-a="${a}">${IC2[ic]}<span>${t}${sm ? `<small>${esc(sm)}</small>` : ""}</span>${n ? `<b class="nb">${n}</b>` : ""}</button>`;
   function account() {
     const p = mePerson(), m = p ? missing(p) : [];
-    sheet("acc", `<div class="me"><span class="ava" style="${avStyle()}">${avText()}</span><span><b>${esc(C2.name || "")}</b><small>${C2.admin ? "Администратор" : "Участник"}</small></span></div>` + (p ? item("card", "card", "Моя карточка", m.length ? "не хватает: " + m.slice(0, 3).map((x) => x[1]).join(", ") + (m.length > 3 ? ` и ещё ${m.length - 3}` : "") : "всё заполнено") : "") + item("mine", "clock", "Мои изменения") + item("intro", "help", "Как здесь всё устроено") + (canApp() ? item("app", "phone", "Установить на телефон") : "") + (C2.admin ? `<h4>Администратор</h4>` + item("members", "people", "Участники") + (web() ? item("invite", "link", "Пригласить родных") : "") + item("backups", "box", "Резервные копии") : "") + `<div class="end">` + (C2.admin ? "" : item("admin", "shield", "Я администратор")) + item("pass", "key", "Сменить пароль") + item("out", "out", "Выйти") + `</div>`, {
+    sheet("acc", `<div class="me"><span class="ava" style="${avStyle()}">${avText()}</span><span><b>${esc(C2.name || "")}</b><small>${C2.admin ? "Администратор" : "Участник"}</small></span></div>` + (p ? item("card", "card", "Моя карточка", m.length ? "не хватает: " + m.slice(0, 3).map((x) => x[1]).join(", ") + (m.length > 3 ? ` и ещё ${m.length - 3}` : "") : "всё заполнено") : "") + (web() ? item("share", "share", "Поделиться древом") : "") + item("mine", "clock", "Мои изменения") + item("intro", "help", "Как здесь всё устроено") + (canApp() ? item("app", "phone", "Установить на телефон") : "") + (C2.admin ? `<h4>Администратор</h4>` + item("members", "people", "Участники") + (BRN || C2.label || !web() ? "" : item("branch", "tree", "Отдельное древо", "вторая ссылка для части родных")) + item("backups", "box", "Резервные копии") : "") + `<div class="end">` + (C2.admin ? "" : item("admin", "shield", "Я администратор")) + item("pass", "key", "Сменить пароль") + item("out", "out", "Выйти") + `</div>`, {
       card() {
         select(C2.me, true);
         if (m.length) {
@@ -16989,8 +17070,11 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
       members() {
         members();
       },
-      invite() {
-        inviteDlg();
+      share() {
+        shareDlg();
+      },
+      branch() {
+        branchDlg();
       },
       backups() {
         backups();
@@ -17021,10 +17105,12 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     const here = C2.tid && T.id === C2.tid, off = state === "off", peers = near2();
     sheet(
       "save",
-      `<div class="me"><span><b>${off ? "Нет связи" : "Всё сохраняется само"}</b><small>${off ? "Правки останутся на этом устройстве и отправятся, когда появится интернет." : "Каждая правка сразу уходит на Google Диск и видна всей семье."}</small></span></div>` + (peers.length ? `<h4>Сейчас здесь</h4>` + peers.map((q, i) => `<button class="mi2" data-a="p${i}"><span class="ava s" style="background:${hue(q.u || q.c)};flex:none">${esc(initials(q.name))}</span><span>${esc(q.name)}</span></button>`).join("") : "") + (here ? "" : `<div class="end">` + item("open", "tree", "Открыть общее древо") + `</div>`),
+      `<div class="me"><span><b>${off ? "Нет связи" : "Всё сохраняется само"}</b><small>${off ? "Правки останутся на этом устройстве и отправятся, когда появится интернет." : "Каждая правка сразу уходит на Google Диск и видна всей семье."}</small></span></div>` + (peers.length ? `<h4>Сейчас здесь</h4>` + peers.map((q, i) => `<button class="mi2" data-a="p${i}"><span class="ava s" style="background:${hue(q.u || q.c)};flex:none">${esc(initials(q.name))}</span><span>${esc(q.name)}</span></button>`).join("") : "") + (here ? "" : `<div class="end">` + item("open", "tree", "Открыть общее древо") + `</div>`) + (other() || BRN && BRN.invite ? `<div class="end">` + item("swap", "tree", "Открыть: " + esc(C2.label ? FULL : (BRN || {}).label || (other() || {}).label || FULL), C2.label ? "всё семейное древо" : "древо второй ссылки, как его видят там") + `</div>` : "") + (web() ? `<div class="end">` + item("share", "share", "Поделиться древом") + `</div>` : ""),
       Object.assign(
         { open() {
           openTree(C2.tid);
+        }, share: shareDlg, swap() {
+          C2.label || !BRN ? swap(other()) : toBranch();
         } },
         Object.fromEntries(peers.map((q, i) => ["p" + i, () => {
           const id = [q.sel, q.me].find((x) => x && P(x));
@@ -17093,31 +17179,151 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
       } else toast(ERR[r.err] || "Не получилось");
     };
   }
-  function inviteDlg() {
-    const w = dlg("Пригласить родных", "Отправьте ссылку. По ней человек найдёт себя на древе и придумает пароль.", `<p>Ссылку пересылайте только родным: кто её получит, тот увидит древо.</p>`, foot("Скопировать", "Заменить"));
-    w.querySelector(".go").onclick = () => {
-      copyLink();
-      w.close();
-    };
-    w.querySelector(".no").onclick = async () => {
-      if (!confirm("Заменить ссылку? По старой больше нельзя будет создать аккаунт или войти на новом устройстве. Тех, кто уже вошёл, это не затронет.")) return;
-      const r = await adm({ act: "newcode" });
-      if (r) {
+  /* everyone in the tree can pass its link on; whoever keeps two trees sees both links, each with its own name */
+  const INV = "Наше семейное древо. Откройте ссылку, найдите себя и придумайте пароль:";
+  function shareDlg() {
+    accClose();
+    const two = C2.admin && BRN && BRN.invite, L2 = [[tag(), C2.code, ""], ...two ? [[BRN.label, BRN.invite, "b"]] : []];
+    const w = dlg("Поделиться древом", "По ссылке человек найдёт себя на древе и придумает пароль.", L2.map(([t, code, sp], i) => {
+      const l = encodeURIComponent(linkFor(code)), x = encodeURIComponent(INV);
+      return `<div class="shl">${t ? `<b>${esc(t)}</b>${two ? `<small>${sp ? "видят только эту часть" : "видят всё, и эту часть, и ту"}</small>` : ""}` : ""}<div class="shb">${navigator.share && !trial() ? `<button class="btn" data-n="${i}">${IC2.share}Отправить</button>` : ""}<button class="${navigator.share && !trial() ? "chip" : "btn"}" data-c="${i}">${IC2.link}Скопировать ссылку</button></div>${mobile() && navigator.share && !trial() ? "" : `<div class="soc"><a href="https://t.me/share/url?url=${l}&text=${x}" target="_blank" rel="noopener noreferrer">${netIc(NETS.find((n) => n[0] === "netTg"))}Telegram</a><a href="https://wa.me/?text=${x}%20${l}" target="_blank" rel="noopener noreferrer">${netIc(NETS.find((n) => n[0] === "netWa"))}WhatsApp</a><a href="https://vk.com/share.php?url=${l}" target="_blank" rel="noopener noreferrer">${netIc(NETS.find((n) => n[0] === "netVk"))}ВКонтакте</a></div>`}${C2.admin ? `<button class="lnk" data-r="${i}">Заменить ссылку</button>` : ""}</div>`;
+    }).join("") + `<p>Отправляйте только родным: кто получит ссылку, тот увидит древо.</p>`, foot("", "Готово"));
+    w.querySelector(".no").onclick = w.close;
+    w.querySelectorAll("[data-c]").forEach((b) => b.onclick = () => copyLink(L2[+b.dataset.c][1]));
+    w.querySelectorAll("[data-n]").forEach((b) => b.onclick = async () => {
+      try {
+        await navigator.share({ title: "Семейное древо", text: INV, url: linkFor(L2[+b.dataset.n][1]) });
+      } catch (e) {
+        if (e.name !== "AbortError") copyLink(L2[+b.dataset.n][1]);
+      }
+    });
+    if (trial()) w.querySelectorAll(".soc a").forEach((a) => a.onclick = (e) => {
+      e.preventDefault();
+      toast("Это проба: на самом сайте здесь откроется " + a.textContent);
+    });
+    w.querySelectorAll("[data-r]").forEach((b) => b.onclick = async () => {
+      const [t, , sp] = L2[+b.dataset.r];
+      if (!confirm(`Заменить ссылку${t ? ` «${t}»` : ""}? По старой больше нельзя будет создать аккаунт или войти на новом устройстве. Тех, кто уже вошёл, это не затронет.`)) return;
+      const r = await adm({ act: "newcode", space: sp || void 0 });
+      if (!r) return;
+      if (sp) {
+        const e = parked().find((x) => x.code === BRN.invite);
+        if (e) park({ ...e, code: r.invite }, e);
+        BRN.invite = r.invite;
+      } else {
         C2.code = r.invite;
         keep();
-        w.remove();
-        inviteDlg();
-        toast("Старая ссылка больше не работает");
       }
+      w.remove();
+      shareDlg();
+      toast("Старая ссылка больше не работает");
+    });
+  }
+  /* a second tree for a part of the family: everything above the chosen people is left out */
+  function branchDlg() {
+    const cuts = [], src = base || T, nm = (p) => fullName(p).replace(/--/g, "").replace(/\s+/g, " ").trim() || "Без имени", up = new Set(src.families.filter((f) => f.parents.length).flatMap((f) => f.children));
+    const w = dlg("Отдельное древо", "Вторая ссылка для части родных. Они видят только свою часть и не знают про остальное. Вы видите здесь всё, что они меняют.", `<label class="fl2">Как назвать для себя<input id="bl" placeholder="Например: Ивановы" autocomplete="off" maxlength="40"></label><small class="hint2">Это название видно только здесь. У них древо называется так же, как у вас.</small><label class="fl2">Чьих предков им не показывать<input id="bq" placeholder="Имя или фамилия" autocomplete="off"></label><div id="bc"></div><div id="br"></div><div id="bn"></div>`, foot("Создать", "Отмена")), q = (x) => w.querySelector(x), go2 = q(".go");
+    const draw = () => {
+      q("#bc").innerHTML = cuts.map((i) => `<button class="chip" data-un="${esc(i)}">${esc(nm(P(i)))} ×</button>`).join("");
+      q("#bc").querySelectorAll("button").forEach((b) => b.onclick = () => {
+        cuts.splice(cuts.indexOf(b.dataset.un), 1);
+        draw();
+      });
+      const R = cuts.length ? SYNCORE.part(src, cuts) : null, inn = R && new Set(R.people.map((p) => p.id)), out = R ? src.people.filter((p) => !inn.has(p.id) && !p.ghostOf) : [], n = R ? R.people.filter((p) => !p.ghostOf).length : 0;
+      q("#bn").innerHTML = !R ? "" : !out.length ? `<p>Так все останутся на месте: у этого человека предки не записаны или связаны и с другой стороны.</p>` : `<div class="cnt"><span><b>${n}</b> ${pl(n, "человек", "человека", "человек")} по второй ссылке</span><span><b>${out.length}</b> только здесь</span></div><details><summary>Кого не увидят</summary><p>${out.map((p) => esc(nm(p))).join(", ")}</p></details>`;
+      go2.disabled = !(out.length && n > 1 && q("#bl").value.trim());
+    };
+    const find = () => {
+      const x = q("#bq").value.trim().toLowerCase().replace(/ё/g, "е").split(/\s+/).filter(Boolean);
+      q("#br").innerHTML = !x.length ? "" : src.people.filter((p) => !p.ghostOf && up.has(p.id) && !cuts.includes(p.id) && x.every((y) => nm(p).toLowerCase().replace(/ё/g, "е").includes(y))).slice(0, 6).map((p) => `<button class="li" data-id="${esc(p.id)}"><span>${esc(nm(p))}<small>${esc(p.birth || "")}</small></span></button>`).join("");
+      q("#br").querySelectorAll("button").forEach((b) => b.onclick = () => {
+        cuts.push(b.dataset.id);
+        q("#bq").value = "";
+        find();
+        draw();
+      });
+    };
+    q("#bq").oninput = find;
+    q("#bl").oninput = draw;
+    q(".no").onclick = w.close;
+    draw();
+    go2.onclick = async () => {
+      go2.disabled = true;
+      go2.textContent = "Создаю…";
+      let r = null;
+      try {
+        r = await call({ act: "branch", cuts, label: q("#bl").value.trim() });
+      } catch (e) {
+      }
+      if (r && r.ok && r.branch) {
+        BRN = r.branch;
+        paint();
+        w.remove();
+        shareDlg();
+        toast("Второе древо готово");
+        return;
+      }
+      go2.textContent = "Создать";
+      draw();
+      toast(!r ? "Нет связи" : r.err ? "Не получилось" : "Обновите скрипт на Google Диске");
     };
   }
-  const linkFor = () => location.href.split("#")[0] + "#join=" + btoa(JSON.stringify({ u: C2.url, c: C2.code })).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  /* open the other tree: what is not sent yet is sent first, or waits on this device */
+  async function resume() {
+    greeted = false;
+    asked = false;
+    warned = false;
+    base = null;
+    peers = [];
+    by = {};
+    undoQ = [];
+    layDirty = false;
+    claimKey = null;
+    BRN = null;
+    META = { meta: null, born: 0, claims: {} };
+    state = C2.token ? "ok" : "login";
+    keep();
+    const d = C2.tid ? await libGet(C2.tid) : null;
+    if (d) {
+      base = await loadBase();
+      if (base) await loadMeta();
+      load(d);
+      LS.set("drevo:cur", d.id);
+    } else delete C2.tid;
+    lastWho = "";
+    paint();
+    soon(0);
+  }
+  async function swap(e) {
+    accClose();
+    clearTimeout(timer);
+    for (let i = 0; busy && i < 100; i++) await new Promise((ok) => setTimeout(ok, 100));
+    if (on() && C2.token && base && navigator.onLine) try {
+      busy = true;
+      await exchange();
+    } catch (x) {
+    }
+    busy = false;
+    clearTimeout(timer);
+    await libPut();
+    park(C2.token ? C2 : null, e);
+    C2 = e;
+    await resume();
+  }
+  async function toBranch() {
+    const e = parked().find((x) => x.code === BRN.invite && x.token);
+    if (e) return swap(e);
+    const r = await adm({ act: "bopen" });
+    if (r) await swap({ url: C2.url, code: r.code, token: r.token, client: uid("c"), slot: uid("s"), label: r.label || BRN.label });
+  }
+  const other = () => parked().find((x) => C2 && x.url === C2.url && x.token && (x.label || C2.label));
+  const linkFor = (c) => location.href.split("#")[0] + "#join=" + btoa(JSON.stringify({ u: C2.url, c: c || C2.code })).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   const web = () => location.protocol.startsWith("http");
-  async function copyLink() {
-    const l = linkFor();
+  async function copyLink(c) {
+    const l = linkFor(typeof c === "string" ? c : "");
     try {
       await navigator.clipboard.writeText(l);
-      toast("Приглашение скопировано");
+      toast(trial() ? "Скопировано. Это проба: ссылка откроется только в этом браузере" : "Ссылка скопирована");
     } catch (e) {
       prompt("Скопируйте ссылку-приглашение", l);
     }
@@ -17214,20 +17420,27 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     }
     return null;
   }
-  async function members(res) {
-    const r = res || await adm({ act: "members" });
+  async function members(res, sp = "") {
+    const r = res || await adm({ act: "members", space: sp || void 0 });
     if (!r) return;
-    const w = dlg("Участники", "Все, кто создал аккаунт", r.members.map((m) => `<div class="acc"><span>${esc(m.name)}<small>${[m.admin ? "администратор" : "", m.blocked ? "доступ закрыт" : m.open ? "ждёт нового пароля" : "", `изменений: ${m.changes}`, m.seen ? "был(а) " + ago(m.seen) : ""].filter(Boolean).join(" · ")}</small></span>` + (m.uid === C2.uid ? "" : `<div><button data-u="${m.uid}" data-do="block">${m.blocked ? "Вернуть доступ" : "Закрыть доступ"}</button>${m.changes ? `<button data-see="${m.uid}">Что менял(а)</button><button data-u="${m.uid}" data-do="revert">Отменить всё</button>` : ""}<button data-u="${m.uid}" data-do="reset">Сбросить пароль</button></div>`) + `</div>`).join(""), foot("Готово"));
+    const w = dlg("Участники", BRN ? sp ? "Кто вошёл по второй ссылке" : "Кто вошёл по ссылке полного древа" : "Все, кто создал аккаунт", (BRN ? `<div class="tabs"><button data-sp="" class="${sp ? "" : "on"}">${FULL}</button><button data-sp="b" class="${sp ? "on" : ""}">${esc(BRN.label)}</button></div>` : "") + r.members.map((m) => `<div class="acc"><span>${esc(m.name)}<small>${[m.admin ? "администратор" : "", m.blocked ? "доступ закрыт" : m.open ? "ждёт нового пароля" : "", `изменений: ${m.changes}`, m.seen ? "был(а) " + ago(m.seen) : ""].filter(Boolean).join(" · ")}</small></span>` + (m.uid === C2.uid ? "" : `<div><button data-u="${m.uid}" data-do="block">${m.blocked ? "Вернуть доступ" : "Закрыть доступ"}</button>${m.changes ? `<button data-see="${m.uid}">Что менял(а)</button><button data-u="${m.uid}" data-do="revert">Отменить всё</button>` : ""}<button data-u="${m.uid}" data-do="reset">Сбросить пароль</button></div>`) + `</div>`).join(""), foot("Готово"));
     w.querySelector(".go").onclick = w.close;
+    w.querySelectorAll("[data-sp]").forEach((b) => b.onclick = async () => {
+      if (b.dataset.sp === sp) return;
+      const x = await adm({ act: "members", space: b.dataset.sp || void 0 });
+      if (!x) return;
+      w.remove();
+      members(x, b.dataset.sp);
+    });
     w.querySelectorAll("[data-see]").forEach((b) => b.onclick = () => changes(b.dataset.see));
     w.querySelectorAll("[data-do]").forEach((b) => b.onclick = async () => {
       const m = r.members.find((x2) => x2.uid === b.dataset.u), act2 = b.dataset.do;
-      const q = act2 === "block" ? m.blocked ? `Вернуть доступ: ${m.name}?` : `Закрыть доступ: ${m.name}? Заодно смените приглашение, чтобы нельзя было войти заново.` : act2 === "reset" ? `Сбросить пароль: ${m.name}? Новый пароль задаст тот, кто первым выберет эту карточку.` : `Отменить все изменения: ${m.name}? Перед этим сохранится копия.`;
+      const q = act2 === "block" ? m.blocked ? `Вернуть доступ: ${m.name}?` : `Закрыть доступ: ${m.name}? Заодно замените ссылку, чтобы нельзя было войти заново.` : act2 === "reset" ? `Сбросить пароль: ${m.name}? Новый пароль задаст тот, кто первым выберет эту карточку.` : `Отменить все изменения: ${m.name}? Перед этим сохранится копия.`;
       if (!confirm(q)) return;
-      const x = await adm({ act: act2, uid: m.uid, on: !m.blocked });
+      const x = await adm({ act: act2, uid: m.uid, on: !m.blocked, space: sp || void 0 });
       if (!x) return;
       w.remove();
-      members(x);
+      members(x, sp);
       soon(0);
     });
   }
@@ -17457,7 +17670,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     };
     const btn = [
       { id: "save", ring: () => ["bSave", "bShare"].map(shownEl), h: () => "Сохранить и Отправить", p: "Файл, картинка или PDF на память. Само древо сохраняется без кнопок." },
-      { id: "view", ring: () => shownEl("bView"), h: () => nm("bView"), p: "Меняет вид: то же древо схемой, деревом, веером или по годам. Там же карта семьи и статистика." },
+      { id: "view", ring: () => shownEl("bView"), h: () => nm("bView"), p: "Меняет вид: то же древо схемой, деревом, веером или по годам. Там же карта семьи, статистика и библиотека." },
       { id: "find", ring: () => shownEl("bFind"), h: () => "Найти", p: "Откроет любого родного по имени, городу или профессии." },
       { id: "rel", mh: () => IN.ok ? "Вот кем они приходятся" : "Выберите двоих", mp: () => IN.ok ? "Так можно сравнить любых двоих родных." : REL.a ? "Нажмите на второго человека на древе." : "Нажмите на первого человека на древе.", done: () => !!(REL.on && REL.a && REL.b && REL.res), ring: () => shownEl("bRel"), h: () => "Родство", p: "Выберите двоих, и увидите, кем они приходятся друг другу." },
       { id: "more", ring: () => shownEl("bMore"), h: () => "Ещё", p: "Сохранить файл, отправить картинку, цвета и остальные настройки." },
@@ -17757,21 +17970,24 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
       if (!mobile()) frame(p, 0.5);
     });
   }
+  let LINK = false;
   function invite() {
     const m = location.hash.match(/^#join=([\w-]+)$/);
     if (!m || framed) return false;
     try {
       const j = JSON.parse(atob(m[1].replace(/-/g, "+").replace(/_/g, "/")));
       if (!/^https?:\/\//.test(j.u)) return false;
-      if (!C2 || C2.url !== j.u) {
-        C2 = { url: j.u, code: j.c, client: uid("c") };
-        keep();
-        LS.del("drevo:share:base");
+      if (!C2 || C2.url !== j.u || C2.code !== j.c) {   // another tree, or the same one under a new link: the script will tell, nothing here is thrown away
+        const e = parked().find((x) => x.url === j.u && x.code === j.c), was = C2 && C2.url === j.u && C2.token ? C2.code : void 0;
+        if (C2 && C2.token) park(C2, e);
+        else if (e) park(null, e);
+        C2 = e || { url: j.u, code: j.c, client: uid("c"), slot: uid("s"), was };
         base = null;
-        C2.join = true;
-      } else if (C2.code !== j.c) {
-        C2.code = j.c;
+        BRN = null;
+        META = { meta: null, born: 0, claims: {} };
+        if (!C2.tid) C2.join = true;
         keep();
+        LINK = true;
       }
       history.replaceState(null, "", location.pathname + location.search);
       return true;
@@ -17803,10 +18019,18 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   });
   addEventListener("online", () => soon(0));
   addEventListener("hashchange", () => {
-    if (invite()) soon(0);
+    if (!invite()) return;
+    if (LINK) {
+      LINK = false;
+      delete C2.join;
+      resume();
+    } else soon(0);
   });
   const stepNow = () => IN && IN.steps && VM === "scheme" ? IN.steps[IN.i] : null;
-  return { boot, panel, framed, look: () => {
+  return { api: (b) => call(b), me: () => ({ uid: C2.uid, admin: C2.admin }), boot, panel, framed, label: (id) => {
+    const c = [C2, ...parked()].find((x) => x && x.tid === id);
+    return c ? nameTag(c) : "";
+  }, owner: (id) => C2 && C2.tid !== id && parked().find((x) => x.tid === id && x.token), swap, branch: () => BRN && BRN.invite && !parked().some((x) => x.code === BRN.invite && x.tid) ? BRN.label : "", toBranch, look: () => {
     const s = stepNow();
     return s && s.look && !(sel && sel !== "__title") ? s.look : null;
   }, want: () => {
@@ -17815,6 +18039,554 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   }, shared: () => mine() && !!C2.token, canDel, whoBtn, whoText, changed() {
     if (C2 && !busy) soon(1200);
   } };
+})();
+
+/* The library: old papers, scans and photos, each linked to the people it is about.
+   In a shared tree the files lie on the family's Google Drive and only a small preview comes along at once; in a tree of one's own everything stays on this device. */
+const LIBR = (() => {
+  let items = [], rev = null, tid = "", pulling = false, el = null, tab = "all", who = "", sort = "new", q = "", fresh = 0;
+  const mem = /* @__PURE__ */ new Map(), key = () => "lib:" + T.id, near = () => DRV.shared();
+  const I = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+  const G = { back: I('<path d="M15 5l-7 7 7 7"/>'), plus: I('<path d="M12 5v14M5 12h14"/>'), doc: I('<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>'), photo: I('<rect x="3" y="5" width="18" height="14" rx="2.500"/><circle cx="9" cy="10" r="1.600"/><path d="M4 17l5-4 3.500 3 3-2.500L20 17"/>'), link: I('<path d="M10 14a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1-1"/>'), x: I('<path d="M6 6l12 12M18 6L6 18"/>'), save: I('<path d="M12 4v11M7.500 11L12 15.500 16.500 11M5 20h14"/>'), bin: I('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'), look: I('<circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/>') };
+  const nm = (p) => [p.first, p.last].filter((x) => x && x !== "--").join(" ") || "Без имени", full = (p) => [p.last, p.first, p.middle].filter((x) => x && x !== "--").join(" ") || "Без имени", low = (s) => String(s || "").toLowerCase().replace(/ё/g, "е");
+  const year = (it) => +((String(it.date || "").match(/\b(1[0-9]|20)\d\d\b/) || [])[0] || 0);
+  const own = (id) => items.filter((it) => it.people.includes(id));
+  const get = (id) => items.find((it) => it.id === id);
+  const rows = async (f) => {
+    const db = await LIBP;
+    return db ? f(db) : null;
+  };
+  const put = (id, data) => rows(() => idb(["d"], "readwrite", (d) => d.put({ id, data })));
+  const take = async (id) => {
+    const r = await rows(() => idb(["d"], "readonly", (d) => d.get(id)));
+    return r && r.data;
+  };
+  const keep = () => put(key(), JSON.stringify({ items, rev }));
+  /* the list belongs to the tree that is open */
+  async function ready() {
+    if (tid === T.id) return;
+    tid = T.id;
+    items = [];
+    rev = null;
+    const id = tid, s = await take(key()).catch(() => null);
+    if (tid !== id) return;
+    try {
+      const o = JSON.parse(s || "null");
+      if (o) {
+        items = o.items;
+        rev = o.rev;
+      }
+    } catch (e) {
+    }
+    if (items.length) refresh();
+  }
+  function merge(r) {
+    const n = new Map(items.map((x) => [x.id, x]));
+    r.items.forEach((x) => n.set(x.id, x));
+    items = r.ids.map((i) => n.get(i)).filter(Boolean);
+    rev = r.rev;
+    keep();
+    refresh();
+  }
+  async function pull(now) {
+    if (!now || pulling) return;
+    await ready();
+    if (rev && rev[0] === now[0] && rev[1] === now[1]) return;
+    if (!rev && !now[0] && !now[1]) return;
+    pulling = true;
+    const id = tid;
+    try {
+      const r = await DRV.api({ act: "lib", since: rev || [0, 0] });
+      if (r.ok && tid === id) merge(r);
+    } catch (e) {
+    }
+    pulling = false;
+  }
+  function refresh() {
+    if (el && el.classList.contains("on") && !el.querySelector(".lv")) grid();
+    if (sel && mode === "view" && !(document.activeElement && $("#pop").contains(document.activeElement) && /INPUT|TEXTAREA/.test(document.activeElement.tagName))) {
+      const c = $("#pop .ldocs"), h = cardRow(P(sel) || { id: "" });
+      if (c) c.outerHTML = h;
+      wireCard();
+    }
+  }
+  const ERR = { file: "Такой файл не подходит. Можно картинку, PDF или документ до 14 МБ.", admin: "Убрать может тот, кто добавил, или администратор", nofile: "Этого файла уже нет" };
+  async function send(b) {
+    const r = await DRV.api(b);
+    if (r.ok && r.items) return merge(r), true;
+    toast(r.ok ? "Чтобы библиотека заработала, обновите скрипт на Google Диске" : ERR[r.err] || "Не получилось");
+    return false;
+  }
+  /* a file as it will be stored: pictures get smaller but every line of an old paper stays readable */
+  const read = (f) => new Promise((ok, no) => {
+    const r = new FileReader();
+    r.onload = () => ok(r.result);
+    r.onerror = no;
+    r.readAsDataURL(f);
+  });
+  async function pack(f) {
+    if (/^image\/(?!svg)/.test(f.type) || /\.(jpe?g|png|webp|heic)$/i.test(f.name)) {
+      const u = URL.createObjectURL(f);
+      try {
+        const im = await loadImg(u), w = im.naturalWidth, h = im.naturalHeight, k = Math.min(1, 2600 / Math.max(w, h)), t = Math.min(1, 320 / Math.max(w, h)), c = drawSmall(im, w * k, h * k), s = drawSmall(im, w * t, h * t), flat = (a) => {
+          const o = document.createElement("canvas"), g = o.getContext("2d");
+          o.width = a.naturalWidth || a.width;
+          o.height = a.naturalHeight || a.height;
+          g.fillStyle = "#fff";
+          g.fillRect(0, 0, o.width, o.height);
+          g.drawImage(a, 0, 0);
+          return o;
+        };
+        return { data: packImg(flat(c), 0.82, 0.8), thumb: packImg(flat(s), 0.6, 0.55), photo: true, name: f.name };
+      } finally {
+        URL.revokeObjectURL(u);
+      }
+    }
+    if (f.size > 14e6) throw new Error("big");
+    const d = await read(f), ext = (f.name.match(/\.(\w+)$/) || [])[1] || "", m = { pdf: "application/pdf", doc: "application/msword", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", rtf: "application/rtf", txt: "text/plain" }[ext.toLowerCase()];
+    if (!m) throw new Error("type");
+    return { data: "data:" + m + d.slice(d.indexOf(";base64,")), thumb: "", photo: false, name: f.name };
+  }
+  async function file(it, n) {
+    const k = it.id + ":" + n;
+    if (mem.has(k)) return mem.get(k);
+    let d;
+    if (near()) {
+      const r = await DRV.api({ act: "libfile", id: it.id, n });
+      if (!r.ok) throw new Error(r.err);
+      d = r.data;
+    } else d = await take("libf:" + k);
+    if (!d) throw new Error("nofile");
+    if (mem.size > 24) mem.delete(mem.keys().next().value);
+    mem.set(k, d);
+    return d;
+  }
+  async function add(o, packs, step) {
+    const id = o.id || (o.id = uid("d"));
+    o.done = o.done || 0;
+    if (near()) {
+      const since = rev || [0, 0];
+      if (!o.done) {
+        if (!await send({ act: "libadd", item: { id, title: o.title, kind: o.kind, date: o.date, src: o.src, url: o.url, note: o.note, people: o.people }, data: packs[0] ? packs[0].data : void 0, thumb: packs[0] ? packs[0].thumb : void 0, since })) return false;
+        o.done = 1;
+      }
+      while (o.done < packs.length) {
+        step && step(o.done);
+        if (!await send({ act: "libpage", id, n: o.done, data: packs[o.done].data, since: rev || [0, 0] })) return false;
+        o.done++;
+      }
+      return true;
+    }
+    for (let i = 0; i < packs.length; i++) await put("libf:" + id + ":" + i, packs[i].data);
+    items.push({ id, title: o.title, kind: o.kind, date: o.date, src: o.src, url: o.url, note: o.note, people: o.people, thumb: packs[0] && packs[0].thumb, files: packs.map((p) => ({ mime: p.data.slice(5, p.data.indexOf(";")), size: Math.round(p.data.length * 0.75) })), by: "", ts: Date.now() });
+    await keep();
+    refresh();
+    return true;
+  }
+  async function change(it, o) {
+    if (near()) return send({ act: "libset", id: it.id, item: o, since: rev || [0, 0] });
+    Object.assign(it, o);
+    await keep();
+    return true;
+  }
+  async function drop(it) {
+    if (near()) return send({ act: "libdel", id: it.id, since: rev || [0, 0] });
+    items = items.filter((x) => x !== it);
+    for (let i = 0; i < it.files.length; i++) await rows(() => idb(["d"], "readwrite", (d) => d.delete("libf:" + it.id + ":" + i)));
+    await keep();
+    return true;
+  }
+  /* ---- what is shown ---- */
+  const face = (p) => p.photo ? `<i class="lf" style="background-image:url(${photoHref(p)})"></i>` : `<i class="lf" style="background:${cardFill(p)}">${esc((p.first || p.last || "?").replace("--", "?")[0] || "?")}</i>`;
+  const cover = (it) => it.thumb ? `<span class="lt${it.kind === "photo" ? "" : " pg"}"><img src="${it.thumb}" alt="" loading="lazy" decoding="async"></span>` : `<span class="lt no">${it.files.length ? G.doc : G.link}<em>${it.files.length ? (it.files[0].mime.includes("pdf") ? "PDF" : "Файл") : "Ссылка"}</em></span>`;
+  const heads = (it) => {
+    const a = it.people.map(P).filter(Boolean);
+    return !a.length ? '<span class="lw none">ни с кем не связано</span>' : `<span class="lw">${a.slice(0, 3).map(face).join("")}<span>${esc(a.length === 1 ? nm(a[0]) : a.slice(0, 2).map((p) => (p.first || p.last || "").replace("--", "") || "Без имени").join(", ") + (a.length > 2 ? ` и ещё ${a.length - 2}` : ""))}</span></span>`;
+  };
+  const tile = (it) => `<button type="button" class="lc" data-it="${esc(it.id)}">${cover(it)}${it.files.length > 1 ? `<em class="ln">${it.files.length} стр.</em>` : ""}<b>${esc(it.title || (it.kind === "photo" ? "Фото" : "Документ"))}</b>${it.date ? `<small>${esc(it.date)}</small>` : ""}${heads(it)}</button>`;
+  function shell() {
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "lib";
+      el.setAttribute("role", "dialog");
+      el.setAttribute("aria-label", "Библиотека");
+      document.body.appendChild(el);
+      ["pointerdown", "wheel", "keydown"].forEach((n) => el.addEventListener(n, (e) => {
+        if (n === "keydown" && e.key === "Escape") {
+          const v = el.querySelector(".lv,.la");
+          v ? v.remove() : close();
+          if (v) grid();
+        }
+        e.stopPropagation();
+      }));
+    }
+    el.classList.add("on");
+  }
+  const close = () => {
+    if (!el) return;
+    el.classList.remove("on");
+    el.innerHTML = "";
+  };
+  async function open(o = {}) {
+    closeMenus();
+    closeFind();
+    await ready();
+    who = o.who || "";
+    tab = "all";
+    q = "";
+    shell();
+    el.innerHTML = `<header><button type="button" class="lb" data-x aria-label="Назад к древу">${G.back}</button><h2>Библиотека</h2><button type="button" class="btn" data-add>${G.plus}Добавить</button></header><div class="lbar"><label class="lq">${G.look}<input placeholder="Название, имя, год" autocomplete="off" enterkeyhint="search"></label><div class="tabs">${[["all", "Все"], ["photo", "Фото"], ["doc", "Документы"]].map(([k, t]) => `<button type="button" data-tab="${k}">${t}</button>`).join("")}</div><button type="button" class="lsort"></button><span class="lwho"></span></div><main></main>`;
+    el.querySelector("[data-x]").onclick = close;
+    el.querySelector("[data-add]").onclick = () => pick(who ? [who] : []);
+    el.querySelector(".lq input").oninput = (e) => {
+      q = e.target.value;
+      grid();
+    };
+    el.querySelectorAll("[data-tab]").forEach((b) => b.onclick = () => {
+      tab = b.dataset.tab;
+      grid();
+    });
+    el.querySelector(".lsort").onclick = () => {
+      sort = sort === "new" ? "year" : "new";
+      grid();
+    };
+    grid();
+    if (o.item) view(o.item);
+  }
+  function grid() {
+    if (!el || !el.querySelector(".lsort")) return;
+    const w = low(q).split(/\s+/).filter(Boolean), txt = (it) => low([it.title, it.date, it.src, it.note, ...it.people.map(P).filter(Boolean).map(full)].join(" "));
+    const seen = items.filter((it) => (tab === "all" || it.kind === tab) && (!who || it.people.includes(who)) && w.every((x) => txt(it).includes(x)));
+    seen.sort(sort === "new" ? (a, b) => (b.ts || 0) - (a.ts || 0) : (a, b) => (year(a) || 9999) - (year(b) || 9999));
+    el.querySelectorAll("[data-tab]").forEach((b) => b.classList.toggle("on", b.dataset.tab === tab));
+    const so = el.querySelector(".lsort"), wh = el.querySelector(".lwho"), p = who && P(who);
+    so.innerHTML = I('<path d="M8 5v14M4.500 15.500L8 19l3.500-3.500M16 19V5M12.500 8.500L16 5l3.500 3.500"/>') + (sort === "new" ? "Сначала новые" : "По годам");
+    so.style.display = items.length > 1 ? "" : "none";
+    el.querySelector(".lbar").style.display = items.length ? "" : "none";
+    wh.innerHTML = p ? `<button type="button" class="chip">${face(p)}${esc(nm(p))} ×</button>` : "";
+    if (p) wh.firstChild.onclick = () => {
+      who = "";
+      grid();
+    };
+    const m = el.querySelector("main");
+    if (!items.length) m.innerHTML = `<div class="lempty"><div class="lfan"><i>${G.photo}</i><i>${G.doc}</i><i>${G.photo}</i></div><h3>Здесь будет семейный архив</h3><p>Старые фотографии, метрики, письма, выписки из архивов. У каждой записи видно, о ком она.</p><button type="button" class="btn">${G.plus}Добавить первую</button></div>`;
+    else if (!seen.length) m.innerHTML = '<div class="lempty"><p>Ничего не нашлось</p></div>';
+    else if (sort === "year") {
+      const g = /* @__PURE__ */ new Map();
+      seen.forEach((it) => {
+        const y = year(it), k = y ? Math.floor(y / 10) * 10 + "-е" : "Год неизвестен";
+        (g.get(k) || g.set(k, []).get(k)).push(it);
+      });
+      m.innerHTML = [...g].map(([k, a]) => `<h4>${k}</h4><div class="lgrid">${a.map(tile).join("")}</div>`).join("");
+    } else m.innerHTML = `<div class="lgrid">${seen.map(tile).join("")}</div>`;
+    const e = m.querySelector(".lempty .btn");
+    if (e) e.onclick = () => pick([]);
+    m.querySelectorAll("[data-it]").forEach((b) => b.onclick = () => view(b.dataset.it));
+  }
+  /* people a record is about: chips, and a line to find one more */
+  function peopleUi(box, list, onchange) {
+    const draw = (typed) => {
+      box.innerHTML = `<div class="lps">${list.map((i) => P(i)).filter(Boolean).map((p) => `<button type="button" class="chip" data-un="${esc(p.id)}">${face(p)}${esc(nm(p))} ×</button>`).join("")}</div><input class="t" placeholder="${list.length ? "Добавить ещё кого-то" : "Имя или фамилия"}" autocomplete="off"><div class="lhits"></div>`;
+      const i = box.querySelector("input"), h = box.querySelector(".lhits");
+      box.querySelectorAll("[data-un]").forEach((b) => b.onclick = () => {
+        list.splice(list.indexOf(b.dataset.un), 1);
+        draw();
+        onchange && onchange();
+      });
+      i.oninput = () => {
+        const w = low(i.value).split(/\s+/).filter(Boolean);
+        h.innerHTML = !w.length ? "" : T.people.filter((p) => !p.ghostOf && !list.includes(p.id) && w.every((x) => low(full(p)).includes(x))).slice(0, 6).map((p) => `<button type="button" data-id="${esc(p.id)}">${face(p)}<span>${esc(full(p))}${p.birth ? `<small>${esc(p.birth)}</small>` : ""}</span></button>`).join("");
+        h.querySelectorAll("button").forEach((b) => b.onclick = () => {
+          list.push(b.dataset.id);
+          draw(true);
+          onchange && onchange();
+        });
+      };
+      if (typed) i.focus();
+    };
+    draw();
+  }
+  const F = (k, l, ph, v, big) => `<label class="lfd"><span>${l}</span>${big ? `<textarea class="t" data-f="${k}" rows="3" placeholder="${ph}">${esc(v || "")}</textarea>` : `<input class="t" data-f="${k}" placeholder="${ph}" value="${esc(v || "")}" autocomplete="off"${k === "url" ? ' inputmode="url" autocapitalize="off"' : ""}>`}</label>`;
+  const fieldsUi = (it) => F("title", "Название", "Например: метрика о рождении", it.title) + F("date", "Когда", "Год или дата", it.date) + F("src", "Откуда", "Архив, фонд, у кого хранится", it.src) + F("url", "Ссылка на страницу", "https://", it.url) + F("note", "Что здесь написано или кто на фото", "", it.note, true);
+  const vals = (box) => {
+    const o = Object.fromEntries([...box.querySelectorAll("[data-f]")].map((i) => [i.dataset.f, i.value.trim()]));
+    if (o.url && !/^https?:\/\//i.test(o.url)) o.url = "https://" + o.url;
+    return o;
+  };
+  /* ---- adding ---- */
+  function pick(people) {
+    shell();
+    if (!el.querySelector("main")) el.innerHTML = "<main></main>";
+    const f = document.createElement("input");
+    f.type = "file";
+    f.multiple = true;
+    f.accept = "image/*,.pdf,.doc,.docx,.rtf,.txt";
+    form(people.slice(), f);
+  }
+  function form(people, f) {
+    const old = el.querySelector(".la");
+    if (old) old.remove();
+    const w = document.createElement("div"), st = { packs: [], busy: false, one: true, kind: "", rec: null };
+    w.className = "la";
+    w.innerHTML = `<div class="lpan"><header><button type="button" class="lb" data-x aria-label="Закрыть">${G.back}</button><h3>Новая запись</h3></header><div class="lsc"><button type="button" class="ldrop">${G.photo}<b>Выбрать файлы</b><small>Фото, сканы, PDF, документы</small></button><div class="lprev"></div><div class="lmode"></div><div class="lkind tabs"></div><div class="lfd"><span>О ком это</span><div class="lppl"></div></div>${fieldsUi({})}<p class="lhint">${near() ? "Файлы хранятся на семейном Google Диске. Их видят все, кто вошёл в древо." : "Это древо хранится только на вашем устройстве, и библиотека тоже."}</p></div><footer><button type="button" class="btn" data-ok disabled>Сохранить</button></footer></div>`;
+    el.appendChild(w);
+    const $w = (x) => w.querySelector(x), ok = $w("[data-ok]");
+    const check = () => ok.disabled = st.busy || !(st.packs.length || /\S\.\S/.test($w("[data-f=url]").value));
+    const leave = () => {
+      if (st.busy) return;
+      w.remove();
+      if (!el.querySelector("header h2")) close();
+    };
+    const draw = () => {
+      const img = st.packs.filter((p) => p.photo).length, n = st.packs.length;
+      $w(".lprev").innerHTML = st.packs.map((p, i) => `<span class="lpv">${p.thumb ? `<img src="${p.thumb}" alt="">` : `<em>${G.doc}${esc(p.name)}</em>`}<button type="button" data-rm="${i}" aria-label="Убрать">${G.x}</button></span>`).join("");
+      $w(".ldrop").classList.toggle("sm", !!n);
+      $w(".ldrop b").textContent = n ? "Ещё файлы" : "Выбрать файлы";
+      $w(".lmode").innerHTML = n > 1 ? `<div class="tabs"><button type="button" class="${st.one ? "on" : ""}" data-o="1">Страницы одного документа</button><button type="button" class="${st.one ? "" : "on"}" data-o="">${n} отдельных</button></div>` : "";
+      $w(".lkind").innerHTML = !n ? "" : [["photo", "Фотография"], ["doc", "Документ"]].map(([k, t]) => `<button type="button" data-kd="${k}" class="${(st.kind || (img && !(n > 1 && st.one) ? "photo" : "doc")) === k ? "on" : ""}">${t}</button>`).join("");
+      w.querySelectorAll("[data-rm]").forEach((b) => b.onclick = () => {
+        st.packs.splice(+b.dataset.rm, 1);
+        draw();
+      });
+      w.querySelectorAll("[data-o]").forEach((b) => b.onclick = () => {
+        st.one = !!b.dataset.o;
+        draw();
+      });
+      w.querySelectorAll("[data-kd]").forEach((b) => b.onclick = () => {
+        st.kind = b.dataset.kd;
+        draw();
+      });
+      check();
+    };
+    const load2 = async (files) => {
+      const a = [...files];
+      if (!a.length) return;
+      st.busy = true;
+      ok.textContent = "Готовлю файлы…";
+      check();
+      for (const x of a) try {
+        st.packs.push(await pack(x));
+        draw();
+      } catch (e) {
+        toast(`«${x.name}»: ` + (e.message === "big" ? "больше 14 МБ" : "такой файл не открывается"));
+      }
+      if (st.packs.length > 1 && !st.kind) st.one = !st.packs.every((p) => p.photo) || st.one;
+      const t = $w("[data-f=title]"), n0 = (st.packs[0] || {}).name || "";
+      if (!t.value && n0 && !/^(img|dsc|photo|image|scan|screenshot|pxl|whatsapp|\d)/i.test(n0)) t.value = n0.replace(/\.\w+$/, "").replace(/_/g, " ");
+      st.busy = false;
+      ok.textContent = "Сохранить";
+      draw();
+    };
+    f.onchange = () => {
+      load2(f.files);
+      f.value = "";
+    };
+    $w(".ldrop").onclick = () => f.click();
+    w.ondragover = (e) => e.preventDefault();
+    w.ondrop = (e) => {
+      e.preventDefault();
+      load2(e.dataTransfer.files);
+    };
+    w.oninput = check;
+    $w("[data-x]").onclick = leave;
+    peopleUi($w(".lppl"), people);
+    draw();
+    ok.onclick = async () => {
+      const v = vals(w), img = st.packs.some((p) => p.photo), kind = st.kind || (img && !(st.packs.length > 1 && st.one) ? "photo" : "doc");
+      st.rec = st.rec || (st.one || st.packs.length < 2 ? [{ packs: st.packs }] : st.packs.map((p) => ({ packs: [p] })));
+      st.busy = true;
+      check();
+      const all = st.rec.reduce((n, r) => n + Math.max(1, r.packs.length), 0);
+      let n = 0, good = true;
+      for (const r of st.rec) {
+        ok.textContent = all > 1 ? `Сохраняю ${n + 1} из ${all}…` : "Сохраняю…";
+        if (!r.saved) {
+          Object.assign(r, v, { kind, people: people.slice() });
+          try {
+            r.saved = await add(r, r.packs, (i) => ok.textContent = `Сохраняю ${n + i + 1} из ${all}…`);
+          } catch (e) {
+            console.warn(e);
+            toast("Нет связи. Нажмите «Сохранить» ещё раз, уже отправленное не повторится.");
+          }
+          if (!r.saved) {
+            good = false;
+            break;
+          }
+        }
+        n += Math.max(1, r.packs.length);
+      }
+      st.busy = false;
+      ok.textContent = "Сохранить";
+      check();
+      if (!good) return;
+      w.remove();
+      toast(st.rec.length > 1 ? `Добавлено: ${st.rec.length}` : "Добавлено в библиотеку");
+      if (el.querySelector("header h2")) grid();
+      else close();
+    };
+    setTimeout(() => f.click(), 60);
+  }
+  /* ---- one record ---- */
+  function view(id) {
+    const it = get(id);
+    if (!it) return;
+    shell();
+    const old = el.querySelector(".lv"), w = document.createElement("div");
+    if (old) old.remove();
+    w.className = "lv";
+    let n = 0, zoom = 1, edit = false;
+    const ppl = () => it.people.map(P).filter(Boolean), may = () => !near() || !it.b && (DRV.me().admin || it.uid === DRV.me().uid);
+    w.innerHTML = `<div class="lpic"><div class="lz"></div><button type="button" class="lb" data-x aria-label="Закрыть">${G.back}</button><div class="lnav"></div></div><div class="linf"></div>`;
+    el.appendChild(w);
+    const z = w.querySelector(".lz");
+    w.querySelector("[data-x]").onclick = () => {
+      w.remove();
+      el.querySelector("header h2") ? grid() : close();
+    };
+    const put1 = (h) => z.innerHTML = h;
+    const show = async () => {
+      const f = it.files[n], me = n;
+      zoom = 1;
+      z.classList.remove("big");
+      w.querySelector(".lnav").innerHTML = it.files.length > 1 ? `<button type="button" data-n="-1" aria-label="Предыдущая страница"${n ? "" : " disabled"}>${G.back}</button><span>${n + 1} из ${it.files.length}</span><button type="button" data-n="1" class="fw" aria-label="Следующая страница"${n < it.files.length - 1 ? "" : " disabled"}>${G.back}</button>` : "";
+      w.querySelectorAll("[data-n]").forEach((b) => b.onclick = () => {
+        n += +b.dataset.n;
+        show();
+      });
+      if (!f) return put1(`<div class="lfile">${G.link}<b>Страница на другом сайте</b>${it.url ? `<a class="btn" href="${esc(it.url)}" target="_blank" rel="noopener noreferrer">Открыть</a>` : ""}</div>`);
+      if (!/^image/.test(f.mime)) {
+        put1(`<div class="lfile">${G.doc}<b>${f.mime.includes("pdf") ? "PDF" : "Документ"}, ${f.size > 1e6 ? (f.size / 1e6).toFixed(1).replace(".", ",") + " МБ" : Math.max(1, Math.round(f.size / 1e3)) + " КБ"}</b><button type="button" class="btn">Открыть файл</button></div>`);
+        z.querySelector(".btn").onclick = (e) => save(e.target, true);
+        return;
+      }
+      put1(it.thumb && !n ? `<img class="soft" src="${it.thumb}" alt=""><i class="lspin"></i>` : '<i class="lspin"></i>');
+      try {
+        const d = await file(it, n);
+        if (me !== n || !w.isConnected) return;
+        put1(`<img src="${d}" alt="${esc(it.title || "")}" draggable="false">`);
+      } catch (e) {
+        if (me === n) put1(`<div class="lfile"><b>Не загрузилось</b><button type="button" class="btn">Ещё раз</button></div>`), z.querySelector(".btn").onclick = show;
+      }
+    };
+    /* one press brings the paper close where it was pressed, dragging moves it, one more press puts it back */
+    let dn = null;
+    z.addEventListener("pointerdown", (e) => dn = { x: e.clientX, y: e.clientY, l: z.scrollLeft, t: z.scrollTop, mv: 0, ms: e.pointerType === "mouse" });
+    z.addEventListener("pointermove", (e) => {
+      if (!dn) return;
+      dn.mv = Math.max(dn.mv, Math.hypot(e.clientX - dn.x, e.clientY - dn.y));
+      if (dn.ms && zoom > 1 && dn.mv > 3) z.scrollLeft = dn.l - e.clientX + dn.x, z.scrollTop = dn.t - e.clientY + dn.y;
+    });
+    z.addEventListener("pointercancel", () => dn = null);
+    z.addEventListener("pointerup", (e) => {
+      const d = dn, im = z.querySelector("img:not(.soft)");
+      dn = null;
+      if (!d || d.mv > 8 || !im || e.target !== im) return;
+      const r = im.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height, b = z.getBoundingClientRect();
+      zoom = zoom > 1 ? 1 : 2.6;
+      z.classList.toggle("big", zoom > 1);
+      im.style.width = zoom > 1 ? r.width * zoom + "px" : "";
+      if (zoom > 1) z.scrollTo(fx * r.width * zoom - (e.clientX - b.left), fy * r.height * zoom - (e.clientY - b.top));
+    });
+    async function save(b, view2) {
+      const t = b.textContent;
+      if (b.matches(".btn")) b.textContent = "Загружаю…";
+      const win = view2 && it.files[n].mime.includes("pdf") && !mobile() ? window.open("", "_blank") : null;
+      try {
+        const d = await file(it, n), bl = await (await fetch(d)).blob(), u = URL.createObjectURL(bl);
+        if (win) win.location = u;
+        else {
+          const a = document.createElement("a");
+          a.href = u;
+          a.download = (it.title || "Семейный архив").replace(/[\\/:*?"<>|]/g, " ") + (it.files.length > 1 ? " " + (n + 1) : "") + "." + ({ "image/webp": "webp", "image/jpeg": "jpg", "image/png": "png", "application/pdf": "pdf", "text/plain": "txt", "application/msword": "doc", "application/rtf": "rtf" }[bl.type] || "docx");
+          a.click();
+        }
+        setTimeout(() => URL.revokeObjectURL(u), 6e4);
+      } catch (e) {
+        win && win.close();
+        toast("Не загрузилось");
+      }
+      if (b.matches(".btn")) b.textContent = t;
+    }
+    const info = () => {
+      const f = w.querySelector(".linf");
+      if (edit) {
+        const list = it.people.slice();
+        f.innerHTML = `<div class="tabs lkind">${[["photo", "Фотография"], ["doc", "Документ"]].map(([k, t]) => `<button type="button" data-kd="${k}" class="${it.kind === k ? "on" : ""}">${t}</button>`).join("")}</div><div class="lfd"><span>О ком это</span><div class="lppl"></div></div>${fieldsUi(it)}<div class="lacts"><button type="button" class="chip" data-no>Отмена</button><button type="button" class="btn" data-ok>Готово</button></div>`;
+        let kd = it.kind;
+        f.querySelectorAll("[data-kd]").forEach((b) => b.onclick = () => {
+          kd = b.dataset.kd;
+          f.querySelectorAll("[data-kd]").forEach((x) => x.classList.toggle("on", x === b));
+        });
+        peopleUi(f.querySelector(".lppl"), list);
+        f.querySelector("[data-no]").onclick = () => {
+          edit = false;
+          info();
+        };
+        f.querySelector("[data-ok]").onclick = async (e) => {
+          const b = e.target;
+          b.disabled = true;
+          b.textContent = "Сохраняю…";
+          let ok = false;
+          try {
+            ok = await change(it, { ...vals(f), kind: kd, people: list });
+          } catch (x) {
+            toast("Нет связи");
+          }
+          b.disabled = false;
+          b.textContent = "Готово";
+          if (!ok) return;
+          Object.assign(it, get(it.id) || {});
+          edit = false;
+          info();
+        };
+        return;
+      }
+      const a = ppl();
+      f.innerHTML = `<h3>${esc(it.title || (it.kind === "photo" ? "Фото" : "Документ"))}</h3>${it.date ? `<p class="ldate">${esc(it.date)}</p>` : ""}<h5>О ком это</h5><div class="lppl2">${a.map((p) => `<button type="button" data-go="${esc(p.id)}">${face(p)}<span>${esc(full(p))}${p.birth || p.death ? `<small>${esc([p.birth, p.death].filter(Boolean).join(" – "))}</small>` : ""}</span></button>`).join("") || '<p class="lnone">Пока ни с кем не связано</p>'}<button type="button" class="lplus" data-e>${G.plus}<span>Связать с человеком</span></button></div>${it.note ? `<h5>${it.kind === "photo" ? "Кто и что на фото" : "Что написано"}</h5><p class="lnote">${esc(it.note)}</p>` : ""}${it.src ? `<h5>Откуда</h5><p>${esc(it.src)}</p>` : ""}${it.url && it.files.length ? `<p><a href="${esc(it.url)}" target="_blank" rel="noopener noreferrer">Страница в интернете</a></p>` : ""}<p class="lby">${it.by ? `Добавлено: ${esc(it.by)}, ` : "Добавлено "}${new Date(it.ts).toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" })}</p><div class="lacts"><button type="button" class="btn" data-e>Изменить</button>${it.files.length ? `<button type="button" class="chip" data-sv>${G.save}Скачать</button>` : ""}${may() ? `<button type="button" class="chip" data-rm aria-label="Убрать из библиотеки">${G.bin}</button>` : ""}</div>`;
+      f.querySelectorAll("[data-e]").forEach((b) => b.onclick = () => {
+        edit = true;
+        info();
+        f.scrollTop = 0;
+        if (b.matches(".lplus")) f.querySelector(".lppl input").focus();
+      });
+      f.querySelectorAll("[data-go]").forEach((b) => b.onclick = () => {
+        close();
+        if (VM !== "scheme") setView("scheme");
+        go(b.dataset.go);
+      });
+      const s = f.querySelector("[data-sv]"), r = f.querySelector("[data-rm]");
+      if (s) s.onclick = () => save(s);
+      if (r) r.onclick = async () => {
+        if (!confirm("Убрать из библиотеки? У людей эта запись тоже исчезнет." + (near() ? " На Google Диске файл ещё 30 дней будет в корзине." : ""))) return;
+        try {
+          if (!await drop(it)) return;
+        } catch (e) {
+          return toast("Нет связи");
+        }
+        w.remove();
+        el.querySelector("header h2") ? grid() : close();
+        toast("Убрано из библиотеки");
+      };
+    };
+    show();
+    info();
+  }
+  /* ---- on a person's card ---- */
+  function cardRow(p) {
+    ready();
+    const a = own(p.id);
+    return `<div class="ldocs">${a.length ? `<h5>Документы и фото<button type="button" data-lall>${a.length > 4 ? "Все " + a.length : "Библиотека"}</button></h5>` : ""}<div class="lstrip">${a.slice(0, 8).map((it) => `<button type="button" class="ls" data-it="${esc(it.id)}" title="${esc(it.title || "")}">${cover(it)}</button>`).join("")}<button type="button" class="ls plus${a.length ? "" : " wide"}" data-ladd aria-label="Добавить документ или фото">${G.plus}${a.length ? "" : "<span>Документ или фото из архива</span>"}</button></div></div>`;
+  }
+  function wireCard() {
+    const c = $("#pop .ldocs");
+    if (!c) return;
+    const id = sel;
+    c.querySelectorAll("[data-it]").forEach((b) => b.onclick = () => view(b.dataset.it));
+    c.querySelector("[data-ladd]").onclick = () => pick([id]);
+    const l = c.querySelector("[data-lall]");
+    if (l) l.onclick = () => open({ who: id });
+  }
+  return { open, pull, cardRow, wireCard, count: () => (ready(), items.length) };
 })();
 if ("serviceWorker" in navigator && location.protocol.startsWith("http") && window.self === window.top) navigator.serviceWorker.register("sw.js").catch(() => {
 });
