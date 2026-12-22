@@ -1,4 +1,4 @@
-const V='drevo-v132',FILES=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png'];
+const V='drevo-v138',FILES=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-apple.png','favicon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)));self.skipWaiting();});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))));self.clients.claim();});
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;
