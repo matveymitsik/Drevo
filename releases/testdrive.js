@@ -60,8 +60,24 @@ const ready=(async()=>{
   for(const f of Object.values(S.files))if(f.name==='history.json'){const h=JSON.parse(f.body);h.forEach((e,i)=>e.ts-=(h.length-1-i)*95*6e4);f.body=JSON.stringify(h);}
   await save();
 })();
+/* The test accounts sit on real cards but have no password anyone could type. So while you are the newcomer they step off their cards,
+   and take them back when you return to their role. Pressing «Новичок» is a first visit again: earlier newcomers step off too. */
+function seats(){
+  const f=S.files[S.props.ACC];if(!f)return;
+  const A=JSON.parse(f.body),r=role(),again=r==='new'&&ls.getItem('drevo:tdnew'),test=u=>['admin','rel','rel2'].includes(u.id);
+  const off=u=>{u.seat=u.me;u.me='';};
+  if(r==='new'){
+    const go=A.users.filter(u=>u.me&&u.hash&&(test(u)||again));   // an empty hash: the admin has reset it, so the card is open already
+    go.forEach(off);ls.removeItem('drevo:tdnew');
+    if(go.length)Object.keys(S.cache).filter(k=>k.startsWith('try:')).forEach(k=>delete S.cache[k]);
+  }else for(const u of A.users.filter(test)){
+    if(u.seat){A.users.filter(x=>x!==u&&x.me===u.seat).forEach(off);u.me=u.seat;delete u.seat;}
+    if(u.id===r&&u.hash&&!u.tok.includes(hex('t-'+r)))u.tok.push(hex('t-'+r));   // signed out earlier: the role button signs back in
+  }
+  const body=JSON.stringify(A);if(body!==f.body)f.body=body;
+}
 const real=window.fetch.bind(window);
-window.fetch=async(u,o)=>{if(u!==URL_)return real(u,o);await ready;const out=server.post({postData:{contents:o.body}});await save();return new Response(out.s,{headers:{'Content-Type':'application/json'}});};
+window.fetch=async(u,o)=>{if(u!==URL_)return real(u,o);await ready;seats();const out=server.post({postData:{contents:o.body}});await save();return new Response(out.s,{headers:{'Content-Type':'application/json'}});};
 addEventListener('DOMContentLoaded',()=>{
   const bar=document.createElement('div');bar.id='tdbar';
   bar.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;display:flex;gap:4px;align-items:center;background:#c2410c;color:#fff;font:700 12px sans-serif;padding:4px 4px 4px 10px;border-radius:99px;flex-wrap:wrap;max-width:calc(100vw - 16px);box-sizing:border-box;transform-origin:left bottom';
@@ -76,8 +92,8 @@ addEventListener('DOMContentLoaded',()=>{
       upd.textContent=`Открыть новую: v${top.v} · ${hm(top.built)}`;if(tabEl){tabEl.textContent='Есть новее';tabEl.style.background='#111';}}}catch(e){}};
   setInterval(()=>{if(!document.hidden)look();},20000);look();
   document.addEventListener('visibilitychange',async()=>{if(document.hidden)return;await look();if(newer)goNew();});
-  for(const [r,t] of [['admin','Админ'],['rel','Родственник'],['new','Новичок']])btn(t,role()===r,()=>{session(r);if(r!=='new')ls.setItem('drevo:intro','1');ls.removeItem('drevo:news');location.reload();});
-  btn('Сброс',false,()=>{['drevo:share','drevo:news','drevo:last'].forEach(k=>ls.removeItem(k));location.reload();});
+  for(const [r,t] of [['admin','Админ'],['rel','Родственник'],['new','Новичок']])btn(t,role()===r,()=>{session(r);if(r!=='new')ls.setItem('drevo:intro','1');r==='new'?ls.setItem('drevo:tdnew','1'):ls.removeItem('drevo:tdnew');ls.removeItem('drevo:news');location.reload();});
+  btn('Сброс',false,()=>{['drevo:share','drevo:news','drevo:last','drevo:tdnew'].forEach(k=>ls.removeItem(k));location.reload();});
   document.body.appendChild(bar);
   if(innerWidth<=720){   // on a phone: a tab on the edge, so it covers nothing
     const full=bar.style.cssText,small='position:fixed;left:0;top:46%;z-index:99;background:#c2410c;color:#fff;border:0;font:700 11px sans-serif;padding:10px 4px;border-radius:0 8px 8px 0;writing-mode:vertical-rl';
