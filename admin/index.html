@@ -12,9 +12,9 @@ ul{margin:0;padding-left:18px}.acts{display:flex;gap:8px;flex-wrap:wrap;margin-t
 button,input{font:inherit;border:0;border-radius:12px;padding:11px 16px}button{background:var(--s);color:var(--t);font-weight:700;cursor:pointer}button.go{background:var(--t);color:var(--p);flex:1}button:disabled{opacity:.4;cursor:default}
 input{background:var(--s);color:var(--t);width:100%}.warn{color:var(--w);font-size:13.5px}.ok{color:var(--g);font-weight:700}
 .row{display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--p);border-radius:16px;padding:12px 14px}.row b{font-size:17px}.row small{display:block;color:var(--m)}.row .acts{flex:none;margin:0}
-a{color:inherit}[hidden]{display:none!important}
+a{color:inherit}.t{font-weight:700;color:var(--t)}.st{display:flex;align-items:center;gap:8px;color:var(--m);font-size:13.5px;margin-top:-8px}.st i{width:8px;height:8px;border-radius:50%;background:var(--g);animation:p 2.4s infinite}.st.off i{background:var(--w);animation:none}@keyframes p{50%{opacity:.35}}.new{animation:nw 2.4s ease-out}@keyframes nw{from{box-shadow:0 0 0 4px var(--g)}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}[hidden]{display:none!important}
 </style></head><body><main>
-<h1>Обновления</h1>
+<h1>Обновления</h1><div class="st" id="st"><i></i><span>Проверяю…</span></div>
 <div id="msg" hidden class="c"></div>
 <div class="two"><section class="c" id="latest"></section><section class="c" id="server"></section></div>
 <section class="c" id="script" hidden><b>Нужно обновить скрипт на Google Диске</b><span class="d">script.google.com → заменить весь код → сохранить → Deploy → Manage deployments → карандаш → Version: New version → Deploy</span><div class="acts"><button id="copy">Скопировать код</button></div></section>
@@ -25,7 +25,11 @@ a{color:inherit}[hidden]{display:none!important}
 const API='https://api.github.com/repos/matveymitsik/drevo',BRANCH='main',$=s=>document.querySelector(s);
 const tok=()=>{try{return localStorage.getItem('admin:gh')||'';}catch(e){return '';}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let R=[],live=0,busy=0,timer=0;
+let R=[],live=0,liveAt=0,busy=0,timer=0,sig='',ready=0,self='',okAt=0;
+const at=t=>{const d=new Date(t),n=new Date(),day=x=>+new Date(x.getFullYear(),x.getMonth(),x.getDate()),k=Math.round((day(n)-day(d))/864e5);return (k===0?'сегодня':k===1?'вчера':d.toLocaleDateString('ru-RU',{day:'numeric',month:'long'}))+' в '+d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});};
+const ago=t=>{const m=Math.floor((Date.now()-t)/6e4);return m<1?'только что':m<60?m+' мин назад':'';};
+const when=r=>r.built?`Собрана <span class="t">${at(r.built)}</span>${ago(r.built)?` · ${ago(r.built)}`:''}`:esc(r.date);
+const site=async p=>{const r=await fetch('../'+p+'?'+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error(r.status);return r.text();};
 async function gh(path,opt={}){const h={Accept:opt.raw?'application/vnd.github.raw+json':'application/vnd.github+json'};if(tok())h.Authorization='Bearer '+tok();
   const r=await fetch(API+path,{method:opt.method||'GET',headers:h,body:opt.body&&JSON.stringify(opt.body),cache:'no-store'});
   if(!r.ok){const e=new Error(r.status);e.status=r.status;throw e;}return opt.raw?r.text():r.json();}
@@ -35,17 +39,30 @@ const notes=r=>`<ul>${r.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`;
 const crosses=(a,b)=>R.some(r=>r.script&&r.v>Math.min(a,b)&&r.v<=Math.max(a,b));
 function paint(){
   const top=R[0],cur=R.find(r=>r.v===live);
-  $('#latest').innerHTML=`<h2>Последняя версия</h2><div class="n">v${top.v}</div><div class="d">${esc(top.date)}</div>${notes(top)}<div class="acts"><button data-try="${top.v}">Попробовать</button><button class="go" data-roll="${top.v}"${top.v===live||busy?' disabled':''}>${top.v===live?'Уже на сервере':'Выкатить'}</button></div>`;
-  $('#server').innerHTML=`<h2>На сервере</h2><div class="n">v${live}</div><div class="d">${cur?esc(cur.date):''}</div>${cur?notes(cur):''}<div class="acts"><a href="../" target="_blank"><button>Открыть сайт</button></a></div>`;
-  $('#list').innerHTML=R.map(r=>`<div class="row"><div><b>v${r.v}</b>${r.v===live?' <span class="ok">на сервере</span>':''}<small>${esc(r.date)} · ${esc(r.notes.join('; '))}</small></div><div class="acts"><button data-try="${r.v}">Попробовать</button>${r.v===live?'':`<button data-roll="${r.v}"${busy?' disabled':''}>${r.v<live?'Вернуть':'Выкатить'}</button>`}</div></div>`).join('');
+  $('#latest').innerHTML=`<h2>Последняя версия</h2><div class="n">v${top.v}</div><div class="d">${when(top)}</div>${notes(top)}<div class="acts"><button data-try="${top.v}">Попробовать</button><button class="go" data-roll="${top.v}"${top.v===live||busy?' disabled':''}>${top.v===live?'Уже на сервере':'Выкатить'}</button></div>`;
+  $('#server').innerHTML=`<h2>На сервере</h2><div class="n">v${live}</div><div class="d">${liveAt?`Выкачена <span class="t">${at(liveAt)}</span>`:cur?when(cur):''}</div>${cur?notes(cur):''}<div class="acts"><a href="../" target="_blank"><button>Открыть сайт</button></a></div>`;
+  $('#list').innerHTML=R.map(r=>`<div class="row"><div><b>v${r.v}</b>${r.v===live?' <span class="ok">на сервере</span>':''}<small>${r.built?at(r.built):esc(r.date)} · ${esc(r.notes.join('; '))}</small></div><div class="acts"><button data-try="${r.v}">Попробовать</button>${r.v===live?'':`<button data-roll="${r.v}"${busy?' disabled':''}>${r.v<live?'Вернуть':'Выкатить'}</button>`}</div></div>`).join('');
   $('#script').hidden=!(top.v>live&&crosses(live,top.v));$('#key').hidden=!!tok();$('#forget').hidden=!tok();
   document.querySelectorAll('[data-roll]').forEach(b=>b.onclick=()=>roll(+b.dataset.roll));
   document.querySelectorAll('[data-try]').forEach(b=>b.onclick=()=>preview(+b.dataset.try));
 }
 async function load(){
-  try{R=JSON.parse(await file('releases/index.json')).sort((a,b)=>b.v-a.v);live=JSON.parse(await file('version.json')).v;paint();}
+  try{await poll();}
   catch(e){say(e.status===401?'Ключ не подходит или истёк. Уберите его и вставьте новый.':'Не удалось загрузить версии. Проверьте связь.','warn');$('#forget').hidden=!tok();}
 }
+/* what the site itself serves, so a version appears here only once it can really be opened */
+async function poll(){
+  const a=await site('releases/index.json'),b=JSON.parse(await site('version.json'));okAt=Date.now();
+  if(a!==sig){const first=!sig,was=R[0];sig=a;R=JSON.parse(a).sort((x,y)=>y.v-x.v);if(!busy){live=b.v;liveAt=b.at||0;}paint();
+    if(!first&&(R[0].v!==was.v||R[0].built!==was.built)){const c=$('#latest');c.classList.remove('new');void c.offsetWidth;c.classList.add('new');document.title='● v'+R[0].v+' · Обновления';}}
+  else if(!busy&&(b.v!==live||(b.at||0)!==liveAt)){live=b.v;liveAt=b.at||0;paint();}
+  status();
+}
+function status(){const s=$('#st'),old=Date.now()-okAt>6e4;s.classList.toggle('off',old);s.lastChild.textContent=old?'Нет связи. Время могло устареть.':'Новые версии появляются здесь сами';}
+async function watch(){if(document.hidden)return;try{await poll();
+  const h=await site('admin/index.html');if(!self)self=h;else if(h!==self&&!busy&&!$('#tok').value)location.reload();}catch(e){status();}}
+setInterval(watch,20000);setInterval(()=>{if(R.length&&!busy&&!document.hidden)paint();},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){document.title='Обновления · Семейное древо';watch();}});
 /* one commit: the chosen version's files become the site's files */
 async function roll(v){
   if(!tok()){$('#key').hidden=false;$('#tok').focus();return;}
@@ -56,11 +73,11 @@ async function roll(v){
     const ref=await gh(`/git/ref/heads/${BRANCH}`),head=ref.object.sha,c=await gh(`/git/commits/${head}`),all=await gh(`/git/trees/${c.tree.sha}?recursive=1`);
     const pre=`releases/v${v}/`,files=all.tree.filter(e=>e.type==='blob'&&e.path.startsWith(pre)).map(e=>({path:e.path.slice(pre.length),mode:e.mode,type:'blob',sha:e.sha}));
     if(!files.some(f=>f.path==='index.html'))throw new Error('empty');
-    files.push({path:'version.json',mode:'100644',type:'blob',content:JSON.stringify({v})});
+    files.push({path:'version.json',mode:'100644',type:'blob',content:JSON.stringify({v,at:Date.now()})});
     const tree=await gh('/git/trees',{method:'POST',body:{base_tree:c.tree.sha,tree:files}});
     const commit=await gh('/git/commits',{method:'POST',body:{message:`Выкатить v${v}`,tree:tree.sha,parents:[head]}});
     await gh(`/git/refs/heads/${BRANCH}`,{method:'PATCH',body:{sha:commit.sha}});
-    live=v;say('Отправлено. GitHub обновляет сайт, это несколько минут…');paint();wait(v,0);
+    live=v;liveAt=Date.now();say('Отправлено. GitHub обновляет сайт, это несколько минут…');paint();wait(v,0);
   }catch(e){busy=0;paint();say(e.status===401||e.status===403||e.status===404?'GitHub не принял ключ: проверьте, что у него есть Contents → Read and write для Drevo.':'Не получилось. Нажмите ещё раз.','warn');}
 }
 function wait(v,n){clearTimeout(timer);timer=setTimeout(async()=>{let ok=false;try{ok=(await(await fetch('../version.json?'+Date.now(),{cache:'no-store'})).json()).v===v;}catch(e){}
@@ -77,7 +94,7 @@ async function copyTree(){
   Object.keys(localStorage).filter(k=>k.startsWith('pv:')).forEach(k=>localStorage.removeItem(k));
   Object.keys(localStorage).filter(k=>k.startsWith('drevo')&&!k.startsWith('drevo:share')).forEach(k=>localStorage.setItem('pv:'+k,localStorage.getItem(k)));
 }
-async function preview(v){const w=window.open('','_blank');try{await copyTree();}catch(e){}const u=`../releases/v${v}/index.html`;if(w)w.location=u;else location.href=u;}
+async function preview(v){const w=window.open('','drevo-try'),r=R.find(x=>x.v===v);try{await copyTree();}catch(e){}const u=new URL(`../releases/v${v}/index.html?${r&&r.built||Date.now()}`,location.href).href;if(w){w.location=u;w.focus();}else location.href=u;}
 $('#save').onclick=()=>{const t=$('#tok').value.trim();if(!t)return;localStorage.setItem('admin:gh',t);$('#tok').value='';say('');load();};
 $('#forget').onclick=()=>{localStorage.removeItem('admin:gh');paint();};
 $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(await file('releases/Code.gs'));say('Код скопирован','ok');}catch(e){say('Не удалось скопировать','warn');}};

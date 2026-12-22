@@ -64,15 +64,24 @@ const real=window.fetch.bind(window);
 window.fetch=async(u,o)=>{if(u!==URL_)return real(u,o);await ready;const out=server.post({postData:{contents:o.body}});await save();return new Response(out.s,{headers:{'Content-Type':'application/json'}});};
 addEventListener('DOMContentLoaded',()=>{
   const bar=document.createElement('div');bar.id='tdbar';
-  bar.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;display:flex;gap:4px;align-items:center;background:#c2410c;color:#fff;font:700 12px sans-serif;padding:4px 4px 4px 10px;border-radius:99px;max-width:calc(100vw - 16px);box-sizing:border-box;transform-origin:left bottom';
+  bar.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;display:flex;gap:4px;align-items:center;background:#c2410c;color:#fff;font:700 12px sans-serif;padding:4px 4px 4px 10px;border-radius:99px;flex-wrap:wrap;max-width:calc(100vw - 16px);box-sizing:border-box;transform-origin:left bottom';
   const btn=(t,on,f)=>{const b=document.createElement('button');b.textContent=t;b.style.cssText=`font:inherit;border:0;border-radius:99px;padding:6px 10px;cursor:pointer;background:${on?'#fff':'rgba(255,255,255,.2)'};color:${on?'#c2410c':'#fff'}`;b.onclick=f;bar.appendChild(b);};
-  bar.append('Проба');
+  const V=+(location.pathname.match(/\/v(\d+)\//)||[])[1]||0,B=window.DRV_BUILT||0,hm=t=>new Date(t).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+  bar.append(`v${V}${B?' · '+hm(B):''}`);
+  // a newer build: a button while you are here, by itself when you come back to the tab
+  let newer=null,upd=null,tabEl=null;
+  const goNew=()=>{location.href=`../v${newer.v}/index.html?${newer.built}`;};
+  const look=async()=>{try{const r=await fetch('../index.json?'+Date.now(),{cache:'no-store'}),top=(await r.json()).filter(x=>x.built).sort((a,b)=>b.v-a.v)[0];
+    if(B&&top&&top.v>=V&&top.built>B){newer=top;if(!upd){upd=document.createElement('button');upd.id='tdnew';upd.onclick=goNew;upd.style.cssText='font:inherit;border:0;border-radius:99px;padding:6px 10px;cursor:pointer;background:#111;color:#fff';bar.appendChild(upd);}
+      upd.textContent=`Открыть новую: v${top.v} · ${hm(top.built)}`;if(tabEl){tabEl.textContent='Есть новее';tabEl.style.background='#111';}}}catch(e){}};
+  setInterval(()=>{if(!document.hidden)look();},20000);look();
+  document.addEventListener('visibilitychange',async()=>{if(document.hidden)return;await look();if(newer)goNew();});
   for(const [r,t] of [['admin','Админ'],['rel','Родственник'],['new','Новичок']])btn(t,role()===r,()=>{session(r);if(r!=='new')ls.setItem('drevo:intro','1');ls.removeItem('drevo:news');location.reload();});
   btn('Сброс',false,()=>{['drevo:share','drevo:news','drevo:last'].forEach(k=>ls.removeItem(k));location.reload();});
   document.body.appendChild(bar);
   if(innerWidth<=720){   // on a phone: a tab on the edge, so it covers nothing
     const full=bar.style.cssText,small='position:fixed;left:0;top:46%;z-index:99;background:#c2410c;color:#fff;border:0;font:700 11px sans-serif;padding:10px 4px;border-radius:0 8px 8px 0;writing-mode:vertical-rl';
-    const tab=document.createElement('button');tab.textContent='Проба';tab.style.cssText=small;bar.style.cssText=full+';display:none;top:46%;bottom:auto';document.body.appendChild(tab);
+    const tab=document.createElement('button');tab.textContent='Проба';tabEl=tab;tab.style.cssText=small;bar.style.cssText=full+';display:none;top:46%;bottom:auto';document.body.appendChild(tab);
     tab.onclick=()=>{tab.style.display='none';bar.style.display='flex';};
     addEventListener('pointerdown',e=>{if(!bar.contains(e.target)&&e.target!==tab){bar.style.display='none';tab.style.display='';}},true);
   }
