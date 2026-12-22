@@ -21,7 +21,7 @@ a{color:inherit}.t{font-weight:700;color:var(--t)}.st{display:flex;align-items:c
 <section class="c" id="script" hidden><b>Нужно обновить скрипт на Google Диске</b><span class="d">script.google.com → заменить весь код → сохранить → Deploy → Manage deployments → карандаш → Version: New version → Deploy</span><div class="acts"><button id="copy">Скопировать код</button></div></section>
 <section class="c" id="key" hidden><b>Ключ для кнопки «Выкатить»</b><span class="d"><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Создайте ключ на GitHub</a>: Repository access → Only select repositories → Drevo. Permissions → Contents → Read and write. Ключ останется только в этом браузере.</span><input id="tok" type="password" placeholder="github_pat_…" autocomplete="off"><div class="acts"><button class="go" id="save">Сохранить ключ</button></div></section>
 <h2>Все версии</h2><div id="list" style="display:flex;flex-direction:column;gap:8px"></div>
-<div class="acts"><a href="wheel.html"><button>Проверка мыши и тачпада</button></a><button id="forget" hidden>Убрать ключ из этого браузера</button></div>
+<div class="acts"><button id="forget" hidden>Убрать ключ из этого браузера</button></div>
 </main><script>
 const API='https://api.github.com/repos/matveymitsik/drevo',BRANCH='main',$=s=>document.querySelector(s);
 const tok=()=>{try{return localStorage.getItem('admin:gh')||'';}catch(e){return '';}};

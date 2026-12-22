@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_BUILT=1797957735715;if(true)document.write('<script src="../testdrive.js?1797957735715"><\/script>');})();</script>
+window.DRV_BUILT=1797958213522;if(true)document.write('<script src="../testdrive.js?1797958213522"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -416,13 +416,15 @@ svg {
   overflow: visible;
 }
 
-.hve {
-  opacity: 0;
-  transition: opacity .18s;
+.hvc {
+  position: absolute;
+  pointer-events: none;
+  overflow: hidden;
+  transition: opacity .18s ease-out;
 }
 
-.hve.on {
-  opacity: 1;
+.hvc.off {
+  opacity: 0;
 }
 
 .card .dts, .tilt .dts {
@@ -7091,7 +7093,7 @@ function applyView2(live) {
     if (ok) {
       layT(`translate3d(${tx}px,${ty}px,0) scale(${s})`);
       clearTimeout(commitT);
-      commitT = setTimeout(commitView, LIVE ? 220 : 140);
+      commitT = setTimeout(commitView, LIVE || performance.now() - WHEEL < 400 ? 280 : 140);   // between two notches of a wheel nothing is redrawn
     } else commitView();
   } else commitView();
   queueHud();
@@ -9757,6 +9759,26 @@ const up = (e) => {
 };
 stage.addEventListener("pointerup", up);
 stage.addEventListener("pointercancel", up);
+/* No browser names the device, but some numbers can come from one of them only:
+   - counted in lines: a wheel (Firefox; it tells so only if deltaMode is read before the deltas)
+   - 120 a notch and not three times the pixels: a wheel with notches (Chrome, Edge, Opera, Yandex)
+   - whole steps of 4.000244 px: a wheel with notches on a Mac
+   - on Windows and Linux anything finer than a notch: fingers.
+   On a Mac a smooth mouse and a touchpad send the very same whole pixels, so there those go on zooming */
+const MACW = /Mac/.test(navigator.platform || ""), MSTEP = 4.000244140625;
+const PADW = { pan: false, at: -1e9 };
+function wheelPans(e) {
+  const mode = e.deltaMode, dy = Math.abs(e.deltaY), w = Math.abs(e.wheelDeltaY || 0), now = performance.now(), going = now - PADW.at < 250;
+  PADW.at = now;
+  if (e.deltaX !== 0) return PADW.pan = true;
+  if (mode) return PADW.pan = false;
+  if (!MACW && going && PADW.pan) return true;   // the rest of the same slide, its run-out too
+  const n = dy / MSTEP, notch = w >= 120 && w % 120 === 0 && Math.abs(w - 3 * dy) > 1 || MACW && dy > 0 && !Number.isInteger(dy) && Math.abs(n - Math.round(n)) < 1e-6;
+  if (notch) return PADW.pan = false;
+  if (!Number.isInteger(dy) && dy < 40) return PADW.pan = true;
+  return PADW.pan = !MACW && (w ? w % 120 !== 0 : dy < 40);
+}
+const wheelPx = (e) => e.deltaMode === 1 ? e.deltaY * 18 : e.deltaMode === 2 ? e.deltaY * 400 : e.deltaY;
 stage.addEventListener("wheel", (e) => {
   if (e.target.closest("#pop")) return;
   e.preventDefault();
@@ -9768,7 +9790,7 @@ stage.addEventListener("wheel", (e) => {
     treeZ.wheel(e.clientX, e.clientY, -e.deltaY * 0.01);
     return;
   }
-  const pan = !e.ctrlKey && (e.deltaX !== 0 || e.deltaMode === 0 && Math.abs(e.deltaY) < 40 && !Number.isInteger(e.deltaY));
+  const pan = wheelPans(e);
   WHEEL = performance.now();
   holdMark();
   if (pan) {
@@ -9779,7 +9801,7 @@ stage.addEventListener("wheel", (e) => {
     applyView(true);
     return;
   }
-  treeZ.wheel(e.clientX, e.clientY, -e.deltaY * 15e-4);
+  treeZ.wheel(e.clientX, e.clientY, -wheelPx(e) * 15e-4);
 }, { passive: false });
 (() => {
   let ps = 1;
@@ -13494,7 +13516,7 @@ let TILT = null;
   const setHov = (id) => {
     const w = $("#world");
     if (!w) return;
-    if (REL.on) id = null;
+    if (REL.on || id && performance.now() - WHEEL < 260) id = null;   // a line that only slides under the cursor during a zoom is not being pointed at
     if (id === hf && (!id || w.querySelector(`.fam.hov[data-fam="${id}"]`))) return;
     hf = id;
     pushCards(null);
@@ -13556,41 +13578,61 @@ let TILT = null;
   const TM = 44, TW2 = CW + 2 * TM, TH2 = CH + 2 * TM;
   /* Children stand above their parents here, so the line over a card is that of its own family. The line and the dot are really erased towards a hovered card: a mask with one smooth gradient on the lines of that family.
      One mask per family, with a stretch for each of its cards that is up. */
+  /* the small copy of the line keeps to its place while the view moves */
+  const eraseAt = ({ cp, x, W, top }) => cp.style.cssText = `left:${(view.x + x * view.k).toFixed(2)}px;top:${(view.y + (top - 92) * view.k).toFixed(2)}px;width:${(W * view.k).toFixed(2)}px;height:${(92 * view.k).toFixed(2)}px`;
+  const GONE = /* @__PURE__ */ new Set();
+  MOVED.push(() => GONE.forEach(eraseAt));
   const erase = (s, on) => {
     if (!!s.er === on) return;
+    if (on && performance.now() - WHEEL < 160) {   // not in the middle of a zoom, when cards only pass under the cursor
+      if (!s.et) s.et = setTimeout(() => {
+        s.et = 0;
+        if (s.on && T3.get(cur) === s) erase(s, true);
+      }, 180);
+      return;
+    }
     if (on) {
       const p = P(s.card.dataset.id), w = $("#world"), top = p && L && VM === "scheme" ? L.rowTop[p.gen] : null;
       if (top == null || s.host.id !== "stage") return;
       s.er = famsAsParent(p.id).map((f) => {
         const g = [...w.querySelectorAll(`.fam[data-fam="${CSS.escape(f.id)}"], .hlg[data-fam="${CSS.escape(f.id)}"]`)];
         if (!g.length) return null;
-        const mid = "hvm_" + f.id;
+        const mid = "hvm_" + f.id, x = p.x - CW / 2 - 24, W = CW + 48, fg = FG.get(f.id), xs = fg ? fg.cols : [p.x], ys = fg ? fg.E.map((q) => q.y).concat(fg.yb) : [top];
+        const fb = [Math.min(x, ...xs) - 60, Math.min(top - 100, ...ys) - 60, Math.max(x + W, ...xs) + 60, Math.max(top + CH, ...ys) + 60];   // the mask is as large as the family, no larger
+        const cp = document.createElement("div");
+        cp.className = "hvc";
+        cp.innerHTML = `<svg viewBox="${x} ${top - 92} ${W} 92" width="100%" height="100%"><linearGradient id="${mid}k" gradientUnits="userSpaceOnUse" x1="0" y1="${top - 92}" x2="0" y2="${top - 22}"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".3" stop-color="#fff" stop-opacity=".16"/><stop offset=".7" stop-color="#fff" stop-opacity=".84"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="${mid}n" maskUnits="userSpaceOnUse" x="${x}" y="${top - 92}" width="${W}" height="92"><rect x="${x}" y="${top - 92}" width="${W}" height="92" fill="url(#${mid}k)"/></mask><g mask="url(#${mid}n)">${g.map((e) => `<g opacity="${getComputedStyle(e).opacity}">${e.innerHTML}</g>`).join("")}</g></svg>`;
+        s.el.before(cp);
         let m = document.getElementById(mid);
         if (!m) {
           m = document.createElementNS("http://www.w3.org/2000/svg", "mask");
           m.id = mid;
-          for (const [k, v] of Object.entries({ maskUnits: "userSpaceOnUse", x: -1e6, y: -1e6, width: 2e6, height: 2e6 })) m.setAttribute(k, v);
+          for (const [k, v] of Object.entries({ maskUnits: "userSpaceOnUse", x: fb[0], y: fb[1], width: fb[2] - fb[0], height: fb[3] - fb[1] })) m.setAttribute(k, v);
           m.innerHTML = `<linearGradient id="${mid}g" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#000" stop-opacity="0"/><stop offset=".3" stop-color="#000" stop-opacity=".16"/><stop offset=".7" stop-color="#000" stop-opacity=".84"/><stop offset="1" stop-color="#000"/></linearGradient><rect x="-1000000" y="-1000000" width="2000000" height="2000000" fill="#fff"/>`;
           w.appendChild(m);
           g.forEach((e) => e.setAttribute("mask", `url(#${mid})`));
         }
-        const q = document.createElementNS("http://www.w3.org/2000/svg", "g"), x = p.x - CW / 2 - 24, W = CW + 48;
+        const q = document.createElementNS("http://www.w3.org/2000/svg", "g");
         q.setAttribute("class", "hve");
         q.innerHTML = `<rect x="${x}" y="${top - 92}" width="${W}" height="70" fill="url(#${mid}g)"/><rect x="${x}" y="${top - 22.5}" width="${W}" height="${CH / 2}"/>`;
         m.appendChild(q);
-        q.getBoundingClientRect();
-        q.classList.add("on");
-        const o = { x, w: W, top };
-        return { m, q, g, o, f: f.id };
+        const go = { cp, x, W, top };
+        GONE.add(go);
+        eraseAt(go);
+        cp.getBoundingClientRect();
+        cp.classList.add("off");
+        return { m, q, g, go };
       }).filter(Boolean);
       return;
     }
     const list = s.er;
     s.er = null;
-    list.forEach(({ m, q, g, o, f }) => {
-      q.classList.remove("on");
+    list.forEach(({ m, q, g, go }) => {
+      go.cp.classList.remove("off");
       setTimeout(() => {
         q.remove();
+        go.cp.remove();
+        GONE.delete(go);
         if (m.querySelector(".hve")) return;
         g.forEach((e) => e.removeAttribute("mask"));
         m.remove();
@@ -15252,7 +15294,7 @@ function mapPanel() {
       mapZ.wheel(x, y, -e.deltaY * 0.01);
       return;
     }
-    const pan = e.deltaX !== 0 || e.deltaMode === 0 && Math.abs(e.deltaY) < 40 && !Number.isInteger(e.deltaY);
+    const pan = wheelPans(e);
     if (pan) {
       mapZ.stop();
       MV.x -= e.deltaX;
@@ -15260,7 +15302,7 @@ function mapPanel() {
       paintSoon();
       return;
     }
-    mapZ.wheel(x, y, -e.deltaY * 22e-4);
+    mapZ.wheel(x, y, -wheelPx(e) * 22e-4);
   }, { passive: false });
   (() => {
     let ps = 1;
