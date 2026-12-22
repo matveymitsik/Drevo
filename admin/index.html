@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Обновления · Семейное древо</title>
+<style>
+:root{--bg:#f4f4f5;--p:#fff;--t:#111;--m:#6b6b70;--s:#ececee;--g:#1f9d55;--w:#9a6b00}
+@media(prefers-color-scheme:dark){:root{--bg:#141416;--p:#1f1f22;--t:#f2f2f3;--m:#9a9aa0;--s:#2c2c30;--w:#e0b04a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:15px/1.45 Inter,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:24px 16px 48px;display:flex;flex-direction:column;gap:14px}h1{font-size:22px;margin:0}h2{font-size:13px;margin:0;color:var(--m);font-weight:600}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:640px){.two{grid-template-columns:1fr}}
+.c{background:var(--p);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:10px}.n{font-size:52px;font-weight:900;line-height:1}.d{color:var(--m);font-size:13px}
+ul{margin:0;padding-left:18px}.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+button,input{font:inherit;border:0;border-radius:12px;padding:11px 16px}button{background:var(--s);color:var(--t);font-weight:700;cursor:pointer}button.go{background:var(--t);color:var(--p);flex:1}button:disabled{opacity:.4;cursor:default}
+input{background:var(--s);color:var(--t);width:100%}.warn{color:var(--w);font-size:13.5px}.ok{color:var(--g);font-weight:700}
+.row{display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--p);border-radius:16px;padding:12px 14px}.row b{font-size:17px}.row small{display:block;color:var(--m)}.row .acts{flex:none;margin:0}
+a{color:inherit}[hidden]{display:none!important}
+</style></head><body><main>
+<h1>Обновления</h1>
+<div id="msg" hidden class="c"></div>
+<div class="two"><section class="c" id="latest"></section><section class="c" id="server"></section></div>
+<section class="c" id="script" hidden><b>Нужно обновить скрипт на Google Диске</b><span class="d">script.google.com → заменить весь код → сохранить → Deploy → Manage deployments → карандаш → Version: New version → Deploy</span><div class="acts"><button id="copy">Скопировать код</button></div></section>
+<section class="c" id="key" hidden><b>Ключ для кнопки «Выкатить»</b><span class="d"><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Создайте ключ на GitHub</a>: Repository access → Only select repositories → Drevo. Permissions → Contents → Read and write. Ключ останется только в этом браузере.</span><input id="tok" type="password" placeholder="github_pat_…" autocomplete="off"><div class="acts"><button class="go" id="save">Сохранить ключ</button></div></section>
+<h2>Все версии</h2><div id="list" style="display:flex;flex-direction:column;gap:8px"></div>
+<div class="acts"><button id="forget" hidden>Убрать ключ из этого браузера</button></div>
+</main><script>
+const API='https://api.github.com/repos/matveymitsik/drevo',BRANCH='main',$=s=>document.querySelector(s);
+const tok=()=>{try{return localStorage.getItem('admin:gh')||'';}catch(e){return '';}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let R=[],live=0,busy=0,timer=0;
+async function gh(path,opt={}){const h={Accept:opt.raw?'application/vnd.github.raw+json':'application/vnd.github+json'};if(tok())h.Authorization='Bearer '+tok();
+  const r=await fetch(API+path,{method:opt.method||'GET',headers:h,body:opt.body&&JSON.stringify(opt.body),cache:'no-store'});
+  if(!r.ok){const e=new Error(r.status);e.status=r.status;throw e;}return opt.raw?r.text():r.json();}
+const file=async p=>{try{return await gh(`/contents/${p}?ref=${BRANCH}`,{raw:1});}catch(e){const r=await fetch('../'+p+'?'+Date.now(),{cache:'no-store'});if(!r.ok)throw e;return r.text();}};
+function say(t,cls){const m=$('#msg');m.hidden=!t;m.innerHTML=t?`<span class="${cls||''}">${esc(t)}</span>`:'';}
+const notes=r=>`<ul>${r.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`;
+const crosses=(a,b)=>R.some(r=>r.script&&r.v>Math.min(a,b)&&r.v<=Math.max(a,b));
+function paint(){
+  const top=R[0],cur=R.find(r=>r.v===live);
+  $('#latest').innerHTML=`<h2>Последняя версия</h2><div class="n">v${top.v}</div><div class="d">${esc(top.date)}</div>${notes(top)}<div class="acts"><button data-try="${top.v}">Попробовать</button><button class="go" data-roll="${top.v}"${top.v===live||busy?' disabled':''}>${top.v===live?'Уже на сервере':'Выкатить'}</button></div>`;
+  $('#server').innerHTML=`<h2>На сервере</h2><div class="n">v${live}</div><div class="d">${cur?esc(cur.date):''}</div>${cur?notes(cur):''}<div class="acts"><a href="../" target="_blank"><button>Открыть сайт</button></a></div>`;
+  $('#list').innerHTML=R.map(r=>`<div class="row"><div><b>v${r.v}</b>${r.v===live?' <span class="ok">на сервере</span>':''}<small>${esc(r.date)} · ${esc(r.notes.join('; '))}</small></div><div class="acts"><button data-try="${r.v}">Попробовать</button>${r.v===live?'':`<button data-roll="${r.v}"${busy?' disabled':''}>${r.v<live?'Вернуть':'Выкатить'}</button>`}</div></div>`).join('');
+  $('#script').hidden=!(top.v>live&&crosses(live,top.v));$('#key').hidden=!!tok();$('#forget').hidden=!tok();
+  document.querySelectorAll('[data-roll]').forEach(b=>b.onclick=()=>roll(+b.dataset.roll));
+  document.querySelectorAll('[data-try]').forEach(b=>b.onclick=()=>preview(+b.dataset.try));
+}
+async function load(){
+  try{R=JSON.parse(await file('releases/index.json')).sort((a,b)=>b.v-a.v);live=JSON.parse(await file('version.json')).v;paint();}
+  catch(e){say(e.status===401?'Ключ не подходит или истёк. Уберите его и вставьте новый.':'Не удалось загрузить версии. Проверьте связь.','warn');$('#forget').hidden=!tok();}
+}
+/* one commit: the chosen version's files become the site's files */
+async function roll(v){
+  if(!tok()){$('#key').hidden=false;$('#tok').focus();return;}
+  let q=v<live?`Вернуть всем v${v}?`:`Выкатить v${v} всем родным?`;
+  if(crosses(live,v))q+=v>live?'\n\nСначала обновите скрипт на Google Диске, иначе сохранение не заработает.':'\n\nЭта версия старше нынешнего скрипта: общее сохранение в ней может не работать.';
+  if(!confirm(q))return;busy=v;paint();say('Выкатываю…');
+  try{
+    const ref=await gh(`/git/ref/heads/${BRANCH}`),head=ref.object.sha,c=await gh(`/git/commits/${head}`),all=await gh(`/git/trees/${c.tree.sha}?recursive=1`);
+    const pre=`releases/v${v}/`,files=all.tree.filter(e=>e.type==='blob'&&e.path.startsWith(pre)).map(e=>({path:e.path.slice(pre.length),mode:e.mode,type:'blob',sha:e.sha}));
+    if(!files.some(f=>f.path==='index.html'))throw new Error('empty');
+    files.push({path:'version.json',mode:'100644',type:'blob',content:JSON.stringify({v})});
+    const tree=await gh('/git/trees',{method:'POST',body:{base_tree:c.tree.sha,tree:files}});
+    const commit=await gh('/git/commits',{method:'POST',body:{message:`Выкатить v${v}`,tree:tree.sha,parents:[head]}});
+    await gh(`/git/refs/heads/${BRANCH}`,{method:'PATCH',body:{sha:commit.sha}});
+    live=v;say('Отправлено. GitHub обновляет сайт, это несколько минут…');paint();wait(v,0);
+  }catch(e){busy=0;paint();say(e.status===401||e.status===403||e.status===404?'GitHub не принял ключ: проверьте, что у него есть Contents → Read and write для Drevo.':'Не получилось. Нажмите ещё раз.','warn');}
+}
+function wait(v,n){clearTimeout(timer);timer=setTimeout(async()=>{let ok=false;try{ok=(await(await fetch('../version.json?'+Date.now(),{cache:'no-store'})).json()).v===v;}catch(e){}
+  if(ok){busy=0;say(`Готово: на сайте v${v}. Родные получат её при следующем открытии.`,'ok');paint();}
+  else if(n<90)wait(v,n+1);else{busy=0;say('Сайт всё ещё не обновился. Посмотрите вкладку Actions в репозитории.','warn');paint();}},8000);}
+/* trying a version: it gets its own storage, filled with a copy of this device's tree and no connection to Drive */
+const db=(name)=>new Promise((ok,no)=>{const r=indexedDB.open(name,1);r.onupgradeneeded=()=>{r.result.createObjectStore('m',{keyPath:'id'});r.result.createObjectStore('d',{keyPath:'id'});};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});
+const req=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});
+async function copyTree(){
+  const a=await db('drevo-lib'),b=await db('pv-drevo-lib');
+  for(const s of ['m','d']){const rows=await req(a.transaction(s).objectStore(s).getAll());const tx=b.transaction(s,'readwrite'),o=tx.objectStore(s);o.clear();
+    rows.filter(r=>!String(r.id).startsWith('share:')).forEach(r=>o.put(r));await new Promise((ok,no)=>{tx.oncomplete=ok;tx.onerror=no;});}
+  a.close();b.close();
+  Object.keys(localStorage).filter(k=>k.startsWith('pv:')).forEach(k=>localStorage.removeItem(k));
+  Object.keys(localStorage).filter(k=>k.startsWith('drevo')&&!k.startsWith('drevo:share')).forEach(k=>localStorage.setItem('pv:'+k,localStorage.getItem(k)));
+}
+async function preview(v){const w=window.open('','_blank');try{await copyTree();}catch(e){}const u=`../releases/v${v}/index.html`;if(w)w.location=u;else location.href=u;}
+$('#save').onclick=()=>{const t=$('#tok').value.trim();if(!t)return;localStorage.setItem('admin:gh',t);$('#tok').value='';say('');load();};
+$('#forget').onclick=()=>{localStorage.removeItem('admin:gh');paint();};
+$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(await file('releases/Code.gs'));say('Код скопирован','ok');}catch(e){say('Не удалось скопировать','warn');}};
+load();
+</script></body></html>
