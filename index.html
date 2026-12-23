@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_V=154;window.DRV_BUILT=1798013321360;if(true)document.write('<script src="../testdrive.js?1798013321360"><\/script>');})();</script>
+window.DRV_V=155;window.DRV_BUILT=1798013714939;if(true)document.write('<script src="../testdrive.js?1798013714939"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -20128,7 +20128,7 @@ function bdayStart() {
   BDP.classList.add("on");
   BDP.classList.remove("open");
   BDP.querySelector(".bdls").textContent = "Список";
-  bdSay("Дни рождения", "Все, у кого записан день рождения");
+  bdSay("Дни рождения", "С сегодняшнего дня по порядку");
   nmbSync();
   const all = () => {
     const f = BD.list[0];
@@ -20160,57 +20160,85 @@ function bdayStart() {
     camTo(v.k, v.x, v.y, 0);
     return all();
   }
-  /* how far the view has to be for a card to stand well inside it */
-  const need = (q) => {
-    let w = 0;
-    for (const [dim, c0, c1, lo, hi] of [[W, x0, x1, q.x0, q.x1], [H, y0, y1, q.y0, q.y1]]) {
-      const half = dim * (0.5 - PAD);
-      for (const f of [(v) => lo - (c0 + (c1 - c0) * v) + half * inv(v), (v) => c0 + (c1 - c0) * v + half * inv(v) - hi]) {
-        const a = f(0), b = f(1);
-        if (a < 0) w = Math.max(w, b > a ? Math.min(1, -a / (b - a)) : 1);
-      }
-    }
-    return -Math.log(inv(w));
+  /* an unseen line goes from card to card in the order of the dates and the view flies along it, opening all the way:
+     close on the first one at the start, everybody on the screen at the end */
+  const z0 = Math.log(k0), z1 = Math.log(k1), n = list.length;
+  const pt = list.map((b, i) => ({ x: b.p.x, y: (at[i].y0 + at[i].y1) / 2 }));
+  /* when the line reaches each card: a long flight takes longer */
+  const LEAST = Math.max(380, Math.min(750, 12e3 / n)), when = [0];
+  for (let i = 1; i < n; i++) {
+    const px = Math.hypot(pt[i].x - pt[i - 1].x, pt[i].y - pt[i - 1].y) * Math.exp(z0 + (z1 - z0) * i / n);
+    when.push(when[i - 1] + Math.max(LEAST, Math.min(1900, 420 + px * 0.75)));
+  }
+  const T = Math.max(3200, when[n - 1], (z0 - z1) * 2200), stretch = when[n - 1] ? T / when[n - 1] : 1;
+  for (let i = 0; i < n; i++) when[i] *= stretch;
+  /* the end of the line at a moment: it slows a little at every card and never stands still */
+  const head = (t) => {
+    if (n === 1 || t <= 0) return pt[0];
+    let i = 1;
+    while (i < n - 1 && when[i] < t) i++;
+    const u = Math.max(0, Math.min(1, (t - when[i - 1]) / Math.max(1, when[i] - when[i - 1]))), e = 0.25 * u + 0.75 * u * u * (3 - 2 * u);
+    return { x: pt[i - 1].x + (pt[i].x - pt[i - 1].x) * e, y: pt[i - 1].y + (pt[i].y - pt[i - 1].y) * e };
   };
-  const z0 = Math.log(k0), z1 = Math.log(k1);
-  /* one glide at one pace, soft only where it starts and where it stops; a card lights when the view has taken it in,
-     so they come on from the first one outwards */
-  const T = Math.max(Math.min(1e4, Math.max(4500, 550 * list.length)), (z0 - z1) * 2200), SOFT = 0.18;
-  const zoomAt = (t) => {
+  /* the zoom opens at one pace, soft only where it starts and where it stops */
+  const SOFT = 0.15, zoomAt = (t) => {
     const u = Math.max(0, Math.min(1, t / T)), v = 1 / (1 - SOFT);
     const e = u < SOFT ? v * u * u / (2 * SOFT) : u > 1 - SOFT ? 1 - v * (1 - u) * (1 - u) / (2 * SOFT) : v * (u - SOFT / 2);
     return z0 + (z1 - z0) * e;
   };
-  const queue = list.map((b, i) => ({ b, z: i ? need(at[i]) : z0 })).sort((p, q) => q.z - p.z);
-  const v0 = view1(z0), fly = camArc(v0.k, v0.x, v0.y) || 800;
+  /* what is in the middle: the end of the line, giving way to the middle of everybody as the view opens */
+  const aim = (t) => {
+    const h = head(t), w = (1 / Math.exp(zoomAt(t)) - 1 / k0) / (1 / k1 - 1 / k0);
+    return { x: h.x + (x1 - h.x) * w, y: h.y + (y1 - h.y) * w };
+  };
+  /* corners rounded off, the same both ways, so that the view does not lag */
+  const ROUND = 320, viewAt = (t) => {
+    let x = 0, y = 0, sum = 0;
+    for (let j = -12; j <= 12; j++) {
+      const g = 13 - Math.abs(j), a = aim(t + j / 12 * ROUND);
+      x += g * a.x;
+      y += g * a.y;
+      sum += g;
+    }
+    const k = Math.exp(zoomAt(t));
+    return { k, x: mx - x / sum * k, y: my - y / sum * k };
+  };
+  if (reduceMotion()) {
+    BD.list.forEach((b) => BD.lit.add(b.p.id));
+    applyFocus();
+    const v = viewAt(T + ROUND);
+    camTo(v.k, v.x, v.y, 0);
+    return all();
+  }
+  const v0 = viewAt(-ROUND), fly = camArc(v0.k, v0.x, v0.y) || 800;
   setTimeout(() => {
     if (tok !== BD.tok) return;
-    let i = 0, done = 0, t0 = 0, lit = -1e9, follow = true, mine = [view.k, view.x, view.y];
+    let i = 0, done = 0, t0 = 0, follow = true, settled = false, mine = [view.k, view.x, view.y];
     const tick = (now) => {
       if (tok !== BD.tok) return;
       if (!t0) t0 = now;
-      const t = now - t0 - 300, z = zoomAt(t);
+      const t = now - t0 - ROUND;
       /* the person has taken the view over: it is theirs from here on */
       if (follow && (Math.abs(view.k / mine[0] - 1) > 1e-6 || Math.abs(view.x - mine[1]) > 0.5 || Math.abs(view.y - mine[2]) > 0.5)) follow = false;
-      if (follow && t > 0 && !(mine[3] && t >= T)) {
-        const v = view1(z);
+      if (follow && !settled) {
+        const v = viewAt(t);
+        settled = t >= T + ROUND;
         view.k = v.k;
         view.x = v.x;
         view.y = v.y;
-        applyView(t < T);
-        mine = [view.k, view.x, view.y, t >= T];
+        applyView(!settled);
+        mine = [view.k, view.x, view.y];
       }
-      if (i < queue.length && t >= 0 && z <= queue[i].z + 1e-6 && now - lit >= 130) {
-        const b = queue[i++].b;
-        lit = now;
+      if (i < n && t >= when[i]) {
+        const b = list[i++];
         BD.lit.add(b.p.id);
         applyFocus();
         bdSay(b.d + " " + MONTHS[b.m - 1], bdName(b.p));
-      } else if (i >= queue.length && !done && now - lit >= 900) {
+      } else if (i >= n && !done && t >= when[n - 1] + 1100) {
         done = 1;
         all();
       }
-      if (!done || follow && t < T) requestAnimationFrame(tick);
+      if (!done || follow && !settled) requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
   }, fly + 100);
@@ -21196,7 +21224,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   const tag = () => C2 ? nameTag(C2) : "";
   /* A newer version on the site. It is fetched first and only then offered, so that one press opens it at once */
   let newV = 0, looked = -1e9;
-  const ownV = 154, ownB = 1798013321360;
+  const ownV = 155, ownB = 1798013714939;
   let sameAt = LS.get("drevo:sameAt") || "";   // the last roll out found to be this very build
   async function lookNew() {
     if (framed || document.hidden || newV || !navigator.onLine || !/^http/.test(location.protocol) || performance.now() - looked < 5e4) return;
