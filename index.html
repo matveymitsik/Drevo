@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_V=150;window.DRV_BUILT=1798006171110;if(true)document.write('<script src="../testdrive.js?1798006171110"><\/script>');})();</script>
+window.DRV_V=150;window.DRV_BUILT=1798007062675;if(true)document.write('<script src="../testdrive.js?1798007062675"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -16074,7 +16074,7 @@ function litFlight(tok, boxAt, tEnd, cut, first) {
   /* a view is told by its zoom and by the point of the tree under the middle of the free screen: [log zoom, x, y] */
   const v0 = [Math.log(view.k), (mx - view.x) / view.k, (my - view.y) / view.k], end = [Math.log(F.k), (mx - F.x) / F.k, (my - F.y) / F.k];
   /* what is lit at a moment of the line, and the closest view that holds it */
-  const CAPK = 0.45, T1 = 0, RATE = 0.5 * DT / 1e3;   // the zoom changes by no more than that (in e-folds) from step to step
+  const CAPK = 0.45, T1 = 0, RATE = 0.52 * DT / 1e3;   // the zoom changes by no more than that (in e-folds) from step to step
   const litAt = (c) => {
     const q = boxAt(Math.max(c, T1)), b = [Math.max(q[0], W[0]), Math.max(q[1], W[1]), Math.min(q[2], W[2]), Math.min(q[3], W[3])];
     const z = Math.log(Math.min(CAPK, (F.r - F.l - 2 * m) / Math.max(1, b[2] - b[0]), (F.b - F.t - 2 * m) / Math.max(1, b[3] - b[1])));
@@ -16082,31 +16082,41 @@ function litFlight(tok, boxAt, tEnd, cut, first) {
   };
   /* the view ends a little off the middle of the path where a note stands beside it: that room is taken gradually */
   const last0 = litAt(tEnd), ox = (end[1] - last0[1]) * F.k, oy = (end[2] - last0[2]) * F.k;
-  /* the line goes at one unhurried pace on the screen, and starts gently while the view is still coming */
-  const clk = [0], want = [litAt(0)];
-  let over = 0;
-  for (let i = 1; i < 1500 && over < 36; i++) {
-    const c = clk[i - 1], w = want[i - 1], pace = Math.max(0.2, Math.min(1, PX / (REV.v * Math.exp(w[0]))));
-    let adv = DT * pace * (i * DT < 500 ? 0.35 + 0.65 * i * DT / 500 : 1);
-    const least = w[0] - RATE;
-    if (c < tEnd && litAt(c + adv)[0] < least) {
-      let lo = adv * 0.06, hi = adv;
-      for (let n = 0; n < 9; n++) {
-        const md = (lo + hi) / 2;
-        litAt(c + md)[0] < least ? hi = md : lo = md;
-      }
-      adv = lo;
+  /* the line goes at one steady speed (only its very start is soft). A path that needs the view to open far gets more time, so that the
+     opening stays gentle; the line never waits for the view, and never stops at a card */
+  const drop = Math.max(0, litAt(0)[0] - end[0]), LONG = Math.max(tEnd + 200, 700 + drop / 0.55 * 1e3), SOFT = Math.min(0.4, 400 / LONG);
+  /* even to the eye: from close up the line covers less of the tree each moment and more as the view opens, smoothly, by one rule
+     for the whole path (not card by card) */
+  const c0 = tEnd / Math.max(0.01, Math.exp(drop) - 1), AL = drop > 0.3 ? 0.75 : 0;
+  const share = (c) => AL * Math.log(1 + c / c0) / Math.log(1 + tEnd / c0) + (1 - AL) * c / tEnd;
+  const clockAt = (u) => {
+    if (u >= 1) return tEnd * u;
+    let lo = 0, hi = tEnd;
+    for (let n = 0; n < 30; n++) {
+      const m = (lo + hi) / 2;
+      share(m) < u ? lo = m : hi = m;
     }
-    const c2 = c + adv;
-    clk.push(c2);
-    if (c2 >= tEnd) {   // the line is all drawn
-      const z = Math.max(end[0], least);
-      if (z === end[0]) over++;
-      want.push([z, w[1] + (end[1] - w[1]) * 0.1, w[2] + (end[2] - w[2]) * 0.1]);
+    return lo;
+  };
+  const clk = [], want = [];
+  for (let i = 0; i < 1500; i++) {
+    const x = i * DT / LONG, c = clockAt((x < SOFT ? x * x / (2 * SOFT) : x - SOFT / 2) / (1 - SOFT / 2));
+    clk.push(c);
+    if (c < tEnd) {
+      const a = litAt(c), u = c / tEnd, e = u * u * (3 - 2 * u), k = Math.exp(a[0]);
+      want.push([a[0], a[1] + ox * e / k, a[2] + oy * e / k]);
     } else {
-      const a = litAt(c2), u = Math.max(0, c2 / tEnd), e = u * u * (3 - 2 * u), z = Math.max(a[0], least), k = Math.exp(z);
-      want.push([z, a[1] + ox * e / k, a[2] + oy * e / k]);
+      want.push(end.slice());
+      if (x > 1 + 800 / LONG) break;
     }
+  }
+  /* opening begins before it is needed: worked out from the end backwards */
+  for (let i = want.length - 2; i >= 0; i--) {
+    const z = Math.min(want[i][0], want[i + 1][0] + RATE);
+    if (z < want[i][0] && clk[i] < tEnd) {
+      const u = clk[i] / tEnd, e = u * u * (3 - 2 * u), back = e * (Math.exp(-z) - Math.exp(-want[i][0]));
+      want[i] = [z, want[i][1] + ox * back, want[i][2] + oy * back];
+    } else want[i][0] = z;
   }
   const N = want.length;
   /* open a little ahead of the line, then round every corner off, the same both ways so that nothing lags */
@@ -16277,7 +16287,7 @@ function revealAncestry0() {
         if (down) oi = kn + Math.max(0, oi);
         else if (oi < 0) oi = o.kids.findIndex((k) => p.pk.has(k.id));
         if (oi < 0 || !E[oi]) continue;
-        const O = E[oi], t0 = ar.t + (ar.y == null ? 0 : Math.abs(O.y - ar.y) / v2);
+        const O = E[oi], t0 = ar.t;
         let fend = t0;
         E.forEach((T2, i) => {
           const isKid = i < kn;
@@ -21052,7 +21062,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   const tag = () => C2 ? nameTag(C2) : "";
   /* A newer version on the site. It is fetched first and only then offered, so that one press opens it at once */
   let newV = 0, looked = -1e9;
-  const ownV = 150, ownB = 1798006171110;
+  const ownV = 150, ownB = 1798007062675;
   let sameAt = LS.get("drevo:sameAt") || "";   // the last roll out found to be this very build
   async function lookNew() {
     if (framed || document.hidden || newV || !navigator.onLine || !/^http/.test(location.protocol) || performance.now() - looked < 5e4) return;
