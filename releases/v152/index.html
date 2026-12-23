@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_V=152;window.DRV_BUILT=1798012038691;if(true)document.write('<script src="../testdrive.js?1798012038691"><\/script>');})();</script>
+window.DRV_V=152;window.DRV_BUILT=1798012353586;if(true)document.write('<script src="../testdrive.js?1798012353586"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -61,7 +61,7 @@ body.pgon:has(#lib .lv,#lib .la) :is(#bar,#who){z-index:4}
 #bdp button{font:inherit;color:inherit;border:0;cursor:pointer}#bdp .bdls{min-height:44px;padding:0 16px;border-radius:999px;background:var(--text);color:var(--bg);font-size:14.5px;font-weight:700}#bdp .bdx{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:50%;background:var(--soft)}#bdp .bdx svg{width:18px;height:18px}
 #bdp .bdl{display:none;overflow:auto;overscroll-behavior:contain;padding:0 8px 8px;min-height:0;border-top:1px solid var(--line)}#bdp.open .bdl{display:block}
 #bdp h4{margin:12px 8px 4px;font-size:12.5px;font-weight:700;color:var(--grey)}#bdp .bdl button{display:grid;grid-template-columns:40px 1fr;gap:8px;align-items:center;width:100%;min-height:48px;padding:5px 8px;border-radius:12px;background:none;text-align:left}#bdp .bdl button.now{background:var(--soft)}#bdp .bdl b{font-size:20px;font-weight:800;text-align:center}#bdp .bdl span{font-size:15px;font-weight:700;line-height:1.25}#bdp .bdl small{display:block;font-size:12.5px;font-weight:600;color:var(--grey)}
-.bdr{position:fixed;width:34px;height:34px;margin:-17px 0 0 -17px;box-sizing:border-box;border-radius:50%;border:3px solid var(--text);pointer-events:none;z-index:3}
+
 @media (max-width:720px){
 /* phones: everything a size down, small boxes side by side, so that a screen holds two or three subjects instead of one */
 #stats .sbody{padding-left:12px;padding-right:12px}#stats .bento{gap:8px}
@@ -3951,6 +3951,7 @@ textarea.t {
   <div class="grp gsee">
     <button class="tb" id="bAlive" title="Показать только живых"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.4-7.5-10A4.3 4.3 0 0 1 12 7.8a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10-7.5 10z"/></svg><span class="lbl">Живые</span></button>
     <button class="tb" id="bRail" style="display:none" title="Линейка поколений справа: показать / скрыть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="15" y="3" width="6" height="18" rx="2"/><path d="M12 7h-2M12 12H8M12 17h-2"/></svg></button>
+    <button class="tb" id="bBdayTop" title="Дни рождения" aria-label="Дни рождения" style="display:none"></button>
     <span id="schemeOnly" style="display:contents">
     </span>
   </div>
@@ -20188,6 +20189,8 @@ BDB.title = "Дни рождения";
 BDB.setAttribute("aria-label", "Дни рождения");
 BDB.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21h16M5 21v-7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7M5 16.500c2.300 1.700 4.700 1.700 7 0 2.300 1.700 4.700 1.700 7 0M12 12V8.500"/><path d="M12 3.200c1.500 1.600 1.500 2.900 0 3.600-1.500-.7-1.500-2 0-3.600z"/></svg>';
 document.body.appendChild(BDB);
+const BDT = $("#bBdayTop");
+BDT.innerHTML = BDB.innerHTML;
 const BDP = document.createElement("div");
 BDP.id = "bdp";
 BDP.setAttribute("role", "region");
@@ -20216,16 +20219,6 @@ const bdSay = (b, s) => {
   BDP.querySelector("p b").textContent = b;
   BDP.querySelector("p span").textContent = s;
 };
-function bdPop(id) {
-  const q = P(id);
-  if (!q || !L || L.rowTop[q.gen] == null || reduceMotion()) return;
-  const e = document.createElement("i");
-  e.className = "bdr";
-  e.style.left = view.x + q.x * view.k + "px";
-  e.style.top = view.y + (L.rowTop[q.gen] + CH / 2) * view.k + "px";
-  $("#stage").appendChild(e);
-  e.animate([{ transform: "scale(.3)", opacity: 1 }, { transform: "scale(1.7)", opacity: 0 }], { duration: 520, easing: "cubic-bezier(.2,.7,.3,1)" }).onfinish = () => e.remove();
-}
 function bdayStart() {
   if (BD.lit || VM !== "scheme" || !L) return;
   BD.list = bdList();
@@ -20248,43 +20241,89 @@ function bdayStart() {
   BDP.querySelector(".bdls").textContent = "Список";
   bdSay("Дни рождения", "С сегодняшнего дня по порядку");
   nmbSync();
-  /* all of them on the screen, above the bar */
-  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
-  for (const b of BD.list) if (L.rowTop[b.p.gen] != null) {
-    x0 = Math.min(x0, b.p.x - CW / 2);
-    x1 = Math.max(x1, b.p.x + CW / 2);
-    y0 = Math.min(y0, L.rowTop[b.p.gen]);
-    y1 = Math.max(y1, L.rowTop[b.p.gen] + CH);
-  }
-  const A = area();
-  if (RAILS.scheme) A.r -= Math.max(0, Math.min(mobile() ? 90 : 120, RAILX) - 12);   // clear of the names of the generations
-  const bot = Math.min(A.b, VH - BDP.offsetHeight - 34), k = Math.max(0.02, Math.min(0.4, (A.r - A.l - 24) / (x1 - x0), (bot - A.t - 24) / (y1 - y0)));
-  camTo(k, (A.l + A.r) / 2 - (x0 + x1) / 2 * k, (A.t + bot) / 2 - (y0 + y1) / 2 * k, 600);
   const all = () => {
     const f = BD.list[0];
     bdSay(BD.list.length + " " + pl(BD.list.length, "день", "дня", "дней") + " рождения", "Ближайший " + bdWhen(f.left) + ": " + bdName(f.p));
   };
-  let i = 0;
-  const gap = Math.max(70, Math.min(170, 2600 / BD.list.length));
-  const step = () => {
-    if (tok !== BD.tok) return;
-    BD.run = true;
-    const b = BD.list[i++];
-    BD.lit.add(b.p.id);
-    applyFocus();
-    BD.run = false;
-    bdPop(b.p.id);
-    bdSay(b.d + " " + MONTHS[b.m - 1], bdName(b.p));
-    if (i < BD.list.length) setTimeout(step, gap);
-    else setTimeout(() => tok === BD.tok && all(), 700);
+  const list = BD.list.filter((b) => L.rowTop[b.p.gen] != null);
+  const free = () => {
+    const A = area();
+    if (RAILS.scheme) A.r -= Math.max(0, Math.min(mobile() ? 90 : 120, RAILX) - 12);   // clear of the names of the generations
+    A.b = Math.min(A.b, VH - BDP.offsetHeight - 34);
+    return A;
   };
-  setTimeout(() => {
-    if (tok !== BD.tok) return;
-    if (!reduceMotion()) return step();
+  /* the view that holds these people, never closer than the start */
+  const near = mobile() ? 0.5 : 0.62;
+  const goal = (who) => {
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    for (const b of who) {
+      x0 = Math.min(x0, b.p.x - CW / 2);
+      x1 = Math.max(x1, b.p.x + CW / 2);
+      y0 = Math.min(y0, L.rowTop[b.p.gen]);
+      y1 = Math.max(y1, L.rowTop[b.p.gen] + CH);
+    }
+    const A = free(), k = Math.max(0.02, Math.min(near, (A.r - A.l - 32) / (x1 - x0), (A.b - A.t - 32) / (y1 - y0)));
+    return { z: Math.log(k), x: (x0 + x1) / 2, y: (y0 + y1) / 2, A };
+  };
+  if (!list.length) return all();
+  if (reduceMotion()) {
     BD.list.forEach((b) => BD.lit.add(b.p.id));
     applyFocus();
-    all();
-  }, 650);
+    const g = goal(list), k = Math.exp(g.z);
+    camTo(k, (g.A.l + g.A.r) / 2 - g.x * k, (g.A.t + g.A.b) / 2 - g.y * k, 0);
+    return all();
+  }
+  const g0 = goal(list.slice(0, 1)), k0 = Math.exp(g0.z);
+  const fly = camArc(k0, (g0.A.l + g0.A.r) / 2 - g0.x * k0, (g0.A.t + g0.A.b) / 2 - g0.y * k0) || 800;
+  const gap = Math.max(650, Math.min(1400, 24000 / list.length));
+  setTimeout(() => {
+    if (tok !== BD.tok) return;
+    /* one steady movement: a soft spring towards everybody lit so far and the one who is next */
+    let i = 0, last = 0, lit = performance.now() - gap, done = 0, follow = true, moving = true, mine = [view.k, view.x, view.y];
+    const A0 = free(), cx = (A0.l + A0.r) / 2, cy = (A0.t + A0.b) / 2;
+    const c = { z: Math.log(view.k), x: (cx - view.x) / view.k, y: (cy - view.y) / view.k }, v = { z: 0, x: 0, y: 0 };
+    const tick = (now) => {
+      if (tok !== BD.tok) return;
+      const dt = Math.min(0.05, last ? (now - last) / 1e3 : 0.016);
+      last = now;
+      /* the person has taken the view over: it is theirs from here on */
+      if (follow && (Math.abs(view.k / mine[0] - 1) > 1e-6 || Math.abs(view.x - mine[1]) > 0.5 || Math.abs(view.y - mine[2]) > 0.5)) follow = false;
+      let near1 = true;
+      if (follow) {
+        const g = goal(list.slice(0, Math.min(list.length, i + 1))), w = 2.6;
+        for (const q of ["z", "x", "y"]) {
+          v[q] += (w * w * (g[q] - c[q]) - 2 * w * v[q]) * dt;
+          if (q === "z") v.z = Math.max(-0.55, Math.min(0.55, v.z));
+          c[q] += v[q] * dt;
+        }
+        const k = Math.exp(c.z), still = Math.abs(g.z - c.z) < 4e-3 && Math.hypot(g.x - c.x, g.y - c.y) * k < 1 && Math.abs(v.z) < 0.01;
+        if (!still || moving) {
+          view.k = k;
+          view.x = cx - c.x * k;
+          view.y = cy - c.y * k;
+          moving = !still;
+          applyView(moving);
+          mine = [view.k, view.x, view.y];
+        }
+        if (i < list.length) {
+          const p = list[i].p, x = view.x + p.x * view.k, y = view.y + (L.rowTop[p.gen] + CH / 2) * view.k;
+          near1 = x > g.A.l && x < g.A.r && y > g.A.t && y < g.A.b;
+        }
+      }
+      if (i < list.length && near1 && now - lit >= gap) {
+        const b = list[i++];
+        lit = now;
+        BD.lit.add(b.p.id);
+        applyFocus();
+        bdSay(b.d + " " + MONTHS[b.m - 1], bdName(b.p));
+      } else if (i >= list.length && !done && now - lit >= gap + 300) {
+        done = 1;
+        all();
+      }
+      if (!done || follow && moving) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }, fly + 100);
 }
 function bdayEnd() {
   if (!BD.lit) return;
@@ -20294,6 +20333,11 @@ function bdayEnd() {
   applyFocus();
 }
 BDB.onclick = bdayStart;
+BDT.onclick = () => {
+  if (!BD.lit) return bdayStart();
+  bdayEnd();
+  nmbSync();
+};
 BDP.querySelector(".bdx").onclick = () => {
   bdayEnd();
   nmbSync();
@@ -20328,7 +20372,9 @@ function nmbSync() {
   ALB.classList.toggle("on", free && VM !== "family");
   ALB.classList.toggle("off", !ALIVE);
   const quiet = !document.querySelector("#intro.on,.menu.open,#find.open,#acc.on,#mapv.on,#stats.on,#ped.open,#mg,.toast.on") && !document.body.matches(".obon,.pgon");
-  BDB.classList.toggle("on", !BD.lit && VM === "scheme" && !!L && !REL.on && !msel.size && !PICKV && (mobile() ? free : !sel && !selFam && quiet));
+  BDB.classList.toggle("on", !BD.lit && VM === "scheme" && !!L && !REL.on && !msel.size && !PICKV && mobile() && free);
+  BDT.style.display = !mobile() && VM === "scheme" ? "" : "none";
+  BDT.classList.toggle("on", !!BD.lit);
   const lt = ALIVE ? "Показать всех" : "Показать только живых";
   if (ALB.title !== lt) ALB.title = lt, ALB.setAttribute("aria-label", lt);
   /* side by side from the left, without holes; above the folded card when there is one */
@@ -21196,7 +21242,7 @@ svg text{font-family:Inter}svg text.ui{font-family:Inter,system-ui,sans-serif}.b
 .lkh{-webkit-appearance:none;appearance:none;display:block;width:100%;height:14px;margin:14px 0 8px;border-radius:7px;cursor:pointer;touch-action:pan-y}.lkh::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;border:4px solid #fff;box-shadow:0 1px 6px #0006}.lkh::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:4px solid #fff;box-shadow:0 1px 6px #0006}
 .lkw{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin:14px 0 0;padding:12px 14px;border:0;border-radius:16px;background:var(--soft);color:inherit;font:inherit;text-align:left;cursor:pointer}.lkw b{display:block;font-size:15px;font-weight:700}.lkw small{display:block;margin-top:2px;font-size:12.5px;line-height:1.3;color:var(--grey)}.lkw i{flex:none;width:48px;height:28px;border-radius:14px;background:#8887;position:relative;transition:background-color .2s}.lkw i::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}.lkw[aria-checked="true"] i{background:var(--acc,var(--text))}.lkw[aria-checked="true"] i::after{transform:translateX(20px);background:var(--acct,var(--bg))}
 #bNames,#bRuler,#bLive,#bBday{transition:opacity .2s,transform .2s,bottom .28s cubic-bezier(.22,.8,.3,1),margin-left .28s cubic-bezier(.22,.8,.3,1),visibility 0s .2s}#bNames.on,#bRuler.on,#bLive.on,#bBday.on{transition:opacity .2s,transform .2s,bottom .28s cubic-bezier(.22,.8,.3,1),margin-left .28s cubic-bezier(.22,.8,.3,1)}
-@media (max-width:720px){#bar .grp.gsee{display:none}}
+@media (max-width:720px){#bar .grp.gsee{display:none}}@media (min-width:721px) and (max-width:800px){#bar .tb{padding-left:6px;padding-right:6px;min-width:0}}
 @media (max-width:720px){#themeMenu.lkm{top:auto;bottom:max(8px,env(safe-area-inset-bottom));left:8px!important;right:8px;width:auto;max-width:none;max-height:60dvh;border-radius:22px;transform-origin:bottom}.lkg{gap:12px 10px}.lkg b{font-size:13.5px}body.h-style :is(#pop,#intro,#bNames){visibility:hidden}}
 #world .nm{letter-spacing:normal}
 #world .card.hvn:not(.sel) .ring{stroke-opacity:.13}#world .card:not(.sel) .ring{transition:stroke-opacity .09s ease-out}
@@ -21267,7 +21313,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   const tag = () => C2 ? nameTag(C2) : "";
   /* A newer version on the site. It is fetched first and only then offered, so that one press opens it at once */
   let newV = 0, looked = -1e9;
-  const ownV = 152, ownB = 1798012038691;
+  const ownV = 152, ownB = 1798012353586;
   let sameAt = LS.get("drevo:sameAt") || "";   // the last roll out found to be this very build
   async function lookNew() {
     if (framed || document.hidden || newV || !navigator.onLine || !/^http/.test(location.protocol) || performance.now() - looked < 5e4) return;
