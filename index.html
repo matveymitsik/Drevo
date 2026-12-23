@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_V=150;window.DRV_BUILT=1798003043612;if(true)document.write('<script src="../testdrive.js?1798003043612"><\/script>');})();</script>
+window.DRV_V=150;window.DRV_BUILT=1798004228744;if(true)document.write('<script src="../testdrive.js?1798004228744"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -9913,15 +9913,44 @@ const popAt = (el, l, t) => {
   const v = `translate3d(${Math.round(l)}px,${Math.round(t)}px,0)`;
   if (el.style.transform !== v) el.style.transform = v;
 };
+/* the nearest free place for the card: on the left, else on the right; if the path fills both, the roomiest strip there is */
+function popClear(want, low) {
+  const lit = popRects(), w = 360, H = VH - low, NEED = 190;
+  let best = null;
+  for (const x of [12, Math.max(12, VW - railW() - w - 12)]) {
+    const cut = lit.filter((q) => q[2] > x - 4 && q[0] < x + w + 4 && q[3] > 72 && q[1] < H).map((q) => [q[1], q[3]]).sort((a, b) => a[0] - b[0]);
+    let from = 72;
+    const gaps = [];
+    for (const [a, b] of cut.concat([[H, H]])) {
+      if (a - from >= 72) gaps.push([from, a]);
+      from = Math.max(from, b);
+    }
+    for (const [a, b] of gaps) {
+      const y = Math.round(Math.max(a, Math.min(b - Math.min(NEED, b - a), want.y))), m = Math.round(b - y), size = Math.min(m, NEED);
+      const q = { x, y, m, size, far: Math.abs(y - want.y) + (x === 12 ? 0 : 60) };
+      if (!best || q.size > best.size || q.size === best.size && q.far < best.far) best = q;
+    }
+  }
+  return best || { x: 12, y: 72, m: 72 };
+}
 function popLevel(el) {
-  let top = "", max = "";
+  let top = "", max = "", left = "";
   const p = !el.classList.contains("ed") && sel !== "__title" && P(sel);
   if (p) {
     const at = VM === "scheme" && L.rowTop[p.gen] != null ? view.y + (L.rowTop[p.gen] + glOff(p)[1]) * view.k : (cardBox(p.id) || {}).top;
     /* a long card gives way at the bottom (it scrolls) so that its top can stay level with the tab; near the bottom it stops */
     const low = $("#tdbar") ? 52 : 12, h = Math.min(el.scrollHeight + 1, 440), y = Math.round(Math.max(72, Math.min(VH - h - low, at == null ? 72 : at)));
-    top = y + "px";
-    max = VH - y - low + "px";
+    let spot = { x: 12, y, m: VH - y - low };
+    /* it never lies on the lit path. While the view flies by itself the room for the card is left free; moved by hand, the card gives way */
+    if (!REV.cam && VM === "scheme") spot = popClear(spot, low);
+    top = spot.y + "px";
+    max = spot.m + "px";
+    left = spot.x + "px";
+  }
+  const was = el.style.left && parseFloat(el.style.left), now = left && parseFloat(left);
+  if (el.style.left !== left) {
+    el.style.left = left;
+    if (was && now && Math.abs(was - now) > 40 && !reduceMotion()) el.animate([{ translate: `${was - now}px 0` }, { translate: "0 0" }], { duration: 260, easing: "cubic-bezier(.22,.8,.3,1)" });
   }
   if (el.style.top !== top) el.style.top = top;
   if (el.style.maxHeight !== max) el.style.maxHeight = max;
@@ -10556,7 +10585,7 @@ function netWire(el) {
   });
 }
 const fic = (k) => `<svg class="fi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${FI[k]}</svg>`;
-const infoOf = (p) => INFO.map(([k, l]) => [k, l, /^(bplace|live|dplace|grave)$/.test(k) ? townOld(p[k]).trim() : String(p[k] || "").trim()]).filter((x) => x[2] && x[2] !== "--");
+const infoOf = (p) => INFO.map(([k, l]) => [k, l, /^(bplace|live|dplace|grave)$/.test(k) ? townOld(p[k], p, k).trim() : String(p[k] || "").trim()]).filter((x) => x[2] && x[2] !== "--");
 const infoNorm = (v) => String(v || "").trim().toLowerCase().replace(/ё/g, "е");
 function splitUi(p) {
   return "";
@@ -14921,7 +14950,7 @@ const relSeg = (SO, h) => {
 };
 function relLay() {
   if (!REL.on || !REL.res || !L || !L.solid) return null;
-  const hops = REL.res.hops, A = area(), wd = A.r - A.l - 12, ht = A.b - A.t - 8, key = [L.nl, REL.a, REL.b, Math.round(wd / 6), Math.round(ht / 6), T.people.length].join();
+  const hops = REL.res.hops, A = area(), wd = A.r - A.l - (mobile() ? 28 : 108), ht = A.b - A.t - 8, key = [L.nl, REL.a, REL.b, Math.round(wd / 6), Math.round(ht / 6), T.people.length].join();
   if (REL.lay && REL.lay.key === key && REL.lay.L === L) return REL.lay;
   const ps = [...REL.res.lit].map(P).filter((p) => p && L.rowTop[p.gen] != null);
   if (!ps.length) return null;
@@ -14977,7 +15006,7 @@ function relLay() {
     break;
   }
   const b = got.box, k = got.k;
-  return REL.lay = Object.assign(got, { key, L, x: (A.l + A.r) / 2 - (b[0] + b[2]) / 2 * k, y: (A.t + A.b) / 2 - (b[1] + b[3]) / 2 * k });
+  return REL.lay = Object.assign(got, { key, L, x: (A.l + A.r) / 2 - (b[0] + b[2]) / 2 * k, y: A.t + Math.max(0, A.b - A.t - (b[3] - b[1]) * k) * 0.3 - b[1] * k });
 }
 const rHit = (a, b, m) => a[0] < b[2] + m && a[2] > b[0] - m && a[1] < b[3] + m && a[3] > b[1] - m;
 /* all the words at one zoom and one size of letters, or null */
@@ -15927,9 +15956,11 @@ function litBox() {
 /* the furthest view of a path: all of it, from side to side */
 const PHK = 0.018;
 function farView(b, zoomIn) {
-  const A = area(), n = noteH(0.03), nb = descCount(sel) && hasUp(sel) ? 96 : 50, t = A.t + 4 + (b.down ? n : nb), bt = Math.max(t + 100, A.b - 8 - (b.down ? nb : n)), M = 60, p = P(sel);   // nb: the name box and the button by the card
+  const A = area(), side = mobile() ? 8 : 48;
+  A.l += side, A.r -= side;
+  const n = noteH(zoomIn ? 0.3 : 0.03), nb = descCount(sel) && hasUp(sel) ? 96 : 50, t = A.t + 4 + (b.down ? n : nb), bt = Math.max(t + 100, A.b - 8 - (b.down ? nb : n) - (zoomIn && mobile() && !b.down && n ? 56 : 0)), M = 60, p = P(sel);   // nb: the name box and the button by the card
   const fitK = Math.min((A.r - A.l) / (b.x1 - b.x0 + 2 * M), (bt - t) / (b.y1 - b.y0 + 2 * M)), k = Math.min(zoomIn ? 0.5 : view.k, Math.max(PHK, fitK));
-  let x = (A.l + A.r) / 2 - (b.x0 + b.x1) / 2 * k, y = (t + bt) / 2 - (b.y0 + b.y1) / 2 * k;
+  let x = (A.l + A.r) / 2 - (b.x0 + b.x1) / 2 * k, y = t + Math.max(0, bt - t - (b.y1 - b.y0) * k) * 0.28 - b.y0 * k;
   if (p && L.rowTop[p.gen] != null) {
     const w = CW * k * 0.8, wide = (b.x1 - b.x0) * k > A.r - A.l;
     if (wide) x = Math.max(x, A.l + w - p.x * k), x = Math.min(x, A.r - w - p.x * k);
@@ -15942,7 +15973,7 @@ function farView(b, zoomIn) {
 function litFlight(tok, boxAt, tEnd, cut, first) {
   const p = P(sel), box = litBox();
   if (!p || !box) return 0;
-  const F = farView(box), wx = p.x, wy = (L.rowTop[p.gen] + nameBottom(p)) / 2, T0 = RC.on ? RC.T0 : performance.now(), DT = 33;
+  const F = farView(box, true), wx = p.x, wy = (L.rowTop[p.gen] + nameBottom(p)) / 2, T0 = RC.on ? RC.T0 : performance.now(), DT = 33;
   const l0 = Math.log(view.k), l1 = Math.log(F.k), x0 = view.x + wx * view.k, y0 = view.y + wy * view.k, x1 = F.x + wx * F.k, y1 = F.y + wy * F.k;
   const D = Math.abs(l1 - l0), way = D + Math.hypot(x1 - x0, y1 - y0) / Math.min(VW, VH), T = Math.max(1500, 1300 * D + 300, Math.min(tEnd * 0.95, 1400 + 2500 * way));
   /* The view follows the lines. At every moment it wants the closest view that still holds everything lit so far (and a little ahead);
@@ -16114,6 +16145,16 @@ function revealAncestry0() {
     for (let i = 1; i < pts2.length; i++) n += Math.hypot(pts2[i][0] - pts2[i - 1][0], pts2[i][1] - pts2[i - 1][1]);
     return n;
   };
+  const LM = (() => {
+    const a = [];
+    for (const f of T.families) for (const k of f.children) {
+      const c = P(k), ps = f.parents.map(P).filter(Boolean);
+      if (!c || !ps.length || L.rowTop[c.gen] == null || L.rowTop[ps[0].gen] == null) continue;
+      for (const q of ps) a.push(Math.abs(q.x - c.x) + Math.abs(L.rowTop[q.gen] - L.rowTop[c.gen]));
+    }
+    a.sort((x, y) => x - y);
+    return a.length ? a[a.length >> 1] : 1e9;
+  })(), quick = (l) => l > LM ? l / LM / (1 + Math.log(l / LM)) : 1;
   const sim = (v2) => {
     const tp = /* @__PURE__ */ new Map([[sel, 0]]), routes = [], fe = /* @__PURE__ */ new Map(), arr = /* @__PURE__ */ new Map([[sel, { t: SH0, y: null }]]), q = [sel], seen = /* @__PURE__ */ new Set();
     let end = 0;
@@ -16134,8 +16175,8 @@ function revealAncestry0() {
         E.forEach((T2, i) => {
           const isKid = i < kn;
           if (i === oi || isKid && !(down && p.pk.has(o.kids[i].id)) || !isKid && fo.half && fo.half.has(o.pars[i - kn].id)) return;
-          const pts2 = O.x === T2.x ? [[O.x, O.y], [T2.x, T2.y]] : [[O.x, O.y], [O.x, yb], [T2.x, yb], [T2.x, T2.y]], L2 = polyLen(pts2), ta = t0 + L2 / v2;
-          routes.push({ fid: f.id, pts: pts2, t0, L: L2 });
+          const pts2 = O.x === T2.x ? [[O.x, O.y], [T2.x, T2.y]] : [[O.x, O.y], [O.x, yb], [T2.x, yb], [T2.x, T2.y]], L2 = polyLen(pts2), s = quick(L2), ta = t0 + L2 / (v2 * s);
+          routes.push({ fid: f.id, pts: pts2, t0, L: L2, s });
           fend = Math.max(fend, ta);
           const pid = isKid ? o.kids[i].id : o.pars[i - kn].id;
           if (!tp.has(pid)) {
@@ -16181,7 +16222,7 @@ function revealAncestry0() {
     if (!rs || !hg) continue;
     RCP.push(rcPiece(id, hg, rs.map((x) => {
       const pts2 = ext(x.pts);
-      return { pts: pts2, len: polyLen(pts2), v, t: Math.max(0, x.t0 - EXT / v) };
+      return { pts: pts2, len: polyLen(pts2), v: v * x.s, t: Math.max(0, x.t0 - EXT / (v * x.s)) };
     })));
     if (p.part && p.hl) RCH.push(p.hl);
     else if (!p.part) RCF.push(p.fam);
@@ -16198,7 +16239,7 @@ function revealAncestry0() {
     };
     for (const x of r.routes) {
       if (tt2 < x.t0) continue;
-      const d = Math.min(x.L, (tt2 - x.t0) * v);
+      const d = Math.min(x.L, (tt2 - x.t0) * v * x.s);
       let acc = 0;
       add(x.pts[0][0], x.pts[0][1]);
       for (let i = 1; i < x.pts.length; i++) {
@@ -16367,7 +16408,9 @@ function camAbort() {
   REL.cam = false;
   FLY = 0;
 }
-["pointerdown", "wheel", "touchstart", "gesturestart", "keydown"].forEach((n) => stage.addEventListener(n, camAbort, { passive: true, capture: true }));
+["pointerdown", "wheel", "touchstart", "gesturestart", "keydown"].forEach((n) => stage.addEventListener(n, (e) => {
+  if (!(e.target.closest && e.target.closest("#pop"))) camAbort();
+}, { passive: true, capture: true }));
 let TILT = null;
 (function() {
   const mouse = (e) => e.pointerType === "mouse" && !e.buttons;
@@ -16912,7 +16955,7 @@ function statsData() {
   };
   D.last = tally(ppl, (p) => known(p.last) ? sk(p.last) : "", (p) => String(p.last).split("(")[0].trim());
   D.job = tally(ppl, (p) => known(p.job) ? infoNorm(p.job) : "", (p) => cap1(String(p.job).trim()));
-  D.place = tally(ppl, (p) => known(p.bplace) ? infoNorm(townOld(p.bplace).replace(/ \([^)]*\)/g, "")) : "", (p) => cap1(townOld(p.bplace).trim()));
+  D.place = tally(ppl, (p) => known(p.bplace) ? infoNorm(townOld(p.bplace, p, "bplace").replace(/ \([^)]*\)/g, "")) : "", (p) => cap1(townOld(p.bplace, p, "bplace").trim()));
   if (D.job.length) D.facts.push({ ic: "job", k: "Самая частая профессия", v: D.job[0].d, s: D.job[0].n + " " + pl(D.job[0].n, "человек", "человека", "человек") });
   if (D.place.length) D.facts.push({ ic: "pin", k: "Чаще всего рождались в", v: D.place[0].d, s: D.place[0].n + " " + pl(D.place[0].n, "человек", "человека", "человек") });
   D.first = tally(ppl, (p) => known(p.first) ? String(p.first).trim().toLowerCase().replace(/ё/g, "е") : "", (p) => String(p.first).trim());
@@ -17204,17 +17247,17 @@ function personData(id) {
     F.push({ ic: "job", k: "Профессия", v: cap1(j), s: withN(ns, "такая же у"), p: ns[0] && ns[0].id, t: "Профессия: " + j });
   }
   if (known(p.bplace)) {
-    const ns = peers("bplace"), b = townOld(p.bplace).trim();
+    const ns = peers("bplace"), b = townOld(p.bplace, p, "bplace").trim();
     F.push({ ic: "pin", k: "Место рождения", v: cap1(b), s: withN(ns, "здесь же родились"), p: ns[0] && ns[0].id, t: "Место рождения: " + b });
   }
-  if (known(p.bplace) && known(p.dplace) && infoNorm(p.bplace) !== infoNorm(p.dplace)) F.push({ ic: "pin", k: "Путь", v: cap1(townOld(p.bplace).trim()) + " → " + cap1(townOld(p.dplace).trim()), s: "от рождения до смерти", t: "Путь: " + townOld(p.bplace).trim() + " → " + townOld(p.dplace).trim() });
+  if (known(p.bplace) && known(p.dplace) && infoNorm(p.bplace) !== infoNorm(p.dplace)) F.push({ ic: "pin", k: "Путь", v: cap1(townOld(p.bplace, p, "bplace").trim()) + " → " + cap1(townOld(p.dplace, p, "dplace").trim()), s: "от рождения до смерти", t: "Путь: " + townOld(p.bplace, p, "bplace").trim() + " → " + townOld(p.dplace, p, "dplace").trim() });
   else if (known(p.dplace)) {
     const ns = peers("dplace");
-    F.push({ ic: "pin", k: "Место смерти", v: cap1(townOld(p.dplace).trim()), s: withN(ns, "здесь же умерли"), p: ns[0] && ns[0].id, t: "Место смерти: " + townOld(p.dplace).trim() });
+    F.push({ ic: "pin", k: "Место смерти", v: cap1(townOld(p.dplace, p, "dplace").trim()), s: withN(ns, "здесь же умерли"), p: ns[0] && ns[0].id, t: "Место смерти: " + townOld(p.dplace, p, "dplace").trim() });
   }
   if (known(p.live)) {
     const n = String(p.live).split(/[,;]/).map((x) => x.trim()).filter(Boolean).length;
-    F.push({ ic: "pin", k: "Места жизни", v: townOld(p.live).trim(), s: n > 1 ? n + " " + pl(n, "место", "места", "мест") : "", t: "Места жизни: " + townOld(p.live).trim() });
+    F.push({ ic: "pin", k: "Места жизни", v: townOld(p.live, p, "live").trim(), s: n > 1 ? n + " " + pl(n, "место", "места", "мест") : "", t: "Места жизни: " + townOld(p.live, p, "live").trim() });
   }
   if (known(p.serve)) F.push({ ic: "star", k: "Служба и награды", v: String(p.serve).trim(), s: "", t: "Служба и награды: " + String(p.serve).trim() });
   if (known(p.nick)) F.push({ ic: "tag", k: "Прозвище", v: "«" + String(p.nick).trim() + "»", s: "", t: "Прозвище: «" + String(p.nick).trim() + "»" });
@@ -17486,8 +17529,46 @@ OLDT.forEach((o) => [[o.n, null], ...o.was.map((w) => [w.n, w])].forEach(([n, w]
 const OLDC = { KAZ: "казах", RUS: "росси рсфср рф", UKR: "украин усср", BLR: "беларус белорус бсср", KGZ: "киргиз кыргыз", UZB: "узбек", TJK: "таджик", TKM: "туркмен", GEO: "грузи", ARM: "армен армян", AZE: "азербайджан", LVA: "латви", LTU: "литв литов", EST: "эстон", POL: "польш", DEU: "герман гдр фрг", TUR: "турци", CHN: "кита", MNG: "монголи", SVK: "словаки", NOR: "норвеги", FIN: "финлянди", MNE: "черногори", VNM: "вьетнам", MMR: "мьянм бирм", IND: "инди", "": "сша америк канад израил болгари чехи молдав молдов румын франци англи австрали" };
 /* "Целиноград, Казахстан" and "Астана, Казахстан" both read "Астана (Целиноград), Казахстан". Only for showing: what the family wrote stays as it is.
    Works without the big list of towns, so a card opens at once */
-function townOld(raw) {
-  return String(raw || "").split(/([;\n])/).map((seg) => {
+const OLDY = new Map("Целиноград:1961-1992 Акмолинск:1832-1961 Акмола:1992-1998 Алма-Ата:1921-1993 Верный:1867-1921 Кзыл-Орда:1925-1993 Перовск:1853-1925 Ак-Мечеть:0-1853 Шевченко:1964-1991 Гурьев:0-1992 Актюбинск:0-1999 Джамбул:1938-1997 Аулие-Ата:0-1936 Мирзоян:1936-1938 Чимкент:1924-1993 Черняев:1914-1924 Семипалатинск:0-2007 Кустанай:0-1997 Кокчетав:0-1993 Талды-Курган:0-1993 Лениногорск:1941-2002 Зыряновск:0-2019 Ермак:1961-1993 Джезказган:0-1992 Ленинск:1969-1995 Новый_Узень:0-1992 Панфилов:1942-1991 Джаркент:0-1942 Форт-Александровский:0-1939 Челкар:0-1993 Хром-Тау:0-1992 Джусалы:0-1993 Иссык:0-1993 Октябрьск:1967-1997 Капчагай:1970-2022 Чу:0-1993 Сергиополь:0-1939 Ленинград:1924-1991 Петроград:1914-1924 Сталинград:1925-1961 Царицын:0-1925 Свердловск:1924-1991 Горький:1932-1990 Куйбышев:1935-1991 Калинин:1931-1990 Молотов:1940-1957 Орджоникидзе:1931-1990 Екатеринодар:0-1920 Вятка:0-1934 Симбирск:0-1924 Новониколаевск:0-1926 Ставрополь-на-Волге:0-1964 Брежнев:1982-1988 Андропов:1984-1989 Щербаков:1946-1957 Устинов:1985-1987 Ворошиловск:1935-1943 Сталинск:1932-1961 Кузнецк-Сибирский:1931-1932 Щегловск:0-1932 Кёнигсберг:0-1946 Тильзит:0-1946 Инстербург:0-1946 Пиллау:0-1946 Гумбиннен:0-1946 Кранц:0-1946 Раушен:0-1946 Петровск-Порт:0-1921 Порт-Петровск:0-1921 Темир-Хан-Шура:0-1922 Верхнеудинск:0-1934 Царевококшайск:0-1919 Краснококшайск:1919-1927 Усть-Сысольск:0-1930 Белоцарск:1914-1918 Усть-Абаканское:0-1925 Хакасск:1925-1931 Баталпашинск:0-1934 Сулимов:1934-1937 Ежово-Черкесск:1937-1939 Екатериненштадт:0-1915 Баронск:1915-1919 Марксштадт:1920-1941 Покровская_Слобода:0-1914 Покровск-на-Волге:1914-1931 Георгиу-Деж:1965-1990 Троцк:1927-1929 Иващенково:0-1927 Красногвардейск:1929-1944 Царское_Село:0-1918 Детское_Село:1918-1937 Ораниенбаум:0-1948 Петродворец:1944-1997 Невдубстрой:1929-1953 Петрокрепость:1944-1992 Виипури:0-1940 Кексгольм:0-1948 Загорск:1930-1991 Богородск:0-1930 Бальцер:0-1942 Голый_Карамыш:0-1926 Романов-на-Мурмане:1916-1917 Александровск-на-Мурмане:0-1931 Хибиногорск:1931-1934 Молотовск:1938-1957 Судострой:1936-1938 Иваново-Вознесенск:0-1932 Надеждинск:0-1934 Кабаковск:1934-1939 Романов-Борисоглебск:0-1918 Растяпино:0-1929 Арзамас-16:1946-1995 Арзамас-75:1946-1995 Челябинск-70:1957-1993 Челябинск-40:1947-1994 Челябинск-65:1966-1994 Томск-7:1954-1993 Красноярск-26:1954-1994 Красноярск-45:1956-1994 Свердловск-45:1954-1994 Свердловск-44:1954-1994 Пенза-19:1958-1993 Златоуст-36:1955-1993 Чкалов:1938-1957 Краснопартизанск:1931-1935 Куйбышевка-Восточная:1935-1957 Никольск-Уссурийский:0-1935 Ворошилов:1935-1957 Тоёхара:1905-1946 Отомари:1905-1946 Маока:1905-1946 Сикука:1905-1946 Хабаровка:0-1893 Ново-Мариинск:0-1924 Кольчугино:0-1925 Обдорск:0-1933 Остяко-Вогульск:1931-1940 Самарово:0-1931 Мелекесс:0-1972 Сталиногорск:1934-1961 Бобрики:1930-1934 Александровск-Грушевский:0-1920 Гундоровка:0-1955 Даховский_Посад:0-1896 Прикумск:1921-1973 Святой_Крест:0-1920 Клухори:1944-1957 Микоян-Шахар:1927-1944 Двигательстрой:1936-1947 Чембар:0-1948 Императорская_Гавань:0-1922 Козлов:0-1932 Раненбург:0-1948 Городец-Мещерский:0-1471 Тапиау:0-1946 Шталлупёнен:0-1946 Рагнит:0-1946 Лазденен:0-1946 Прейсиш-Эйлау:0-1946 Циммербуде:0-1946 Лабиау:0-1946 Фридланд:0-1946 Даркемен:0-1946 Ангерапп:0-1946 Хайнрихсвальде:0-1946 Карасубазар:0-1944 Днепропетровск:1926-2016 Екатеринослав:0-1926 Сталино:1924-1961 Юзовка:0-1924 Ворошиловград:1935-1990 Жданов:1948-1989 Кировоград:1939-2016 Елисаветград:0-1924 Зиновьевск:1924-1934 Станислав:0-1962 Станиславов:0-1962 Проскуров:0-1954 Днепродзержинск:1936-2016 Рыково:1928-1937 Стаханов:1978-2016 Коммунарск:1961-1991 Артёмовск:1924-2016 Гришино:0-1934 Красный_Лиман:1938-2016 Ильичёвск:1952-2016 Берегсас:0-1945 Лемберг:0-1918 Тарнополь:0-1944 Аккерман:0-1944 Ольвиополь:0-1920 Красный_Луч:1920-2016 Осипенко:1939-1958 Койданово:0-1932 Брест-Литовск:0-1921 Брест-над-Бугом:1923-1939 Фрунзе:1926-1991 Пишпек:0-1926 Пржевальск:1889-1992 Рыбачье:0-1992 Скобелев:1910-1924 Новый_Маргелан:0-1910 Кермине:0-1958 Мирзачуль:0-1961 Новый_Ургенч:0-1937 Сталинабад:1929-1961 Дюшамбе:0-1929 Ленинабад:1936-1992 Ходжент:0-1936 Ура-Тюбе:0-2000 Курган-Тюбе:0-2018 Орджоникидзеабад:1936-1992 Полторацк:1919-1927 Красноводск:0-1993 Чарджоу:1927-1999 Ташауз:0-1992 Небит-Даг:1946-1999 Мерв:0-1937 Тифлис:0-1936 Махарадзе:1934-1989 Сталинири:1934-1961 Кутаис:0-1936 Батум:0-1936 Эривань:0-1936 Ленинакан:1924-1990 Александрополь:0-1924 Кировакан:1935-1993 Караклис:0-1935 Эчмиадзин:1945-1995 Кафан:0-1990 Кировабад:1935-1989 Елизаветполь:0-1918 Али-Байрамлы:1938-2008 Двинск:1893-1920 Динабург:0-1893 Либава:0-1917 Виндава:0-1917 Митава:0-1917 Режица:0-1920 Вольмар:0-1917 Венден:0-1917 Якобштадт:0-1917 Люцин:0-1920 Вильна:0-1939 Вильно:0-1939 Ковно:0-1917 Шавли:0-1917 Мемель:0-1923 Поневеж:0-1917 Капсукас:1955-1989 Ревель:0-1917 Юрьев:1893-1919 Дерпт:0-1893 Пернов:0-1917 Феллин:0-1917 Аренсбург:0-1917 Гапсаль:0-1917 Данциг:0-1945 Бреслау:0-1945 Позен:0-1919 Штеттин:0-1945 Алленштайн:0-1945 Лицманштадт:1940-1945 Эльбинг:0-1945 Сталиногруд:1953-1956 Бромберг:0-1920 Карл-Маркс-Штадт:1953-1990 Константинополь:0-1930 Царьград:0-1930 Смирна:0-1930 Ангора:0-1930 Трапезунд:0-1923 Адрианополь:0-1923 Эрзерум:0-1923 Мукден:0-1945 Дальний:1898-1905 Дайрен:1905-1950 Порт-Артур:1898-1955 Дихуа:0-1954 Урга:0-1924 Прессбург:0-1919 Христиания:0-1925 Гельсингфорс:0-1917 Або:0-1917 Таммерфорс:0-1917 Титоград:1946-1992 Сайгон:0-1976 Рангун:0-1989 Бомбей:0-1995 Мадрас:0-1996".split(" ").map((x) => {
+  const [n, y] = x.split(":");
+  return [n.replace(/_/g, " "), y.split("-").map(Number)];
+}));
+const yrOf = (v) => +(/(1[5-9]|20)\d\d/.exec(String(v || "")) || [0])[0];
+/* when this person was at this place: [from, to, how many of those years the name must have lasted]. A birth or death year is one moment;
+   a stay is from the year of moving to the next move. Somebody with no dates is taken to be of the same age as their row of the tree */
+function staySpan(p, key, moved, next) {
+  if (!p) return null;
+  const now = new Date().getFullYear(), d = yrOf(p.death);
+  let b = yrOf(p.birth);
+  if (!b && d) b = d - 70;
+  for (let r = 0; !b && r < 8; r++) for (const g of [p.gen - r, p.gen + r]) {
+    const a = T.people.filter((q) => q.gen === g).map((q) => yrOf(q.birth)).filter(Boolean).sort((x, y) => x - y);
+    if (a.length) {
+      b = a[a.length >> 1] + (p.gen - g) * 27;
+      break;
+    }
+  }
+  if (key === "bplace") return b ? [b, b, 0] : null;
+  if (key === "dplace" || key === "grave") return d ? [d, d, 0] : b ? [b + 30, Math.min(now, b + 90), 10] : null;
+  const from = moved || b, to = next || d || (b ? Math.min(now, b + 90) : moved);
+  return from ? [from, Math.max(from, to), moved ? 0 : Math.min(10, to - from)] : null;
+}
+/* the old name of a town at that time, if it had one then */
+function oldAt(o, span) {
+  if (!o || !span) return "";
+  let best = "", most = -1;
+  for (const w of o.was) {
+    const y = !w.alt && OLDY.get(w.n);
+    if (!y) continue;
+    const got = Math.min(span[1], y[1]) - Math.max(span[0], y[0]);
+    if (got >= span[2] && got >= 0 && got >= most) best = w.n, most = got;
+  }
+  return best;
+}
+function townOld(raw, p, key) {
+  const all = String(raw || "").split(/([;\n])/);
+  return all.map((seg, at) => {
+    const span = staySpan(p, key, liveYear(seg).y, all.slice(at + 1).map((x) => liveYear(x).y).find(Boolean));
     const parts = seg.split(","), L = parts.map((x) => gN(liveYear(x).v)), five = (x) => gN(x).replace(/^(республика|автономная республика) /, "").slice(0, 5);
     return parts.map((x, i) => {
       const lead = /^\s*/.exec(x)[0], pre = (G_PRE.exec(x.slice(lead.length).toLowerCase()) || [""])[0], body = x.slice(lead.length + pre.length), core = liveYear(body).v, a = OLDN.get(gN(core));
@@ -17500,7 +17581,7 @@ function townOld(raw) {
         return { o, w, rg };
       }).filter(Boolean), best = fit.length > 1 ? fit.filter((f) => f.rg) : fit;
       if (best.length !== 1) return x;
-      const { o, w } = best[0], old = w && !w.alt ? w.n : o.main;
+      const { o, w } = best[0], old = w && !w.alt ? w.n : oldAt(o, span);
       return old ? lead + x.slice(lead.length, lead.length + pre.length) + o.n + " (" + old + ")" + body.slice(core.length) : x;
     }).join(",");
   }).join("");
@@ -17726,7 +17807,7 @@ function geoWire(el, p) {
     }
     const r = ps.map((x) => [x, geoOne(x)]), ok = r.filter((x) => x[1]), miss = r.filter((x) => !x[1]);
     h.className = "gh" + (ok.length ? " ok" : "");
-    h.innerHTML = (ok.length ? esc(ok.map((x) => x[1].label.replace(x[1].name, () => placeT(x[1]))).join(" · ")) : "") + (miss.length ? `${ok.length ? " · " : ""}Не нашлось: ${esc(miss.map((x) => x[0]).join(", "))} — <button type="button" data-pinmap>Найти</button>` : "");
+    h.innerHTML = (ok.length ? esc(ok.map((x) => x[1].label.replace(x[1].name, () => x[1].was ? placeT(x[1]) : x[1].name)).join(" · ")) : "") + (miss.length ? `${ok.length ? " · " : ""}Не нашлось: ${esc(miss.map((x) => x[0]).join(", "))} — <button type="button" data-pinmap>Найти</button>` : "");
     const b = h.querySelector("[data-pinmap]");
     if (b) b.onclick = (e) => {
       e.preventDefault();
@@ -17809,8 +17890,9 @@ function geoGather() {
     let first = null, last = null;
     const st = [];
     for (const [k] of PLACE_KEYS) {
-      for (const raw of geoSplit(p[k])) {
-        const g = geoOne(raw);
+      const raws = geoSplit(p[k]);
+      for (const [at, raw] of raws.entries()) {
+        let g = geoOne(raw);
         if (!g) {
           const mk = gN(raw);
           const m = miss.get(mk) || { raw, items: [] };
@@ -17819,10 +17901,14 @@ function geoGather() {
           continue;
         }
         const sk = g.lat.toFixed(2) + "," + g.lon.toFixed(2);
+        if (g.prev && !g.was) {
+          const o = (OLDN.get(gN(g.name)) || []).find((q) => !q[1] && q[0].main === g.prev);
+          g = __spreadProps(__spreadValues({}, g), { prev: o ? oldAt(o[0], staySpan(p, k, liveYear(raw).y, raws.slice(at + 1).map((x) => liveYear(x).y).find(Boolean))) : "" });
+        }
         let sp = spots.get(sk);
-        if (!sp) spots.set(sk, sp = __spreadProps(__spreadValues({}, g), { items: [] }));
+        if (!sp) spots.set(sk, sp = __spreadProps(__spreadValues({}, g), { prev: "", items: [] }));
         sp.items.push({ p, k });
-        if (g.was && !(sp.old || (sp.old = [])).includes(g.was)) sp.old.push(g.was);
+        if (g.prev && !(sp.old || (sp.old = [])).includes(g.prev)) sp.old.push(g.prev);
         if (k === "bplace" && !first) first = g;
         if (k !== "grave") {
           last = g;
@@ -17901,7 +17987,7 @@ function mapNames(B, pr) {
   }
   for (const e of GZ.Pl.slice().sort((a, b) => b.pop - a.pop)) {
     const q = pr([e.lon, e.lat]);
-    if (ok(q)) N.p.push({ e, t: placeT({ name: e.ru, prev: e.prev }), x: q[0], y: q[1], lp: Math.log10(e.pop || 1e4) });
+    if (ok(q)) N.p.push({ e, t: e.ru, x: q[0], y: q[1], lp: Math.log10(e.pop || 1e4) });
   }
   for (const [t, cls, sr, z0, z1, lon, lat] of GZ.W ? GZ.W.m : []) {
     const q = pr([lon, lat]);
@@ -20847,7 +20933,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   const tag = () => C2 ? nameTag(C2) : "";
   /* A newer version on the site. It is fetched first and only then offered, so that one press opens it at once */
   let newV = 0, looked = -1e9;
-  const ownV = 150, ownB = 1798003043612;
+  const ownV = 150, ownB = 1798004228744;
   let sameAt = LS.get("drevo:sameAt") || "";   // the last roll out found to be this very build
   async function lookNew() {
     if (framed || document.hidden || newV || !navigator.onLine || !/^http/.test(location.protocol) || performance.now() - looked < 5e4) return;
@@ -21529,7 +21615,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     const d = new Date(+m[3], m[2] - 1, +m[1]);
     return d.getDate() === +m[1] && d.getMonth() === m[2] - 1 && +m[3] >= 1900 && d <= new Date();
   };
-  const facts = (p) => [["pin", p.bplace && "Место рождения: " + townOld(p.bplace)], ["home", p.live && "Живёт: " + townOld(p.live.split(";").pop().trim())], ["job", p.job], ["edu", p.edu]].filter((x) => x[1]);
+  const facts = (p) => [["pin", p.bplace && "Место рождения: " + townOld(p.bplace, p, "bplace")], ["home", p.live && "Живёт: " + townOld(p.live.split(";").pop().trim(), p, "live")], ["job", p.job], ["edu", p.edu]].filter((x) => x[1]);
   function heroMe(p) {
     hero({ name: fullName(p), first: p.first, last: p.last, middle: p.middle, birth: p.birth || "", col: cardFill(p), photo: p.photo || "", kin: ["m", "f"].map((x) => (famsAsChild(p.id).flatMap((f) => f.parents).map(P).find((q) => q && q.sex === x) || {}).first || ""), facts: facts(p), lock: 0 });
   }
