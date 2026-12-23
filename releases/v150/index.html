@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_V=150;window.DRV_BUILT=1797999170042;if(true)document.write('<script src="../testdrive.js?1797999170042"><\/script>');})();</script>
+window.DRV_V=150;window.DRV_BUILT=1798000054151;if(true)document.write('<script src="../testdrive.js?1798000054151"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -2928,6 +2928,108 @@ textarea.t {
 
 #mg.on .mc {
   transform: none;
+}
+
+#mg.about header {
+  display: none;
+}
+
+#mg.about .mc {
+  width: min(420px, 100%);
+}
+
+#mg.about .mb {
+  padding-top: 26px;
+}
+
+.abh {
+  text-align: center;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  display: flex;
+}
+
+.abh img {
+  border-radius: 18px;
+  margin-bottom: 9px;
+  box-shadow: 0 6px 18px #0003;
+}
+
+.abh b {
+  font-size: 24px;
+  font-weight: 900;
+}
+
+.abh small, .abr small {
+  opacity: .62;
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+
+.abp {
+  text-align: center;
+  text-wrap: balance;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.abl {
+  flex-direction: column;
+  gap: 14px;
+  display: flex;
+}
+
+.abr {
+  gap: 13px;
+  display: flex;
+}
+
+.abr i {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+}
+
+.abr i svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.abr span {
+  flex-direction: column;
+  gap: 1px;
+  display: flex;
+}
+
+.abr b {
+  font-size: 15px;
+}
+
+.abd summary {
+  cursor: pointer;
+  opacity: .75;
+  padding: 6px 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.abd p {
+  opacity: .7;
+  margin: 2px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.abf {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 10px 20px 18px;
+  display: flex;
 }
 
 #mg header {
@@ -14270,7 +14372,11 @@ async function treesMenu() {
     return `<div class="mi row${cur ? " on" : ""}" role="button" tabindex="0" data-open="${t.id}"><span class="dot${cur ? "" : " o"}"></span><span><b>${esc(t.title)}</b><small>${DRV.label(t.id) ? `<em class="tgl">${esc(DRV.label(t.id))}</em> · ` : ""}${t.n} ${pl(t.n, "человек", "человека", "человек")} · ${cur ? "открыто сейчас" : t.updated ? ago(t.updated) : "готовое дерево"}</small></span><button class="tr" data-del="${t.id}" title="Убрать из списка" aria-label="Убрать из списка">${IC.trash}</button></div>`;
   }).join("") + (DRV.branch() ? `<div class="mi row" role="button" tabindex="0" data-br><span class="dot o"></span><span><b>Семейное древо</b><small><em class="tgl">${esc(DRV.branch())}</em> · открыть</small></span></div>` : "");
   const back = BUILTIN.filter((b) => !ids.has(b.id)).map((b) => `<button class="mi" data-ex="${b.id}"><span class="ic">${IC.drevo}</span><span><b>${esc(b.title)}</b><small>${esc(b.note)}</small></span></button>`).join("");
-  toolMenu("bTrees", `<h4>Мои деревья</h4>${rows || '<div class="empty">Пока только это дерево</div>'}<div class="sep"></div><button class="mi mini" data-a="new"><span class="ic">${IC.plus}</span><span><b>Новое дерево</b></span></button><button class="mi mini mobonly" data-a="save"><span class="ic">${IC.pdf}</span><span><b>Сохранить и отправить</b></span></button><button class="mi mini" data-a="tour"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/></svg></span><span><b>Подсказки по кнопкам</b></span></button>${DRV.linked() ? "" : `<button class="mi mini" data-a="files"><span class="ic">${IC.folder}</span><span><b>Файлы<span class="fmt">drevo</span></b></span></button>`}${back ? '<div class="sep"></div><h4>Вернуть готовое дерево</h4>' + back : ""}`, (m2) => {
+  toolMenu("bTrees", `<h4>Мои деревья</h4>${rows || '<div class="empty">Пока только это дерево</div>'}<div class="sep"></div><button class="mi mini" data-a="new"><span class="ic">${IC.plus}</span><span><b>Новое дерево</b></span></button><button class="mi mini mobonly" data-a="save"><span class="ic">${IC.pdf}</span><span><b>Сохранить и отправить</b></span></button><button class="mi mini" data-a="tour"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/></svg></span><span><b>Подсказки по кнопкам</b></span></button>${DRV.linked() ? "" : `<button class="mi mini" data-a="files"><span class="ic">${IC.folder}</span><span><b>Файлы<span class="fmt">drevo</span></b></span></button>`}${back ? '<div class="sep"></div><h4>Вернуть готовое дерево</h4>' + back : ""}<div class="sep"></div><button class="mi mini" data-a="about"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5h.01"/></svg></span><span><b>О приложении</b></span></button>`, (m2) => {
+    m2.querySelector("[data-a=about]").onclick = () => {
+      closeMenus();
+      DRV.about();
+    };
     m2.querySelector("[data-a=tour]").onclick = () => {
       closeMenus();
       setTimeout(tourStart, 120);
@@ -22756,6 +22862,26 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     if (!mobile()) t.focus();
   }
   WSH.onclick = wishDlg;
+  /* what this app is, where the tree lives and whose open work is inside */
+  function aboutDlg() {
+    const net = !!(C2 && C2.url), row = (ic, h, t) => `<div class="abr"><i>${ic}</i><span><b>${h}</b><small>${t}</small></span></div>`;
+    const day = new Date(+window.DRV_BUILT || Date.now()).toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" });
+    const w = dlg("О приложении", "", `<div class="abh"><img src="icon-192.png" alt="" width="76" height="76"><b>Древо</b><small>Версия ${ownV} · ${day}</small></div>
+      <p class="abp">Место, где вся семья собирает своё древо: люди, фотографии, даты, города и истории.</p>
+      <div class="abl">${row(`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7c0-1.7 3.6-3 8-3s8 1.300 8 3-3.600 3-8 3-8-1.300-8-3zM4 7v10c0 1.700 3.600 3 8 3s8-1.300 8-3V7M4 12c0 1.700 3.600 3 8 3s8-1.300 8-3"/></svg>`, "Где хранится", net ? "На Google Диске администратора древа. Копия есть и на вашем устройстве" : "Только на этом устройстве, пока вы сами не поделитесь")}${row(`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2.500"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>`, "Кто видит", net ? "Те, кому дали ссылку на древо. Рекламы и счётчиков посещений нет" : "Только вы. Рекламы и счётчиков посещений нет")}${row(`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16zM13.500 6.500l4 4"/></svg>`, "Правки", net ? "Сохраняются сами. Если связь пропала, они дождутся её на устройстве" : "Сохраняются сами")}</div>
+      <details class="abd"><summary>Чьи разработки внутри</summary><p>Области Казахстана и поиск мест: © участники OpenStreetMap. Карта мира: Natural Earth. Сведения о городах: Википедия. «Убрать фон»: BiRefNet и ONNX Runtime, лицензия MIT. Шрифт Inter: лицензия OFL.</p></details>`, `<footer class="abf">${net && C2.token && on() ? '<button class="chip" data-w>Пожелания</button>' : ""}${canApp() ? '<button class="chip" data-i>Установить</button>' : ""}<button class="btn go">Понятно</button></footer>`);
+    w.classList.add("about");
+    const go3 = (q, f) => {
+      const b = w.querySelector(q);
+      if (b) b.onclick = () => {
+        w.remove();
+        f();
+      };
+    };
+    w.querySelector(".go").onclick = w.close;
+    go3("[data-w]", wishDlg);
+    go3("[data-i]", appAsk);
+  }
   every(() => {
     const ok = !!(C2 && C2.token && on()) && !IN && !sel && !selFam && !REL.on && !PICKV && !msel.size && !document.querySelector("#mg,#news.on,#insc.on,#pgs.on,#mapv.on,#stats.on") && !document.body.matches(".obon,.psheet") && !(mobile() && document.querySelector(".menu.open,#acc.on,#find.open,.toast.on"));
     WSH.classList.toggle("on", ok);
@@ -23251,7 +23377,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     } else soon(0);
   });
   const stepNow = () => IN && IN.steps && VM === "scheme" ? IN.steps[IN.i] : null;
-  return { files, dlg, linked: () => !!(C2 && C2.url), api: (b) => call(b), me: () => ({ uid: C2.uid, admin: C2.admin }), boot, panel, framed, label: (id) => {
+  return { files, dlg, about: aboutDlg, linked: () => !!(C2 && C2.url), api: (b) => call(b), me: () => ({ uid: C2.uid, admin: C2.admin }), boot, panel, framed, label: (id) => {
     const c = [C2, ...parked()].find((x) => x && x.tid === id);
     return c ? nameTag(c) : "";
   }, owner: (id) => C2 && C2.tid !== id && parked().find((x) => x.tid === id && x.token), swap, branch: () => BRN && BRN.invite && !parked().some((x) => x.code === BRN.invite && x.tid) ? BRN.label : "", toBranch, look: () => {
