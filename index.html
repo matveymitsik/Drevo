@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_V=158;window.DRV_BUILT=1798047289506;if(true)document.write('<script src="../testdrive.js?1798047289506"><\/script>');})();</script>
+window.DRV_V=159;window.DRV_BUILT=1798048940460;if(true)document.write('<script src="../testdrive.js?1798048940460"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -6554,6 +6554,7 @@ const esc = (s) => String(s != null ? s : "").replace(/[&<>"]/g, (c) => ({ "&": 
 const uid = (p) => p + Math.random().toString(36).slice(2, 9);
 const REL = { on: false, a: null, b: null, act: "a", res: null, back: null, hold: false, run: false, rt: 0 };
 function relStop() {
+  HQR.stop();
   REL.ctok = (REL.ctok || 0) + 1;
   cancelAnimationFrame(REL.craf);
   REL.cam = false;
@@ -6634,6 +6635,7 @@ const stepOf = (a, now) => {
 };
 function undo() {
   if (!hist.length) return;
+  buzz("back");
   abortJob();
   const now = pack(T);
   fut.push(now);
@@ -6647,6 +6649,7 @@ function undo() {
 }
 function redo() {
   if (!fut.length) return;
+  buzz("back");
   abortJob();
   const now = pack(T);
   hist.push(now);
@@ -10855,17 +10858,31 @@ function popInset() {
 let popToggle = () => {
 }, ZC = null;
 const docked = () => matchMedia("(min-width:900px) and (min-aspect-ratio:1/1)").matches;
+/* a web page can set only how long the motor runs, not how hard: soft = very short, strong = longer and in a row */
+const HAPS = { soft: 7, tick: 9, hold: 18, edge: 13, meet: 12, done: [12, 60, 18], warn: [22, 70, 22], back: [7, 45, 7], no: [18, 55, 18, 55, 18], bloom: [13, 75, 30], heart: [16, 105, 30], burst: [48, 34, 26, 46, 16, 62, 9] };
 function buzz(k) {
-  if (!navigator.vibrate || !matchMedia("(pointer:coarse)").matches) return;
+  if (!navigator.vibrate || document.hidden || !matchMedia("(pointer:coarse)").matches) return;
+  if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
   try {
-    navigator.vibrate({ tick: 9, hold: 18, done: [12, 60, 18], warn: [22, 70, 22] }[k]);
+    navigator.vibrate(HAPS[k] || k);
   } catch (e) {
   }
 }
+/* vibrations timed to an animation, so that they can be called off with it */
+const hapq = () => {
+  let q = [];
+  return { at(ms, k) {
+    q.push(setTimeout(buzz, Math.max(0, ms), k));
+  }, stop() {
+    q.forEach(clearTimeout);
+    q = [];
+  } };
+};
+const HQA = hapq(), HQR = hapq();
 addEventListener("click", (e) => {
-  const t = e.isTrusted && e.target.closest && e.target.closest("[data-del],[data-done],.mi,.mf button,#bAlive,#bRail");
+  const t = e.isTrusted && e.target.closest && e.target.closest("[data-del],[data-done],[data-ego],.mi,.mf button,#ob .obg,#bAlive,#bRail");
   if (!t || t.disabled) return;
-  buzz(t.matches("[data-del]") ? "warn" : t.matches("[data-done]") ? "done" : "tick");
+  buzz(t.matches("[data-del]") ? "warn" : t.matches("[data-done]") ? "done" : t.matches("[data-ego]") || t.textContent.trim() === "Это я" ? "heart" : "tick");
 }, true);
 let POPS = "peek", keepPOPS = 0, popFold = () => {
 };
@@ -11978,6 +11995,7 @@ function newPerson(o) {
   const p = __spreadValues({ id: uid("p"), last: "", first: "", middle: "", sex: "m", gen: 0, x: 0, birth: "", death: "", notes: "", photo: null }, o);
   NEWP.add(p.id);
   T.people.push(p);
+  if (navigator.userActivation && navigator.userActivation.isActive) buzz("heart");
   return p;
 }
 const LAYM = /* @__PURE__ */ new Map();
@@ -12405,6 +12423,7 @@ function makeZoom(ad) {
     }
     const lo = Math.log(ad.kmin()), hi = Math.log(ad.kmax());
     if (S.lk <= lo || S.lk >= hi) {
+      if (!A.hit && Math.abs(S.lk - (S.lk <= lo ? lo : hi)) > 0.004) A.hit = true, buzz("edge");
       S.lk = Math.max(lo, Math.min(hi, S.lk));
       S.v = 0;
     }
@@ -14897,7 +14916,7 @@ function relPick(id, slot) {
     const kb = kinOf(REL.a, REL.b), ka = kinOf(REL.b, REL.a);
     REL.res = { kb, ka, hops: kb ? kb.hops : null, lit: /* @__PURE__ */ new Set([REL.a, REL.b, ...kb ? kb.hops.flatMap((h) => [h.from, h.to]) : []]) };
     REL.hold = !!(kb && kb.hops && kb.hops.length && !reduceMotion());
-    if (kb && kb.hops && kb.hops.length) buzz("done");
+    if (kb && kb.hops && kb.hops.length && reduceMotion()) buzz("done");
   }
   relRender();
   applyFocus();
@@ -15588,6 +15607,13 @@ function relPaint(anim) {
   REL.apex = [.../* @__PURE__ */ new Set([nodes[i1], nodes[i2]])];
   clearTimeout(REL.rt);
   REL.rt = setTimeout(relReveal, end * 1e3);
+  HQR.stop();
+  {
+    let last = -1;
+    for (const t of [...when.values()].sort((a, b) => a - b)) if (t > 0.05 && t < apexT - 0.05 && t - last > 0.1) HQR.at(t * 1e3, "soft"), last = t;
+    HQR.at(apexT * 1e3, "meet");
+    for (let t = apexT + 0.2, gap = 0.2, len = 5; t < end - 0.14; t += gap, gap = Math.max(0.065, gap * 0.84), len = Math.min(19, len + 1.5)) HQR.at(t * 1e3, Math.round(len));
+  }
   const w = EID("world");
   REL.pops = [];
   relScale();
@@ -15696,6 +15722,7 @@ function relReveal() {
     if (ph) ph.remove();
     if (t && sl[i]) sl[i].insertAdjacentHTML("beforeend", `<div class="rpill pop" style="animation-delay:${180 + i * 110}ms">${esc(cap1(t))}</div>`);
   });
+  buzz("burst");
   const g = EID("relg"), w = EID("world");
   [...QA("#relg .rl, #relg .rdot"), ...(EID("relt") || { children: [] }).children].forEach((e) => e.classList.add("done"));   // they stand: nothing is left of their animation
   (REL.apex || []).forEach((id, k) => {
@@ -16028,7 +16055,7 @@ function kinPaint() {
     e.innerHTML = s;
     e.keep = true;
     g.replaceChildren(e);
-    if (old < 1400 && !reduceMotion()) e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1400, delay: -old, easing: "ease", fill: "backwards" });
+    if (old < 800 && !reduceMotion()) e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 800, delay: -old, easing: "ease", fill: "backwards" });
   } else g.innerHTML = `<g><g style="transform:scale(var(--ls,1));transform-origin:0 0">${s}</g></g>`;
   kinGlide();
   if (was != null && Math.abs(was - n.cx) > 0.5 && !reduceMotion()) {
@@ -16238,7 +16265,8 @@ function noteShow(delay) {
     return;
   }
   NOTE_T = setTimeout(function show() {
-    if (REV.cam && KIN) return void (NOTE_T = setTimeout(show, 120));   // once the view has come to rest
+    if (REV.cam && KIN && CAMEND - performance.now() > 900) return void (NOTE_T = setTimeout(show, 100));   // while the view still has far to go
+    if (KIN) setTimeout(kinFit, Math.max(0, CAMEND - performance.now()) + 80);
     if (KIN) {
       KIN.on = true;
       kinPaint();
@@ -16247,6 +16275,7 @@ function noteShow(delay) {
   }, delay);
 }
 function revealStop() {
+  HQA.stop();
   REV.tok++;
   REV.cam = false;
   cancelAnimationFrame(REV.raf);
@@ -16274,6 +16303,7 @@ function revealAncestry0() {
   if (reduceMotion()) {
     litCentre(0);
     noteShow(200);
+    buzz("done");
     return;
   }
   const NSV = "http://www.w3.org/2000/svg", PK = fo.pk, down = !!fo.down;
@@ -16415,7 +16445,12 @@ function revealAncestry0() {
   REV.t = setTimeout(() => {
     REV.an = [];
   }, r.end + late + 400);
-  noteShow(r.end + late - 500);
+  const past = performance.now() - RC.T0, lit = [...r.tp].filter(([id]) => id !== sel).map(([, t]) => RC.inv(t) - past + 150).sort((a, b) => a - b);
+  const fin = lit.length ? lit[lit.length - 1] : r.end + late - 500;
+  let was = -1e3;
+  for (const t of lit) if (t - was > 140 && fin - t > 200) HQA.at(t, "soft"), was = t;
+  if (lit.length) HQA.at(fin, "bloom");
+  noteShow(Math.max(0, fin - 200));
 }
 /* ---- the pages about the family: one top for all of them ---- */
 const PG = (() => {
@@ -18353,6 +18388,7 @@ const MGL = (() => {
   function open(m, C) {
     if (!start()) return false;
     M = m;
+    if (NEAR) NEAR.key = FAR.key = "";
     F = [], S2 = [], FG = [], LG = {};
     LV = [2, 6, 18, 54, 160].map((z) => ({ upto: m.kmin * z, t: 1.1 / (m.kmin * z) })).concat({ upto: 1e12, t: 0 });
     const fill = (fs, c, o) => {
@@ -18491,7 +18527,8 @@ const MGL = (() => {
       const q = ACT.get(o);
       C.push({ o, x, y, wx, wy, k: kd, n: n + (q && q.want ? 70 : 0), op, a, was: !!(q && q.want) });
     };
-    for (const l of M.lakeLab) {
+    const few = matchMedia("(pointer:coarse)").matches;
+    for (const l of few ? [] : M.lakeLab) {
       const th = l.r <= 3 ? 2.5 : l.r <= 5 ? 8 : 18;
       add(l, l.c[0], l.c[1], "l", 340 + (10 - l.r), fd(zl, th, th * 1.15));
     }
@@ -18505,7 +18542,7 @@ const MGL = (() => {
       if (!c.own) add(c, c.x, c.y, "p", 600 + c.lp * 20, fd(c.lp - lim, 0, 0.3));
     }
     for (const c of N.s) add(c, c.x, c.y, c.oc ? "o" : "s", c.oc ? 900 : 830 - c.sr * 12, fd(z, c.z0 - 0.3, c.z0 + 0.2) * (1 - fd(z, c.z1, c.z1 + 0.7)));
-    for (const c of N.v) add(c, c.x, c.y, "v", 380 + Math.min(60, c.km / 40), fd(c.km / 40075 * wpx / (c.tw * 1.6), 1, 1.5), c.ang + (Math.cos(c.ang) < 0 ? Math.PI : 0));
+    for (const c of few ? [] : N.v) add(c, c.x, c.y, "v", 380 + Math.min(60, c.km / 40), fd(c.km / 40075 * wpx / (c.tw * 1.6), 1, 1.5), c.ang + (Math.cos(c.ang) < 0 ? Math.PI : 0));
     if (!M.ui) {
       const r0 = cv.getBoundingClientRect();
       M.ui = [".mf", ".mp", ".mz", ".mgo"].map((q) => {
@@ -18548,7 +18585,7 @@ const MGL = (() => {
     let cnt = 0, cw = 0;
     for (const l of C) {
       const soft = "lsov".includes(l.k);
-      if (soft ? cw >= 14 : cnt >= 30) continue;
+      if (soft ? cw >= (few ? 4 : 14) : cnt >= (few ? 14 : 30)) continue;
       if (l.o.t && l.o.k !== l.k) l.o.k = l.k;
       word(l.o);
       const w = l.o.pw, p = l.k === "p";
@@ -18580,25 +18617,15 @@ const MGL = (() => {
     }
     if (s0 >= 0) fn(s0, e - s0);
   };
-  function paint(own) {
-    if (!M || MV !== M) return;
-    const now = performance.now(), { W, H, k } = M;
-    if (!M.anim || M.anim.free) mapClamp(M);
-    const moved = M.pk !== k || M.px !== M.x || M.py !== M.y, dt = Math.min(50, now - (LP || now));
-    M.pk = k, M.px = M.x, M.py = M.y;
-    LP = now;
-    if (!LT || M.fresh || (moved ? now - LT > 120 : own !== true || M.due && now - LT > 60)) layout(moved && LT > 0), LT = now, M.fresh = false, M.due = moved;
-    else if (moved) M.due = true;
-    if (raf) cancelAnimationFrame(raf), raf = 0;   // one picture for each frame, never two
-    const li = LV.findIndex((l) => k <= l.upto);
-    gl.viewport(0, 0, cv.width, cv.height);
+  /* the land and the lines at one view, drawn into whatever is bound */
+  function ground(k, X, Y, W, H) {
+    const li = LV.findIndex((l) => k <= l.upto), zl = k / M.kmin, z = Math.log2(Math.max(1e-6, (M.bb[1][0] - M.bb[0][0]) * k) / 256), fd = (v2, lo, hi) => Math.max(0, Math.min(1, (v2 - lo) / (hi - lo)));
+    const v = [-X / k, -Y / k, (W - X) / k, (H - Y) / k], use = (q) => (gl.useProgram(q.p), gl.uniform2f(q.u.s, W, H), q.u.v && gl.uniform3f(q.u.v, X, Y, k));
     const bg = col(TH.bg);
     gl.clearColor(bg[0], bg[1], bg[2], 1);
     gl.clearStencil(0);
     gl.stencilMask(255);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.STENCIL_BUFFER_BIT);
-    const zl = k / M.kmin, z = Math.log2(Math.max(1e-6, (M.bb[1][0] - M.bb[0][0]) * k) / 256), fd = (v2, lo, hi) => Math.max(0, Math.min(1, (v2 - lo) / (hi - lo)));
-    const v = [-M.x / k, -M.y / k, (W - M.x) / k, (H - M.y) / k], use = (q) => (gl.useProgram(q.p), gl.uniform2f(q.u.s, W, H), q.u.v && gl.uniform3f(q.u.v, M.x, M.y, k));
     /* land */
     use(pf);
     gl.disable(gl.BLEND);
@@ -18635,11 +18662,6 @@ const MGL = (() => {
     gl.enableVertexAttribArray(1);
     gl.vertexAttribDivisor(0, 1);
     gl.vertexAttribDivisor(1, 1);
-    const seg = (s0, n) => {
-      gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 24, s0 * 24);
-      gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 24, s0 * 24 + 16);
-      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n);
-    }, ink = (c, a, w, p, e) => (gl.uniform4f(pl2.u.c, c[0] * a, c[1] * a, c[2] * a, a), gl.uniform3f(pl2.u.w, w / 2, p, e));
     gl.bindBuffer(gl.ARRAY_BUFFER, bL);
     for (const [n, a] of [["b", 1], ["v", fd(z, 3, 4.2) * 0.9], ["r", fd(k, 1.3, 2.5) * 0.9 + 0.1], ["u", fd(zl, 4, 12) * 0.9]]) {
       if (a < 0.02) continue;
@@ -18647,6 +18669,105 @@ const MGL = (() => {
       ink(g.c, a, g.w, 1.01, 0.2);
       runs(g.lv[li], v, seg);
     }
+  }
+  const seg = (s0, n) => {
+    gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 24, s0 * 24);
+    gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 24, s0 * 24 + 16);
+    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n);
+  }, ink = (c, a, w, p, e) => (gl.uniform4f(pl2.u.c, c[0] * a, c[1] * a, c[2] * a, a), gl.uniform3f(pl2.u.w, w / 2, p, e));
+  /* ---- the kept pictures: NEAR is what was last seen with room around it, FAR is the whole map, under it ---- */
+  let MSB = null, NEAR = null, FAR = null, moveAt = -1e9;
+  const shot = () => ({ t: gl.createTexture(), f: gl.createFramebuffer(), pw: 0, ph: 0, key: "", at: 0 });
+  function render(q, k, X, Y, cw, ch, key) {
+    const max = gl.getParameter(gl.MAX_RENDERBUFFER_SIZE), pw = Math.min(max, Math.round(cw * dpr)), ph = Math.min(max, Math.round(ch * dpr));
+    if (!MSB) MSB = { f: gl.createFramebuffer(), c: gl.createRenderbuffer(), d: gl.createRenderbuffer(), pw: 0, ph: 0, n: Math.min(4, gl.getParameter(gl.MAX_SAMPLES)) };
+    gl.bindFramebuffer(gl.FRAMEBUFFER, MSB.f);
+    if (MSB.pw !== pw || MSB.ph !== ph) {
+      MSB.pw = pw, MSB.ph = ph;
+      gl.bindRenderbuffer(gl.RENDERBUFFER, MSB.c);
+      gl.renderbufferStorageMultisample(gl.RENDERBUFFER, MSB.n, gl.RGBA8, pw, ph);
+      gl.bindRenderbuffer(gl.RENDERBUFFER, MSB.d);
+      gl.renderbufferStorageMultisample(gl.RENDERBUFFER, MSB.n, gl.DEPTH24_STENCIL8, pw, ph);
+      gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, MSB.c);
+      gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_STENCIL_ATTACHMENT, gl.RENDERBUFFER, MSB.d);
+    }
+    if (q.pw !== pw || q.ph !== ph) {
+      q.pw = pw, q.ph = ph;
+      gl.bindTexture(gl.TEXTURE_2D, q.t);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, pw, ph, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, q.f);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, q.t, 0);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, MSB.f);
+    }
+    gl.viewport(0, 0, pw, ph);
+    ground(k, X, Y, pw / dpr, ph / dpr);
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, MSB.f);
+    gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, q.f);
+    gl.blitFramebuffer(0, 0, pw, ph, 0, 0, pw, ph, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    Object.assign(q, { k, x: X, y: Y, cw: pw / dpr, ch: ph / dpr, key, at: performance.now() });
+  }
+  const drop = () => {
+    for (const q of [NEAR, FAR]) if (q) gl.deleteTexture(q.t), gl.deleteFramebuffer(q.f);
+    if (MSB) gl.deleteFramebuffer(MSB.f), gl.deleteRenderbuffer(MSB.c), gl.deleteRenderbuffer(MSB.d);
+    MSB = NEAR = FAR = null;
+  };
+  /* where a kept picture stands on the screen now */
+  const where = (q) => {
+    const sc = M.k / q.k;
+    let x = M.x - q.x * sc, y = M.y - q.y * sc;
+    if (Math.abs(sc - 1) < 1e-3) x = Math.round(x * dpr) / dpr, y = Math.round(y * dpr) / dpr;
+    const x1 = x + q.cw * sc, y1 = y + q.ch * sc;
+    return { sc, x, y, x1, y1, all: x <= 0.5 && y <= 0.5 && x1 >= M.W - 0.5 && y1 >= M.H - 0.5 };
+  };
+  const lay = (q, at) => {
+    gl.bindTexture(gl.TEXTURE_2D, q.t);
+    const { x, y, x1, y1 } = at;
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([x, y, 0, 1, 1, x1, y, 1, 1, 1, x, y1, 0, 0, 1, x, y1, 0, 0, 1, x1, y, 1, 1, 1, x1, y1, 1, 0, 1]), gl.STREAM_DRAW);
+    gl.drawArrays(gl.TRIANGLES, 0, 6);
+  };
+  function paint(own) {
+    if (!M || MV !== M) return;
+    const now = performance.now(), { W, H, k } = M;
+    if (!M.anim || M.anim.free) mapClamp(M);
+    const moved = M.pk !== k || M.px !== M.x || M.py !== M.y, dt = Math.min(50, now - (LP || now));
+    M.pk = k, M.px = M.x, M.py = M.y;
+    LP = now;
+    if (!LT || M.fresh || (moved ? now - LT > 320 : own !== true || M.due && now - LT > 60)) layout(moved && LT > 0), LT = now, M.fresh = false, M.due = moved;
+    else if (moved) M.due = true;
+    if (raf) cancelAnimationFrame(raf), raf = 0;   // one picture for each frame, never two
+    if (moved) moveAt = now;
+    /* the ground is drawn anew only when the finger rests, or when the kept picture has been stretched too far */
+    if (!NEAR) NEAR = shot(), FAR = shot();
+    const key = TH.bg + TH.text + W + "x" + H, cw = W * 1.4, ch = H * 1.4, again = () => render(NEAR, k, M.x + (cw - W) / 2, M.y + (ch - H) / 2, cw, ch, key);
+    if (FAR.key !== key) render(FAR, M.kmin, cw / 2 - M.kmin * (M.bb[0][0] + M.bb[1][0]) / 2, ch / 2 - M.kmin * (M.bb[0][1] + M.bb[1][1]) / 2, cw, ch, key);
+    let at = NEAR.key === key && where(NEAR);
+    const moving = now - moveAt < 160, stale = () => Math.abs(at.sc - 1) > 1e-3 || !at.all;
+    if (!at || (!moving ? stale() : now - NEAR.at > 450 && (!at.all || at.sc > (M.anim ? 1.6 : 3) || at.sc < (M.anim ? 0.6 : 0.33)))) again(), at = where(NEAR);
+    const use = (q) => (gl.useProgram(q.p), gl.uniform2f(q.u.s, W, H), q.u.v && gl.uniform3f(q.u.v, M.x, M.y, k)), bg = col(TH.bg);
+    gl.viewport(0, 0, cv.width, cv.height);
+    gl.clearColor(bg[0], bg[1], bg[2], 1);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    use(ps);
+    gl.disable(gl.BLEND);
+    gl.enableVertexAttribArray(0);
+    gl.enableVertexAttribArray(1);
+    gl.vertexAttribDivisor(0, 0);
+    gl.vertexAttribDivisor(1, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, bS);
+    gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 20, 0);
+    gl.vertexAttribPointer(1, 1, gl.FLOAT, false, 20, 16);
+    if (!at.all) lay(FAR, where(FAR));
+    lay(NEAR, at);
+    /* the moves lie on top, drawn live */
+    use(pl2);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.vertexAttribDivisor(0, 1);
+    gl.vertexAttribDivisor(1, 1);
     const tx = col(TH.text), an = M.anim;
     gl.bindBuffer(gl.ARRAY_BUFFER, bM);
     if (an) for (const [g, q] of an.ways) q.a > 0.01 && q.p > 0 && (ink(tx, q.a, q.w, q.p, 0), seg(g.s0, 48));
@@ -18704,7 +18825,7 @@ const MGL = (() => {
     gl.vertexAttribPointer(1, 1, gl.FLOAT, false, 20, 16);
     gl.bindTexture(gl.TEXTURE_2D, atl.t);
     gl.drawArrays(gl.TRIANGLES, 0, D2.length / 5);
-    if ((more || M.due) && !M.anim && !raf) raf = requestAnimationFrame(() => {
+    if ((more || M.due || stale()) && !M.anim && !raf) raf = requestAnimationFrame(() => {
       raf = 0;
       paint(true);
     });
@@ -18734,7 +18855,7 @@ const MGL = (() => {
     raf = 0;
     M = null;
     ACT.clear();
-    setTimeout(() => !M && cv && (cv.width = cv.height = 1), 700);
+    setTimeout(() => !M && cv && (cv.width = cv.height = 1, drop()), 700);
   }
   return { open, paint, at, close, get on() {
     return !!M;
@@ -18920,6 +19041,7 @@ function mapPlayGL(who) {
       say(j, j.legs[0]);
       see(j.sp || bySk.get(j.legs[0].a.sk), j.ps);
       born(j);
+      buzz("soft");   // the next of the family appears
     }
     const j = J[i];
     A.dots = [];
@@ -18938,7 +19060,7 @@ function mapPlayGL(who) {
           pill.h = pill.e.offsetHeight;
           say(j, g);
         }
-        if (u >= 1 && !g.hit) g.hit = t, see(bySk.get(g.b.sk), g.ps);
+        if (u >= 1 && !g.hit) g.hit = t, buzz("soft"), see(bySk.get(g.b.sk), g.ps);
         if (g.hit && t - g.hit < 0.9) A.dots.push({ w: g.pb, ring: (t - g.hit) / 0.9, a: 0 });
       }
       if (!j.sp && calm < 1) A.dots.push({ w: pos, a: (1 - calm) * cl((t - j.st) / 0.3, 0, 1) });
@@ -18961,7 +19083,7 @@ function mapPlayGL(who) {
     if (Y2 !== lastY) ye.textContent = lastY = Y2;
     bar.style.transform = `scaleX(${cl(t / total, 0, 1).toFixed(4)})`;
     mapPaint();
-    if (t >= total) return finish();
+    if (t >= total) return buzz("bloom"), finish();
     raf = requestAnimationFrame(frame);
   };
   G.forEach((g) => delete g.hit);
@@ -20035,6 +20157,7 @@ let wt;
 function warn(m) {
   const w = $("#warn");
   if (!w) return;
+  if (navigator.userActivation && navigator.userActivation.isActive) buzz("no");
   w.innerHTML = '<span></span><button aria-label="Закрыть">✕</button>';
   w.firstChild.textContent = m;
   w.classList.add("on");
@@ -20445,10 +20568,12 @@ function bdayStart() {
       if (i < n && t >= when[i]) {
         const b = list[i++];
         BD.lit.add(b.p.id);
+        buzz("soft");
         applyFocus();
         bdSay(b.d + " " + MONTHS[b.m - 1], bdName(b.p));
       } else if (i >= n && !done && t >= when[n - 1] + 1100) {
         done = 1;
+        buzz("bloom");
         all();
       }
       if (!done || follow && !settled) requestAnimationFrame(tick);
@@ -21437,7 +21562,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   const tag = () => C2 ? nameTag(C2) : "";
   /* A newer version on the site. It is fetched first and only then offered, so that one press opens it at once */
   let newV = 0, looked = -1e9;
-  const ownV = 158, ownB = 1798047289506;
+  const ownV = 159, ownB = 1798048940460;
   let sameAt = LS.get("drevo:sameAt") || "";   // the last roll out found to be this very build
   async function lookNew() {
     if (framed || document.hidden || newV || !navigator.onLine || !/^http/.test(location.protocol) || performance.now() - looked < 5e4) return;
@@ -22651,6 +22776,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     else fit(true);
     const show = () => {
       if (!PL || PL.list[PL.i] !== g) return;
+      buzz("soft");
       if (p) marks([{ id: p.id, c, w: didWhat(rows), t: `${g.who}: ${didWhat(rows).t.toLowerCase()}`, big: 1 }]);
       plEl.innerHTML = (n > 1 ? `<div class="sg">${PL.list.map((_, i) => `<i class="${i < PL.i ? "d" : i === PL.i ? "n" : ""}"></i>`).join("")}</div>` : "") + `<div class="ph2"><span class="ava s" style="background:${c}">${esc(initials(g.who))}</span><span>${headHtml(rows)}<b>${esc(nameOf(g))}</b><small>${esc(g.who + bLabel(g))} · ${at(g.ts)}</small></span><button data-x aria-label="Закрыть">${IC2.x}</button></div>${rowsHtml(rows, 4)}<footer>${p ? '<button class="chip" data-o>Открыть карточку</button>' : ""}${n > 1 ? `<span></span><button class="rb" data-b aria-label="Назад"${PL.i ? "" : " disabled"}>${IC2.prev}</button><button class="rb" data-r aria-label="${PL.run ? "Пауза" : "Продолжить"}">${PL.run ? IC2.pause : IC2.play}</button><button class="rb" data-n aria-label="Дальше"${PL.i < n - 1 ? "" : " disabled"}>${IC2.next}</button>` : ""}</footer>`;
       plEl.className = "on" + (PL.run ? " run" : "");
