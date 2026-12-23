@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_V=150;window.DRV_BUILT=1798005765353;if(true)document.write('<script src="../testdrive.js?1798005765353"><\/script>');})();</script>
+window.DRV_V=150;window.DRV_BUILT=1798006171110;if(true)document.write('<script src="../testdrive.js?1798006171110"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -3876,6 +3876,17 @@ textarea.t {
   }
 }
 
+#ezh { position: fixed; right: 16px; top: 56%; display: flex; align-items: center; gap: 10px; pointer-events: none; opacity: 0; transition: opacity .35s ease; z-index: 5; }
+#ezh.on { opacity: 1; }
+#ezh .c { position: relative; width: 30px; height: 132px; border-radius: 15px; background: var(--panel, #fff); box-shadow: 0 2px 14px rgba(0,0,0,.12); color: var(--grey); }
+#ezh b { position: absolute; left: 0; right: 0; text-align: center; font-size: 17px; font-weight: 500; line-height: 24px; }
+#ezh b:first-of-type { top: 3px; } #ezh b:last-of-type { bottom: 3px; }
+#ezh i { position: absolute; left: 8px; top: 59px; width: 14px; height: 14px; border-radius: 50%; background: var(--text); opacity: .7; transform: translateY(var(--dy, 0px)); }
+#ezh.teach i { animation: ezh 2.4s ease-in-out 2; }
+@keyframes ezh { 0%, 100% { transform: translateY(0) } 30% { transform: translateY(-30px) } 70% { transform: translateY(30px) } }
+#ezh span.t { display: none; max-width: 170px; padding: 8px 12px; border-radius: 12px; background: var(--panel, #fff); box-shadow: 0 2px 14px rgba(0,0,0,.12); color: var(--text); font-size: 13px; font-weight: 600; line-height: 1.3; text-align: right; }
+#ezh.teach span.t { display: block; }
+@media (prefers-reduced-motion: reduce) { #ezh.teach i { animation: none; } }
 .ib > div, .note { transition: background-color .18s ease; -webkit-tap-highlight-color: transparent; }
 .wb { transition: background-color .18s ease, opacity .18s ease; -webkit-tap-highlight-color: transparent; }
 @media (hover: none) { .ib > div:hover, .note:hover { background: none; } .wb:hover:not(.on) { background: none; opacity: .55; } }
@@ -12019,7 +12030,53 @@ const cardRectScreen = (p) => {
   const k = view.k, x = view.x + (p.x - slotW(p) / 2) * k, y = view.y + L.rowTop[p.gen] * k;
   return { x, y, w: slotW(p) * k, h: (nameBottom(p) - L.rowTop[p.gen]) * k };
 };
+/* the guide of the edge swipe */
+const EZH = (() => {
+  const KEY = "drevo:edge";
+  let el = null, off = 0, again = 0;
+  const seen = () => +LS.get(KEY) || 0;
+  const make = () => {
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "ezh";
+      el.setAttribute("aria-hidden", "true");
+      el.innerHTML = '<span class="t">Ведите пальцем вдоль края, чтобы приблизить</span><span class="c"><b>+</b><i></i><b>−</b></span>';
+      document.body.appendChild(el);
+    }
+    return el;
+  };
+  const hide = () => {
+    clearTimeout(off);
+    if (el) el.classList.remove("on");
+  };
+  /* only on a touch screen, over a tree with nothing opened, three times at most and never after it was used */
+  const teach = () => {
+    clearTimeout(again);
+    if (!COARSE.matches || seen() >= 3) return;
+    if (sel || pts.size || document.hidden || $("#intro.on") || $("#mg") || $("#boot") || document.body.classList.contains("pgon") || REL.on) return void (again = setTimeout(teach, 4e3));
+    make().style.setProperty("--dy", "0px");
+    el.className = "teach";
+    requestAnimationFrame(() => el && el.classList.add("on"));
+    LS.set(KEY, String(seen() + 1));
+    off = setTimeout(hide, 5200);
+  };
+  again = setTimeout(teach, 3500);
+  return {
+    hide,
+    slide(dy) {
+      clearTimeout(off);
+      make().classList.remove("teach");
+      el.classList.add("on");
+      el.style.setProperty("--dy", Math.max(-46, Math.min(46, dy / 4)) + "px");
+    },
+    done() {
+      LS.set(KEY, "9");
+      off = setTimeout(hide, 500);
+    }
+  };
+})();
 stage.addEventListener("pointerdown", (e) => {
+  EZH.hide();
   if (e.button > 0) return;
   cancelAnimationFrame(camRaf);
   treeZ.stop();
@@ -12088,6 +12145,7 @@ stage.addEventListener("pointermove", (e) => {
   }
   if (gest.type === "slide") {   // up comes closer, down goes further; 170 px is e times
     treeZ.target(Math.log(Math.max(0.02, Math.min(3, gest.k * Math.exp((gest.sy - e.clientY) / 170)))), VW / 2, VH / 2);
+    EZH.slide(e.clientY - gest.sy);
   } else if (gest.type === "pan") {
     holdMark();
     view.x = gest.vx + dx;
@@ -12320,7 +12378,10 @@ const up = (e) => {
   if (!gest) return;
   clearTimeout(gest.lp);
   if (gest.type === "pan" && pts.size === 0) fling(gest.vel);
-  if (gest.type === "slide") treeZ.release();
+  if (gest.type === "slide") {
+    treeZ.release();
+    EZH.done();
+  }
   if (gest.type === "pinch") {
     if (pts.size < 2) {
       treeZ.release();
@@ -15963,7 +16024,7 @@ function noteH(k) {
   const n = kinNote();
   if (!n) return 0;
   const e = Math.max(17 / 72, k), A = noteArea(), W = A.r - A.l - 20, N = wrapTxt(n.l1, 72 * e, W).length + wrapTxt(n.l2 || "", 58 * e, W).length;
-  const p = L && P(sel), pad = !p || L.rowTop[p.gen] == null || L.bandTop[n.gen] == null ? 40 : n.side === "top" ? L.rowTop[n.gen] - L.bandTop[n.gen] : L.bandBot[n.gen] - nameBottom(p);
+  const p = L && P(sel), pad = !p || L.rowTop[p.gen] == null || L.bandTop[n.gen] == null ? 40 : n.side === "top" ? L.rowTop[n.gen] - L.bandTop[n.gen] : L.bandBot[n.gen] - (L.rowTop[n.gen] + nameBottom(p) - L.rowTop[p.gen]);
   return (90 + Math.max(0, pad)) * k + 30 + 88 * e * N;
 }
 /* everything lit, in the tree's own units */
@@ -15986,6 +16047,7 @@ const PHK = 0.018;
 function farView(b, zoomIn) {
   const A = area(), side = mobile() ? 8 : 48;
   A.l += side, A.r -= side;
+  if (VM === "scheme" && RAILS.scheme) A.r -= Math.max(0, Math.min(mobile() ? 84 : 120, RAILX) - side);
   const n = noteH(zoomIn ? mobile() ? 0.24 : 0.32 : 0.03), nb = descCount(sel) && hasUp(sel) ? 96 : 50, t = A.t + 4 + (b.down ? n : nb), bt = Math.max(t + 100, A.b - 8 - (b.down ? nb : n) - (zoomIn && mobile() && !b.down && n ? 56 : 0)), M = 60, p = P(sel);   // nb: the name box and the button by the card
   const fitK = Math.min((A.r - A.l) / (b.x1 - b.x0 + 2 * M), (bt - t) / (b.y1 - b.y0 + 2 * M)), k = Math.min(zoomIn ? mobile() ? 0.24 : 0.32 : view.k, Math.max(PHK, fitK));
   let x = (A.l + A.r) / 2 - (b.x0 + b.x1) / 2 * k, y = t + Math.max(0, bt - t - (b.y1 - b.y0) * k) * 0.45 - b.y0 * k;
@@ -16012,7 +16074,7 @@ function litFlight(tok, boxAt, tEnd, cut, first) {
   /* a view is told by its zoom and by the point of the tree under the middle of the free screen: [log zoom, x, y] */
   const v0 = [Math.log(view.k), (mx - view.x) / view.k, (my - view.y) / view.k], end = [Math.log(F.k), (mx - F.x) / F.k, (my - F.y) / F.k];
   /* what is lit at a moment of the line, and the closest view that holds it */
-  const CAPK = mobile() ? 0.24 : 0.32, T1 = Math.min(260, isFinite(first) ? first : 0);
+  const CAPK = 0.45, T1 = 0, RATE = 0.5 * DT / 1e3;   // the zoom changes by no more than that (in e-folds) from step to step
   const litAt = (c) => {
     const q = boxAt(Math.max(c, T1)), b = [Math.max(q[0], W[0]), Math.max(q[1], W[1]), Math.min(q[2], W[2]), Math.min(q[3], W[3])];
     const z = Math.log(Math.min(CAPK, (F.r - F.l - 2 * m) / Math.max(1, b[2] - b[0]), (F.b - F.t - 2 * m) / Math.max(1, b[3] - b[1])));
@@ -16023,14 +16085,27 @@ function litFlight(tok, boxAt, tEnd, cut, first) {
   /* the line goes at one unhurried pace on the screen, and starts gently while the view is still coming */
   const clk = [0], want = [litAt(0)];
   let over = 0;
-  for (let i = 1; i < 1200 && over < 24; i++) {
+  for (let i = 1; i < 1500 && over < 36; i++) {
     const c = clk[i - 1], w = want[i - 1], pace = Math.max(0.2, Math.min(1, PX / (REV.v * Math.exp(w[0]))));
-    const c2 = c + DT * pace * (i * DT < 500 ? 0.35 + 0.65 * i * DT / 500 : 1);
+    let adv = DT * pace * (i * DT < 500 ? 0.35 + 0.65 * i * DT / 500 : 1);
+    const least = w[0] - RATE;
+    if (c < tEnd && litAt(c + adv)[0] < least) {
+      let lo = adv * 0.06, hi = adv;
+      for (let n = 0; n < 9; n++) {
+        const md = (lo + hi) / 2;
+        litAt(c + md)[0] < least ? hi = md : lo = md;
+      }
+      adv = lo;
+    }
+    const c2 = c + adv;
     clk.push(c2);
-    if (c2 >= tEnd) over++, want.push(end.slice());
-    else {
-      const a = litAt(c2), u = Math.max(0, c2 / tEnd), e = u * u * (3 - 2 * u), k = Math.exp(a[0]);
-      want.push([a[0], a[1] + ox * e / k, a[2] + oy * e / k]);
+    if (c2 >= tEnd) {   // the line is all drawn
+      const z = Math.max(end[0], least);
+      if (z === end[0]) over++;
+      want.push([z, w[1] + (end[1] - w[1]) * 0.1, w[2] + (end[2] - w[2]) * 0.1]);
+    } else {
+      const a = litAt(c2), u = Math.max(0, c2 / tEnd), e = u * u * (3 - 2 * u), z = Math.max(a[0], least), k = Math.exp(z);
+      want.push([z, a[1] + ox * e / k, a[2] + oy * e / k]);
     }
   }
   const N = want.length;
@@ -16046,7 +16121,7 @@ function litFlight(tok, boxAt, tEnd, cut, first) {
     return sum / 11;
   }));
   /* from where the person was, quickly and gently */
-  const TIN = Math.min(1100, 600 + 160 * Math.abs(soft[0][0] - v0[0]));
+  const TIN = Math.min(1700, 700 + 500 * Math.abs(soft[0][0] - v0[0]));
   const path = soft.map((w, i) => {
     const u = Math.min(1, i * DT / TIN), e = u * u * u * (u * (6 * u - 15) + 10), ec = w[0] > v0[0] ? 1 - Math.pow(1 - e, 2) : e;
     return [v0[0] + (w[0] - v0[0]) * e, v0[1] + (w[1] - v0[1]) * ec, v0[2] + (w[2] - v0[2]) * ec];
@@ -19842,7 +19917,19 @@ const _noAlign = () => {
 };
 $("#gsw").querySelectorAll("[data-gs]").forEach((b) => b.onclick = () => gsetTo(b.dataset.gs));
 $("#bRail").onclick = () => {
+  /* was the view the one that fits the lit path? then it is fitted anew; otherwise it only comes a little closer (or goes back) */
+  const lit = () => VM === "scheme" && !REL.on && sel && sel !== "__title" && litBox(), was = lit() && farView(lit(), true), fits = was && Math.abs(Math.log(view.k / was.k)) < 0.3;
   RAILS[VM] = !RAILS[VM];
+  setTimeout(() => {
+    if (VM !== "scheme" || REL.on || REV.cam) return;
+    if (fits && lit()) {
+      const F = farView(lit(), true);
+      camTo(F.k, F.x, F.y, 420);
+      return;
+    }
+    const f = Math.max(0.02 / view.k, Math.min(3 / view.k, RAILS.scheme ? 1 / 1.15 : 1.15)), cx = VW / 2, cy = VH / 2;
+    camTo(view.k * f, cx - (cx - view.x) * f, cy - (cy - view.y) * f, 420);
+  }, 60);
   gswSync();
   $("#bRail").classList.toggle("on", RAILS[VM]);
   saveUi();
@@ -20965,7 +21052,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   const tag = () => C2 ? nameTag(C2) : "";
   /* A newer version on the site. It is fetched first and only then offered, so that one press opens it at once */
   let newV = 0, looked = -1e9;
-  const ownV = 150, ownB = 1798005765353;
+  const ownV = 150, ownB = 1798006171110;
   let sameAt = LS.get("drevo:sameAt") || "";   // the last roll out found to be this very build
   async function lookNew() {
     if (framed || document.hidden || newV || !navigator.onLine || !/^http/.test(location.protocol) || performance.now() - looked < 5e4) return;
