@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_V=159;window.DRV_BUILT=1798048221788;if(true)document.write('<script src="../testdrive.js?1798048221788"><\/script>');})();</script>
+window.DRV_V=159;window.DRV_BUILT=1798048940460;if(true)document.write('<script src="../testdrive.js?1798048940460"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -6554,6 +6554,7 @@ const esc = (s) => String(s != null ? s : "").replace(/[&<>"]/g, (c) => ({ "&": 
 const uid = (p) => p + Math.random().toString(36).slice(2, 9);
 const REL = { on: false, a: null, b: null, act: "a", res: null, back: null, hold: false, run: false, rt: 0 };
 function relStop() {
+  HQR.stop();
   REL.ctok = (REL.ctok || 0) + 1;
   cancelAnimationFrame(REL.craf);
   REL.cam = false;
@@ -6634,6 +6635,7 @@ const stepOf = (a, now) => {
 };
 function undo() {
   if (!hist.length) return;
+  buzz("back");
   abortJob();
   const now = pack(T);
   fut.push(now);
@@ -6647,6 +6649,7 @@ function undo() {
 }
 function redo() {
   if (!fut.length) return;
+  buzz("back");
   abortJob();
   const now = pack(T);
   hist.push(now);
@@ -10855,17 +10858,31 @@ function popInset() {
 let popToggle = () => {
 }, ZC = null;
 const docked = () => matchMedia("(min-width:900px) and (min-aspect-ratio:1/1)").matches;
+/* a web page can set only how long the motor runs, not how hard: soft = very short, strong = longer and in a row */
+const HAPS = { soft: 7, tick: 9, hold: 18, edge: 13, meet: 12, done: [12, 60, 18], warn: [22, 70, 22], back: [7, 45, 7], no: [18, 55, 18, 55, 18], bloom: [13, 75, 30], heart: [16, 105, 30], burst: [48, 34, 26, 46, 16, 62, 9] };
 function buzz(k) {
-  if (!navigator.vibrate || !matchMedia("(pointer:coarse)").matches) return;
+  if (!navigator.vibrate || document.hidden || !matchMedia("(pointer:coarse)").matches) return;
+  if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
   try {
-    navigator.vibrate({ tick: 9, hold: 18, done: [12, 60, 18], warn: [22, 70, 22] }[k]);
+    navigator.vibrate(HAPS[k] || k);
   } catch (e) {
   }
 }
+/* vibrations timed to an animation, so that they can be called off with it */
+const hapq = () => {
+  let q = [];
+  return { at(ms, k) {
+    q.push(setTimeout(buzz, Math.max(0, ms), k));
+  }, stop() {
+    q.forEach(clearTimeout);
+    q = [];
+  } };
+};
+const HQA = hapq(), HQR = hapq();
 addEventListener("click", (e) => {
-  const t = e.isTrusted && e.target.closest && e.target.closest("[data-del],[data-done],.mi,.mf button,#bAlive,#bRail");
+  const t = e.isTrusted && e.target.closest && e.target.closest("[data-del],[data-done],[data-ego],.mi,.mf button,#ob .obg,#bAlive,#bRail");
   if (!t || t.disabled) return;
-  buzz(t.matches("[data-del]") ? "warn" : t.matches("[data-done]") ? "done" : "tick");
+  buzz(t.matches("[data-del]") ? "warn" : t.matches("[data-done]") ? "done" : t.matches("[data-ego]") || t.textContent.trim() === "Это я" ? "heart" : "tick");
 }, true);
 let POPS = "peek", keepPOPS = 0, popFold = () => {
 };
@@ -11978,6 +11995,7 @@ function newPerson(o) {
   const p = __spreadValues({ id: uid("p"), last: "", first: "", middle: "", sex: "m", gen: 0, x: 0, birth: "", death: "", notes: "", photo: null }, o);
   NEWP.add(p.id);
   T.people.push(p);
+  if (navigator.userActivation && navigator.userActivation.isActive) buzz("heart");
   return p;
 }
 const LAYM = /* @__PURE__ */ new Map();
@@ -12405,6 +12423,7 @@ function makeZoom(ad) {
     }
     const lo = Math.log(ad.kmin()), hi = Math.log(ad.kmax());
     if (S.lk <= lo || S.lk >= hi) {
+      if (!A.hit && Math.abs(S.lk - (S.lk <= lo ? lo : hi)) > 0.004) A.hit = true, buzz("edge");
       S.lk = Math.max(lo, Math.min(hi, S.lk));
       S.v = 0;
     }
@@ -14897,7 +14916,7 @@ function relPick(id, slot) {
     const kb = kinOf(REL.a, REL.b), ka = kinOf(REL.b, REL.a);
     REL.res = { kb, ka, hops: kb ? kb.hops : null, lit: /* @__PURE__ */ new Set([REL.a, REL.b, ...kb ? kb.hops.flatMap((h) => [h.from, h.to]) : []]) };
     REL.hold = !!(kb && kb.hops && kb.hops.length && !reduceMotion());
-    if (kb && kb.hops && kb.hops.length) buzz("done");
+    if (kb && kb.hops && kb.hops.length && reduceMotion()) buzz("done");
   }
   relRender();
   applyFocus();
@@ -15588,6 +15607,13 @@ function relPaint(anim) {
   REL.apex = [.../* @__PURE__ */ new Set([nodes[i1], nodes[i2]])];
   clearTimeout(REL.rt);
   REL.rt = setTimeout(relReveal, end * 1e3);
+  HQR.stop();
+  {
+    let last = -1;
+    for (const t of [...when.values()].sort((a, b) => a - b)) if (t > 0.05 && t < apexT - 0.05 && t - last > 0.1) HQR.at(t * 1e3, "soft"), last = t;
+    HQR.at(apexT * 1e3, "meet");
+    for (let t = apexT + 0.2, gap = 0.2, len = 5; t < end - 0.14; t += gap, gap = Math.max(0.065, gap * 0.84), len = Math.min(19, len + 1.5)) HQR.at(t * 1e3, Math.round(len));
+  }
   const w = EID("world");
   REL.pops = [];
   relScale();
@@ -15696,6 +15722,7 @@ function relReveal() {
     if (ph) ph.remove();
     if (t && sl[i]) sl[i].insertAdjacentHTML("beforeend", `<div class="rpill pop" style="animation-delay:${180 + i * 110}ms">${esc(cap1(t))}</div>`);
   });
+  buzz("burst");
   const g = EID("relg"), w = EID("world");
   [...QA("#relg .rl, #relg .rdot"), ...(EID("relt") || { children: [] }).children].forEach((e) => e.classList.add("done"));   // they stand: nothing is left of their animation
   (REL.apex || []).forEach((id, k) => {
@@ -16028,7 +16055,7 @@ function kinPaint() {
     e.innerHTML = s;
     e.keep = true;
     g.replaceChildren(e);
-    if (old < 1400 && !reduceMotion()) e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1400, delay: -old, easing: "ease", fill: "backwards" });
+    if (old < 800 && !reduceMotion()) e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 800, delay: -old, easing: "ease", fill: "backwards" });
   } else g.innerHTML = `<g><g style="transform:scale(var(--ls,1));transform-origin:0 0">${s}</g></g>`;
   kinGlide();
   if (was != null && Math.abs(was - n.cx) > 0.5 && !reduceMotion()) {
@@ -16238,7 +16265,8 @@ function noteShow(delay) {
     return;
   }
   NOTE_T = setTimeout(function show() {
-    if (REV.cam && KIN) return void (NOTE_T = setTimeout(show, 120));   // once the view has come to rest
+    if (REV.cam && KIN && CAMEND - performance.now() > 900) return void (NOTE_T = setTimeout(show, 100));   // while the view still has far to go
+    if (KIN) setTimeout(kinFit, Math.max(0, CAMEND - performance.now()) + 80);
     if (KIN) {
       KIN.on = true;
       kinPaint();
@@ -16247,6 +16275,7 @@ function noteShow(delay) {
   }, delay);
 }
 function revealStop() {
+  HQA.stop();
   REV.tok++;
   REV.cam = false;
   cancelAnimationFrame(REV.raf);
@@ -16274,6 +16303,7 @@ function revealAncestry0() {
   if (reduceMotion()) {
     litCentre(0);
     noteShow(200);
+    buzz("done");
     return;
   }
   const NSV = "http://www.w3.org/2000/svg", PK = fo.pk, down = !!fo.down;
@@ -16415,7 +16445,12 @@ function revealAncestry0() {
   REV.t = setTimeout(() => {
     REV.an = [];
   }, r.end + late + 400);
-  noteShow(r.end + late - 500);
+  const past = performance.now() - RC.T0, lit = [...r.tp].filter(([id]) => id !== sel).map(([, t]) => RC.inv(t) - past + 150).sort((a, b) => a - b);
+  const fin = lit.length ? lit[lit.length - 1] : r.end + late - 500;
+  let was = -1e3;
+  for (const t of lit) if (t - was > 140 && fin - t > 200) HQA.at(t, "soft"), was = t;
+  if (lit.length) HQA.at(fin, "bloom");
+  noteShow(Math.max(0, fin - 200));
 }
 /* ---- the pages about the family: one top for all of them ---- */
 const PG = (() => {
@@ -19006,6 +19041,7 @@ function mapPlayGL(who) {
       say(j, j.legs[0]);
       see(j.sp || bySk.get(j.legs[0].a.sk), j.ps);
       born(j);
+      buzz("soft");   // the next of the family appears
     }
     const j = J[i];
     A.dots = [];
@@ -19024,7 +19060,7 @@ function mapPlayGL(who) {
           pill.h = pill.e.offsetHeight;
           say(j, g);
         }
-        if (u >= 1 && !g.hit) g.hit = t, see(bySk.get(g.b.sk), g.ps);
+        if (u >= 1 && !g.hit) g.hit = t, buzz("soft"), see(bySk.get(g.b.sk), g.ps);
         if (g.hit && t - g.hit < 0.9) A.dots.push({ w: g.pb, ring: (t - g.hit) / 0.9, a: 0 });
       }
       if (!j.sp && calm < 1) A.dots.push({ w: pos, a: (1 - calm) * cl((t - j.st) / 0.3, 0, 1) });
@@ -19047,7 +19083,7 @@ function mapPlayGL(who) {
     if (Y2 !== lastY) ye.textContent = lastY = Y2;
     bar.style.transform = `scaleX(${cl(t / total, 0, 1).toFixed(4)})`;
     mapPaint();
-    if (t >= total) return finish();
+    if (t >= total) return buzz("bloom"), finish();
     raf = requestAnimationFrame(frame);
   };
   G.forEach((g) => delete g.hit);
@@ -20121,6 +20157,7 @@ let wt;
 function warn(m) {
   const w = $("#warn");
   if (!w) return;
+  if (navigator.userActivation && navigator.userActivation.isActive) buzz("no");
   w.innerHTML = '<span></span><button aria-label="Закрыть">✕</button>';
   w.firstChild.textContent = m;
   w.classList.add("on");
@@ -20531,10 +20568,12 @@ function bdayStart() {
       if (i < n && t >= when[i]) {
         const b = list[i++];
         BD.lit.add(b.p.id);
+        buzz("soft");
         applyFocus();
         bdSay(b.d + " " + MONTHS[b.m - 1], bdName(b.p));
       } else if (i >= n && !done && t >= when[n - 1] + 1100) {
         done = 1;
+        buzz("bloom");
         all();
       }
       if (!done || follow && !settled) requestAnimationFrame(tick);
@@ -21523,7 +21562,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   const tag = () => C2 ? nameTag(C2) : "";
   /* A newer version on the site. It is fetched first and only then offered, so that one press opens it at once */
   let newV = 0, looked = -1e9;
-  const ownV = 159, ownB = 1798048221788;
+  const ownV = 159, ownB = 1798048940460;
   let sameAt = LS.get("drevo:sameAt") || "";   // the last roll out found to be this very build
   async function lookNew() {
     if (framed || document.hidden || newV || !navigator.onLine || !/^http/.test(location.protocol) || performance.now() - looked < 5e4) return;
@@ -22737,6 +22776,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     else fit(true);
     const show = () => {
       if (!PL || PL.list[PL.i] !== g) return;
+      buzz("soft");
       if (p) marks([{ id: p.id, c, w: didWhat(rows), t: `${g.who}: ${didWhat(rows).t.toLowerCase()}`, big: 1 }]);
       plEl.innerHTML = (n > 1 ? `<div class="sg">${PL.list.map((_, i) => `<i class="${i < PL.i ? "d" : i === PL.i ? "n" : ""}"></i>`).join("")}</div>` : "") + `<div class="ph2"><span class="ava s" style="background:${c}">${esc(initials(g.who))}</span><span>${headHtml(rows)}<b>${esc(nameOf(g))}</b><small>${esc(g.who + bLabel(g))} · ${at(g.ts)}</small></span><button data-x aria-label="Закрыть">${IC2.x}</button></div>${rowsHtml(rows, 4)}<footer>${p ? '<button class="chip" data-o>Открыть карточку</button>' : ""}${n > 1 ? `<span></span><button class="rb" data-b aria-label="Назад"${PL.i ? "" : " disabled"}>${IC2.prev}</button><button class="rb" data-r aria-label="${PL.run ? "Пауза" : "Продолжить"}">${PL.run ? IC2.pause : IC2.play}</button><button class="rb" data-n aria-label="Дальше"${PL.i < n - 1 ? "" : " disabled"}>${IC2.next}</button>` : ""}</footer>`;
       plEl.className = "on" + (PL.run ? " run" : "");
