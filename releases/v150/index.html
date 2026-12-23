@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_V=150;window.DRV_BUILT=1798002871921;if(true)document.write('<script src="../testdrive.js?1798002871921"><\/script>');})();</script>
+window.DRV_V=150;window.DRV_BUILT=1798003043612;if(true)document.write('<script src="../testdrive.js?1798003043612"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -20847,19 +20847,26 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   const tag = () => C2 ? nameTag(C2) : "";
   /* A newer version on the site. It is fetched first and only then offered, so that one press opens it at once */
   let newV = 0, looked = -1e9;
-  const ownV = 150;
+  const ownV = 150, ownB = 1798003043612;
+  let sameAt = LS.get("drevo:sameAt") || "";   // the last roll out found to be this very build
   async function lookNew() {
-    if (framed || document.hidden || newV || !navigator.onLine || !/^http/.test(location.protocol) || performance.now() - looked < 6e5) return;
+    if (framed || document.hidden || newV || !navigator.onLine || !/^http/.test(location.protocol) || performance.now() - looked < 5e4) return;
     looked = performance.now();
     try {
-      const v = +(await (await fetch((window.DRV_V ? "../../" : "") + "version.json?" + Date.now(), { cache: "no-store" })).json()).v;
-      if (!(v > ownV) || window.DRV_V && !trial()) return;
+      const j = await (await fetch((window.DRV_V ? "../../" : "") + "version.json?" + Date.now(), { cache: "no-store" })).json(), v = +j.v, key = ownB + ":" + j.at;
+      if (window.DRV_V && !trial()) return;
+      /* the same number may have been built anew and rolled out again: the page itself says which build it is */
+      if (!(v > ownV) && (window.DRV_V || v !== ownV || !j.at || key === sameAt)) return;
       if (!window.DRV_V) {
-        const t = await (await fetch(location.pathname, { cache: "reload" })).text(), m = /const ownV = (\d+);/.exec(t);
-        if (!m || +m[1] < v) return void (looked -= 54e4);   // not everywhere yet: again in a minute
+        const t = await (await fetch(location.pathname, { cache: "reload" })).text(), m = /const ownV = (\d+), ownB = (\d+);/.exec(t);
+        if (!m || +m[1] < v) return void (looked = 0);   // not everywhere yet: again in a minute
+        if (+m[1] === ownV && +m[2] === ownB) {
+          if (Date.now() - j.at > 6e5) LS.set("drevo:sameAt", sameAt = key);
+          return;
+        }
       }
       newV = v;
-      LS.set("drevo:newV", String(ownV));
+      LS.set("drevo:newV", ownV + ":" + ownB);
       paint();
     } catch (e) {
     }
@@ -20868,8 +20875,8 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   setInterval(lookNew, 6e4);
   document.addEventListener("visibilitychange", lookNew);
   setTimeout(() => {
-    const was = +LS.get("drevo:newV");
-    if (was && was < ownV) LS.del("drevo:newV"), toast("Древо обновлено до версии " + ownV);
+    const was = LS.get("drevo:newV");
+    if (was && was !== ownV + ":" + ownB) LS.del("drevo:newV"), toast(parseInt(was, 10) < ownV ? "Древо обновлено до версии " + ownV : "Древо обновлено");
   }, 5e3);
   const updEl = document.createElement("button");
   updEl.type = "button";
