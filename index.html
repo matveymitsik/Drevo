@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_V=150;window.DRV_BUILT=1798001978854;if(true)document.write('<script src="../testdrive.js?1798001978854"><\/script>');})();</script>
+window.DRV_V=150;window.DRV_BUILT=1798003043612;if(true)document.write('<script src="../testdrive.js?1798003043612"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -2488,7 +2488,7 @@ textarea.t {
   }
 }
 
-@media (min-width: 900px) and (min-aspect-ratio: 3 / 2) {
+@media (min-width: 900px) and (min-aspect-ratio: 1 / 1) {
   #pop {
     width: 360px;
     max-height: calc(100vh - 88px);
@@ -2496,16 +2496,15 @@ textarea.t {
     margin: 0;
     padding: 16px 14px 14px;
     top: 72px;
-    bottom: 12px;
-    height: fit-content;
-    margin: auto 0;
+    bottom: auto;
+    margin: 0;
     left: 12px;
     right: auto;
     box-sizing: border-box;
   }
 
   #pop.ed {
-    height: auto;
+    bottom: 12px;
     max-height: none;
   }
 
@@ -3450,7 +3449,7 @@ textarea.t {
   max-width: 100%;
 }
 
-@media not all and (min-width: 900px) and (min-aspect-ratio: 3/2) {
+@media not all and (min-width: 900px) and (min-aspect-ratio: 1/1) {
   #pop .tg {
     transition: transform .16s var(--ease), background .2s, top .3s var(--ease);
   }
@@ -3905,12 +3904,14 @@ textarea.t {
   <div class="grp">
     <button class="tb" id="bFind" title="Найти человека (Ctrl+F)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span class="lbl">Найти</span></button>
     <button class="tb" id="bRel" title="Кем люди приходятся друг другу"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="5.5" r="2.6"/><circle cx="18" cy="18.5" r="2.6"/><path d="M6 8.1V12h12v3.9"/></svg><span class="lbl">Родство</span></button>
-    <button class="tb" id="bAlive" title="Показать только живых"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.4-7.5-10A4.3 4.3 0 0 1 12 7.8a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10-7.5 10z"/></svg><span class="lbl">Живые</span></button>
   </div>
-  <div class="grp">
+  <div class="grp gsee">
+    <button class="tb" id="bAlive" title="Показать только живых"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.4-7.5-10A4.3 4.3 0 0 1 12 7.8a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10-7.5 10z"/></svg><span class="lbl">Живые</span></button>
     <button class="tb" id="bRail" style="display:none" title="Линейка поколений справа: показать / скрыть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="15" y="3" width="6" height="18" rx="2"/><path d="M12 7h-2M12 12H8M12 17h-2"/></svg></button>
     <span id="schemeOnly" style="display:contents">
     </span>
+  </div>
+  <div class="grp">
     <button class="tb" id="bUndo" title="Отменить (Ctrl+Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7 4 12l5 5"/><path d="M4 12h10a6 6 0 0 1 0 12"/></svg><span class="lbl mo">Назад</span></button>
     <button class="tb" id="bRedo" title="Повторить (Ctrl+Shift+Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 7 5 5-5 5"/><path d="M20 12H10a6 6 0 0 0 0 12"/></svg><span class="lbl mo">Вперёд</span></button>
   </div>
@@ -9906,15 +9907,30 @@ let POPSZ = null;
 const popSize = (el) => POPSZ || (POPSZ = { w: el.offsetWidth, h: el.offsetHeight });
 if (window.ResizeObserver) new ResizeObserver(() => {
   POPSZ = null;
+  placePop();
 }).observe($("#pop"));
 const popAt = (el, l, t) => {
   const v = `translate3d(${Math.round(l)}px,${Math.round(t)}px,0)`;
   if (el.style.transform !== v) el.style.transform = v;
 };
+function popLevel(el) {
+  let top = "", max = "";
+  const p = !el.classList.contains("ed") && sel !== "__title" && P(sel);
+  if (p) {
+    const at = VM === "scheme" && L.rowTop[p.gen] != null ? view.y + (L.rowTop[p.gen] + glOff(p)[1]) * view.k : (cardBox(p.id) || {}).top;
+    /* a long card gives way at the bottom (it scrolls) so that its top can stay level with the tab; near the bottom it stops */
+    const low = $("#tdbar") ? 52 : 12, h = Math.min(el.scrollHeight + 1, 440), y = Math.round(Math.max(72, Math.min(VH - h - low, at == null ? 72 : at)));
+    top = y + "px";
+    max = VH - y - low + "px";
+  }
+  if (el.style.top !== top) el.style.top = top;
+  if (el.style.maxHeight !== max) el.style.maxHeight = max;
+}
 function placePop() {
   var _a;
   const el = $("#pop");
   if (!el.classList.contains("open") || !L) return;
+  if (sideMode()) popLevel(el);
   return;
   el.style.maxHeight = "";
   const { w, h } = popSize(el), k = view.k;
@@ -10724,7 +10740,7 @@ function liveCard(p) {
   n.classList.toggle("dim", el.classList.contains("dim"));
   el.replaceWith(n);
 }
-const sideMode = () => matchMedia("(min-width:900px) and (min-aspect-ratio:3/2)").matches;
+const sideMode = () => matchMedia("(min-width:900px) and (min-aspect-ratio:1/1)").matches;
 function popInset() {
   const pe = $("#pop");
   if (!pe || !pe.classList.contains("open")) return { l: 0, b: 0 };
@@ -10732,7 +10748,7 @@ function popInset() {
 }
 let popToggle = () => {
 }, ZC = null;
-const docked = () => matchMedia("(min-width:900px) and (min-aspect-ratio:3/2)").matches;
+const docked = () => matchMedia("(min-width:900px) and (min-aspect-ratio:1/1)").matches;
 let POPS = "peek", keepPOPS = 0;
 const sheetCls = () => " " + POPS;
 function renderPop(focusName) {
@@ -10773,12 +10789,14 @@ function renderPop(focusName) {
   if (renderPop.key !== key) el.scrollTop = 0;
   renderPop.key = key;
   if (was) renderPop.t = setTimeout(() => el.classList.remove("glide"), 300);
-  /* from its old place and height to the new ones, in one movement */
+  /* from its old place to the new one in one movement; its place may go on changing underneath */
   if (old && !reduceMotion()) requestAnimationFrame(() => {
-    const now = el.getBoundingClientRect();
-    if (Math.abs(now.top - old.top) + Math.abs(now.height - old.height) < 3) return;
-    const at = (q) => ({ top: q.top + "px", bottom: "auto", height: q.height + "px", marginTop: 0, marginBottom: 0 });
-    el.animate([at(old), at(now)], { duration: 280, easing: "cubic-bezier(.22,.8,.3,1)" });
+    placePop();
+    const now = el.getBoundingClientRect(), dy = old.top - now.top, grow = now.height - old.height;
+    if (Math.abs(dy) < 3 && Math.abs(grow) < 3) return;
+    const ease = { duration: 280, easing: "cubic-bezier(.22,.8,.3,1)" };
+    el.animate([{ translate: `0 ${dy}px` }, { translate: "0 0" }], ease);
+    if (grow > 3) el.animate([{ clipPath: `inset(0 0 ${grow}px 0 round 18px)` }, { clipPath: "inset(0 0 0 0 round 18px)" }], ease);
   });
   const p = sel !== "__title" && P(sel), q = (s) => el.querySelector(s);
   LIBR.wireCard();
@@ -15921,7 +15939,7 @@ function farView(b, zoomIn) {
 }
 /* The way of the view after a click. One curve from the first frame to the last: from where the view is to the whole path, with a small gentle
    zoom in laid over its beginning. */
-function litFlight(tok, boxAt, tEnd, cut) {
+function litFlight(tok, boxAt, tEnd, cut, first) {
   const p = P(sel), box = litBox();
   if (!p || !box) return 0;
   const F = farView(box), wx = p.x, wy = (L.rowTop[p.gen] + nameBottom(p)) / 2, T0 = RC.on ? RC.T0 : performance.now(), DT = 33;
@@ -15935,8 +15953,15 @@ function litFlight(tok, boxAt, tEnd, cut) {
   /* a view is told by its zoom and by the point of the tree under the middle of the free screen: [log zoom, x, y] */
   const v0 = [Math.log(view.k), (mx - view.x) / view.k, (my - view.y) / view.k], end = [Math.log(F.k), (mx - F.x) / F.k, (my - F.y) / F.k];
   const clk = [0], path = [v0.slice()], cur = v0.slice(), vel = [0, 0, 0], aim = v0.slice(), want = v0.slice();
+  /* the close view it comes to first: the person with the nearest of those the lines go to */
+  {
+    const q = boxAt(Math.min(260, isFinite(first) ? first : 0)), b = [Math.max(q[0], W[0]), Math.max(q[1], W[1]), Math.min(q[2], W[2]), Math.min(q[3], W[3])], kn = Math.min(mobile() ? 0.46 : 0.5, (F.r - F.l - 2 * m) / Math.max(1, b[2] - b[0]), (F.b - F.t - 2 * m) / Math.max(1, b[3] - b[1]));
+    want[0] = Math.max(Math.log(kn), end[0]);
+    want[1] = (b[0] + b[2]) / 2;
+    want[2] = (b[1] + b[3]) / 2;
+  }
   for (let i = 1; i < 1200; i++) {
-    const c = clk[i - 1], k = Math.exp(cur[0]), pace = Math.max(0.05, Math.min(1, PX / (REV.v * k)));
+    const c = clk[i - 1], pace = Math.max(0.05, Math.min(1, PX / (REV.v * Math.exp(want[0]))));
     const done = c >= tEnd;
     if (!done) {
       const q = boxAt(c + AHEAD_MS * pace), b = [Math.max(q[0], W[0]), Math.max(q[1], W[1]), Math.min(q[2], W[2]), Math.min(q[3], W[3])];
@@ -15951,14 +15976,15 @@ function litFlight(tok, boxAt, tEnd, cut) {
     for (let j = 0; j < 4; j++) {
       const h = DT / 4;
       for (let n = 0; n < 3; n++) {
+        const om = n && want[0] > cur[0] + 0.05 ? OM * 1.7 : OM;
         aim[n] += (want[n] - aim[n]) * Math.min(1, h / 110);
-        vel[n] += (OM * OM * (aim[n] - cur[n]) - 2 * OM * vel[n]) * h;
+        vel[n] += (om * om * (aim[n] - cur[n]) - 2 * om * vel[n]) * h;
         cur[n] += vel[n] * h;
       }
     }
     /* and the line waits a little, without stopping, while the view is still opening to its end */
     const q1 = boxAt(c), kc = Math.exp(cur[0]), out = done ? 0 : Math.max(0, (Math.max(q1[0], W[0]) - cur[1]) * -kc - (F.r - F.l) / 2, (Math.min(q1[2], W[2]) - cur[1]) * kc - (F.r - F.l) / 2, (cur[2] - Math.max(q1[1], W[1])) * kc - (F.b - F.t) / 2, (Math.min(q1[3], W[3]) - cur[2]) * kc - (F.b - F.t) / 2);
-    clk.push(c + DT * (c < 60 ? 1 : pace * Math.max(0.2, 1 - out / 160)));
+    clk.push(c + DT * (c < 60 ? 1 : pace * Math.max(0.2, 1 - out / 160) * (want[0] > cur[0] + 0.1 ? 0.35 : 1)));
     path.push(cur.slice());
     if (done && Math.abs(cur[0] - end[0]) < 2e-3 && (Math.abs(cur[1] - end[1]) + Math.abs(cur[2] - end[2])) * F.k < 0.5) break;
   }
@@ -16198,7 +16224,7 @@ function revealAncestry0() {
     }
     return [x0 - M, y0 - M, x1 + M, y1 + M];
   };
-  const late = litFlight(tok, boxAt, endT, CUT);
+  const late = litFlight(tok, boxAt, endT, CUT, Math.min(...[...r.tp].filter(([id]) => id !== sel).map((q) => q[1])));
   REV.t = setTimeout(() => {
     REV.an = [];
   }, r.end + late + 400);
@@ -20750,11 +20776,12 @@ svg text{font-family:var(--fn,Inter)}svg text.ui{font-family:Inter,system-ui,san
 .lkg{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 10px}.lkg button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:center;min-width:0}.lkg svg{display:block;width:100%;border-radius:12px;box-shadow:0 0 0 1px var(--line);overflow:hidden}.lkg b{display:block;margin-top:6px;font-size:13px;font-weight:600;line-height:1.2}.lkg .on svg{box-shadow:0 0 0 2px var(--panel),0 0 0 5px var(--text)}.lkg .on b{font-weight:800}.lko{display:none}.own .lkg{display:none}.own .lko{display:flex;flex-direction:column;gap:14px}
 .lkr>span{display:block;font-size:13px;font-weight:600;color:var(--grey);margin-bottom:7px}.lkr>div{display:flex;flex-wrap:wrap;gap:6px}.lkr button{font-size:14.5px;font-weight:600;border:0;border-radius:12px;background:var(--soft);color:inherit;min-height:40px;padding:0 13px;cursor:pointer}.lkr button.on{background:var(--text);color:var(--bg)}.lkc{gap:8px!important}.lkr .lkc button{position:relative;width:44px;height:44px;min-height:0;padding:0;border-radius:50%!important;overflow:hidden;box-shadow:inset 0 0 0 1px var(--line);display:flex;align-items:center;justify-content:center;gap:2px}.lkc i{width:13px;height:18px;border-radius:4px}.lkc u{position:absolute;left:11px;right:11px;bottom:8px;height:2px}.lkc button.on{box-shadow:0 0 0 2px var(--panel),0 0 0 5px var(--text)}.lko .lkz{align-self:flex-start;min-height:40px}
 #bNames,#bRuler,#bLive{transition:opacity .2s,transform .2s,bottom .28s cubic-bezier(.22,.8,.3,1),margin-left .28s cubic-bezier(.22,.8,.3,1),visibility 0s .2s}#bNames.on,#bRuler.on,#bLive.on{transition:opacity .2s,transform .2s,bottom .28s cubic-bezier(.22,.8,.3,1),margin-left .28s cubic-bezier(.22,.8,.3,1)}
+@media (max-width:720px){#bar .grp.gsee{display:none}}
 @media (max-width:720px){#themeMenu.lkm{top:auto;bottom:max(8px,env(safe-area-inset-bottom));left:8px!important;right:8px;width:auto;max-width:none;max-height:54dvh;border-radius:22px;transform-origin:bottom}.lkg{gap:12px 9px}.lkg b{font-size:12.5px}body.h-style :is(#pop,#intro,#bNames){visibility:hidden}}
 #world .nm{letter-spacing:normal}
 #world .card.hvn:not(.sel) .ring{stroke-opacity:.13}#world .card:not(.sel) .ring{transition:stroke-opacity .09s ease-out}
 #pgs{position:fixed;left:0;right:0;top:0;z-index:54;display:none;background:var(--bg);color:var(--text);padding-top:env(safe-area-inset-top)}#pgs.on{display:block}.pgi{display:grid;grid-template-columns:44px auto auto 1fr;align-items:center;gap:12px;width:100%;box-sizing:border-box;padding:10px var(--whow,14px) 10px 12px}.pgb{width:44px;height:44px;border:0;border-radius:50%;background:var(--soft);color:inherit;display:grid;place-items:center;cursor:pointer}.pgb svg{width:20px;height:20px}#pgs h2{margin:0;font-family:var(--fn),sans-serif;font-size:24px;line-height:1.15;font-weight:800;letter-spacing:-.025em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#pgs h2 small{display:block;margin-top:2px;font-family:Inter,sans-serif;font-size:13px;font-weight:600;letter-spacing:0;color:var(--grey);overflow:hidden;text-overflow:ellipsis}.pgt{display:flex;gap:4px;padding:4px;border-radius:16px;background:var(--soft)}.pgt button{font:inherit;font-size:15px;font-weight:600;min-height:38px;padding:0 20px;border:0;border-radius:12px;background:none;color:inherit;opacity:.62;cursor:pointer;white-space:nowrap}.pgt button[aria-selected=true]{background:color-mix(in srgb,var(--text) var(--pgx,0%),var(--panel));opacity:1;box-shadow:var(--sh1)}.pga{justify-self:start;min-height:44px;display:flex;align-items:center}.pga .btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;width:auto;margin:0;padding:0 18px;border-radius:14px;font-size:15px}.pga .btn svg{width:20px;height:20px}.pgi.one{grid-template-columns:44px minmax(0,1fr)}.pgi.one .pga{display:none}body.pgon #lib,body.pgon #stats,body.pgon #mapv{top:var(--pgh,68px)}body.pgon #lib{padding-top:0}body.pgon #tdbar{display:none!important}body.pgon #lib .la,body.pgon #lib .lv{position:fixed}#lib .lbar{padding:4px 20px 12px}#stats{background:var(--bg)}#stats .sbd{display:none}#stats .ssh{left:0;top:0;bottom:0;width:100%;max-height:none;border-radius:0;box-shadow:none;transform:none!important;opacity:1!important;transition:none}#stats .sbody{flex:1;width:100%;max-width:1240px;box-sizing:border-box;margin:0 auto;padding:4px 20px max(32px,env(safe-area-inset-bottom))}#stats .sbody,#stats #sgeo{column-gap:32px}#stats .ss{break-inside:avoid}#stats .s3{column-span:all;gap:12px;grid-template-columns:repeat(auto-fit,minmax(90px,1fr))}#stats .sn{padding:18px 20px 16px}#stats .sn b{font-size:44px}#stats .sn span{font-size:14px}#stats .ss h3{font-size:17px;font-weight:800;letter-spacing:-.015em;color:var(--text);margin-bottom:12px}#stats .ss{margin-bottom:32px}@media (min-width:780px){#stats .sbody{columns:2}}@media (min-width:1160px){#stats .sbody{columns:3}}@media (min-width:780px){body.h-one #stats .sbody{columns:2;max-width:900px}}#mapv .mtop{top:4px;left:0;right:auto;width:100%;box-sizing:border-box;padding:0 12px}#mapv .mf{gap:4px;padding:4px;border-radius:14px;background:var(--panel);box-shadow:var(--sh1)}#mapv .mf button{min-height:34px;padding:0 14px;font-size:14px;border-radius:10px;background:none;box-shadow:none}#mapv .mf button:not(.on){opacity:.75}@media (max-width:720px){.pgi{grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:2px 10px 8px}.pgi.one{grid-template-columns:minmax(0,1fr)}.pgi .pgb{width:42px;height:42px;grid-column:1/-1}.pgi h2{padding-left:4px}.pgt button{flex:1;padding:0 6px;font-size:14.500px;min-height:40px}#pgs h2{font-size:21px}.pga .btn{padding:0 14px;font-size:14.500px}#lib .lbar{padding:2px 14px 10px}#stats .sbody{padding-left:14px;padding-right:14px}#stats .s3{gap:8px}#stats .sn{padding:13px 13px 12px}#stats .sn b{font-size:32px}#stats .sn span{font-size:12.500px}#mapv .mtop{padding:0 14px}#mapv .mz{top:62px;right:14px}#mapv .mf button{padding:0 11px}#mapv .mp{left:14px;right:14px;bottom:14px}}@media (max-height:460px){#intro{max-height:calc(100dvh - 20px)}#intro .body{min-height:52px}}
-body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env(safe-area-inset-bottom),var(--ih,0px));max-height:calc(100dvh - 96px - var(--ih,0px) - var(--kb,0px))}}@media (min-width:900px) and (min-aspect-ratio:3/2){body.h-td #pop{max-height:calc(100dvh - 128px)}}
+body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env(safe-area-inset-bottom),var(--ih,0px));max-height:calc(100dvh - 96px - var(--ih,0px) - var(--kb,0px))}}@media (min-width:900px) and (min-aspect-ratio:1/1){body.h-td #pop{max-height:calc(100dvh - 128px)}}
 @media (prefers-reduced-motion:reduce){#ob *,#intro *,.iring{animation:none!important;transition:none!important}}
 @media (max-width:720px){#who{top:84px;right:10px}#acc{right:10px;top:136px;max-height:calc(100dvh - 150px)}}`;
   document.head.appendChild(css);
@@ -20820,19 +20847,26 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   const tag = () => C2 ? nameTag(C2) : "";
   /* A newer version on the site. It is fetched first and only then offered, so that one press opens it at once */
   let newV = 0, looked = -1e9;
-  const ownV = 150;
+  const ownV = 150, ownB = 1798003043612;
+  let sameAt = LS.get("drevo:sameAt") || "";   // the last roll out found to be this very build
   async function lookNew() {
-    if (framed || document.hidden || newV || !navigator.onLine || !/^http/.test(location.protocol) || performance.now() - looked < 6e5) return;
+    if (framed || document.hidden || newV || !navigator.onLine || !/^http/.test(location.protocol) || performance.now() - looked < 5e4) return;
     looked = performance.now();
     try {
-      const v = +(await (await fetch((window.DRV_V ? "../../" : "") + "version.json?" + Date.now(), { cache: "no-store" })).json()).v;
-      if (!(v > ownV) || window.DRV_V && !trial()) return;
+      const j = await (await fetch((window.DRV_V ? "../../" : "") + "version.json?" + Date.now(), { cache: "no-store" })).json(), v = +j.v, key = ownB + ":" + j.at;
+      if (window.DRV_V && !trial()) return;
+      /* the same number may have been built anew and rolled out again: the page itself says which build it is */
+      if (!(v > ownV) && (window.DRV_V || v !== ownV || !j.at || key === sameAt)) return;
       if (!window.DRV_V) {
-        const t = await (await fetch(location.pathname, { cache: "reload" })).text(), m = /const ownV = (\d+);/.exec(t);
-        if (!m || +m[1] < v) return void (looked -= 54e4);   // not everywhere yet: again in a minute
+        const t = await (await fetch(location.pathname, { cache: "reload" })).text(), m = /const ownV = (\d+), ownB = (\d+);/.exec(t);
+        if (!m || +m[1] < v) return void (looked = 0);   // not everywhere yet: again in a minute
+        if (+m[1] === ownV && +m[2] === ownB) {
+          if (Date.now() - j.at > 6e5) LS.set("drevo:sameAt", sameAt = key);
+          return;
+        }
       }
       newV = v;
-      LS.set("drevo:newV", String(ownV));
+      LS.set("drevo:newV", ownV + ":" + ownB);
       paint();
     } catch (e) {
     }
@@ -20841,8 +20875,8 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   setInterval(lookNew, 6e4);
   document.addEventListener("visibilitychange", lookNew);
   setTimeout(() => {
-    const was = +LS.get("drevo:newV");
-    if (was && was < ownV) LS.del("drevo:newV"), toast("Древо обновлено до версии " + ownV);
+    const was = LS.get("drevo:newV");
+    if (was && was !== ownV + ":" + ownB) LS.del("drevo:newV"), toast(parseInt(was, 10) < ownV ? "Древо обновлено до версии " + ownV : "Древо обновлено");
   }, 5e3);
   const updEl = document.createElement("button");
   updEl.type = "button";
