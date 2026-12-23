@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_V=150;window.DRV_BUILT=1798007062675;if(true)document.write('<script src="../testdrive.js?1798007062675"><\/script>');})();</script>
+window.DRV_V=150;window.DRV_BUILT=1798008735850;if(true)document.write('<script src="../testdrive.js?1798008735850"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -3876,17 +3876,14 @@ textarea.t {
   }
 }
 
-#ezh { position: fixed; right: 16px; top: 56%; display: flex; align-items: center; gap: 10px; pointer-events: none; opacity: 0; transition: opacity .35s ease; z-index: 5; }
-#ezh.on { opacity: 1; }
-#ezh .c { position: relative; width: 30px; height: 132px; border-radius: 15px; background: var(--panel, #fff); box-shadow: 0 2px 14px rgba(0,0,0,.12); color: var(--grey); }
-#ezh b { position: absolute; left: 0; right: 0; text-align: center; font-size: 17px; font-weight: 500; line-height: 24px; }
-#ezh b:first-of-type { top: 3px; } #ezh b:last-of-type { bottom: 3px; }
-#ezh i { position: absolute; left: 8px; top: 59px; width: 14px; height: 14px; border-radius: 50%; background: var(--text); opacity: .7; transform: translateY(var(--dy, 0px)); }
-#ezh.teach i { animation: ezh 2.4s ease-in-out 2; }
-@keyframes ezh { 0%, 100% { transform: translateY(0) } 30% { transform: translateY(-30px) } 70% { transform: translateY(30px) } }
-#ezh span.t { display: none; max-width: 170px; padding: 8px 12px; border-radius: 12px; background: var(--panel, #fff); box-shadow: 0 2px 14px rgba(0,0,0,.12); color: var(--text); font-size: 13px; font-weight: 600; line-height: 1.3; text-align: right; }
-#ezh.teach span.t { display: block; }
-@media (prefers-reduced-motion: reduce) { #ezh.teach i { animation: none; } }
+#ezh { position: fixed; right: 0; top: 0; width: 0; height: 0; pointer-events: none; z-index: 5; visibility: hidden; --glow: color-mix(in srgb, var(--m) 45%, #3f7ff5); }
+#ezh.on { visibility: visible; }
+/* soft by its gradient alone: a blur filter would be too slow on a weak phone */
+#ezh i { position: fixed; right: 0; top: 0; transform-origin: 100% 50%; will-change: transform; transform: scale(0); background: radial-gradient(100% 50% at 100% 50%, var(--glow) 0, color-mix(in srgb, var(--glow) 72%, transparent) 26%, color-mix(in srgb, var(--glow) 40%, transparent) 50%, color-mix(in srgb, var(--glow) 14%, transparent) 74%, transparent 100%); }
+#ezh i.w { width: 76px; height: 380px; margin-top: -190px; opacity: .5; }
+#ezh i.c { width: 62px; height: 190px; margin-top: -95px; opacity: .8; }
+#ezh span { position: fixed; right: 58px; top: 56%; transform: translateY(-50%); display: none; max-width: 170px; padding: 8px 12px; border-radius: 12px; background: var(--panel, #fff); box-shadow: 0 2px 14px rgba(0,0,0,.12); color: var(--text); font-size: 13px; font-weight: 600; line-height: 1.3; text-align: right; }
+#ezh.teach span { display: block; }
 .ib > div, .note { transition: background-color .18s ease; -webkit-tap-highlight-color: transparent; }
 .wb { transition: background-color .18s ease, opacity .18s ease; -webkit-tap-highlight-color: transparent; }
 @media (hover: none) { .ib > div:hover, .note:hover { background: none; } .wb:hover:not(.on) { background: none; opacity: .55; } }
@@ -12030,48 +12027,91 @@ const cardRectScreen = (p) => {
   const k = view.k, x = view.x + (p.x - slotW(p) / 2) * k, y = view.y + L.rowTop[p.gen] * k;
   return { x, y, w: slotW(p) * k, h: (nameBottom(p) - L.rowTop[p.gen]) * k };
 };
-/* the guide of the edge swipe */
+/* the edge swipe: no control on the screen, only a glow that the finger pulls out from behind the edge, like cloth.
+   A wide faint fold trails a brighter small one; both are springs moved by transform alone */
 const EZH = (() => {
   const KEY = "drevo:edge";
-  let el = null, off = 0, again = 0;
+  let el = null, fold, core, raf = 0, last = 0, again = 0, show = 0, born = 0;
+  const T = { y: 0, d: 0 }, Y = { x: 0, v: 0 }, W = { x: 0, v: 0 }, Z = { x: 0, v: 0 };
   const seen = () => +LS.get(KEY) || 0;
   const make = () => {
     if (!el) {
       el = document.createElement("div");
       el.id = "ezh";
       el.setAttribute("aria-hidden", "true");
-      el.innerHTML = '<span class="t">Ведите пальцем вдоль края, чтобы приблизить</span><span class="c"><b>+</b><i></i><b>−</b></span>';
+      el.innerHTML = '<i class="w"></i><i class="c"></i><span>Ведите пальцем вдоль края, чтобы приблизить</span>';
       document.body.appendChild(el);
+      fold = el.children[0];
+      core = el.children[1];
     }
     return el;
   };
+  const spring = (s, to, k, c, dt) => {
+    s.v += ((to - s.x) * k - s.v * c) * dt;
+    s.x += s.v * dt;
+  };
+  const step = (now) => {
+    const d = last ? Math.min(32, now - last) : 16;
+    last = now;
+    if (show) {   // the guide: the glow moves up and down by itself
+      const t = now - born;
+      if (t > 5200) hide();
+      else T.y = VH * 0.56 - (reduceMotion() ? 0 : 56 * Math.sin(t / 2400 * 2 * Math.PI));
+    }
+    for (let i = 0; i < 4; i++) {   // small steps keep the springs steady on a slow phone
+      spring(Y, T.y, 420, 36, d / 4e3);
+      spring(W, T.y, 120, 17, d / 4e3);
+      spring(Z, T.d, T.d ? 240 : 90, T.d ? 21 : 18, d / 4e3);   // it goes back slower than it came out
+    }
+    if (reduceMotion()) Y.x = W.x = T.y, Z.x = T.d;
+    const z = Math.max(0, Z.x), pull = Math.min(0.45, Math.abs(Y.x - W.x) / 130);
+    fold.style.transform = `translate3d(0,${W.x.toFixed(1)}px,0) scale(${z.toFixed(3)},${(1 + pull).toFixed(3)})`;
+    core.style.transform = `translate3d(0,${Y.x.toFixed(1)}px,0) scale(${(z * (1 + pull * 0.5)).toFixed(3)},${(1 - pull * 0.25).toFixed(3)})`;
+    if (!T.d && z < 0.01 && Math.abs(Z.v) < 0.1) {
+      el.className = "";
+      raf = 0;
+      return;
+    }
+    raf = requestAnimationFrame(step);
+  };
+  const run = (y) => {
+    make().classList.add("on");
+    T.y = y;
+    if (raf) return;
+    Y.x = W.x = y;
+    Y.v = W.v = Z.x = Z.v = 0;
+    last = 0;
+    raf = requestAnimationFrame(step);
+  };
   const hide = () => {
-    clearTimeout(off);
-    if (el) el.classList.remove("on");
+    show = 0;
+    T.d = 0;
+    if (el) el.classList.remove("teach");
   };
   /* only on a touch screen, over a tree with nothing opened, three times at most and never after it was used */
   const teach = () => {
     clearTimeout(again);
     if (!COARSE.matches || seen() >= 3) return;
     if (sel || pts.size || document.hidden || $("#intro.on") || $("#mg") || $("#boot") || document.body.classList.contains("pgon") || REL.on) return void (again = setTimeout(teach, 4e3));
-    make().style.setProperty("--dy", "0px");
-    el.className = "teach";
-    requestAnimationFrame(() => el && el.classList.add("on"));
+    make().classList.add("teach");
+    show = 1;
+    born = performance.now();
+    T.d = 1;
+    run(VH * 0.56);
     LS.set(KEY, String(seen() + 1));
-    off = setTimeout(hide, 5200);
   };
   again = setTimeout(teach, 3500);
   return {
     hide,
-    slide(dy) {
-      clearTimeout(off);
+    slide(y, dy) {
+      show = 0;
       make().classList.remove("teach");
-      el.classList.add("on");
-      el.style.setProperty("--dy", Math.max(-46, Math.min(46, dy / 4)) + "px");
+      T.d = 0.9 + Math.min(0.3, Math.abs(dy) / 600);
+      run(y);
     },
     done() {
       LS.set(KEY, "9");
-      off = setTimeout(hide, 500);
+      T.d = 0;
     }
   };
 })();
@@ -12145,7 +12185,7 @@ stage.addEventListener("pointermove", (e) => {
   }
   if (gest.type === "slide") {   // up comes closer, down goes further; 170 px is e times
     treeZ.target(Math.log(Math.max(0.02, Math.min(3, gest.k * Math.exp((gest.sy - e.clientY) / 170)))), VW / 2, VH / 2);
-    EZH.slide(e.clientY - gest.sy);
+    EZH.slide(e.clientY, e.clientY - gest.sy);
   } else if (gest.type === "pan") {
     holdMark();
     view.x = gest.vx + dx;
@@ -12372,6 +12412,14 @@ function fling(v) {
   cancelAnimationFrame(camRaf);
   camRaf = requestAnimationFrame(step);
 }
+function nameGo(id) {
+  const q = P(id);
+  if (!q || !L || L.rowTop[q.gen] == null) return;
+  const A = area(), k = 0.45;
+  REV.home = null;
+  hovOff();
+  camTo(k, (A.l + A.r) / 2 - q.x * k, (A.t + A.b) / 2 - (L.rowTop[q.gen] + nameBottom(q)) / 2 * k, 650);
+}
 const up = (e) => {
   pts.delete(e.pointerId);
   stage.classList.remove("panning", "moving");
@@ -12412,6 +12460,12 @@ const up = (e) => {
     arrange(anc);
     settle(anc);
     render(false, null, false, true);
+  }
+  /* far out on a phone, a tap on the black box brings its person close. The box lets the finger through, so it can still drag and pinch */
+  if (gest.type === "tap" && !gest.moved && e.type === "pointerup" && MID && !REL.on && !PICKV && HVID && HV.classList.contains("on") && hovIn(HV.firstChild.getBoundingClientRect(), e.clientX, e.clientY)) {
+    nameGo(HVID);
+    if (pts.size === 0) gest = null;
+    return;
   }
   if (gest.type === "tap" && !gest.moved) {
     const t = gest.t;
@@ -15951,7 +16005,8 @@ function kinGlide() {
   const n = KIN, g = EID("kng"), e = g && g.firstElementChild;
   if (!n || !n.on || !n.A || !e) return;
   const A = n.A, k = view.k, ls = Math.max(1, Math.min(12, 17 / (72 * k))), hw = n.tw * k * ls / 2, sx = view.x + n.x * k;
-  const to = hw * 2 + 8 > A.r - A.l ? (A.l + A.r) / 2 : Math.max(A.l + hw + 4, Math.min(A.r - hw - 4, sx));
+  /* on a phone the words stand in the middle of the free screen, not above their person */
+  const to = VW <= 720 || hw * 2 + 8 > A.r - A.l ? (A.l + A.r) / 2 : Math.max(A.l + hw + 4, Math.min(A.r - hw - 4, sx));
   const left = n.off ? Math.max(0, 1 - (performance.now() - n.offT) / 420) : 0;
   if (!left) n.off = 0;
   n.cx = to + n.off * left * left * left;
@@ -21062,7 +21117,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   const tag = () => C2 ? nameTag(C2) : "";
   /* A newer version on the site. It is fetched first and only then offered, so that one press opens it at once */
   let newV = 0, looked = -1e9;
-  const ownV = 150, ownB = 1798007062675;
+  const ownV = 150, ownB = 1798008735850;
   let sameAt = LS.get("drevo:sameAt") || "";   // the last roll out found to be this very build
   async function lookNew() {
     if (framed || document.hidden || newV || !navigator.onLine || !/^http/.test(location.protocol) || performance.now() - looked < 5e4) return;
