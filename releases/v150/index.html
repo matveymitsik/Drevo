@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_V=150;window.DRV_BUILT=1798004228744;if(true)document.write('<script src="../testdrive.js?1798004228744"><\/script>');})();</script>
+window.DRV_V=150;window.DRV_BUILT=1798004907973;if(true)document.write('<script src="../testdrive.js?1798004907973"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -9500,7 +9500,11 @@ function relScale() {
     const g = id === "relg" ? EID(id) : document.getElementById(id);
     if (id !== "relt" && g && g.firstChild && !g.isVN) g.style.setProperty("--ls", id === "kng" ? Math.max(1, Math.min(12, 17 / (72 * view.k))).toFixed(3) : v);
   }
-  if (KIN && KIN.on && KIN.mw && (Math.abs(kinMw() / KIN.mw - 1) > 0.12 || KIN.sx == null || Math.abs(view.x - KIN.sx) > 40 || Math.abs(view.k / KIN.sk - 1) > 0.1)) kinLater();
+  if (KIN && KIN.on && KIN.mw) {
+    kinGlide();
+    const mw = kinMw();
+    if ([...wrapTxt(KIN.l1, 72, mw), ...wrapTxt(KIN.l2 || "", 58, mw)].join("\n") !== KIN.key) kinLater();
+  }
   relPlace();
 }
 /* under a finger or a mouse button the note simply goes along with the tree; it is set out afresh once the hand lets go */
@@ -9519,14 +9523,18 @@ const COARSE = matchMedia("(pointer:coarse)");
 let HUDV = null;   // the view for which the buttons are drawn
 /* the buttons round a card go wherever the card goes */
 function hudPut(dx, dy) {
-  const p = GL.on && VM === "scheme" && sel && P(sel), o = p ? glOff(p) : [0, 0], x = dx + HUDV.ox + o[0] * view.k, y = dy + HUDV.oy + o[1] * view.k, t = x || y ? `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0)` : "";
+  const p = GL.on && VM === "scheme" && sel && P(sel), o = p ? glOff(p) : [0, 0], m = HUDV.lim, x0 = dx + HUDV.ox + o[0] * view.k, y0 = dy + HUDV.oy + o[1] * view.k, x = m ? Math.max(m[0], Math.min(m[1], x0)) : x0, y = m ? Math.max(m[2], Math.min(m[3], y0)) : y0, t = x || y ? `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0)` : "";
+  if (m && DIRB) {
+    const [w, h, up] = HUDV.half;
+    DIRB = { l: x - w, r: x + w, t: y - h, b: y + h, up: y - h - (y0 - up - h + 4), low: y + h - (y0 - up - h + 4) };
+  }
   if (HUDSVG.style.transform !== t) HUDSVG.style.transform = t;
 }
 function hudSlide() {
   const h = $("#hud");
   if (!HUDV || HUDV.k !== view.k || HUDV.vm !== VM || VM !== "scheme" || HUDV.sel !== sel || HUDV.mode !== mode) return false;
   if (h.firstChild) hudPut(view.x - HUDV.x, view.y - HUDV.y);
-  if (DIRB) {
+  if (DIRB && !HUDV.lim) {
     const dx = view.x - HUDV.dx, dy = view.y - HUDV.dy;
     DIRB.l += dx, DIRB.r += dx, DIRB.t += dy, DIRB.b += dy;
     HUDV.dx = view.x, HUDV.dy = view.y;
@@ -10440,7 +10448,10 @@ function drawHud() {
     const full2 = famsAsChild(p.id).some((f) => f.parents.filter((i) => P(i)).length >= 2);
     const zq = Math.max(0, Math.min(1, (view.k - 0.1) / 0.07)), zs = zq * zq * (3 - 2 * zq), ro = 17 * k, ed = mode === "edit" ? zs : 0, dn = 12 + ro + (46 + ro * 0.2) * ed, ct = sy0 - dn - BH / 2, cb = sy1 + (full2 ? 18 : 18 + (42 + ro) * ed) + BH / 2, cy = ct + (cb - ct) * DIRA.v, ax = sx - BW / 2 + 22;
     DIRB = { l: sx - BW / 2 - 4, r: sx + BW / 2 + 4, t: cy - BH / 2 - 4, b: cy + BH / 2 + 4, up: cy - BH / 2 - sy0, low: cy + BH / 2 - sy0 };
-    if (!h) solo = [sx, cy];
+    if (!h) {
+      const A = area();
+      solo = [sx, cy, [BW / 2 + 8, VW - BW / 2 - 8, A.t + BH / 2 + 4, Math.max(A.t + BH, A.b - BH / 2 - (mobile() ? 62 : 4))], [BW / 2 + 4, BH / 2 + 4, cy - BH / 2 - sy0]];
+    }
     const ox = solo ? 0 : sx, oy = solo ? 0 : cy, oa = ax - sx + ox;
     dirG = `<g class="handle" data-act="dir" style="cursor:pointer;pointer-events:auto"><title>${FLIP ? "Показать предков" : "Показать потомков"}</title>${COARSE.matches || VW <= 720 ? `<rect x="${(ox - BW / 2 - 5).toFixed(1)}" y="${(oy - 22).toFixed(1)}" width="${(BW + 10).toFixed(1)}" height="44" fill="transparent"/>` : ""}<g class="pl" style="transform-origin:${ox.toFixed(1)}px ${oy.toFixed(1)}px"><rect x="${(ox - BW / 2).toFixed(1)}" y="${(oy - BH / 2).toFixed(1)}" width="${BW.toFixed(1)}" height="${BH}" rx="12" fill="${TH.panel}" stroke="${TH.border}" stroke-width=".8" style="filter:drop-shadow(0 2px 8px rgba(0,0,0,.14))"/><path d="M${oa.toFixed(1)} ${(oy - 6 * u).toFixed(1)}V${(oy + 6 * u).toFixed(1)}M${(oa - 5).toFixed(1)} ${(oy + u).toFixed(1)}L${oa.toFixed(1)} ${(oy + 6 * u).toFixed(1)}L${(oa + 5).toFixed(1)} ${(oy + u).toFixed(1)}" fill="none" stroke="${TH.text}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><text x="${(oa + 13).toFixed(1)}" y="${(oy + fs * 0.36).toFixed(1)}" font-size="${fs}" font-weight="600" fill="${TH.text}" font-family="Inter, system-ui, sans-serif">${lab}</text></g></g>`;
   }
@@ -10453,6 +10464,7 @@ function drawHud() {
   h += dirG;
   HUDV = { x: view.x, y: view.y, dx: view.x, dy: view.y, k: view.k, vm: VM, sel, mode };
   HUDV.ox = solo ? solo[0] : 0, HUDV.oy = solo ? solo[1] : 0;
+  HUDV.lim = solo && solo[2], HUDV.half = solo && solo[3];
   hudPut(0, 0);
   railDraw();
   h += VM === "time" && RAILS.time && !GX.on ? railTime() : "";
@@ -15893,6 +15905,7 @@ function kinPaint() {
   KIN.aw = A0.r - A0.l;
   const n = KIN, top = n.side === "top", FS2 = 72, FS22 = 58, LH = 88, mw = kinMw(), rows = [...wrapTxt(n.l1, FS2, mw).map((t) => ({ t, fs: FS2, w: 600, c: TH.text })), ...wrapTxt(n.l2 || "", FS22, mw).map((t) => ({ t, fs: FS22, w: 500, c: TH.sub }))];
   KIN.mw = mw;
+  KIN.key = rows.map((r) => r.t).join("\n");
   KIN.sx = view.x;
   KIN.sk = view.k;
   const y0 = top ? L.bandTop[n.gen] - 90 : L.bandBot[n.gen] + 90, N = rows.length;
@@ -15959,8 +15972,8 @@ function farView(b, zoomIn) {
   const A = area(), side = mobile() ? 8 : 48;
   A.l += side, A.r -= side;
   const n = noteH(zoomIn ? 0.3 : 0.03), nb = descCount(sel) && hasUp(sel) ? 96 : 50, t = A.t + 4 + (b.down ? n : nb), bt = Math.max(t + 100, A.b - 8 - (b.down ? nb : n) - (zoomIn && mobile() && !b.down && n ? 56 : 0)), M = 60, p = P(sel);   // nb: the name box and the button by the card
-  const fitK = Math.min((A.r - A.l) / (b.x1 - b.x0 + 2 * M), (bt - t) / (b.y1 - b.y0 + 2 * M)), k = Math.min(zoomIn ? 0.5 : view.k, Math.max(PHK, fitK));
-  let x = (A.l + A.r) / 2 - (b.x0 + b.x1) / 2 * k, y = t + Math.max(0, bt - t - (b.y1 - b.y0) * k) * 0.28 - b.y0 * k;
+  const fitK = Math.min((A.r - A.l) / (b.x1 - b.x0 + 2 * M), (bt - t) / (b.y1 - b.y0 + 2 * M)), k = Math.min(zoomIn ? mobile() ? 0.24 : 0.32 : view.k, Math.max(PHK, fitK));
+  let x = (A.l + A.r) / 2 - (b.x0 + b.x1) / 2 * k, y = t + Math.max(0, bt - t - (b.y1 - b.y0) * k) * 0.45 - b.y0 * k;
   if (p && L.rowTop[p.gen] != null) {
     const w = CW * k * 0.8, wide = (b.x1 - b.x0) * k > A.r - A.l;
     if (wide) x = Math.max(x, A.l + w - p.x * k), x = Math.min(x, A.r - w - p.x * k);
@@ -15983,42 +15996,46 @@ function litFlight(tok, boxAt, tEnd, cut, first) {
   const sx = (F.r - F.l) * 0.04, sy = (F.b - F.t) * 0.04, W = [(F.l + sx - F.x) / F.k, (F.t + sy - F.y) / F.k, (F.r - sx - F.x) / F.k, (F.b - sy - F.y) / F.k];
   /* a view is told by its zoom and by the point of the tree under the middle of the free screen: [log zoom, x, y] */
   const v0 = [Math.log(view.k), (mx - view.x) / view.k, (my - view.y) / view.k], end = [Math.log(F.k), (mx - F.x) / F.k, (my - F.y) / F.k];
-  const clk = [0], path = [v0.slice()], cur = v0.slice(), vel = [0, 0, 0], aim = v0.slice(), want = v0.slice();
-  /* the close view it comes to first: the person with the nearest of those the lines go to */
-  {
-    const q = boxAt(Math.min(260, isFinite(first) ? first : 0)), b = [Math.max(q[0], W[0]), Math.max(q[1], W[1]), Math.min(q[2], W[2]), Math.min(q[3], W[3])], kn = Math.min(mobile() ? 0.46 : 0.5, (F.r - F.l - 2 * m) / Math.max(1, b[2] - b[0]), (F.b - F.t - 2 * m) / Math.max(1, b[3] - b[1]));
-    want[0] = Math.max(Math.log(kn), end[0]);
-    want[1] = (b[0] + b[2]) / 2;
-    want[2] = (b[1] + b[3]) / 2;
-  }
-  for (let i = 1; i < 1200; i++) {
-    const c = clk[i - 1], pace = Math.max(0.05, Math.min(1, PX / (REV.v * Math.exp(want[0]))));
-    const done = c >= tEnd;
-    if (!done) {
-      const q = boxAt(c + AHEAD_MS * pace), b = [Math.max(q[0], W[0]), Math.max(q[1], W[1]), Math.min(q[2], W[2]), Math.min(q[3], W[3])];
-      const bw = Math.max(1, b[2] - b[0]), bh = Math.max(1, b[3] - b[1]);
-      /* never closer than before, never further than the whole path */
-      want[0] = Math.max(Math.min(want[0], Math.log(Math.max(1e-6, Math.min((F.r - F.l - 2 * m) / bw, (F.b - F.t - 2 * m) / bh)))), Math.min(want[0], end[0]));
-      const kw = Math.exp(want[0]), hw = (F.r - F.l) / 2 / kw - m / kw, hh = (F.b - F.t) / 2 / kw - m / kw;
-      const fit = (at2, lo, hi, head) => lo <= hi ? Math.max(lo, Math.min(hi, at2)) : head == null ? (lo + hi) / 2 : head;
-      want[1] = fit(want[1], b[2] - hw, b[0] + hw);
-      want[2] = fit(want[2], b[3] - hh, b[1] + hh, box.down ? b[3] - hh : b[1] + hh);
-    } else want[0] = end[0], want[1] = end[1], want[2] = end[2];
-    for (let j = 0; j < 4; j++) {
-      const h = DT / 4;
-      for (let n = 0; n < 3; n++) {
-        const om = n && want[0] > cur[0] + 0.05 ? OM * 1.7 : OM;
-        aim[n] += (want[n] - aim[n]) * Math.min(1, h / 110);
-        vel[n] += (om * om * (aim[n] - cur[n]) - 2 * om * vel[n]) * h;
-        cur[n] += vel[n] * h;
-      }
+  /* what is lit at a moment of the line, and the closest view that holds it */
+  const CAPK = mobile() ? 0.24 : 0.32, T1 = Math.min(260, isFinite(first) ? first : 0);
+  const litAt = (c) => {
+    const q = boxAt(Math.max(c, T1)), b = [Math.max(q[0], W[0]), Math.max(q[1], W[1]), Math.min(q[2], W[2]), Math.min(q[3], W[3])];
+    const z = Math.log(Math.min(CAPK, (F.r - F.l - 2 * m) / Math.max(1, b[2] - b[0]), (F.b - F.t - 2 * m) / Math.max(1, b[3] - b[1])));
+    return [Math.max(z, end[0]), (b[0] + b[2]) / 2, (b[1] + b[3]) / 2];
+  };
+  /* the view ends a little off the middle of the path where a note stands beside it: that room is taken gradually */
+  const last0 = litAt(tEnd), ox = (end[1] - last0[1]) * F.k, oy = (end[2] - last0[2]) * F.k;
+  /* the line goes at one unhurried pace on the screen, and starts gently while the view is still coming */
+  const clk = [0], want = [litAt(0)];
+  let over = 0;
+  for (let i = 1; i < 1200 && over < 24; i++) {
+    const c = clk[i - 1], w = want[i - 1], pace = Math.max(0.2, Math.min(1, PX / (REV.v * Math.exp(w[0]))));
+    const c2 = c + DT * pace * (i * DT < 500 ? 0.35 + 0.65 * i * DT / 500 : 1);
+    clk.push(c2);
+    if (c2 >= tEnd) over++, want.push(end.slice());
+    else {
+      const a = litAt(c2), u = Math.max(0, c2 / tEnd), e = u * u * (3 - 2 * u), k = Math.exp(a[0]);
+      want.push([a[0], a[1] + ox * e / k, a[2] + oy * e / k]);
     }
-    /* and the line waits a little, without stopping, while the view is still opening to its end */
-    const q1 = boxAt(c), kc = Math.exp(cur[0]), out = done ? 0 : Math.max(0, (Math.max(q1[0], W[0]) - cur[1]) * -kc - (F.r - F.l) / 2, (Math.min(q1[2], W[2]) - cur[1]) * kc - (F.r - F.l) / 2, (cur[2] - Math.max(q1[1], W[1])) * kc - (F.b - F.t) / 2, (Math.min(q1[3], W[3]) - cur[2]) * kc - (F.b - F.t) / 2);
-    clk.push(c + DT * (c < 60 ? 1 : pace * Math.max(0.2, 1 - out / 160) * (want[0] > cur[0] + 0.1 ? 0.35 : 1)));
-    path.push(cur.slice());
-    if (done && Math.abs(cur[0] - end[0]) < 2e-3 && (Math.abs(cur[1] - end[1]) + Math.abs(cur[2] - end[2])) * F.k < 0.5) break;
   }
+  const N = want.length;
+  /* open a little ahead of the line, then round every corner off, the same both ways so that nothing lags */
+  let soft = want.map((w, i) => {
+    let z = w[0];
+    for (let n = 1; n <= 10; n++) z = Math.min(z, want[Math.min(N - 1, i + n)][0]);
+    return [z, w[1], w[2]];
+  });
+  for (let pass = 0; pass < 2; pass++) soft = soft.map((_, i) => [0, 1, 2].map((d) => {
+    let sum = 0;
+    for (let n = -5; n <= 5; n++) sum += soft[Math.max(0, Math.min(N - 1, i + n))][d];
+    return sum / 11;
+  }));
+  /* from where the person was, quickly and gently */
+  const TIN = Math.min(1100, 600 + 160 * Math.abs(soft[0][0] - v0[0]));
+  const path = soft.map((w, i) => {
+    const u = Math.min(1, i * DT / TIN), e = u * u * u * (u * (6 * u - 15) + 10), ec = w[0] > v0[0] ? 1 - Math.pow(1 - e, 2) : e;
+    return [v0[0] + (w[0] - v0[0]) * e, v0[1] + (w[1] - v0[1]) * ec, v0[2] + (w[2] - v0[2]) * ec];
+  });
   path[path.length - 1] = end.slice();
   const reach = (t) => {
     const n = Math.max(0, t / DT), i = Math.min(clk.length - 2, Math.floor(n));
@@ -20933,7 +20950,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   const tag = () => C2 ? nameTag(C2) : "";
   /* A newer version on the site. It is fetched first and only then offered, so that one press opens it at once */
   let newV = 0, looked = -1e9;
-  const ownV = 150, ownB = 1798004228744;
+  const ownV = 150, ownB = 1798004907973;
   let sameAt = LS.get("drevo:sameAt") || "";   // the last roll out found to be this very build
   async function lookNew() {
     if (framed || document.hidden || newV || !navigator.onLine || !/^http/.test(location.protocol) || performance.now() - looked < 5e4) return;
