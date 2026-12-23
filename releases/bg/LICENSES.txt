@@ -1,0 +1,37 @@
+BiRefNet Lite
+  Copyright (c) 2024 ZhengPeng
+  Copyright (c) 2026 Studio Ludens V.O.F.
+  Original project: https://github.com/ZhengPeng7/BiRefNet
+  License: MIT, reproduced in licenses/BiRefNet-LICENSE
+  Fixed 512x512 ONNX re-export: https://huggingface.co/studioludens/birefnet-lite-512
+  Fixed model and license revision: 962e67969ec6acec9c19fab76acee4f5e22e990c
+  The fixed model card explicitly licenses both ONNX precisions and config files under MIT.
+  Source model: https://huggingface.co/ZhengPeng7/BiRefNet_lite
+  No model weights are modified by this application.
+
+Here: the weights are stored as 8-bit numbers (net.onnx.gz).
+
+MIT License
+
+Copyright (c) 2024 ZhengPeng
+Copyright (c) 2026 Studio Ludens V.O.F.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+ONNX Runtime Web (run.wasm.gz, ort.min.mjs, ort-wasm-simd-threaded.mjs): MIT License, Copyright (c) Microsoft Corporation, https://github.com/microsoft/onnxruntime
