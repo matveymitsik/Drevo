@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_V=160;window.DRV_BUILT=1798050517986;if(true)document.write('<script src="../testdrive.js?1798050517986"><\/script>');})();</script>
+window.DRV_V=160;window.DRV_BUILT=1798050985378;if(true)document.write('<script src="../testdrive.js?1798050985378"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -18937,6 +18937,7 @@ const MGL = (() => {
   }
   /* pieces of 512 points with one point of spare rim; a step is a zoom of √2, so a piece is never stretched, only drawn a little smaller */
   const PIECE = 512, IN = 510, STEPS = Math.SQRT2, KEEP = 72, TILES = /* @__PURE__ */ new Map();
+  let lastAt = 0;
   let MST = null, tick = 0;
   const forget = () => {
     for (const q of TILES.values()) gl.deleteTexture(q.t), gl.deleteFramebuffer(q.f);
@@ -19005,7 +19006,9 @@ const MGL = (() => {
     if (!at || !moving && stale()) again(), at = where(NEAR);
     const rest = !stale(), z = stepOf(k), want = rest ? [] : needed(z);
     for (const [id, q] of TILES) if (q.key !== key) gl.deleteTexture(q.t), gl.deleteFramebuffer(q.f), TILES.delete(id);
-    let left = 2;
+    /* a phone that falls behind makes a piece only now and then */
+    let left = now - lastAt < 34 || tick % 4 === 0 ? 1 : 0;
+    lastAt = now;
     for (const n of want) {
       const q = TILES.get(n.key);
       if (q) q.used = tick;
@@ -19014,7 +19017,7 @@ const MGL = (() => {
     /* standing still: the pieces for going out are made ahead, one at a time */
     let ahead = false;
     if (rest && !moving) for (const n of needed(Math.max(0, z - 2), 0.5).concat(needed(z))) if (!TILES.has(n.key)) {
-      if (left > 1) left = 0, make(n, key);
+      if (left > 0) left--, make(n, key);
       else ahead = true;
       break;
     }
@@ -21850,7 +21853,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   const tag = () => C2 ? nameTag(C2) : "";
   /* A newer version on the site. It is fetched first and only then offered, so that one press opens it at once */
   let newV = 0, looked = -1e9;
-  const ownV = 160, ownB = 1798050517986;
+  const ownV = 160, ownB = 1798050985378;
   let sameAt = LS.get("drevo:sameAt") || "";   // the last roll out found to be this very build
   async function lookNew() {
     if (framed || document.hidden || newV || !navigator.onLine || !/^http/.test(location.protocol) || performance.now() - looked < 5e4) return;
