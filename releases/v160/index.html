@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_V=160;window.DRV_BUILT=1798049912946;if(true)document.write('<script src="../testdrive.js?1798049912946"><\/script>');})();</script>
+window.DRV_V=160;window.DRV_BUILT=1798050517986;if(true)document.write('<script src="../testdrive.js?1798050517986"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -18611,6 +18611,7 @@ const MGL = (() => {
     if (!start()) return false;
     M = m;
     if (NEAR) NEAR.key = FAR.key = "";
+    if (gl) forget();
     F = [], S2 = [], FG = [], LG = {};
     LV = [2, 6, 18, 54, 160].map((z) => ({ upto: m.kmin * z, t: 1.1 / (m.kmin * z) })).concat({ upto: 1e12, t: 0 });
     const fill = (fs, c, o) => {
@@ -18900,18 +18901,20 @@ const MGL = (() => {
   /* ---- the kept pictures: NEAR is what was last seen with room around it, FAR is the whole map, under it ---- */
   let MSB = null, NEAR = null, FAR = null, moveAt = -1e9;
   const shot = () => ({ t: gl.createTexture(), f: gl.createFramebuffer(), pw: 0, ph: 0, key: "", at: 0 });
-  function render(q, k, X, Y, cw, ch, key) {
+  function render(q, k, X, Y, cw, ch, key, own) {
     const max = gl.getParameter(gl.MAX_RENDERBUFFER_SIZE), pw = Math.min(max, Math.round(cw * dpr)), ph = Math.min(max, Math.round(ch * dpr));
-    if (!MSB) MSB = { f: gl.createFramebuffer(), c: gl.createRenderbuffer(), d: gl.createRenderbuffer(), pw: 0, ph: 0, n: Math.min(4, gl.getParameter(gl.MAX_SAMPLES)) };
-    gl.bindFramebuffer(gl.FRAMEBUFFER, MSB.f);
-    if (MSB.pw !== pw || MSB.ph !== ph) {
-      MSB.pw = pw, MSB.ph = ph;
-      gl.bindRenderbuffer(gl.RENDERBUFFER, MSB.c);
-      gl.renderbufferStorageMultisample(gl.RENDERBUFFER, MSB.n, gl.RGBA8, pw, ph);
-      gl.bindRenderbuffer(gl.RENDERBUFFER, MSB.d);
-      gl.renderbufferStorageMultisample(gl.RENDERBUFFER, MSB.n, gl.DEPTH24_STENCIL8, pw, ph);
-      gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, MSB.c);
-      gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_STENCIL_ATTACHMENT, gl.RENDERBUFFER, MSB.d);
+    let B = own ? MST : MSB;
+    if (!B) B = { f: gl.createFramebuffer(), c: gl.createRenderbuffer(), d: gl.createRenderbuffer(), pw: 0, ph: 0, n: Math.min(4, gl.getParameter(gl.MAX_SAMPLES)) };
+    own ? MST = B : MSB = B;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, B.f);
+    if (B.pw !== pw || B.ph !== ph) {
+      B.pw = pw, B.ph = ph;
+      gl.bindRenderbuffer(gl.RENDERBUFFER, B.c);
+      gl.renderbufferStorageMultisample(gl.RENDERBUFFER, B.n, gl.RGBA8, pw, ph);
+      gl.bindRenderbuffer(gl.RENDERBUFFER, B.d);
+      gl.renderbufferStorageMultisample(gl.RENDERBUFFER, B.n, gl.DEPTH24_STENCIL8, pw, ph);
+      gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, B.c);
+      gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_STENCIL_ATTACHMENT, gl.RENDERBUFFER, B.d);
     }
     if (q.pw !== pw || q.ph !== ph) {
       q.pw = pw, q.ph = ph;
@@ -18922,20 +18925,49 @@ const MGL = (() => {
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       gl.bindFramebuffer(gl.FRAMEBUFFER, q.f);
       gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, q.t, 0);
-      gl.bindFramebuffer(gl.FRAMEBUFFER, MSB.f);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, B.f);
     }
     gl.viewport(0, 0, pw, ph);
     ground(k, X, Y, pw / dpr, ph / dpr);
-    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, MSB.f);
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, B.f);
     gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, q.f);
     gl.blitFramebuffer(0, 0, pw, ph, 0, 0, pw, ph, gl.COLOR_BUFFER_BIT, gl.NEAREST);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     Object.assign(q, { k, x: X, y: Y, cw: pw / dpr, ch: ph / dpr, key, at: performance.now() });
   }
+  /* pieces of 512 points with one point of spare rim; a step is a zoom of √2, so a piece is never stretched, only drawn a little smaller */
+  const PIECE = 512, IN = 510, STEPS = Math.SQRT2, KEEP = 72, TILES = /* @__PURE__ */ new Map();
+  let MST = null, tick = 0;
+  const forget = () => {
+    for (const q of TILES.values()) gl.deleteTexture(q.t), gl.deleteFramebuffer(q.f);
+    TILES.clear();
+  };
+  const stepOf = (k) => Math.max(0, Math.ceil(Math.log(k / M.kmin) / Math.log(STEPS) - 0.02));
+  /* the pieces of one step that the screen needs, the middle ones first */
+  const needed = (z, grow = 0) => {
+    const kz = M.kmin * Math.pow(STEPS, z), ws = IN / dpr / kz, gx = M.W * grow, gy = M.H * grow, out = [];
+    const bb = M.bb, x0 = Math.max(bb[0][0], (-M.x - gx) / M.k), x1 = Math.min(bb[1][0], (M.W - M.x + gx) / M.k), y0 = Math.max(bb[0][1], (-M.y - gy) / M.k), y1 = Math.min(bb[1][1], (M.H - M.y + gy) / M.k);
+    const cx = (M.W / 2 - M.x) / M.k / ws, cy = (M.H / 2 - M.y) / M.k / ws;
+    for (let i = Math.floor(x0 / ws); i <= Math.floor(x1 / ws); i++) for (let j = Math.floor(y0 / ws); j <= Math.floor(y1 / ws); j++) out.push({ key: z + ":" + i + ":" + j, z, i, j, kz, ws, d: Math.hypot(i + 0.5 - cx, j + 0.5 - cy) });
+    return out.sort((a, b) => a.d - b.d);
+  };
+  const make = (n, key) => {
+    let q = TILES.size >= KEEP ? null : shot();
+    if (!q) {
+      let old = null;
+      for (const [id, t] of TILES) if (!old || t.used < old[1].used) old = [id, t];
+      TILES.delete(old[0]);
+      q = old[1];
+    }
+    render(q, n.kz, 1 / dpr - n.i * n.ws * n.kz, 1 / dpr - n.j * n.ws * n.kz, PIECE / dpr, PIECE / dpr, key, true);
+    Object.assign(q, { z: n.z, i: n.i, j: n.j, ws: n.ws, used: tick });
+    TILES.set(n.key, q);
+  };
   const drop = () => {
+    forget();
     for (const q of [NEAR, FAR]) if (q) gl.deleteTexture(q.t), gl.deleteFramebuffer(q.f);
-    if (MSB) gl.deleteFramebuffer(MSB.f), gl.deleteRenderbuffer(MSB.c), gl.deleteRenderbuffer(MSB.d);
-    MSB = NEAR = FAR = null;
+    for (const B of [MSB, MST]) if (B) gl.deleteFramebuffer(B.f), gl.deleteRenderbuffer(B.c), gl.deleteRenderbuffer(B.d);
+    MSB = MST = NEAR = FAR = null;
   };
   /* where a kept picture stands on the screen now */
   const where = (q) => {
@@ -18966,9 +18998,26 @@ const MGL = (() => {
     if (!NEAR) NEAR = shot(), FAR = shot();
     const key = TH.bg + TH.text + W + "x" + H, cw = W * 1.4, ch = H * 1.4, again = () => render(NEAR, k, M.x + (cw - W) / 2, M.y + (ch - H) / 2, cw, ch, key);
     if (FAR.key !== key) render(FAR, M.kmin, cw / 2 - M.kmin * (M.bb[0][0] + M.bb[1][0]) / 2, ch / 2 - M.kmin * (M.bb[0][1] + M.bb[1][1]) / 2, cw, ch, key);
+    tick++;
     let at = NEAR.key === key && where(NEAR);
     const moving = now - moveAt < 160, stale = () => Math.abs(at.sc - 1) > 1e-3 || !at.all;
-    if (!at || (!moving ? stale() : now - NEAR.at > 450 && (!at.all || at.sc > (M.anim ? 1.6 : 3) || at.sc < (M.anim ? 0.6 : 0.33)))) again(), at = where(NEAR);
+    /* at rest the whole view is drawn once, exactly; while it moves, pieces take over */
+    if (!at || !moving && stale()) again(), at = where(NEAR);
+    const rest = !stale(), z = stepOf(k), want = rest ? [] : needed(z);
+    for (const [id, q] of TILES) if (q.key !== key) gl.deleteTexture(q.t), gl.deleteFramebuffer(q.f), TILES.delete(id);
+    let left = 2;
+    for (const n of want) {
+      const q = TILES.get(n.key);
+      if (q) q.used = tick;
+      else if (left > 0) left--, make(n, key);
+    }
+    /* standing still: the pieces for going out are made ahead, one at a time */
+    let ahead = false;
+    if (rest && !moving) for (const n of needed(Math.max(0, z - 2), 0.5).concat(needed(z))) if (!TILES.has(n.key)) {
+      if (left > 1) left = 0, make(n, key);
+      else ahead = true;
+      break;
+    }
     const use = (q) => (gl.useProgram(q.p), gl.uniform2f(q.u.s, W, H), q.u.v && gl.uniform3f(q.u.v, M.x, M.y, k)), bg = col(TH.bg);
     gl.viewport(0, 0, cv.width, cv.height);
     gl.clearColor(bg[0], bg[1], bg[2], 1);
@@ -18982,8 +19031,24 @@ const MGL = (() => {
     gl.bindBuffer(gl.ARRAY_BUFFER, bS);
     gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 20, 0);
     gl.vertexAttribPointer(1, 1, gl.FLOAT, false, 20, 16);
-    if (!at.all) lay(FAR, where(FAR));
-    lay(NEAR, at);
+    if (rest) lay(NEAR, at);
+    else {
+      /* underneath what is there already, the nearest step on top */
+      if (!at.all) lay(FAR, where(FAR));
+      /* pieces of a distant step have other tones: only beyond the edge of the last exact view */
+      const e = 1 / PIECE, have = [...TILES.values()].filter((q) => Math.abs(q.z - z) <= 4).sort((a, b) => Math.abs(b.z - z) - Math.abs(a.z - z) || a.z - b.z), away = (q) => Math.abs(q.z - z) > 1;
+      for (const q of have.filter(away).concat(null, have.filter((q2) => !away(q2)))) {
+        if (!q) {
+          lay(NEAR, at);
+          continue;
+        }
+        const x = M.x + q.i * q.ws * k, y = M.y + q.j * q.ws * k, d = q.ws * k;
+        if (x > W || y > H || x + d < 0 || y + d < 0) continue;
+        gl.bindTexture(gl.TEXTURE_2D, q.t);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([x, y, e, 1 - e, 1, x + d, y, 1 - e, 1 - e, 1, x, y + d, e, e, 1, x, y + d, e, e, 1, x + d, y, 1 - e, 1 - e, 1, x + d, y + d, 1 - e, e, 1]), gl.STREAM_DRAW);
+        gl.drawArrays(gl.TRIANGLES, 0, 6);
+      }
+    }
     /* the moves lie on top, drawn live */
     use(pl2);
     gl.enable(gl.BLEND);
@@ -19047,7 +19112,7 @@ const MGL = (() => {
     gl.vertexAttribPointer(1, 1, gl.FLOAT, false, 20, 16);
     gl.bindTexture(gl.TEXTURE_2D, atl.t);
     gl.drawArrays(gl.TRIANGLES, 0, D2.length / 5);
-    if ((more || M.due || stale()) && !M.anim && !raf) raf = requestAnimationFrame(() => {
+    if ((more || M.due || ahead || stale()) && !M.anim && !raf) raf = requestAnimationFrame(() => {
       raf = 0;
       paint(true);
     });
@@ -21785,7 +21850,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   const tag = () => C2 ? nameTag(C2) : "";
   /* A newer version on the site. It is fetched first and only then offered, so that one press opens it at once */
   let newV = 0, looked = -1e9;
-  const ownV = 160, ownB = 1798049912946;
+  const ownV = 160, ownB = 1798050517986;
   let sameAt = LS.get("drevo:sameAt") || "";   // the last roll out found to be this very build
   async function lookNew() {
     if (framed || document.hidden || newV || !navigator.onLine || !/^http/.test(location.protocol) || performance.now() - looked < 5e4) return;
