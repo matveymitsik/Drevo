@@ -164,6 +164,10 @@ function handle(q){
 /* the second tree is cut out of the main one: above the chosen people nothing is taken, and only those still connected to them stay */
 function branch(q,all,u){
   var S=JSON.parse(DriveApp.getFileById(all.getProperty('TREE')).getBlob().getDataAsString('UTF-8')).tree,cuts=(q.cuts||[]).map(String),label=String(q.label||'').trim().slice(0,40);
+  if(q.show){   // who from this tree may be seen in the second one: only its maker says
+    if(!owner(all,u))return {err:'admin'};
+    var ids=[].concat(q.show).map(String).filter(function(i){return S&&S.people.some(function(p){return p.id===i;});}).slice(0,50);
+    all.setProperty(BR+'SHOW',JSON.stringify(ids));return {ok:true,branch:{label:all.getProperty(BR+'LABEL'),invite:all.getProperty(BR+'CODE'),mine:1,show:ids}};}
   if(all.getProperty(BR+'CODE')&&!q.cuts){if(label)all.setProperty(BR+'LABEL',label);return {ok:true,branch:{label:all.getProperty(BR+'LABEL'),invite:all.getProperty(BR+'CODE')}};}
   if(!S||!label||!cuts.length||!cuts.every(function(i){return S.people.some(function(p){return p.id===i;});}))return {err:'cuts'};
   if(all.getProperty(BR+'CODE')&&accounts(space(all,BR)).users.some(function(x){return x.id!==u.id;}))return {err:'busy'};   // somebody already uses it
@@ -175,7 +179,7 @@ function branch(q,all,u){
   p.setProperty('HIST',d.createFile('history.json','[]').getId());
   p.setProperty('ACC',d.createFile('accounts.json',JSON.stringify({users:[{id:u.id,me:tw,name:u.name,created:Date.now(),admin:true,hash:u.hash,salt:u.salt,tok:[]}]})).getId());
   p.setProperty('PEPPER',secret(all,'PEPPER',32));p.setProperty('ADMIN',uuid().slice(0,12));p.setProperty('DAY','');p.setProperty('LIB','');p.setProperty('LIBREV','0');p.setProperty('LABEL',label);
-  p.setProperty('OWNER',u.id);p.setProperty('CUTS',JSON.stringify(cuts));
+  p.setProperty('OWNER',u.id);p.setProperty('SHOW','[]');p.setProperty('CUTS',JSON.stringify(cuts));
   p.setProperty('CODE',code);   // last: from here on the second link works
   return {ok:true,n:T.people.length,branch:{label:label,invite:code}};
 }
@@ -212,7 +216,7 @@ function share(all,was,st,u,made,undone,mainH){
   var hf=DriveApp.getFileById(p.getProperty('HIST')),H=JSON.parse(hf.getBlob().getDataAsString('UTF-8')),meta=metaOf(zt,function(){return H;}),al=st.alias||{p:{},f:{}},born=zt.born||0,by={id:u.id,name:u.name},touched=false;
   var first=!st.sent||st.sent.at!==born||!!st.sent.again;if(!st.sent||st.sent.at!==born)st.sent={at:born,p:{}};delete st.sent.again;
   var sent=st.sent.p,his=function(b,i){return !!(b&&b[2]===u.id&&b[1]>born);};
-  var cuts=JSON.parse(p.getProperty('CUTS')||'null'),note=function(why,n){all.setProperty(BR+'SENT',JSON.stringify({at:Date.now(),why:why||'',n:n||0}));};
+  var cuts=JSON.parse(p.getProperty('CUTS')||'null'),note=function(why,n){if(!u.quiet)all.setProperty(BR+'SENT',JSON.stringify({at:Date.now(),why:why||'',n:n||0}));};
   if(!cuts){   // the tree was made by an earlier version of this script: the cut is where the oldest people of the main tree are missing
     var zi={},lost={};Z.people.forEach(function(x){zi[x.id]=1;});H.forEach(function(e){if(e.what&&e.what.indexOf('-')>=0)lost[e.pid]=1;});cuts=[];
     var out={};W.people.forEach(function(x){var b=(st.meta.p[x.id]||{})._;if(!zi[x.id]&&!lost[x.id]&&!(b&&b[1]>born))out[x.id]=1;});
@@ -229,7 +233,7 @@ function share(all,was,st,u,made,undone,mainH){
     W.people.forEach(function(x){var m=st.meta.p[x.id]||{};Object.keys(m).forEach(function(k){if(k!=='_'&&his(m[k]))old.push({t:'p',id:x.id,k:k,v:x[k]===undefined?null:x[k],gone:x[k]===undefined});});});
     ops=old.concat(ops);}
   var inv=function(e,key){return (e.inv||[]).filter(function(o){return keyOf(o)===key;})[0];};
-  var tool={
+  var tool={also:u.also,
     may:function(i){return now[i]&&sent[i]===2||his((st.meta.p[i]||{})._)&&(!sent[i]||!!now[i]);},
     person:function(x,id){   // somebody he took away and brings back is there as they were there
       if(sent[x.id]===2)for(var i=H.length-1;i>=0;i--){var o=inv(H[i],'i|'+id);if(o&&o.p)return SYNCORE.copy(o.p);}
@@ -269,6 +273,10 @@ function give(B,W,Z,ops,al,me,cuts,tool){
     (fam[me]||[]).forEach(function(f){if(f.children.indexOf(me)<0)return;var bad=f.parents.filter(function(q){return leads(q,f);});if(bad.length<f.parents.length)bad.forEach(function(q){stop[q]=1;});});
     var seen={},todo=[me];
     while(todo.length){var i=todo.pop();if(seen[i])continue;seen[i]=1;open[i]=1;(fam[i]||[]).forEach(function(f){f.parents.concat(f.children).forEach(function(k){if(!seen[k]&&!stop[k]&&(there(k)||tool.may(k)))todo.push(k);});});}
+  });
+  if(tool.also&&there(tool.also))[B,W].forEach(function(T){   // a named relative: their own card too, and a partner or children they add to it
+    var todo=[tool.also],seen={};
+    while(todo.length){var i=todo.pop();if(seen[i])continue;seen[i]=1;open[i]=1;T.families.forEach(function(f){if(f.parents.indexOf(i)<0)return;f.parents.concat(f.children).forEach(function(k){if(!seen[k]&&!there(k)&&tool.may(k))todo.push(k);});});}
   });
   var off=(typeof z[P(me)].gen==='number'&&w[me]&&typeof w[me].gen==='number')?z[P(me)].gen-w[me].gen:0,has=function(i){return there(i)||!!add[i];};
   var push=function(o){var k=keyOf(o);if(done[k])return;done[k]=1;out.push(o);};
@@ -365,6 +373,18 @@ function lib(q,all,props,u,st){
   L.items.forEach(function(i){show(i,0);});if(Z)Z.items.forEach(function(i){show(i,1,L.over[i.id]);});
   return {ok:true,items:out,ids:ids,rev:[L.rev,Z?Z.rev:0]};
 }
+/* The one exception to the wall between the two trees: relatives from the main tree whom the maker of the second one has named there (by their card).
+   The second tree is told when they are online, which card is theirs, and what they themselves change on the maker's side of the tree. Nothing else. */
+function shownIds(all){try{return all.getProperty(BR+'CODE')?JSON.parse(all.getProperty(BR+'SHOW')||'[]'):[];}catch(e){return [];}}
+function shown(all,u){return !!u.me&&!u.blocked&&u.id!==all.getProperty(BR+'OWNER')&&shownIds(all).indexOf(u.me)>=0;}
+/* their changes go across the same way as the maker's own, seen from the maker's card, with a mark of their own of what was carried */
+function shareAs(all,was,st,u,A,made,undone,mainH){
+  var o=A.users.filter(function(x){return x.id===all.getProperty(BR+'OWNER');})[0];if(!o||!o.me)return;
+  var keep=st.sent;st.sent=(st.sentBy||{})[u.id];
+  try{share(all,was,st,{id:u.id,name:u.name,me:o.me,also:u.me,quiet:1},made,undone,mainH);}catch(e){if(st.sent)st.sent.again=1;}
+  if(st.sent)(st.sentBy||(st.sentBy={}))[u.id]=st.sent;
+  if(keep)st.sent=keep;else delete st.sent;
+}
 function run(q,all,as){
   var props=space(all,SP),code=props.getProperty('CODE');
     var file=DriveApp.getFileById(props.getProperty('TREE'));
@@ -375,6 +395,7 @@ function run(q,all,as){
     var H=function(){if(!hist){hf=DriveApp.getFileById(props.getProperty('HIST'));hist=JSON.parse(hf.getBlob().getDataAsString('UTF-8'));}return hist;};
     var save=function(){if(SP&&changed&&q.act!=='slim'){var was=JSON.parse(raw).tree;if(was&&st.tree)mirror(all,was,st.tree,u);}
       if(!SP&&!q.act&&!q.init&&st.tree&&(changed||!st.sent||q.share)&&owner(all,u)){var hh=H();if(q.share&&st.sent)st.sent.again=1;try{share(all,mid||JSON.parse(raw).tree,st,u,made,undone,hh);changed=true;if(made.length)histDirty=true;}catch(e){if(st.sent)st.sent.again=1;all.setProperty(BR+'SENT',JSON.stringify({at:Date.now(),why:'err',msg:String(e&&e.message||e).slice(0,200)}));}}   // the main tree is saved in any case, and next time the rest is caught up with
+      else if(!SP&&!q.act&&!q.init&&st.tree&&shown(all,u)&&(changed||!(st.sentBy||{})[u.id])){var hs=H();shareAs(all,mid||JSON.parse(raw).tree,st,u,A,made,undone,hs);changed=true;if(made.length)histDirty=true;}
       if(changed)file.setContent(JSON.stringify(st));if(hist&&histDirty)hf.setContent(JSON.stringify(slim(hist.slice(-3000))));};
     if(q.init){   // the very first upload: only into an empty store, and only with the invitation code
       if(!st.tree&&q.init.people&&q.init.families){st.tree=q.init;st.rev=1;st.layRev=1;st.born=Date.now();st.meta={p:{},l:{}};changed=true;save();}
@@ -467,10 +488,16 @@ function run(q,all,as){
     res.lib=[+props.getProperty('LIBREV')||0,!SP&&all.getProperty(BR+'CODE')?+all.getProperty(BR+'LIBREV')||0:0];
     res.people=presence({uid:u.id,client:q.client,name:u.name,me:u.me,sel:q.sel,bye:q.bye});
     res.invite=code;   // everyone may pass the link on to relatives
+    if(SP&&shownIds(all).length){   // the named relatives from the main tree
+      var guests=accounts(space(all,'')).users.filter(function(x){return shown(all,x)&&x.id!==u.id;}),here={},gid={};
+      if(st.tree)st.tree.people.forEach(function(x){here[x.id]=1;});
+      guests.forEach(function(x){gid[x.id]=x.name;if(here[x.me]&&!res.claims[x.me])res.claims[x.me]={uid:x.id,name:x.name};});
+      if(guests.length)presence({peek:1,key:''}).forEach(function(v){if(gid[v.u])res.people.push({c:'a-'+v.c,u:v.u,name:v.name,me:here[v.me]?v.me:'',sel:here[v.sel]?v.sel:''});});
+    }
     if(!SP&&all.getProperty(BR+'CODE')){   // the main tree also shows who is in the second one
       var al=(st.alias||{}).p||{},to=function(i){return al[i]||i||'';},zc=claims(accounts(space(all,BR)));
       res.branch={label:all.getProperty(BR+'LABEL')||''};if(u.admin)res.branch.invite=all.getProperty(BR+'CODE');
-      if(owner(all,u)){res.branch.mine=1;res.branch.sent=JSON.parse(all.getProperty(BR+'SENT')||'null');}
+      if(owner(all,u)){res.branch.mine=1;res.branch.show=shownIds(all);res.branch.sent=JSON.parse(all.getProperty(BR+'SENT')||'null');}
       Object.keys(zc).forEach(function(i){if(!res.claims[to(i)])res.claims[to(i)]={uid:zc[i].uid,name:zc[i].name,b:1};});
       presence({peek:1,key:BR}).forEach(function(v){res.people.push({c:'b-'+v.c,u:v.u,name:v.name,me:to(v.me),sel:to(v.sel),b:1});});
     }
@@ -587,7 +614,7 @@ function wish(q,all,u){
   return {ok:true,mine:L.filter(function(x){return x.u===me;}).slice(-50).reverse().map(function(x){return {n:x.n,at:x.at,t:x.t,done:x.done||0,re:x.re||'',pics:(x.f||[]).length};})};
 }
 function presence(q){
-  var c=CacheService.getScriptCache(),all={},now=Date.now();try{all=JSON.parse(c.get((q.key||SP)+'pres')||'{}');}catch(e){}
+  var c=CacheService.getScriptCache(),all={},now=Date.now();try{all=JSON.parse(c.get((q.key!==undefined?q.key:SP)+'pres')||'{}');}catch(e){}
   if(/^[\w-]{1,40}$/.test(q.client||''))all[q.client]={u:q.uid,name:String(q.name||'Гость').slice(0,60),me:String(q.me||'').slice(0,40),sel:String(q.sel||'').slice(0,40),t:now};
   Object.keys(all).forEach(function(k){if(now-all[k].t>30000||(q.bye&&k===q.client))delete all[k];});
   if(!q.peek)c.put(SP+'pres',JSON.stringify(all),120);
