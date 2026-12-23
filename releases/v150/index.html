@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_V=150;window.DRV_BUILT=1798005587890;if(true)document.write('<script src="../testdrive.js?1798005587890"><\/script>');})();</script>
+window.DRV_V=150;window.DRV_BUILT=1798005765353;if(true)document.write('<script src="../testdrive.js?1798005765353"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -12040,7 +12040,7 @@ stage.addEventListener("pointerdown", (e) => {
   }
   if (pts.size > 2) return;
   const t = inPop || vt(e).closest(".card,.handle,.title,.hit");
-  gest = { type: "tap", sx: e.clientX, sy: e.clientY, vx: view.x, vy: view.y, t, moved: false, add: e.shiftKey || e.ctrlKey || e.metaKey };
+  gest = { type: "tap", sx: e.clientX, sy: e.clientY, vx: view.x, vy: view.y, t, moved: false, add: e.shiftKey || e.ctrlKey || e.metaKey, edge: e.pointerType !== "mouse" && e.clientX > VW - 34 };
   if (e.pointerType !== "mouse" && t && t.classList.contains("card") && !REL.on) {   // hold a card: straight to editing
     const g = gest, id = t.dataset.id;
     g.lp = setTimeout(() => {
@@ -12067,7 +12067,12 @@ stage.addEventListener("pointermove", (e) => {
     GMOVE++;
     REV.home = null;
     clearTimeout(gest.lp);
-    if (gest.id && !gest.t.classList.contains("handle")) {
+    if (gest.edge && Math.abs(dy) > Math.abs(dx)) {
+      gest.type = "slide";
+      gest.k = view.k;
+      gest.sy = e.clientY;
+      treeZ.start(VW / 2, VH / 2);
+    } else if (gest.id && !gest.t.classList.contains("handle")) {
       snapshot();
       LAYM.clear();
       gest.type = "drag";
@@ -12081,7 +12086,9 @@ stage.addEventListener("pointermove", (e) => {
       stage.classList.add("panning");
     }
   }
-  if (gest.type === "pan") {
+  if (gest.type === "slide") {   // up comes closer, down goes further; 170 px is e times
+    treeZ.target(Math.log(Math.max(0.02, Math.min(3, gest.k * Math.exp((gest.sy - e.clientY) / 170)))), VW / 2, VH / 2);
+  } else if (gest.type === "pan") {
     holdMark();
     view.x = gest.vx + dx;
     view.y = gest.vy + dy;
@@ -12313,6 +12320,7 @@ const up = (e) => {
   if (!gest) return;
   clearTimeout(gest.lp);
   if (gest.type === "pan" && pts.size === 0) fling(gest.vel);
+  if (gest.type === "slide") treeZ.release();
   if (gest.type === "pinch") {
     if (pts.size < 2) {
       treeZ.release();
@@ -20957,7 +20965,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   const tag = () => C2 ? nameTag(C2) : "";
   /* A newer version on the site. It is fetched first and only then offered, so that one press opens it at once */
   let newV = 0, looked = -1e9;
-  const ownV = 150, ownB = 1798005587890;
+  const ownV = 150, ownB = 1798005765353;
   let sameAt = LS.get("drevo:sameAt") || "";   // the last roll out found to be this very build
   async function lookNew() {
     if (framed || document.hidden || newV || !navigator.onLine || !/^http/.test(location.protocol) || performance.now() - looked < 5e4) return;
