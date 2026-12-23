@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_V=158;window.DRV_BUILT=1798045919321;if(true)document.write('<script src="../testdrive.js?1798045919321"><\/script>');})();</script>
+window.DRV_V=158;window.DRV_BUILT=1798046192033;if(true)document.write('<script src="../testdrive.js?1798046192033"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -18302,31 +18302,60 @@ const MGL = (() => {
     for (let i = 0; i < r.length; i += 2) b[0] = Math.min(b[0], r[i]), b[1] = Math.min(b[1], r[i + 1]), b[2] = Math.max(b[2], r[i]), b[3] = Math.max(b[3], r[i + 1]);
     return b;
   };
+  /* a point closer than t to the one before it cannot be seen */
+  const thin = (r, t) => {
+    if (!t) return r;
+    let x = r[0], y = r[1];
+    const o = [x, y], t2 = t * t;
+    for (let i = 2; i < r.length - 2; i += 2) if ((r[i] - x) * (r[i] - x) + (r[i + 1] - y) * (r[i + 1] - y) >= t2) o.push(x = r[i], y = r[i + 1]);
+    o.push(r[r.length - 2], r[r.length - 1]);
+    return o;
+  };
+  /* A closed outline as many small fans: each piece of 32 points with its chord, then the outline of the piece ends the same way.
+     Their sum is the same shape, but no triangle stretches across the whole country, and pieces off the screen are left out. */
+  const fan = (r, list) => {
+    const n = r.length / 2, s0 = F.length / 2;
+    if (n < 4) return;
+    for (let i = 2; i < r.length - 2; i += 2) F.push(r[0], r[1], r[i], r[i + 1], r[i + 2], r[i + 3]);
+    list.push({ s0, n: F.length / 2 - s0, b: box(r) });
+  };
+  const pieces = (r, list) => {
+    const n = r.length / 2;
+    if (n <= 48) return fan(r, list);
+    const ends = [];
+    for (let i = 0; i < n - 1; i += 32) {
+      ends.push(r[i * 2], r[i * 2 + 1]);
+      fan(r.slice(i * 2, Math.min(n, i + 33) * 2), list);
+    }
+    ends.push(r[n * 2 - 2], r[n * 2 - 1]);
+    pieces(ends, list);
+  };
+  let LV = [];
   function open(m, C) {
     if (!start()) return false;
     M = m;
     F = [], S2 = [], FG = [], LG = {};
+    LV = [2, 6, 18, 54, 160].map((z) => ({ upto: m.kmin * z, t: 1.1 / (m.kmin * z) })).concat({ upto: 1e12, t: 0 });
     const fill = (fs, c, o) => {
-      const g = { c: col(c), o, r: [] };
-      for (const f of fs) {
-        const s0 = F.length / 2, b = [1e9, 1e9, -1e9, -1e9];
-        for (const r of f) {
-          box(r, b);
-          for (let i = 2; i < r.length - 2; i += 2) F.push(r[0], r[1], r[i], r[i + 1], r[i + 2], r[i + 3]);
-        }
-        const n = F.length / 2 - s0;
-        if (n) g.r.push({ s0, n, b });
-      }
+      const g = { c: col(c), o, lv: LV.map(() => []) };
+      LV.forEach((l, li) => {
+        for (const f of fs) for (const r of f) pieces(thin(r, l.t), g.lv[li]);
+      });
       FG.push(g);
       return g;
     };
     const line = (name, rs, w, c) => {
-      const g = LG[name] = { c: col(c), w, r: [] };
-      for (const r of rs) for (let j = 0; j < r.length - 2; j += 400) {
-        const q = r.slice(j, j + 402), s0 = S2.length / 6;
-        for (let i = 0; i < q.length - 2; i += 2) S2.push(q[i], q[i + 1], q[i + 2], q[i + 3], 0, 1);
-        g.r.push({ s0, n: S2.length / 6 - s0, b: box(q) });
-      }
+      const g = LG[name] = { c: col(c), w, lv: LV.map(() => []) };
+      LV.forEach((l, li) => {
+        for (const full of rs) {
+          const r = thin(full, l.t);
+          for (let j = 0; j < r.length - 2; j += 100) {
+            const q = r.slice(j, j + 102), s0 = S2.length / 6;
+            for (let i = 0; i < q.length - 2; i += 2) S2.push(q[i], q[i + 1], q[i + 2], q[i + 3], 0, 1);
+            g.lv[li].push({ s0, n: S2.length / 6 - s0, b: box(q) });
+          }
+        }
+      });
     };
     const R2 = (f) => rings(m.pr, f), land = m.B.cs.filter((f) => f.properties.ADM0_A3 !== "RUS").map((f) => ({ f, r: R2(f) })), hi = (f) => C.homes.has(GZ.C.findIndex((c) => c.a3 === f.properties.ADM0_A3));
     fill([R2({ type: "Sphere" })], C.water);
@@ -18362,7 +18391,7 @@ const MGL = (() => {
     if (!bS) bS = gl.createBuffer();
     ACT.clear();
     for (const sp of m.D.spots) sp.w = m.pr([sp.lon, sp.lat]);
-    dpr = Math.min(3, window.devicePixelRatio || 1);
+    dpr = Math.min(2, window.devicePixelRatio || 1);
     cv.width = Math.round(m.W * dpr);
     cv.height = Math.round(m.H * dpr);
     atlas();
@@ -18541,6 +18570,8 @@ const MGL = (() => {
     LP = now;
     if (!LT || M.fresh || (moved ? now - LT > 120 : own !== true || M.due && now - LT > 60)) layout(moved && LT > 0), LT = now, M.fresh = false, M.due = moved;
     else if (moved) M.due = true;
+    if (raf) cancelAnimationFrame(raf), raf = 0;   // one picture for each frame, never two
+    const li = LV.findIndex((l) => k <= l.upto);
     gl.viewport(0, 0, cv.width, cv.height);
     const bg = col(TH.bg);
     gl.clearColor(bg[0], bg[1], bg[2], 1);
@@ -18565,7 +18596,7 @@ const MGL = (() => {
       gl.stencilFunc(gl.ALWAYS, 0, 255);
       gl.stencilOpSeparate(gl.FRONT, gl.KEEP, gl.KEEP, gl.INCR_WRAP);
       gl.stencilOpSeparate(gl.BACK, gl.KEEP, gl.KEEP, gl.DECR_WRAP);
-      runs(g.r, v, (a, n) => (any = true, gl.drawArrays(gl.TRIANGLES, a, n)));
+      runs(g.lv[li], v, (a, n) => (any = true, gl.drawArrays(gl.TRIANGLES, a, n)));
       if (!any) continue;
       gl.colorMask(true, true, true, true);
       gl.stencilFunc(gl.NOTEQUAL, 0, 255);
@@ -18595,7 +18626,7 @@ const MGL = (() => {
       if (a < 0.02) continue;
       const g = LG[n];
       ink(g.c, a, g.w, 1.01, 0.2);
-      runs(g.r, v, seg);
+      runs(g.lv[li], v, seg);
     }
     const tx = col(TH.text), an = M.anim;
     gl.bindBuffer(gl.ARRAY_BUFFER, bM);
@@ -21387,7 +21418,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   const tag = () => C2 ? nameTag(C2) : "";
   /* A newer version on the site. It is fetched first and only then offered, so that one press opens it at once */
   let newV = 0, looked = -1e9;
-  const ownV = 158, ownB = 1798045919321;
+  const ownV = 158, ownB = 1798046192033;
   let sameAt = LS.get("drevo:sameAt") || "";   // the last roll out found to be this very build
   async function lookNew() {
     if (framed || document.hidden || newV || !navigator.onLine || !/^http/.test(location.protocol) || performance.now() - looked < 5e4) return;
