@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_V=150;window.DRV_BUILT=1798003043612;if(true)document.write('<script src="../testdrive.js?1798003043612"><\/script>');})();</script>
+window.DRV_V=150;window.DRV_BUILT=1798003618017;if(true)document.write('<script src="../testdrive.js?1798003618017"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -9913,15 +9913,44 @@ const popAt = (el, l, t) => {
   const v = `translate3d(${Math.round(l)}px,${Math.round(t)}px,0)`;
   if (el.style.transform !== v) el.style.transform = v;
 };
+/* the nearest free place for the card: on the left, else on the right; if the path fills both, the roomiest strip there is */
+function popClear(want, low) {
+  const lit = popRects(), w = 360, H = VH - low, NEED = 190;
+  let best = null;
+  for (const x of [12, Math.max(12, VW - railW() - w - 12)]) {
+    const cut = lit.filter((q) => q[2] > x - 4 && q[0] < x + w + 4 && q[3] > 72 && q[1] < H).map((q) => [q[1], q[3]]).sort((a, b) => a[0] - b[0]);
+    let from = 72;
+    const gaps = [];
+    for (const [a, b] of cut.concat([[H, H]])) {
+      if (a - from >= 72) gaps.push([from, a]);
+      from = Math.max(from, b);
+    }
+    for (const [a, b] of gaps) {
+      const y = Math.round(Math.max(a, Math.min(b - Math.min(NEED, b - a), want.y))), m = Math.round(b - y), size = Math.min(m, NEED);
+      const q = { x, y, m, size, far: Math.abs(y - want.y) + (x === 12 ? 0 : 60) };
+      if (!best || q.size > best.size || q.size === best.size && q.far < best.far) best = q;
+    }
+  }
+  return best || { x: 12, y: 72, m: 72 };
+}
 function popLevel(el) {
-  let top = "", max = "";
+  let top = "", max = "", left = "";
   const p = !el.classList.contains("ed") && sel !== "__title" && P(sel);
   if (p) {
     const at = VM === "scheme" && L.rowTop[p.gen] != null ? view.y + (L.rowTop[p.gen] + glOff(p)[1]) * view.k : (cardBox(p.id) || {}).top;
     /* a long card gives way at the bottom (it scrolls) so that its top can stay level with the tab; near the bottom it stops */
     const low = $("#tdbar") ? 52 : 12, h = Math.min(el.scrollHeight + 1, 440), y = Math.round(Math.max(72, Math.min(VH - h - low, at == null ? 72 : at)));
-    top = y + "px";
-    max = VH - y - low + "px";
+    let spot = { x: 12, y, m: VH - y - low };
+    /* it never lies on the lit path. While the view flies by itself the room for the card is left free; moved by hand, the card gives way */
+    if (!REV.cam && VM === "scheme") spot = popClear(spot, low);
+    top = spot.y + "px";
+    max = spot.m + "px";
+    left = spot.x + "px";
+  }
+  const was = el.style.left && parseFloat(el.style.left), now = left && parseFloat(left);
+  if (el.style.left !== left) {
+    el.style.left = left;
+    if (was && now && Math.abs(was - now) > 40 && !reduceMotion()) el.animate([{ translate: `${was - now}px 0` }, { translate: "0 0" }], { duration: 260, easing: "cubic-bezier(.22,.8,.3,1)" });
   }
   if (el.style.top !== top) el.style.top = top;
   if (el.style.maxHeight !== max) el.style.maxHeight = max;
@@ -14921,7 +14950,7 @@ const relSeg = (SO, h) => {
 };
 function relLay() {
   if (!REL.on || !REL.res || !L || !L.solid) return null;
-  const hops = REL.res.hops, A = area(), wd = A.r - A.l - 12, ht = A.b - A.t - 8, key = [L.nl, REL.a, REL.b, Math.round(wd / 6), Math.round(ht / 6), T.people.length].join();
+  const hops = REL.res.hops, A = area(), wd = A.r - A.l - (mobile() ? 28 : 108), ht = A.b - A.t - 8, key = [L.nl, REL.a, REL.b, Math.round(wd / 6), Math.round(ht / 6), T.people.length].join();
   if (REL.lay && REL.lay.key === key && REL.lay.L === L) return REL.lay;
   const ps = [...REL.res.lit].map(P).filter((p) => p && L.rowTop[p.gen] != null);
   if (!ps.length) return null;
@@ -14977,7 +15006,7 @@ function relLay() {
     break;
   }
   const b = got.box, k = got.k;
-  return REL.lay = Object.assign(got, { key, L, x: (A.l + A.r) / 2 - (b[0] + b[2]) / 2 * k, y: (A.t + A.b) / 2 - (b[1] + b[3]) / 2 * k });
+  return REL.lay = Object.assign(got, { key, L, x: (A.l + A.r) / 2 - (b[0] + b[2]) / 2 * k, y: A.t + Math.max(0, A.b - A.t - (b[3] - b[1]) * k) * 0.3 - b[1] * k });
 }
 const rHit = (a, b, m) => a[0] < b[2] + m && a[2] > b[0] - m && a[1] < b[3] + m && a[3] > b[1] - m;
 /* all the words at one zoom and one size of letters, or null */
@@ -15927,9 +15956,11 @@ function litBox() {
 /* the furthest view of a path: all of it, from side to side */
 const PHK = 0.018;
 function farView(b, zoomIn) {
-  const A = area(), n = noteH(0.03), nb = descCount(sel) && hasUp(sel) ? 96 : 50, t = A.t + 4 + (b.down ? n : nb), bt = Math.max(t + 100, A.b - 8 - (b.down ? nb : n)), M = 60, p = P(sel);   // nb: the name box and the button by the card
+  const A = area(), side = mobile() ? 8 : 48;
+  A.l += side, A.r -= side;
+  const n = noteH(0.03), nb = descCount(sel) && hasUp(sel) ? 96 : 50, t = A.t + 4 + (b.down ? n : nb), bt = Math.max(t + 100, A.b - 8 - (b.down ? nb : n)), M = 60, p = P(sel);   // nb: the name box and the button by the card
   const fitK = Math.min((A.r - A.l) / (b.x1 - b.x0 + 2 * M), (bt - t) / (b.y1 - b.y0 + 2 * M)), k = Math.min(zoomIn ? 0.5 : view.k, Math.max(PHK, fitK));
-  let x = (A.l + A.r) / 2 - (b.x0 + b.x1) / 2 * k, y = (t + bt) / 2 - (b.y0 + b.y1) / 2 * k;
+  let x = (A.l + A.r) / 2 - (b.x0 + b.x1) / 2 * k, y = t + Math.max(0, bt - t - (b.y1 - b.y0) * k) * 0.28 - b.y0 * k;
   if (p && L.rowTop[p.gen] != null) {
     const w = CW * k * 0.8, wide = (b.x1 - b.x0) * k > A.r - A.l;
     if (wide) x = Math.max(x, A.l + w - p.x * k), x = Math.min(x, A.r - w - p.x * k);
@@ -20847,7 +20878,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   const tag = () => C2 ? nameTag(C2) : "";
   /* A newer version on the site. It is fetched first and only then offered, so that one press opens it at once */
   let newV = 0, looked = -1e9;
-  const ownV = 150, ownB = 1798003043612;
+  const ownV = 150, ownB = 1798003618017;
   let sameAt = LS.get("drevo:sameAt") || "";   // the last roll out found to be this very build
   async function lookNew() {
     if (framed || document.hidden || newV || !navigator.onLine || !/^http/.test(location.protocol) || performance.now() - looked < 5e4) return;
