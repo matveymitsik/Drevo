@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_V=150;window.DRV_BUILT=1798000054151;if(true)document.write('<script src="../testdrive.js?1798000054151"><\/script>');})();</script>
+window.DRV_V=150;window.DRV_BUILT=1798000980425;if(true)document.write('<script src="../testdrive.js?1798000980425"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -30,8 +30,8 @@ body.pgon #bRail,body.pgon:not([data-pg=map]) :is(#bIn,#bOut,#bFit){opacity:.28;
 body.pgon:has(#lib .lv,#lib .la) :is(#bar,#who){z-index:4}
 @media (min-width:721px) and (max-width:980px){.pga .btn span{display:none}.pga .btn{padding:0 13px}}
 @media (max-width:720px){.pga .btn span{display:none}.pga .btn{padding:0 13px}}
-#bWish{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));margin-left:calc(var(--n,0)*54px);z-index:4;height:46px;padding:0 17px 0 13px;border-radius:23px;display:flex;align-items:center;gap:8px;font:600 14.5px Inter,system-ui,sans-serif;background:var(--panel);color:var(--text);border:.5px solid var(--line);box-shadow:var(--sh1);cursor:pointer;opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s,margin .25s}#bWish.on{opacity:1;visibility:visible;transition:opacity .2s,margin .25s}#bWish svg{width:22px;height:22px;display:block}#bWish i{display:none;width:9px;height:9px;border-radius:50%;background:#e5484d}#bWish.nw i{display:block}
-@media (min-width:721px){body:has(#tdbar) #bWish{bottom:52px}}.lsq #bWish,.lsq #insc{border-radius:3px}
+#bTrees.nw{position:relative}#bTrees.nw:after{content:"";position:absolute;top:6px;right:8px;width:8px;height:8px;border-radius:50%;background:#e5484d}
+.lsq #insc{border-radius:3px}
 #wisht{width:100%;box-sizing:border-box;font:inherit;font-size:16px;line-height:1.4;padding:12px 14px;border-radius:14px;border:0;background:var(--soft);color:inherit;resize:vertical;min-height:104px}#wishl h4{margin:18px 0 8px;font-size:13px;opacity:.6}.wi{padding:11px 14px;border-radius:14px;background:var(--soft);margin-top:7px}.wi p{margin:0 0 3px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.35}.wi small{opacity:.6;font-size:12.5px}.wr{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:15px;line-height:1.35;white-space:pre-wrap}.wr b{display:block;font-size:12.5px;opacity:.6}#mg .go:disabled{opacity:.35}
 #insc{position:fixed;z-index:31;left:10px;right:10px;bottom:max(12px,env(safe-area-inset-bottom));max-width:420px;margin:auto;box-sizing:border-box;padding:14px 16px;border-radius:22px;background:var(--panel);color:var(--text);box-shadow:0 12px 40px rgba(0,0,0,.28);display:grid;grid-template-columns:48px 1fr;gap:12px;align-items:center;opacity:0;visibility:hidden;transform:translateY(16px);transition:opacity .25s,transform .25s,visibility 0s .25s}#insc.on{opacity:1;visibility:visible;transform:none;transition:opacity .25s,transform .25s}#insc img{width:48px;height:48px;border-radius:12px;display:block}#insc b{display:block;font-size:16.5px;line-height:1.25}#insc small{display:block;font-size:13.5px;line-height:1.35;opacity:.65;margin-top:2px}#insc footer{grid-column:1/3;display:flex;gap:8px}#insc footer button{flex:1;min-height:44px;justify-content:center;text-align:center;white-space:nowrap;padding:0 10px}
 .ielse{font-size:13.5px;line-height:1.45;opacity:.8;margin:12px 2px 0}.ielse button{font:inherit;font-weight:700;color:inherit;background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}
@@ -173,21 +173,23 @@ setTimeout(function(){if(!B.ready)B.fail('timeout','не запустилось 
 #mapv .mr.mv{margin-top:4px}#mapv .mr.mv svg{flex:none;width:18px;height:18px;opacity:.6}#mapv .mcl{position:sticky;float:right;top:0;z-index:2;width:34px;height:34px;margin:-3px -3px 4px 8px;border:0;border-radius:50%;background:var(--soft);color:var(--text);display:grid;place-items:center;cursor:pointer}#mapv .mcl svg{width:16px;height:16px}
 #mapv .mwk{display:none;margin-top:12px;font-size:13.5px;line-height:1.45}#mapv .mwk.on{display:block}#mapv .mwk img{display:block;width:100%;height:150px;object-fit:cover;border-radius:12px;margin-bottom:8px}#mapv .mwk p{margin:0 0 5px}#mapv .mwk a{color:inherit;font-weight:700}#mapv .mno{display:block;margin-top:10px;font-size:13px;color:var(--grey);font-weight:600}
 #mapv .mdot{position:absolute;left:-8px;top:-8px;width:16px;height:16px;box-sizing:border-box;border-radius:50%;background:var(--text);border:2.5px solid var(--bg);box-shadow:0 0 0 1.5px var(--text);will-change:transform}
-#mapv .mpill small i{font-style:normal;display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:top}#mapv .mpill small i.ln,#mapv .mpill small i.ln+i{display:block}#mapv .mpill .tx small{white-space:normal}#mapv .mpill{position:absolute;left:0;top:0;will-change:transform}
-#mapv .mpill>div{display:flex;align-items:center;gap:9px;box-sizing:border-box;max-width:min(330px,calc(100vw - 24px));padding:10px 22px 10px 12px;border-radius:999px;background:var(--panel);color:var(--text);box-shadow:var(--sh2)}
-#mapv .mpill .avs{display:flex;flex:none}#mapv .mpill .avs i{display:block;width:34px;height:34px;box-sizing:border-box;border-radius:50%;overflow:hidden;background:var(--m) 50% 25%/cover}#mapv .mpill .avs i.f{background-color:var(--f)}#mapv .mpill .avs i+i{margin-left:-14px;box-shadow:0 0 0 2px var(--panel)}#mapv .mpill .avs svg{width:100%;height:100%;display:block}
-#mapv .mpill .tx{min-width:0;display:grid}#mapv .mpill b,#mapv .mpill small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#mapv .mpill b{font-size:14.5px;font-weight:700;line-height:1.25}#mapv .mpill small{font-size:12.5px;font-weight:600;line-height:1.3;color:var(--grey)}
+#mapv .mpill small i{font-style:normal;display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:top}#mapv .mpill small i.mln,#mapv .mpill small i.mln+i{display:block}#mapv .mpill .tx small{white-space:normal}#mapv .mpill{position:absolute;left:0;top:0;will-change:transform}
+#mapv .mpill>div{display:flex;align-items:center;gap:7px;box-sizing:border-box;max-width:min(280px,calc(100vw - 24px));padding:4px 11px 4px 4px;border-radius:17px;background:var(--panel);color:var(--text);box-shadow:var(--sh2)}
+#mapv .mpill .avs{display:flex;flex:none}#mapv .mpill .avs i{display:block;width:26px;height:26px;box-sizing:border-box;border-radius:50%;overflow:hidden;background:var(--m) 50% 25%/cover}#mapv .mpill .avs i.f{background-color:var(--f)}#mapv .mpill .avs i+i{margin-left:-11px;box-shadow:0 0 0 2px var(--panel)}#mapv .mpill .avs svg{width:100%;height:100%;display:block}
+#mapv .mpill .tx{min-width:0;display:grid}#mapv .mpill b,#mapv .mpill small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#mapv .mpill b{font-size:12.5px;font-weight:700;line-height:1.2}#mapv .mpill small{font-size:11px;font-weight:600;line-height:1.25;color:var(--grey)}
 #mapv.ply .ma{opacity:1;transform:none;pointer-events:auto}
-#mapv .ma .yr{font-size:42px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1}
+#mapv .ma .myr{grid-row:1;grid-column:1;font-size:30px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1}
 #mapv .ma .who{min-width:0}#mapv .ma .who b{display:flex;align-items:center;gap:8px;font-size:14.5px;font-weight:700;white-space:nowrap}#mapv .ma .who b span{overflow:hidden;text-overflow:ellipsis}#mapv .ma .who b i{flex:none;width:8px;height:16px;border-radius:3px;background:var(--m)}#mapv .ma .who b i.f{background:var(--f)}
 #mapv .ma .who small{display:block;margin-top:3px;font-size:12.5px;font-weight:600;color:var(--grey);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#mapv .ma{grid-template-columns:auto 1fr auto auto;column-gap:10px}
+#mapv .ma{grid-template-columns:1fr auto auto;column-gap:8px;padding:10px 12px 11px 14px}#mapv .ma .cl{grid-row:1;grid-column:2}#mapv .ma .sk{grid-row:1;grid-column:3}
+#mapv .ma .who{grid-row:2;grid-column:1/-1;margin-top:4px}#mapv .ma:not(.min) .who b{white-space:normal}#mapv .ma:not(.min) .who small{white-space:normal;line-height:1.35}#mapv .ma .bar{grid-row:3}
+#mapv .ma.min{grid-template-columns:auto 1fr auto auto}#mapv .ma.min .cl{grid-column:3}#mapv .ma.min .sk{grid-column:4}
 #mapv .ma .cl{width:34px;height:34px;border:0;border-radius:50%;background:var(--soft);color:var(--text);display:grid;place-items:center;cursor:pointer}#mapv .ma .cl svg{width:18px;height:18px;transition:transform .25s}
 #mapv .ma.min .cl svg{transform:rotate(180deg)}
-#mapv .ma.min{padding:10px 12px;width:min(300px,calc(100% - 80px))}#mapv .ma.min .who{display:none}#mapv .ma.min .yr{font-size:26px}
+#mapv .ma.min{padding:10px 12px;width:min(300px,calc(100% - 80px))}#mapv .ma.min .who{display:none}#mapv .ma.min .myr{font-size:24px}
 #mapv .ma.min .bar{grid-column:2;grid-row:1;margin:0}
 #mapv .ma .sk{width:34px;height:34px;border:0;border-radius:50%;background:var(--soft);color:var(--text);display:grid;place-items:center;cursor:pointer}#mapv .ma .sk svg{width:16px;height:16px}
-#mapv .ma .bar{grid-column:1/-1;height:3px;border-radius:2px;background:var(--soft);margin-top:12px;overflow:hidden}#mapv .ma .bar i{display:block;height:100%;background:var(--text);transform-origin:0 50%;transform:scaleX(0)}
+#mapv .ma .bar{grid-column:1/-1;height:3px;border-radius:2px;background:var(--soft);margin-top:9px;overflow:hidden}#mapv .ma .bar i{display:block;height:100%;background:var(--text);transform-origin:0 50%;transform:scaleX(0)}
 #mapv .mp,#mapv .mf,#mapv .mz{transition:opacity .35s}#mapv.ply .mp,#mapv.ply .mf,#mapv.ply .mz{opacity:0;pointer-events:none}
 #mapv .mf button{display:inline-flex;align-items:center;white-space:nowrap}#mapv .mf button svg{flex:none;width:12px;height:12px;margin:0 6px 0 0}body.h-map #tdbar{display:none!important}
 @media(max-width:720px){#mapv .ma{left:8px;right:8px;width:auto;bottom:8px}}
@@ -3918,7 +3920,7 @@ textarea.t {
 <div id="relp"></div>
 <div id="warn"></div>
 <div id="stats" aria-hidden="true"><div class="sbd"></div><div class="ssh" role="dialog" aria-label="Статистика"><div class="sbody"></div></div></div><div id="tour" aria-live="polite"><div class="tring"></div><div class="tc"><b class="tt"></b><p class="tp"></p><div class="tf"><span class="td"></span><button class="tskip" type="button">Пропустить</button><button class="tnext" type="button">Далее</button></div></div></div><div id="toast"></div>
-<div id="mapv" aria-label="Карта семьи"><svg></svg><div class="mtop"><div class="mf"></div></div><div class="mz"><button type="button" data-z="in" aria-label="Приблизить">+</button><button type="button" data-z="out" aria-label="Отдалить">−</button><button type="button" data-z="fit" aria-label="Вся карта"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div><div class="mp"></div><div class="ma"><div class="yr"></div><div class="who"><b></b><small></small></div><button class="cl" type="button" aria-label="Свернуть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><button class="sk" type="button" aria-label="Пропустить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5l9 7-9 7zM19 5v14"/></svg></button>
+<div id="mapv" aria-label="Карта семьи"><svg></svg><div class="mtop"><div class="mf"></div></div><div class="mz"><button type="button" data-z="in" aria-label="Приблизить">+</button><button type="button" data-z="out" aria-label="Отдалить">−</button><button type="button" data-z="fit" aria-label="Вся карта"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div><div class="mp"></div><div class="ma"><div class="myr"></div><div class="who"><b></b><small></small></div><button class="cl" type="button" aria-label="Свернуть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><button class="sk" type="button" aria-label="Пропустить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5l9 7-9 7zM19 5v14"/></svg></button>
 <div class="bar"><i></i></div></div></div>
 <div id="print"></div>
 <input type="file" id="fileIn" hidden>
@@ -4033,7 +4035,7 @@ let CR = 50, CRI = 35, RL = 40;
 const GAP = 2 * U;
 const REL_GAP = 4 * U;
 const FAM_GAP = 10 * U;
-const NAME_FS = 44, NAME_LH = 54, DATE_FS = 21;
+const NAME_FS = 44, NAME_LH = 54, DATE_FS = 21, DATE_K = matchMedia("(max-width:720px), (pointer:coarse) and (max-height:500px)").matches ? 0.78 : 1;
 const R = 2 * U;
 let SW = 9, DOT = 12.5;
 const LANE = 4 * U;
@@ -4920,12 +4922,16 @@ const GX = (() => {
     let f = FMAP.get(k0);
     if (!f) {
       const F = real(ff, w), k = w + "|" + (big ? 1 : 0) + F;
-      f = { k, em: big ? 208 : EM, css: `${w} ${big ? 208 : EM}px ${F}`, big: `${w} 100px ${F}`, adv: /* @__PURE__ */ new Map(), pair: /* @__PURE__ */ new Map(), run: /* @__PURE__ */ new Map() };
+      f = { k, em: big ? 208 : EM, css: `${w} ${big ? 208 : EM}px ${F}, Inter, system-ui, sans-serif`, big: `${w} 100px ${F}, Inter, system-ui, sans-serif`, adv: /* @__PURE__ */ new Map(), pair: /* @__PURE__ */ new Map(), run: /* @__PURE__ */ new Map() };
       mc.font = f.big;
       const m = mc.measureText("Hж");
       f.mid = (m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 200;
       FMAP.set(k0, f);
-      if (document.fonts && document.fonts.load) document.fonts.load(`${w} 40px ${F}`, "Аяж1a").catch(() => 0);
+      /* not here yet: what is drawn with the stand-in is drawn again when it has come */
+      if (document.fonts && document.fonts.load) {
+        const late = !document.fonts.check(`${w} 40px ${F}`, "Аяж1a");
+        document.fonts.load(`${w} 40px ${F}`, "Аяж1a").then(() => late && refont(true)).catch(() => 0);
+      }
     }
     return f;
   }
@@ -8524,7 +8530,7 @@ const datesHtml = (p) => datesOf(p).map((k) => `<span class="dli"><svg viewBox="
 function datesSvg(p, x, y, pill) {
   const ks = datesOf(p);
   if (!ks.length) return "";
-  const long = Math.max(...ks.map((k) => txtW(p[k], DATE_FS))), fs = Math.min(DATE_FS, DATE_FS * 118 / long), ic = fs * 1.14, gap = fs * 0.28, lh = fs * 1.24, w = ic + gap + long * fs / DATE_FS, x0 = x + CW / 2 - w / 2, y0 = y + 21 + Math.max(0, CR - 50) * 0.7 + (LK.make === "frame" || LK.make === "mat" ? 5 : 0);
+  const long = Math.max(...ks.map((k) => txtW(p[k], DATE_FS))), fs = Math.min(DATE_FS, DATE_FS * 118 / long) * DATE_K, ic = fs * 1.14, gap = fs * 0.28, lh = fs * 1.24, w = ic + gap + long * fs / DATE_FS, x0 = x + CW / 2 - w / 2, y0 = y + 21 + Math.max(0, CR - 50) * 0.7 + (LK.make === "frame" || LK.make === "mat" ? 5 : 0);
   let s = `<rect${pill ? "" : ' class="dp" opacity="0"'} x="${(x0 - 11).toFixed(1)}" y="${(y0 - 4).toFixed(1)}" width="${(w + 22).toFixed(1)}" height="${(lh * ks.length + 8).toFixed(1)}" rx="14" fill="${LK.make === "line" ? TH.panel : LK.make === "mat" && TH.dark ? TH.mat : TH.bg}" fill-opacity="${pill ? ".85" : ".94"}"/>`;
   ks.forEach((k, i) => {
     const b = y0 + lh * (i + 0.5), z = ic / 24;
@@ -14107,7 +14113,7 @@ $("#bFam").onclick = () => {
 function moreMenu() {
   const ic = (id) => $("#" + id).querySelector("svg").outerHTML, dis = (id) => $("#" + id).disabled;
   const row = (a, id, t, on, off) => `<button class="mi mini${on ? " on" : ""}"${off ? " disabled" : ""} data-m="${a}"><span class="ic">${ic(id)}</span><span><b>${t}</b></span></button>`;
-  toolMenu("bMore", "<h4>Ещё</h4>" + (VM === "family" ? row("alive", "bAlive", "Только живые", ALIVE) : "") + row("undo", "bUndo", "Отменить", 0, dis("bUndo")) + row("redo", "bRedo", "Повторить", 0, dis("bRedo")) + row("fit", "bFit", "Показать всё древо") + row("theme", "bTheme", "Стиль") + (VM === "scheme" || VM === "time" ? row("rail", "bRail", "Линейка поколений", RAILS[VM]) : ""), (m) => {
+  toolMenu("bMore", "<h4>Ещё</h4>" + (VM === "family" ? row("alive", "bAlive", "Только живые", ALIVE) : "") + row("undo", "bUndo", "Отменить", 0, dis("bUndo")) + row("redo", "bRedo", "Повторить", 0, dis("bRedo")) + row("fit", "bFit", "Показать всё древо") + row("theme", "bTheme", "Стиль") + (!mobile() && (VM === "scheme" || VM === "time") ? row("rail", "bRail", "Линейка поколений", RAILS[VM]) : ""), (m) => {
     m.querySelectorAll("[data-m]").forEach((x) => x.onclick = () => {
       const a = x.dataset.m;
       closeMenus();
@@ -14372,7 +14378,11 @@ async function treesMenu() {
     return `<div class="mi row${cur ? " on" : ""}" role="button" tabindex="0" data-open="${t.id}"><span class="dot${cur ? "" : " o"}"></span><span><b>${esc(t.title)}</b><small>${DRV.label(t.id) ? `<em class="tgl">${esc(DRV.label(t.id))}</em> · ` : ""}${t.n} ${pl(t.n, "человек", "человека", "человек")} · ${cur ? "открыто сейчас" : t.updated ? ago(t.updated) : "готовое дерево"}</small></span><button class="tr" data-del="${t.id}" title="Убрать из списка" aria-label="Убрать из списка">${IC.trash}</button></div>`;
   }).join("") + (DRV.branch() ? `<div class="mi row" role="button" tabindex="0" data-br><span class="dot o"></span><span><b>Семейное древо</b><small><em class="tgl">${esc(DRV.branch())}</em> · открыть</small></span></div>` : "");
   const back = BUILTIN.filter((b) => !ids.has(b.id)).map((b) => `<button class="mi" data-ex="${b.id}"><span class="ic">${IC.drevo}</span><span><b>${esc(b.title)}</b><small>${esc(b.note)}</small></span></button>`).join("");
-  toolMenu("bTrees", `<h4>Мои деревья</h4>${rows || '<div class="empty">Пока только это дерево</div>'}<div class="sep"></div><button class="mi mini" data-a="new"><span class="ic">${IC.plus}</span><span><b>Новое дерево</b></span></button><button class="mi mini mobonly" data-a="save"><span class="ic">${IC.pdf}</span><span><b>Сохранить и отправить</b></span></button><button class="mi mini" data-a="tour"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/></svg></span><span><b>Подсказки по кнопкам</b></span></button>${DRV.linked() ? "" : `<button class="mi mini" data-a="files"><span class="ic">${IC.folder}</span><span><b>Файлы<span class="fmt">drevo</span></b></span></button>`}${back ? '<div class="sep"></div><h4>Вернуть готовое дерево</h4>' + back : ""}<div class="sep"></div><button class="mi mini" data-a="about"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5h.01"/></svg></span><span><b>О приложении</b></span></button>`, (m2) => {
+  toolMenu("bTrees", `<h4>Мои деревья</h4>${rows || '<div class="empty">Пока только это дерево</div>'}<div class="sep"></div><button class="mi mini" data-a="new"><span class="ic">${IC.plus}</span><span><b>Новое дерево</b></span></button><button class="mi mini mobonly" data-a="save"><span class="ic">${IC.pdf}</span><span><b>Сохранить и отправить</b></span></button><button class="mi mini" data-a="tour"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/></svg></span><span><b>Подсказки по кнопкам</b></span></button>${DRV.linked() ? "" : `<button class="mi mini" data-a="files"><span class="ic">${IC.folder}</span><span><b>Файлы<span class="fmt">drevo</span></b></span></button>`}${back ? '<div class="sep"></div><h4>Вернуть готовое дерево</h4>' + back : ""}<div class="sep"></div>${DRV.wishOn() ? `<button class="mi mini" data-a="wish"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 21h5M9 17.500h6M8.700 14.500a6.500 6.500 0 1 1 6.600 0c-.300.400-.300 1.200-.300 2.500H9c0-1.300 0-2.100-.300-2.500z"/></svg></span><span><b>Пожелания${DRV.wishNew() ? " · есть ответ" : ""}</b></span></button>` : ""}<button class="mi mini" data-a="about"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5h.01"/></svg></span><span><b>О приложении</b></span></button>`, (m2) => {
+    if (m2.querySelector("[data-a=wish]")) m2.querySelector("[data-a=wish]").onclick = () => {
+      closeMenus();
+      DRV.wish();
+    };
     m2.querySelector("[data-a=about]").onclick = () => {
       closeMenus();
       DRV.about();
@@ -15894,7 +15904,7 @@ function farView(b, zoomIn) {
   return { k, x, y, l: A.l, r: A.r, t, b: bt };
 }
 /* The way of the view after a click. One curve from the first frame to the last: from where the view is to the whole path, with a small gentle
-   zoom in laid over its beginning. The view never waits for the lines or turns back for them: they take their time from it (RC.inv). */
+   zoom in laid over its beginning. */
 function litFlight(tok, boxAt, tEnd, cut) {
   const p = P(sel), box = litBox();
   if (!p || !box) return 0;
@@ -15902,54 +15912,72 @@ function litFlight(tok, boxAt, tEnd, cut) {
   const l0 = Math.log(view.k), l1 = Math.log(F.k), x0 = view.x + wx * view.k, y0 = view.y + wy * view.k, x1 = F.x + wx * F.k, y1 = F.y + wy * F.k;
   const D = Math.abs(l1 - l0), way = D + Math.hypot(x1 - x0, y1 - y0) / Math.min(VW, VH), T = Math.max(1500, 1300 * D + 300, Math.min(tEnd * 0.95, 1400 + 2500 * way));
   const lift = cut ? 0.22 : Math.max(0.06, Math.min(0.4, 0.5 * Math.log(0.46 / view.k))), TB = Math.min(T, 2600);
-  const at = (t) => {
-    const u = Math.pow(Math.max(0, Math.min(1, t / T)), 0.8), e = u * u * u * (u * (u * 6 - 15) + 10), w = Math.max(0, Math.min(1, t / TB)), k = Math.exp(l0 + (l1 - l0) * e + lift * w ** 2.5 * (1 - w) ** 3 / 0.02261);
+  /* the view e of the way there (0: as it was, 1: the whole path), with the small zoom in laid over the beginning */
+  const pos = (e, t) => {
+    const w = Math.max(0, Math.min(1, t / TB)), k = Math.exp(l0 + (l1 - l0) * e + lift * w ** 2.5 * (1 - w) ** 3 / 0.02261);
     return { k, x: x0 + (x1 - x0) * e - wx * k, y: y0 + (y1 - y0) * e - wy * k };
   };
-  /* how far the drawing may be at each moment so that the end of the line is on the screen; what the last view cuts off doesn't count */
-  const n0 = Math.ceil(tEnd / DT) + 1, sx = (F.r - F.l) * 0.04, sy = (F.b - F.t) * 0.04, W = [(F.l + sx - F.x) / F.k, (F.t + sy - F.y) / F.k, (F.r - sx - F.x) / F.k, (F.b - sy - F.y) / F.k], bx = [];
-  for (let i = 0; i <= n0; i++) {
-    const q = boxAt(i * DT);
-    bx.push([Math.max(q[0], W[0]), Math.max(q[1], W[1]), Math.min(q[2], W[2]), Math.min(q[3], W[3])]);
+  const ease = (t) => {
+    const u = Math.pow(Math.max(0, Math.min(1, t / T)), 0.8);
+    return u * u * u * (u * (u * 6 - 15) + 10);
+  };
+  /* The line never stands still and never runs away: on the screen it goes at one unhurried pace, so from close up it draws less of the
+     tree each moment, and more as the view opens. The view itself keeps its gentle way */
+  const clk = [0];
+  while (clk[clk.length - 1] < tEnd + DT && clk.length < 2e3) {
+    const t = (clk.length - 0.5) * DT, k = pos(ease(t), t).k;
+    clk.push(clk[clk.length - 1] + DT * (clk[clk.length - 1] < 60 ? 1 : Math.max(0.05, Math.min(1, 0.5 / (REV.v * k)))));
   }
-  const N = Math.ceil(T / DT) + n0 + 40, free = [], b0 = bx[0];
-  for (let i = 0; i < N; i++) {
-    const v = at(i * DT), l = Math.min(b0[0], (F.l - v.x) / v.k), t = Math.min(b0[1], (F.t - v.y) / v.k), r = Math.max(b0[2], (F.r - v.x) / v.k), bt = Math.max(b0[3], (F.b - v.y) / v.k);
-    let j = 0;
-    while (j < n0 && bx[j + 1][0] >= l - 1 && bx[j + 1][1] >= t - 1 && bx[j + 1][2] <= r + 1 && bx[j + 1][3] <= bt + 1) j++;
-    free.push(j >= n0 || i * DT >= T ? 1e9 : Math.max(j * DT, 260));
-  }
-  for (let i = N - 2; i >= 0; i--) free[i] = Math.min(free[i], free[i + 1]);
-  const go = [0];
-  for (let i = 1; i < N; i++) go.push(Math.max(go[i - 1], Math.min(go[i - 1] + DT, free[i])));
-  /* the lines slow down and speed up softly */
-  const sg = 170 / DT, h = Math.ceil(sg * 3), g = [], q = [];
-  let sw = 0;
-  for (let j = -h; j <= h; j++) sw += g[g.push(Math.exp(-0.5 * (j / sg) ** 2)) - 1];
-  for (let i = 0; i < N; i++) {
-    let t = 0;
-    for (let j = -h; j <= h; j++) {
-      const n = i + j;
-      t += g[j + h] * (n < 0 ? n * DT : n >= N ? go[N - 1] + (n - N + 1) * DT : go[n]);
+  const reach = (t) => {
+    const n = Math.max(0, t / DT), i = Math.min(clk.length - 2, Math.floor(n));
+    return clk[i] + (clk[i + 1] - clk[i]) * (n - i);
+  };
+  /* The zoom keeps its own gentle way. The view slides so that the end of the line stays on the screen while the zoom opens up.
+     The slide is drawn on a soft spring that looks a little ahead: it starts from rest and never changes pace or direction at once */
+  const sx = (F.r - F.l) * 0.04, sy = (F.b - F.t) * 0.04, W = [(F.l + sx - F.x) / F.k, (F.t + sy - F.y) / F.k, (F.r - sx - F.x) / F.k, (F.b - sy - F.y) / F.k];
+  const slide = (t) => {
+    const q = boxAt(reach(t)), v = pos(ease(t), t), m = 14;
+    const l = Math.max(0, F.l + m - v.x - Math.max(q[0], W[0]) * v.k), r = Math.max(0, v.x + Math.min(q[2], W[2]) * v.k - F.r + m);
+    const u = Math.max(0, F.t + m - v.y - Math.max(q[1], W[1]) * v.k), d = Math.max(0, v.y + Math.min(q[3], W[3]) * v.k - F.b + m);
+    return [l && r ? (l - r) / 2 : l - r, box.down ? -d : u];
+  };
+  const OM = 45e-4, AHEAD_MS = 420, off = [[0, 0]], o = [0, 0], vo = [0, 0], aim = [0, 0];
+  for (let i = 1; i < 900; i++) {
+    const t = i * DT, want = slide(t + AHEAD_MS);
+    for (let j = 0; j < 4; j++) {
+      const h = DT / 4;
+      for (let c = 0; c < 2; c++) {
+        aim[c] += (want[c] - aim[c]) * Math.min(1, h / 90);
+        vo[c] += (OM * OM * (aim[c] - o[c]) - 2 * OM * vo[c]) * h;
+        o[c] += vo[c] * h;
+      }
     }
-    q.push(Math.max(i ? q[i - 1] + 0.01 : 0, t / sw));
+    off.push([o[0], o[1]]);
+    if (t > T && t > tEnd && Math.abs(o[0]) + Math.abs(o[1]) < 0.4 && Math.abs(vo[0]) + Math.abs(vo[1]) < 0.01) break;
   }
-  q[0] = 0;
+  off[off.length - 1] = [0, 0];
+  const TT = (off.length - 1) * DT, at = (t) => {
+    const n = Math.max(0, Math.min(off.length - 1.001, t / DT)), i = Math.floor(n), f = n - i, v = pos(ease(t), t);
+    v.x += off[i][0] + (off[i + 1][0] - off[i][0]) * f;
+    v.y += off[i][1] + (off[i + 1][1] - off[i][1]) * f;
+    return v;
+  };
   RC.inv = (z) => {
     if (z <= 0) return z;
-    if (z >= q[N - 1]) return (N - 1) * DT + z - q[N - 1];
-    let lo = 0, hi = N - 1;
+    const N = clk.length - 1;
+    if (z >= clk[N]) return N * DT + z - clk[N];
+    let lo = 0, hi = N;
     while (hi - lo > 1) {
       const m = lo + hi >> 1;
-      q[m] <= z ? lo = m : hi = m;
+      clk[m] <= z ? lo = m : hi = m;
     }
-    return (lo + (z - q[lo]) / (q[hi] - q[lo])) * DT;
+    return (lo + (z - clk[lo]) / (clk[hi] - clk[lo])) * DT;
   };
   let last = null;
   REV.cam = true;
   cancelAnimationFrame(camRaf);
   treeZ.stop();
-  CAMEND = T0 + T;
+  CAMEND = T0 + TT;
   const step = () => {
     if (REV.tok !== tok) return;
     const t = performance.now() - T0;
@@ -15959,17 +15987,17 @@ function litFlight(tok, boxAt, tEnd, cut) {
       CAMEND = 0;
       return;
     }
-    last = t < T ? at(t) : { k: F.k, x: F.x, y: F.y };
+    last = t < TT ? at(t) : { k: F.k, x: F.x, y: F.y };
     Object.assign(view, last);
     FLY = 1;
     applyView(true);
-    if (t < T) return void (REV.raf = requestAnimationFrame(step));
+    if (t < TT) return void (REV.raf = requestAnimationFrame(step));
     REV.cam = false;
     FLY = 0;
     commitView();
   };
   REV.raf = requestAnimationFrame(step);
-  return RC.inv(tEnd) - tEnd;
+  return Math.max(0, Math.max(TT, RC.inv(tEnd)) - tEnd);
 }
 function litCentre(ms, zoomIn) {
   const b = litBox();
@@ -18379,7 +18407,7 @@ function mapPlayGL(who) {
   const first = (p) => p.first && p.first !== "--" ? p.first : "Без имени", whole = (p) => [p.first, mainLast(p)].filter((x) => x && x !== "--").join(" ") || "Без имени";
   const title = (ps) => ps.length === 1 ? whole(ps[0]) : ps.length === 2 ? ps.map(first).join(" и ") : first(ps[0]) + " и ещё " + (ps.length - 1);
   const face = (p) => `<i class="${p.sex}"${p.photo ? ` style="background-image:url(${photoHref(p)})"` : ""}>${p.photo ? "" : '<svg viewBox="0 0 34 34" fill="#fff"><circle cx="17" cy="13.500" r="5.800"/><path d="M5.500 34a11.500 11.500 0 0 1 23 0z"/></svg>'}</i>`;
-  const ye = ma.querySelector(".yr"), nm = ma.querySelector(".who b"), sm = ma.querySelector(".who small"), bar = ma.querySelector(".bar i"), clb = ma.querySelector(".cl");
+  const ye = ma.querySelector(".myr"), nm = ma.querySelector(".who b"), sm = ma.querySelector(".who small"), bar = ma.querySelector(".bar i"), clb = ma.querySelector(".cl");
   const say = (j, g) => {
     nm.innerHTML = `<i class="${j.ps[0].sex}"></i><span>${esc(j.ps.length === 1 ? fullName(j.ps[0]) : title(j.ps))}</span>`;
     sm.textContent = g ? `${g.a.name} → ${g.b.name}` : j.sp ? j.sp.name : j.legs[0].a.name;
@@ -18444,7 +18472,8 @@ function mapPlayGL(who) {
     const f = (u - g.lt[i2 - 1]) / Math.max(1e-6, g.lt[i2] - g.lt[i2 - 1]), a = g.pt[i2 - 1], b = g.pt[i2];
     return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
   };
-  const text = (j, g) => `<b>${esc(title(j.ps))}</b><small>${g ? `<i${(placeT(g.a) + placeT(g.b)).length > 26 ? ' class="ln"' : ""}>${esc(placeT(g.a))} →</i> <i>${esc(placeT(g.b))}${g.sure ? ", " + g.sure : ""}</i>` : `<i>${esc(j.sp ? spotT(j.sp) : placeT(j.legs[0].a))}</i>`}</small>`;
+  const brief = (p) => placeT(p).replace(/ \([^)]*\)/g, "").replace(/^г\.\s*/, "");
+  const text = (j, g) => `<b>${esc(title(j.ps))}</b><small>${g ? `<i${(brief(g.a) + brief(g.b)).length > 24 ? ' class="mln"' : ""}>${esc(brief(g.a))} →</i> <i>${esc(brief(g.b))}${g.sure ? ", " + g.sure : ""}</i>` : `<i>${esc(j.sp ? spotT(j.sp) : brief(j.legs[0].a))}</i>`}</small>`;
   const born = (j) => {
     const e = document.createElement("div");
     e.className = "mpill on";
@@ -18819,7 +18848,7 @@ function mapPlay(who) {
     svg.style.transform = `translate(${x}px,${y}px) scale(${f})`;
     place();
   };
-  const ma = root2.querySelector(".ma"), ye = ma.querySelector(".yr"), nm = ma.querySelector(".who b"), sm = ma.querySelector(".who small"), bar = ma.querySelector(".bar i"), clb = ma.querySelector(".cl");
+  const ma = root2.querySelector(".ma"), ye = ma.querySelector(".myr"), nm = ma.querySelector(".who b"), sm = ma.querySelector(".who small"), bar = ma.querySelector(".bar i"), clb = ma.querySelector(".cl");
   const first = (p) => p.first && p.first !== "--" ? p.first : "Без имени", whole = (p) => [p.first, mainLast(p)].filter((x) => x && x !== "--").join(" ") || "Без имени";
   const title = (g) => g.ps.length === 1 ? whole(g.ps[0]) : g.ps.length === 2 ? g.ps.map(first).join(" и ") : first(g.ps[0]) + " и ещё " + (g.ps.length - 1);
   const face = (p) => `<i class="${p.sex}"${p.photo ? ` style="background-image:url(${photoHref(p)})"` : ""}>${p.photo ? "" : '<svg viewBox="0 0 34 34" fill="#fff"><circle cx="17" cy="13.500" r="5.800"/><path d="M5.500 34a11.500 11.500 0 0 1 23 0z"/></svg>'}</i>`;
@@ -18906,7 +18935,7 @@ function mapPlay(who) {
     g.dot.className = "mdot";
     g.pill = document.createElement("div");
     g.pill.className = "mpill on";
-    g.pill.innerHTML = `<div><span class="avs">${g.ps.slice(0, 3).map(face).join("")}</span><span class="tx"><b>${esc(title(g))}</b><small><i${(placeT(g.a) + placeT(g.b)).length > 28 ? ` class="ln"` : ""}>${esc(placeT(g.a))} →</i> <i>${esc(placeT(g.b))}${g.sure ? ", " + g.sure : ""}</i></small></span></div>`;
+    g.pill.innerHTML = `<div><span class="avs">${g.ps.slice(0, 3).map(face).join("")}</span><span class="tx"><b>${esc(title(g))}</b><small><i${(brief(g.a) + brief(g.b)).length > 26 ? ` class="mln"` : ""}>${esc(brief(g.a))} →</i> <i>${esc(brief(g.b))}${g.sure ? ", " + g.sure : ""}</i></small></span></div>`;
     pills.append(g.dot, g.pill);
     g.w = g.pill.offsetWidth;
     g.h = g.pill.offsetHeight;
@@ -19878,11 +19907,12 @@ function midPick() {
   const s = sel && sel !== "__title" && P(sel);
   if (s && L.rowTop[s.gen] != null && inside(s)) return s.id;
   if (namesOff() || RC.dim) return null;
-  const cur = MID && HVID && P(HVID), held = cur && L.rowTop[cur.gen] != null && inside(cur), od = held ? off(cur) : 0, calm = Math.max(44, Math.min(92, Math.min(A.r - A.l, A.b - A.t) * 0.17));
-  /* a name keeps its place until its person is well away from the middle, stays for a moment at least, and never changes while the tree rushes by */
-  if (held && (FLY || od < calm || now - HVS < 480 || MSP > 1.1 && od < calm * 2.2)) return HVID;
+  const cur = MID && HVID && P(HVID), held = cur && L.rowTop[cur.gen] != null && inside(cur), od = held ? off(cur) : 0;
+  /* while the tree rests it is exactly the nearest; while it slides, the next one has to be a little nearer, so the name doesn't flicker */
+  const rest = !FLY && still(140), margin = Math.max(2, Math.min(9, CW * k * 0.2));
+  if (held && !rest && (FLY || now - HVS < 90 || MSP > 1.1)) return HVID;
   if (!held && (FLY || MSP > 1.1)) return null;
-  let best = null, bd = held ? od * 0.62 : 1e9;
+  let best = null, bd = held ? od - (rest ? -0.01 : margin) : 1e9;
   for (const p of T.people) {
     if (p.ghostOf || L.rowTop[p.gen] == null) continue;
     const d = off(p);
@@ -19918,6 +19948,13 @@ every(() => {
   if (BXP !== void 0) boxOn(BXP);
 }, 300);
 every(() => document.hidden || !still() || nmbSync(), 250);
+/* the folded card came, went or changed its height: the buttons above it follow in the same moment */
+{
+  let raf = 0;
+  const soon = () => raf || (raf = requestAnimationFrame(() => (raf = 0, nmbSync())));
+  new MutationObserver(soon).observe($("#pop"), { attributes: true, attributeFilter: ["class"], childList: true });
+  if (window.ResizeObserver) new ResizeObserver(soon).observe($("#pop"));
+}
 /* in the main view the card under a point is reckoned, not asked from the page: it is right in every frame of a zoom */
 function hovHit(x, y) {
   const k = view.k, wx = (x - view.x) / k, wy = (y - view.y) / k;
@@ -20702,6 +20739,7 @@ svg text{font-family:var(--fn,Inter)}svg text.ui{font-family:Inter,system-ui,san
 #themeMenu.lkm{width:392px;padding:0 10px 12px}#themeMenu .lkt{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:6px;background:var(--panel);padding:10px 0 8px;margin:0}#themeMenu .lkt button{font:inherit;font-size:15px;font-weight:700;border:0;border-radius:99px;background:var(--soft);color:inherit;min-height:40px;padding:0 18px;cursor:pointer}#themeMenu .lkt .on{background:var(--text);color:var(--bg)}#themeMenu .lkt .lkx{margin-left:auto;width:40px;padding:0;display:grid;place-items:center}#themeMenu .lkx svg{width:14px;height:14px}
 .lkg{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 10px}.lkg button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:center;min-width:0}.lkg svg{display:block;width:100%;border-radius:12px;box-shadow:0 0 0 1px var(--line);overflow:hidden}.lkg b{display:block;margin-top:6px;font-size:13px;font-weight:600;line-height:1.2}.lkg .on svg{box-shadow:0 0 0 2px var(--panel),0 0 0 5px var(--text)}.lkg .on b{font-weight:800}.lko{display:none}.own .lkg{display:none}.own .lko{display:flex;flex-direction:column;gap:14px}
 .lkr>span{display:block;font-size:13px;font-weight:600;color:var(--grey);margin-bottom:7px}.lkr>div{display:flex;flex-wrap:wrap;gap:6px}.lkr button{font-size:14.5px;font-weight:600;border:0;border-radius:12px;background:var(--soft);color:inherit;min-height:40px;padding:0 13px;cursor:pointer}.lkr button.on{background:var(--text);color:var(--bg)}.lkc{gap:8px!important}.lkr .lkc button{position:relative;width:44px;height:44px;min-height:0;padding:0;border-radius:50%!important;overflow:hidden;box-shadow:inset 0 0 0 1px var(--line);display:flex;align-items:center;justify-content:center;gap:2px}.lkc i{width:13px;height:18px;border-radius:4px}.lkc u{position:absolute;left:11px;right:11px;bottom:8px;height:2px}.lkc button.on{box-shadow:0 0 0 2px var(--panel),0 0 0 5px var(--text)}.lko .lkz{align-self:flex-start;min-height:40px}
+#bNames,#bRuler,#bLive{transition:opacity .2s,transform .2s,bottom .28s cubic-bezier(.22,.8,.3,1),margin-left .28s cubic-bezier(.22,.8,.3,1),visibility 0s .2s}#bNames.on,#bRuler.on,#bLive.on{transition:opacity .2s,transform .2s,bottom .28s cubic-bezier(.22,.8,.3,1),margin-left .28s cubic-bezier(.22,.8,.3,1)}
 @media (max-width:720px){#themeMenu.lkm{top:auto;bottom:max(8px,env(safe-area-inset-bottom));left:8px!important;right:8px;width:auto;max-width:none;max-height:54dvh;border-radius:22px;transform-origin:bottom}.lkg{gap:12px 9px}.lkg b{font-size:12.5px}body.h-style :is(#pop,#intro,#bNames){visibility:hidden}}
 #world .nm{letter-spacing:normal}
 #world .card.hvn:not(.sel) .ring{stroke-opacity:.13}#world .card:not(.sel) .ring{transition:stroke-opacity .09s ease-out}
@@ -22761,12 +22799,6 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
       return [];
     }
   };
-  const WSH = document.createElement("button");
-  WSH.id = "bWish";
-  WSH.type = "button";
-  WSH.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.500 21h5M9 17.500h6M8.700 14.500A6.500 6.500 0 1 1 15.300 14.500c-.300.400-.300 1.200-.300 3H9c0-1.800 0-2.600-.300-3z"/></svg><span>Пожелания</span><i></i>';
-  WSH.setAttribute("aria-label", "Пожелания к приложению");
-  document.body.appendChild(WSH);
   let wMine = null, wBusy = false, wPics = [];
   const wShrink = async (f) => {
     const u = URL.createObjectURL(f);
@@ -22796,7 +22828,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     } catch (e) {
     }
     wBusy = false;
-    WSH.classList.toggle("nw", wNews());
+    $("#bTrees").classList.toggle("nw", wNews());
     wList();
   }
   const wList = () => {
@@ -22805,7 +22837,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     const q = wQ().map((w) => ({ ...w, wait: 1 })), a = [...q.reverse(), ...(wMine || []).filter((m) => !q.some((w) => w.n === m.n))];
     b.innerHTML = a.length ? "<h4>Ваши пожелания</h4>" + a.map((w) => `<div class="wi">${w.t ? `<p>${esc(w.t)}</p>` : ""}${w.wait && w.pics && w.pics.length ? `<div class="wps">${w.pics.map((x) => `<span><img src="${x}" alt=""></span>`).join("")}</div>` : ""}<small>${w.pics > 0 ? "Снимков: " + w.pics + " · " : ""}${w.wait ? "Записано. Отправится само, как только получится" : w.done ? "Сделано" : "Отправлено"} · ${new Date(w.at).toLocaleDateString("ru-RU", { day: "numeric", month: "long" })}</small>${w.re ? `<div class="wr"><b>Ответ</b>${esc(w.re)}</div>` : ""}</div>`).join("") : "";
     LS.set("drevo:wishSeen", (wMine || []).filter((w) => w.re).map((w) => w.n).join());
-    WSH.classList.remove("nw");
+    $("#bTrees").classList.remove("nw");
   };
   function wishDlg() {
     const w = dlg("Пожелания", "Чего не хватает или что неудобно? Прочитает только администратор древа.", `<textarea id="wisht" rows="4" maxlength="2000" placeholder="Например: сделайте буквы крупнее">${esc(LS.get("drevo:wishDraft") || "")}</textarea><div class="wps" id="wishp"></div><input type="file" accept="image/*" multiple hidden id="wishf"><div id="wishl"></div>`, foot("Отправить", "Закрыть")), t = w.querySelector("#wisht"), go2 = w.querySelector(".go");
@@ -22861,7 +22893,6 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     wSend();
     if (!mobile()) t.focus();
   }
-  WSH.onclick = wishDlg;
   /* what this app is, where the tree lives and whose open work is inside */
   function aboutDlg() {
     const net = !!(C2 && C2.url), row = (ic, h, t) => `<div class="abr"><i>${ic}</i><span><b>${h}</b><small>${t}</small></span></div>`;
@@ -22882,11 +22913,6 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     go3("[data-w]", wishDlg);
     go3("[data-i]", appAsk);
   }
-  every(() => {
-    const ok = !!(C2 && C2.token && on()) && !IN && !sel && !selFam && !REL.on && !PICKV && !msel.size && !document.querySelector("#mg,#news.on,#insc.on,#pgs.on,#mapv.on,#stats.on") && !document.body.matches(".obon,.psheet") && !(mobile() && document.querySelector(".menu.open,#acc.on,#find.open,.toast.on"));
-    WSH.classList.toggle("on", ok);
-    WSH.style.setProperty("--n", mobile() ? NMB.classList.contains("on") + RLB.classList.contains("on") + ALB.classList.contains("on") : 0);
-  }, 250);
   setTimeout(() => (wQ().length || LS.get("drevo:wishSeen") !== null) && wSend(), 9e3);
   addEventListener("online", () => wQ().length && setTimeout(wSend, 3e3));
   const appStep = () => {
@@ -23377,7 +23403,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     } else soon(0);
   });
   const stepNow = () => IN && IN.steps && VM === "scheme" ? IN.steps[IN.i] : null;
-  return { files, dlg, about: aboutDlg, linked: () => !!(C2 && C2.url), api: (b) => call(b), me: () => ({ uid: C2.uid, admin: C2.admin }), boot, panel, framed, label: (id) => {
+  return { files, dlg, about: aboutDlg, wish: wishDlg, wishOn: () => !!(C2 && C2.token && on()), wishNew: wNews, linked: () => !!(C2 && C2.url), api: (b) => call(b), me: () => ({ uid: C2.uid, admin: C2.admin }), boot, panel, framed, label: (id) => {
     const c = [C2, ...parked()].find((x) => x && x.tid === id);
     return c ? nameTag(c) : "";
   }, owner: (id) => C2 && C2.tid !== id && parked().find((x) => x.tid === id && x.token), swap, branch: () => BRN && BRN.invite && !parked().some((x) => x.code === BRN.invite && x.tid) ? BRN.label : "", toBranch, look: () => {
@@ -23948,7 +23974,7 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http") && wind
 (async () => {
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   try {
-    if (document.fonts && document.fonts.load) await Promise.race([Promise.all([document.fonts.load("400 40px Inter"), document.fonts.load("900 40px Inter")]), sleep(1500)]);
+    if (document.fonts && document.fonts.load) await Promise.race([Promise.all([400, 600, 900].map((w) => document.fonts.load(w + " 40px Inter", "Аяж1a"))), sleep(2500)]);
   } catch (e) {
   }
   setTheme(loadUi() || "classic", LMY);
