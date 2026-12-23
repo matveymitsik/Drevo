@@ -211,12 +211,12 @@ function share(all,was,st,u,made,undone,mainH){
   var hf=DriveApp.getFileById(p.getProperty('HIST')),H=JSON.parse(hf.getBlob().getDataAsString('UTF-8')),meta=metaOf(zt,function(){return H;}),al=st.alias||{p:{},f:{}},born=zt.born||0,by={id:u.id,name:u.name},touched=false;
   var first=!st.sent||st.sent.at!==born||!!st.sent.again;if(!st.sent||st.sent.at!==born)st.sent={at:born,p:{}};delete st.sent.again;
   var sent=st.sent.p,his=function(b,i){return !!(b&&b[2]===u.id&&b[1]>born);};
-  var cuts=JSON.parse(p.getProperty('CUTS')||'null');
+  var cuts=JSON.parse(p.getProperty('CUTS')||'null'),note=function(why,n){all.setProperty(BR+'SENT',JSON.stringify({at:Date.now(),why:why||'',n:n||0}));};
   if(!cuts){   // the tree was made by an earlier version of this script: the cut is where the oldest people of the main tree are missing
     var zi={},lost={};Z.people.forEach(function(x){zi[x.id]=1;});H.forEach(function(e){if(e.what&&e.what.indexOf('-')>=0)lost[e.pid]=1;});cuts=[];
     var out={};W.people.forEach(function(x){var b=(st.meta.p[x.id]||{})._;if(!zi[x.id]&&!lost[x.id]&&!(b&&b[1]>born))out[x.id]=1;});
     W.families.forEach(function(f){if(f.parents.some(function(i){return out[i];}))f.children.forEach(function(i){if(zi[i]&&cuts.indexOf(i)<0)cuts.push(i);});});
-    if(!cuts.length){st.sent.again=1;return;}
+    if(!cuts.length){st.sent.again=1;note('cuts');return;}
     p.setProperty('CUTS',JSON.stringify(cuts));
   }
   var twins=function(e){return H.filter(function(x){return (e.z||[]).indexOf(x.id)>=0;});},copied=false,safe=function(){if(!copied)backup(p,file);copied=true;touched=true;};
@@ -239,7 +239,9 @@ function share(all,was,st,u,made,undone,mainH){
         var t=twins(e).map(function(x){return inv(x,'p|'+id+'|'+o.k);}).filter(Boolean)[0];return t||null;}
       return null;}};
   var me=W.people.some(function(x){return x.id===u.me;})?u.me:'';if(!me)st.sent.again=1;
+  var inZ=me&&Z.people.some(function(x){return x.id===me||al.p[x.id]===me;});if(me&&!inZ)st.sent.again=1;
   ops=me?give(was,W,Z,ops,al,me,cuts,tool):[];
+  note(!me?'me':!inZ?'part':'',ops.length);
   if(ops.length){
     safe();var lines=record(H,Z,ops,by,meta),ip={};Object.keys(al.p).forEach(function(i){ip[al.p[i]]=i;});
     made.forEach(function(e){lines.forEach(function(x){if(x.pid===(ip[e.pid]||e.pid)&&(e.z||(e.z=[])).indexOf(x.id)<0)e.z.push(x.id);});});
@@ -371,7 +373,7 @@ function run(q,all,as){
     var changed=false,hist=null,hf=null,histDirty=false,made=[],undone=[],mid=null;
     var H=function(){if(!hist){hf=DriveApp.getFileById(props.getProperty('HIST'));hist=JSON.parse(hf.getBlob().getDataAsString('UTF-8'));}return hist;};
     var save=function(){if(SP&&changed&&q.act!=='slim'){var was=JSON.parse(raw).tree;if(was&&st.tree)mirror(all,was,st.tree,u);}
-      if(!SP&&!q.act&&!q.init&&st.tree&&(changed||!st.sent)&&owner(all,u)){var hh=H();try{share(all,mid||JSON.parse(raw).tree,st,u,made,undone,hh);changed=true;if(made.length)histDirty=true;}catch(e){if(st.sent)st.sent.again=1;}}   // the main tree is saved in any case, and next time the rest is caught up with
+      if(!SP&&!q.act&&!q.init&&st.tree&&(changed||!st.sent||q.share)&&owner(all,u)){var hh=H();if(q.share&&st.sent)st.sent.again=1;try{share(all,mid||JSON.parse(raw).tree,st,u,made,undone,hh);changed=true;if(made.length)histDirty=true;}catch(e){if(st.sent)st.sent.again=1;all.setProperty(BR+'SENT',JSON.stringify({at:Date.now(),why:'err',msg:String(e&&e.message||e).slice(0,200)}));}}   // the main tree is saved in any case, and next time the rest is caught up with
       if(changed)file.setContent(JSON.stringify(st));if(hist&&histDirty)hf.setContent(JSON.stringify(slim(hist.slice(-3000))));};
     if(q.init){   // the very first upload: only into an empty store, and only with the invitation code
       if(!st.tree&&q.init.people&&q.init.families){st.tree=q.init;st.rev=1;st.layRev=1;st.born=Date.now();st.meta={p:{},l:{}};changed=true;save();}
@@ -384,7 +386,7 @@ function run(q,all,as){
       if(String(q.pass||'').length<6)return {err:'short'};tp.ok();u.salt=uuid();u.hash=stretch(secret(props,'PEPPER',32),u.salt,String(q.pass));u.tok=[th];A.save();return {ok:true};}
     if(/^lib/.test(q.act||''))return lib(q,all,props,u,st);
     if(q.act==='logout'){u.tok=u.tok.filter(function(t){return t!==th;});A.save();return {ok:true};}
-    var res={ok:true},meta=st.tree?metaOf(st,H):null;
+    var res={ok:true,sv:148},meta=st.tree?metaOf(st,H):null;
     if(meta&&!st.metaSaved){st.metaSaved=1;changed=true;}
     if(q.act==='slim'){   // the administrator's app sends the same photos made smaller: no history line, nobody's name changes
       if(!u.admin)return {err:'admin'};
@@ -464,6 +466,7 @@ function run(q,all,as){
     if(!SP&&all.getProperty(BR+'CODE')){   // the main tree also shows who is in the second one
       var al=(st.alias||{}).p||{},to=function(i){return al[i]||i||'';},zc=claims(accounts(space(all,BR)));
       res.branch={label:all.getProperty(BR+'LABEL')||''};if(u.admin)res.branch.invite=all.getProperty(BR+'CODE');
+      if(owner(all,u)){res.branch.mine=1;res.branch.sent=JSON.parse(all.getProperty(BR+'SENT')||'null');}
       Object.keys(zc).forEach(function(i){if(!res.claims[to(i)])res.claims[to(i)]={uid:zc[i].uid,name:zc[i].name,b:1};});
       presence({peek:1,key:BR}).forEach(function(v){res.people.push({c:'b-'+v.c,u:v.u,name:v.name,me:to(v.me),sel:to(v.sel),b:1});});
     }
