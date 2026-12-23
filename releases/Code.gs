@@ -36,7 +36,7 @@ function accounts(props){
 function tries(key){key=SP+key;var c=CacheService.getScriptCache(),n=+c.get('try:'+key)||0;return {blocked:n>=8,fail:function(){c.put('try:'+key,String(n+1),900);},ok:function(){c.put('try:'+key,'0',1);}};}
 function fullName(p){return [p.last,p.first,p.middle].filter(Boolean).join(' ')||'Без имени';}
 function shortName(p){return [p.first,p.last].filter(Boolean).join(' ')||'Без имени';}
-function session(A,u){var t=uuid()+uuid();u.tok=(u.tok||[]).slice(-7).concat(sha(t));u.seen=Date.now();A.save();return {ok:true,token:t,you:you(u)};}
+function session(A,u){var t=uuid()+uuid();u.tok=(u.tok||[]).slice(-39).concat(sha(t));u.seen=Date.now();A.save();return {ok:true,token:t,you:you(u)};}
 function you(u){return {uid:u.id,me:u.me,name:u.name,admin:!!u.admin};}
 function claims(A){var m={};A.users.forEach(function(u){if(u.me&&!u.blocked)m[u.me]={uid:u.id,name:u.name};});return m;}
 
