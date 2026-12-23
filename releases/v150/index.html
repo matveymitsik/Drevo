@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_V=150;window.DRV_BUILT=1798004990099;if(true)document.write('<script src="../testdrive.js?1798004990099"><\/script>');})();</script>
+window.DRV_V=150;window.DRV_BUILT=1798005198780;if(true)document.write('<script src="../testdrive.js?1798005198780"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -14351,10 +14351,8 @@ const ago = (t) => {
   const m = Math.round((Date.now() - t) / 6e4);
   if (m < 1) return "только что";
   if (m < 60) return m + " мин назад";
-  const h = Math.round(m / 60);
-  if (h < 24) return "сегодня";
-  const d = Math.round(h / 24);
-  return d === 1 ? "вчера" : new Date(t).toLocaleDateString("ru-RU");
+  const day = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(), d = Math.round((day(new Date()) - day(new Date(t))) / 864e5);
+  return d <= 0 ? "сегодня" : d === 1 ? "вчера" : new Date(t).toLocaleDateString("ru-RU");
 };
 const BUILTIN = [
   { id: "ex-romanov", rev: 2, title: "Романовы", note: "Тестовое дерево · 5 поколений", get data() {
@@ -20950,7 +20948,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   const tag = () => C2 ? nameTag(C2) : "";
   /* A newer version on the site. It is fetched first and only then offered, so that one press opens it at once */
   let newV = 0, looked = -1e9;
-  const ownV = 150, ownB = 1798004990099;
+  const ownV = 150, ownB = 1798005198780;
   let sameAt = LS.get("drevo:sameAt") || "";   // the last roll out found to be this very build
   async function lookNew() {
     if (framed || document.hidden || newV || !navigator.onLine || !/^http/.test(location.protocol) || performance.now() - looked < 5e4) return;
@@ -21201,12 +21199,14 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     if (lastL && (GX.on ? GL.on : WSVG.querySelector("#world.anim"))) raf = requestAnimationFrame(outline);   // cards are walking to new places
   }
   function dlg(title, sub, body, foot2, lock) {
-    const old = $("#mg");
+    const old = $("#mg"), same = old && old.classList.contains("on") && old.querySelector(".mc") && old.querySelector(".mc").getAttribute("aria-label") === title, at0 = same ? old.querySelector(".mb").scrollTop : 0;
     if (old) old.remove();
     const w = document.createElement("div");
     w.id = "mg";
+    if (same) w.className = "on";
     w.innerHTML = `<div class="mc" role="dialog" aria-label="${esc(title)}"><header><b>${esc(title)}</b><small>${esc(sub)}</small></header><div class="mb shr">${body}</div>${foot2}</div>`;
     document.body.appendChild(w);
+    if (same) w.querySelector(".mb").scrollTop = at0;
     requestAnimationFrame(() => w.classList.add("on"));
     w.close = () => {
       w.classList.remove("on");
@@ -22299,6 +22299,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   const item = (a, ic, t, sm, n) => `<button class="mi2" data-a="${a}">${IC2[ic]}<span>${t}${sm ? `<small>${esc(cap1(sm))}</small>` : ""}</span>${n ? `<b class="nb">${n}</b>` : ""}</button>`;
   function account() {
     const p = mePerson(), m = p ? missing(p) : [];
+    if (C2.admin) wAhead();
     sheet("acc", `<div class="me"><span class="ava" style="${avStyle()}">${avText()}</span><span><b>${esc(C2.name || "")}</b><small>${C2.admin ? "Администратор" : "Участник"}</small></span></div>` + (p ? item("card", "card", "Моя карточка", m.length ? "не хватает: " + m.slice(0, 3).map((x) => x[1]).join(", ") + (m.length > 3 ? ` и ещё ${m.length - 3}` : "") : "всё заполнено") : "") + (web() ? item("share", "share", "Поделиться древом") : "") + item("mine", "clock", "Мои изменения") + item("intro", "help", "Как здесь всё устроено") + (canApp() || BR.bip ? item("app", "phone", canApp() ? "Установить на телефон" : "Установить как приложение") : "") + (C2.admin ? `<h4>Администратор</h4>` + item("panel", "shield", "Панель обновлений", "выкатить новую версию, пожелания") + item("members", "people", "Участники") + (BRN && (BRN.mine || BRN.old) ? item("sent", "tree", "Второе древо: " + esc(BRN.label || ""), sentWhy() || "ваши правки переносятся", sentWhy() ? "!" : "") : "") + (BRN || C2.label || !web() ? "" : item("branch", "tree", "Отдельное древо", "вторая ссылка для части родных")) + item("backups", "box", "Резервные копии") + item("files", "file", "Файлы .drevo", "сохранить, открыть, объединить") : "") + `<div class="end">` + (C2.admin ? "" : item("admin", "shield", "Я администратор")) + item("pass", "key", "Сменить пароль") + item("out", "out", "Выйти") + `</div>`, {
       card() {
         select(C2.me, true);
@@ -22763,18 +22764,46 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     }
     return null;
   }
-  async function members(res, sp = "") {
-    const r = res || await adm({ act: "members", space: sp || void 0 });
-    if (!r) return;
-    const w = dlg("Участники", BRN ? sp ? "Кто вошёл по второй ссылке" : "Кто вошёл по ссылке полного древа" : "Все, кто создал аккаунт", (BRN ? `<div class="tabs"><button data-sp="" class="${sp ? "" : "on"}">${FULL}</button><button data-sp="b" class="${sp ? "on" : ""}">${esc(BRN.label)}</button></div>` : "") + r.members.map((m) => `<div class="acc"><span>${esc(m.name)}<small>${[m.admin ? "администратор" : "", m.blocked ? "доступ закрыт" : m.open ? "ждёт нового пароля" : "", `изменений: ${m.changes}`, m.seen ? "был(а) " + ago(m.seen) : ""].filter(Boolean).map((x, i) => i ? x : cap1(x)).join(" · ")}</small></span>` + (m.uid === C2.uid ? "" : `<div><button data-u="${m.uid}" data-do="block">${m.blocked ? "Вернуть доступ" : "Закрыть доступ"}</button>${m.changes ? `<button data-see="${m.uid}">Что менял(а)</button><button data-u="${m.uid}" data-do="revert">Отменить всё</button>` : ""}<button data-u="${m.uid}" data-do="reset">Сбросить пароль</button></div>`) + `</div>`).join(""), foot("Готово"));
-    w.querySelector(".go").onclick = w.close;
-    w.querySelectorAll("[data-sp]").forEach((b) => b.onclick = async () => {
-      if (b.dataset.sp === sp) return;
-      const x = await adm({ act: "members", space: b.dataset.sp || void 0 });
-      if (!x) return;
-      w.remove();
-      members(x, b.dataset.sp);
+  const wKey = (k) => "drevo:w:" + k + ":" + (C2.uid || "") + ":" + C2.code, wKeep = (k, v) => LS.set(wKey(k), JSON.stringify(v)), wOldOne = (k) => {
+    try {
+      return JSON.parse(LS.get(wKey(k)));
+    } catch (e) {
+      return null;
+    }
+  };
+  const chkLine = (seen) => `<div class="lchk" style="display:flex;gap:10px;align-items:center;font-size:13px;opacity:.65;padding:0 0 8px">${SPIN}<span>${seen ? "Проверяем новое…" : "Загружаем с Google Диска…"}</span></div>`;
+  /* shows the window with what is known, asks the Drive, and shows the answer in the same window unless it was closed meanwhile */
+  async function fresher(key, body, has, show) {
+    const old = wOldOne(key);
+    show(old || null, true);
+    const w = $("#mg");
+    const x = await adm(body), here = w.isConnected && $("#mg") === w && w.classList.contains("on");
+    if (x && x[has]) wKeep(key, x);
+    if (!here) return;
+    if (x && x[has]) show(x, false);
+    else {
+      const l = w.querySelector(".lchk");
+      if (l) l.textContent = old ? "Не удалось проверить. Показано то, что было в прошлый раз." : "Не удалось загрузить.";
+    }
+  }
+  /* asked ahead when the administrator opens the account menu */
+  function wAhead() {
+    for (const [key, body, has] of [["mem", { act: "members" }, "members"], ["bak", { act: "backups" }, "copies"]]) call(body).then((x) => x && x.ok && x[has] && wKeep(key, x)).catch(() => {
     });
+  }
+  async function members(res, sp = "") {
+    if (!res) return fresher("mem" + sp, { act: "members", space: sp || void 0 }, "members", (x, wait) => membersShow(x, sp, wait));
+    wKeep("mem" + sp, res);
+    membersShow(res, sp, false);
+  }
+  function membersShow(res, sp, wait) {
+    const r = res || { members: [] };
+    const w = dlg("Участники", BRN ? sp ? "Кто вошёл по второй ссылке" : "Кто вошёл по ссылке полного древа" : "Все, кто создал аккаунт", (BRN ? `<div class="tabs"><button data-sp="" class="${sp ? "" : "on"}">${FULL}</button><button data-sp="b" class="${sp ? "on" : ""}">${esc(BRN.label)}</button></div>` : "") + (wait ? chkLine(!!res) : "") + r.members.map((m) => `<div class="acc"><span>${esc(m.name)}<small>${[m.admin ? "администратор" : "", m.blocked ? "доступ закрыт" : m.open ? "ждёт нового пароля" : "", `изменений: ${m.changes}`, m.seen ? "был(а) " + ago(m.seen) : ""].filter(Boolean).map((x, i) => i ? x : cap1(x)).join(" · ")}</small></span>` + (m.uid === C2.uid ? "" : `<div><button data-u="${m.uid}" data-do="block">${m.blocked ? "Вернуть доступ" : "Закрыть доступ"}</button>${m.changes ? `<button data-see="${m.uid}">Что менял(а)</button><button data-u="${m.uid}" data-do="revert">Отменить всё</button>` : ""}<button data-u="${m.uid}" data-do="reset">Сбросить пароль</button></div>`) + `</div>`).join(""), foot("Готово"));
+    w.querySelector(".go").onclick = w.close;
+    w.querySelectorAll("[data-sp]").forEach((b) => b.onclick = () => {
+      if (b.dataset.sp !== sp) members(null, b.dataset.sp);
+    });
+    if (wait) w.querySelectorAll("[data-do]").forEach((b) => b.disabled = true);
     w.querySelectorAll("[data-see]").forEach((b) => b.onclick = () => changes(b.dataset.see));
     w.querySelectorAll("[data-do]").forEach((b) => b.onclick = async () => {
       const m = r.members.find((x2) => x2.uid === b.dataset.u), act2 = b.dataset.do;
@@ -22794,11 +22823,15 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     return [day + (d ? ", " + d.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" }) : ""), m[5] === "своя" ? "Ваша копия" : cap1("автоматическая, " + (m[5] || "начало дня")), m[5] === "своя"];
   };
   async function backups(r) {
-    r = r && r.copies ? r : await adm({ act: "backups" });
-    if (!r) return;
+    if (!(r && r.copies)) return fresher("bak", { act: "backups" }, "copies", (x, wait) => backupsShow(x, wait));
+    wKeep("bak", r);
+    backupsShow(r, false);
+  }
+  function backupsShow(res, wait) {
+    const r = res || { copies: [] };
     const both = !!(BRN && C2.admin), all = r.copies.map((n) => [n, ...copyName(n)]), own = all.filter((c) => c[3]), rest = all.filter((c) => !c[3]);
     const row = ([n, d, t]) => `<div class="li"><span>${esc(d)}<small>${esc(t)}</small></span><button class="ub" data-c="${esc(n)}">Вернуть</button></div>`;
-    const w = dlg("Резервные копии", both ? "Одно нажатие копирует оба древа. Каждая копия лежит в папке своего древа." : "Копия хранится на Google Диске рядом с древом", `<button type="button" class="btn cpy">Сделать копию сейчас</button><p class="cpn">Хранятся три последние ваши копии${own.length > 2 ? ": новая заменит самую старую" : ""}. Ещё одну древо делает само, на случай ошибки.</p>${own.map(row).join("")}${rest.map(row).join("")}`, foot("Готово"));
+    const w = dlg("Резервные копии", both ? "Одно нажатие копирует оба древа. Каждая копия лежит в папке своего древа." : "Копия хранится на Google Диске рядом с древом", (wait ? chkLine(!!res) : "") + `<button type="button" class="btn cpy">Сделать копию сейчас</button><p class="cpn">Хранятся три последние ваши копии${own.length > 2 ? ": новая заменит самую старую" : ""}. Ещё одну древо делает само, на случай ошибки.</p>${own.map(row).join("")}${rest.map(row).join("")}`, foot("Готово"));
     w.querySelector(".go").onclick = w.close;
     const mk = w.querySelector(".cpy");
     mk.onclick = async () => {
@@ -22814,6 +22847,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
       mk.disabled = false;
       mk.textContent = "Сделать копию сейчас";
     };
+    if (wait) w.querySelectorAll("[data-c]").forEach((b) => b.disabled = true);
     w.querySelectorAll("[data-c]").forEach((b) => b.onclick = async () => {
       const n = b.dataset.c, [d, , mine2] = copyName(n);
       if (!confirm(`Вернуть ${both && mine2 ? "оба древа" : "древо"} к копии от ${d}? То, что сейчас, тоже сохранится копией.`)) return;

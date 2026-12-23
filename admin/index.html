@@ -126,7 +126,8 @@ $('#save').onclick=async()=>{const t=$('#tok').value.replace(/\s+/g,'');if(!t)re
 $('#forget').onclick=()=>{localStorage.removeItem('admin:gh');paint();};
 $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(await file('releases/Code.gs'));say('Код скопирован','ok');}catch(e){say('Не удалось скопировать','warn');}};
 /* wishes about the app: asked from the Google script with the sign-in the tree itself keeps in this browser */
-let W_=null,wc=null,wOld='';
+let W_=null,wc=null,wOld='',wChk=true;
+try{W_=JSON.parse(localStorage.getItem('admin:wishes')||'null');}catch(e){}
 const ask=async(c,b)=>(await fetch(c.url,{method:'POST',body:JSON.stringify({token:c.token,code:c.code,...b})})).json();
 function links(){const a=[];try{a.push(JSON.parse(localStorage.getItem('drevo:share')||'null'));a.push(...JSON.parse(localStorage.getItem('drevo:shares')||'[]'));}catch(e){}return a.filter(c=>c&&c.token&&/^https:\/\/script\.google\.com\//.test(c.url||''));}
 async function wishes(){
@@ -136,6 +137,7 @@ async function wishes(){
     if(r.wishes){wc=c;why='';const f=new Set((W_||[]).filter(w=>w.fresh).map(w=>w.id));W_=r.wishes.map(w=>({...w,fresh:w.fresh||f.has(w.id)}));break;}
     why=r.ok?'Пожелания появятся здесь, когда вы обновите скрипт на Google Диске.':r.err==='admin'?'Пожелания видит только администратор древа.':'Не удалось войти. Откройте древо в этом браузере и войдите заново.';if(r.err!=='admin')break;}
     catch(e){why=W_?'':'Нет связи с Google Диском.';}}
+  wChk=false;if(W_)try{localStorage.setItem('admin:wishes',JSON.stringify(W_));}catch(e){}
   wPaint(why);}
 /* a screenshot sent with a wish, shown over the page */
 async function wPic(id,i){
@@ -144,16 +146,18 @@ async function wPic(id,i){
   try{const r=await ask(wc,{act:'wishpic',id,i});if(!/^data:image\/jpeg;base64,/.test(r.data||''))throw 0;const m=new Image();m.alt='Снимок экрана';m.src=r.data;d.replaceChildren(m);}
   catch(e){d.firstChild.textContent='Снимок не открылся. Попробуйте ещё раз.';}}
 function wPaint(why){
-  $('#wish').hidden=false;const h=why&&!W_?`<span class="d">${esc(why)}</span>`:!W_||!W_.length?'<span class="d">Пока пусто. Родные пишут их кнопкой «Пожелания» в углу древа.</span>':
-    [...W_].sort((a,b)=>!!a.done-!!b.done||b.at-a.at).map(w=>`<div class="w${w.done?' done':''}" data-w="${esc(w.id)}"><span class="d">${w.fresh?'<span class="nw">Новое</span> ':''}<span class="t">${esc(w.name)}</span>${w.tree?` · ${esc(w.tree)}`:''} · ${at(w.at)}${w.on?` · ${esc(w.on)}`:''}${w.v?` · v${+w.v}`:''}</span>${w.t?`<p>${esc(w.t)}</p>`:''}${w.pics?`<div class="pcs">${Array.from({length:+w.pics},(_,i)=>`<button data-p="${i}">Снимок ${i+1}</button>`).join('')}</div>`:''}${w.re?`<div class="re d">Ваш ответ: ${esc(w.re)}</div>`:''}<div class="acts"><button data-d>${w.done?'Вернуть':'Сделано'}</button><button data-r>${w.re?'Изменить ответ':'Ответить'}</button><button data-x>Удалить</button></div></div>`).join('');
+  $('#wish').hidden=false;const h=(wChk?`<span class="d">${W_?'Проверяем новые пожелания…':'Загружаем с Google Диска…'}</span>`:'')+(wChk&&!W_?'':why&&!W_?`<span class="d">${esc(why)}</span>`:!W_||!W_.length?'<span class="d">Пока пусто. Родные пишут их кнопкой «Пожелания» в углу древа.</span>':
+    [...W_].sort((a,b)=>!!a.done-!!b.done||b.at-a.at).map(w=>`<div class="w${w.done?' done':''}" data-w="${esc(w.id)}"><span class="d">${w.fresh?'<span class="nw">Новое</span> ':''}<span class="t">${esc(w.name)}</span>${w.tree?` · ${esc(w.tree)}`:''} · ${at(w.at)}${w.on?` · ${esc(w.on)}`:''}${w.v?` · v${+w.v}`:''}</span>${w.t?`<p>${esc(w.t)}</p>`:''}${w.pics?`<div class="pcs">${Array.from({length:+w.pics},(_,i)=>`<button data-p="${i}">Снимок ${i+1}</button>`).join('')}</div>`:''}${w.re?`<div class="re d">Ваш ответ: ${esc(w.re)}</div>`:''}<div class="acts"><button data-d>${w.done?'Вернуть':'Сделано'}</button><button data-r>${w.re?'Изменить ответ':'Ответить'}</button><button data-x>Удалить</button></div></div>`).join(''));
   if(h===wOld)return;wOld=h;$('#wl').innerHTML=h;
   document.querySelectorAll('[data-w]').forEach(e=>{const w=W_.find(x=>x.id===e.dataset.w),
     set=async b=>{e.querySelectorAll('button').forEach(x=>x.disabled=true);try{const r=await ask(wc,{act:'wishset',id:w.id,...b});if(r.wishes)W_=r.wishes;}catch(x){say('Нет связи с Google Диском. Попробуйте ещё раз.','warn');}wOld='';wPaint('');};
     e.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>wPic(w.id,+b.dataset.p));
     e.querySelector('[data-d]').onclick=()=>set({done:!w.done});
     e.querySelector('[data-x]').onclick=()=>confirm('Удалить это пожелание?')&&set({del:1});
+    if(wChk)e.querySelectorAll('[data-d],[data-x],[data-r]').forEach(x=>x.disabled=true);
     e.querySelector('[data-r]').onclick=()=>{const a=e.querySelector('.acts');a.innerHTML='<input maxlength="2000" placeholder="Ответ увидит только автор"><button class="go" data-ok>Отправить</button><button data-no>Отмена</button>';const i=a.querySelector('input');i.value=w.re||'';i.focus();
       a.querySelector('[data-no]').onclick=()=>{wOld='';wPaint('');};a.querySelector('[data-ok]').onclick=()=>set({re:i.value});i.onkeydown=k=>{if(k.key==='Enter')set({re:i.value});};};});}
+if(W_&&links().length)wPaint('');
 wishes();setInterval(wishes,60000);document.addEventListener('visibilitychange',()=>setTimeout(wishes,300));
 load();
 </script></body></html>
