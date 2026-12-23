@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_V=153;window.DRV_BUILT=1798012847895;if(true)document.write('<script src="../testdrive.js?1798012847895"><\/script>');})();</script>
+window.DRV_V=154;window.DRV_BUILT=1798013321360;if(true)document.write('<script src="../testdrive.js?1798013321360"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -20128,88 +20128,89 @@ function bdayStart() {
   BDP.classList.add("on");
   BDP.classList.remove("open");
   BDP.querySelector(".bdls").textContent = "Список";
-  bdSay("Дни рождения", "С сегодняшнего дня по порядку");
+  bdSay("Дни рождения", "Все, у кого записан день рождения");
   nmbSync();
   const all = () => {
     const f = BD.list[0];
     bdSay(BD.list.length + " " + pl(BD.list.length, "день", "дня", "дней") + " рождения", "Ближайший " + bdWhen(f.left) + ": " + bdName(f.p));
   };
   const list = BD.list.filter((b) => L.rowTop[b.p.gen] != null);
-  const free = () => {
-    const A = area();
-    if (RAILS.scheme) A.r -= Math.max(0, Math.min(mobile() ? 90 : 120, RAILX) - 12);   // clear of the names of the generations
-    A.b = Math.min(A.b, VH - BDP.offsetHeight - 34);
-    return A;
-  };
-  /* the view that holds these people, never closer than the start */
-  const near = mobile() ? 0.5 : 0.62;
-  const goal = (who) => {
-    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
-    for (const b of who) {
-      x0 = Math.min(x0, b.p.x - CW / 2);
-      x1 = Math.max(x1, b.p.x + CW / 2);
-      y0 = Math.min(y0, L.rowTop[b.p.gen]);
-      y1 = Math.max(y1, L.rowTop[b.p.gen] + CH);
-    }
-    const A = free(), k = Math.max(0.02, Math.min(near, (A.r - A.l - 32) / (x1 - x0), (A.b - A.t - 32) / (y1 - y0)));
-    return { z: Math.log(k), x: (x0 + x1) / 2, y: (y0 + y1) / 2, A };
-  };
   if (!list.length) return all();
+  const A = area();
+  if (RAILS.scheme) A.r -= Math.max(0, Math.min(mobile() ? 90 : 120, RAILX) - 12);   // clear of the names of the generations
+  A.b = Math.min(A.b, VH - BDP.offsetHeight - 34);
+  const W = A.r - A.l, H = A.b - A.t, mx = (A.l + A.r) / 2, my = (A.t + A.b) / 2;
+  /* no card comes closer to a side than this share of the free screen */
+  const PAD = 0.1, END = 0.13;
+  const at = list.map((b) => ({ x0: b.p.x - CW / 2, x1: b.p.x + CW / 2, y0: L.rowTop[b.p.gen], y1: L.rowTop[b.p.gen] + CH + 70 }));
+  const bx0 = Math.min(...at.map((q) => q.x0)), bx1 = Math.max(...at.map((q) => q.x1)), by0 = Math.min(...at.map((q) => q.y0)), by1 = Math.max(...at.map((q) => q.y1));
+  /* where the glide begins (close, on the first) and where it ends (everybody, with room around) */
+  const k0 = mobile() ? 0.4 : 0.48, x0 = list[0].p.x, y0 = (at[0].y0 + at[0].y1) / 2;
+  const k1 = Math.max(0.015, Math.min(k0 * 0.8, W * (1 - 2 * END) / (bx1 - bx0), H * (1 - 2 * END) / (by1 - by0))), x1 = (bx0 + bx1) / 2, y1 = (by0 + by1) / 2;
+  /* one straight zoom between the two: w says how far along, and every side of the screen moves evenly with it */
+  const inv = (w) => 1 / k0 + w * (1 / k1 - 1 / k0);
+  const view1 = (z) => {
+    const k = Math.exp(z), w = (1 / k - 1 / k0) / (1 / k1 - 1 / k0);
+    return { k, x: mx - (x0 + (x1 - x0) * w) * k, y: my - (y0 + (y1 - y0) * w) * k };
+  };
   if (reduceMotion()) {
     BD.list.forEach((b) => BD.lit.add(b.p.id));
     applyFocus();
-    const g = goal(list), k = Math.exp(g.z);
-    camTo(k, (g.A.l + g.A.r) / 2 - g.x * k, (g.A.t + g.A.b) / 2 - g.y * k, 0);
+    const v = view1(Math.log(k1));
+    camTo(v.k, v.x, v.y, 0);
     return all();
   }
-  const g0 = goal(list.slice(0, 1)), k0 = Math.exp(g0.z);
-  const fly = camArc(k0, (g0.A.l + g0.A.r) / 2 - g0.x * k0, (g0.A.t + g0.A.b) / 2 - g0.y * k0) || 800;
-  const gap = Math.max(650, Math.min(1400, 24000 / list.length));
+  /* how far the view has to be for a card to stand well inside it */
+  const need = (q) => {
+    let w = 0;
+    for (const [dim, c0, c1, lo, hi] of [[W, x0, x1, q.x0, q.x1], [H, y0, y1, q.y0, q.y1]]) {
+      const half = dim * (0.5 - PAD);
+      for (const f of [(v) => lo - (c0 + (c1 - c0) * v) + half * inv(v), (v) => c0 + (c1 - c0) * v + half * inv(v) - hi]) {
+        const a = f(0), b = f(1);
+        if (a < 0) w = Math.max(w, b > a ? Math.min(1, -a / (b - a)) : 1);
+      }
+    }
+    return -Math.log(inv(w));
+  };
+  const z0 = Math.log(k0), z1 = Math.log(k1);
+  /* one glide at one pace, soft only where it starts and where it stops; a card lights when the view has taken it in,
+     so they come on from the first one outwards */
+  const T = Math.max(Math.min(1e4, Math.max(4500, 550 * list.length)), (z0 - z1) * 2200), SOFT = 0.18;
+  const zoomAt = (t) => {
+    const u = Math.max(0, Math.min(1, t / T)), v = 1 / (1 - SOFT);
+    const e = u < SOFT ? v * u * u / (2 * SOFT) : u > 1 - SOFT ? 1 - v * (1 - u) * (1 - u) / (2 * SOFT) : v * (u - SOFT / 2);
+    return z0 + (z1 - z0) * e;
+  };
+  const queue = list.map((b, i) => ({ b, z: i ? need(at[i]) : z0 })).sort((p, q) => q.z - p.z);
+  const v0 = view1(z0), fly = camArc(v0.k, v0.x, v0.y) || 800;
   setTimeout(() => {
     if (tok !== BD.tok) return;
-    /* one steady movement: a soft spring towards everybody lit so far and the one who is next */
-    let i = 0, last = 0, lit = performance.now() - gap, done = 0, follow = true, moving = true, mine = [view.k, view.x, view.y];
-    const A0 = free(), cx = (A0.l + A0.r) / 2, cy = (A0.t + A0.b) / 2;
-    const c = { z: Math.log(view.k), x: (cx - view.x) / view.k, y: (cy - view.y) / view.k }, v = { z: 0, x: 0, y: 0 };
+    let i = 0, done = 0, t0 = 0, lit = -1e9, follow = true, mine = [view.k, view.x, view.y];
     const tick = (now) => {
       if (tok !== BD.tok) return;
-      const dt = Math.min(0.05, last ? (now - last) / 1e3 : 0.016);
-      last = now;
+      if (!t0) t0 = now;
+      const t = now - t0 - 300, z = zoomAt(t);
       /* the person has taken the view over: it is theirs from here on */
       if (follow && (Math.abs(view.k / mine[0] - 1) > 1e-6 || Math.abs(view.x - mine[1]) > 0.5 || Math.abs(view.y - mine[2]) > 0.5)) follow = false;
-      let near1 = true;
-      if (follow) {
-        const g = goal(list.slice(0, Math.min(list.length, i + 1))), w = 2.6;
-        for (const q of ["z", "x", "y"]) {
-          v[q] += (w * w * (g[q] - c[q]) - 2 * w * v[q]) * dt;
-          if (q === "z") v.z = Math.max(-0.55, Math.min(0.55, v.z));
-          c[q] += v[q] * dt;
-        }
-        const k = Math.exp(c.z), still = Math.abs(g.z - c.z) < 4e-3 && Math.hypot(g.x - c.x, g.y - c.y) * k < 1 && Math.abs(v.z) < 0.01;
-        if (!still || moving) {
-          view.k = k;
-          view.x = cx - c.x * k;
-          view.y = cy - c.y * k;
-          moving = !still;
-          applyView(moving);
-          mine = [view.k, view.x, view.y];
-        }
-        if (i < list.length) {
-          const p = list[i].p, x = view.x + p.x * view.k, y = view.y + (L.rowTop[p.gen] + CH / 2) * view.k;
-          near1 = x > g.A.l && x < g.A.r && y > g.A.t && y < g.A.b;
-        }
+      if (follow && t > 0 && !(mine[3] && t >= T)) {
+        const v = view1(z);
+        view.k = v.k;
+        view.x = v.x;
+        view.y = v.y;
+        applyView(t < T);
+        mine = [view.k, view.x, view.y, t >= T];
       }
-      if (i < list.length && near1 && now - lit >= gap) {
-        const b = list[i++];
+      if (i < queue.length && t >= 0 && z <= queue[i].z + 1e-6 && now - lit >= 130) {
+        const b = queue[i++].b;
         lit = now;
         BD.lit.add(b.p.id);
         applyFocus();
         bdSay(b.d + " " + MONTHS[b.m - 1], bdName(b.p));
-      } else if (i >= list.length && !done && now - lit >= gap + 300) {
+      } else if (i >= queue.length && !done && now - lit >= 900) {
         done = 1;
         all();
       }
-      if (!done || follow && moving) requestAnimationFrame(tick);
+      if (!done || follow && t < T) requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
   }, fly + 100);
@@ -21195,7 +21196,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   const tag = () => C2 ? nameTag(C2) : "";
   /* A newer version on the site. It is fetched first and only then offered, so that one press opens it at once */
   let newV = 0, looked = -1e9;
-  const ownV = 153, ownB = 1798012847895;
+  const ownV = 154, ownB = 1798013321360;
   let sameAt = LS.get("drevo:sameAt") || "";   // the last roll out found to be this very build
   async function lookNew() {
     if (framed || document.hidden || newV || !navigator.onLine || !/^http/.test(location.protocol) || performance.now() - looked < 5e4) return;
