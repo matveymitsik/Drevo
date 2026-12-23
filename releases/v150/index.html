@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_V=150;window.DRV_BUILT=1798004907973;if(true)document.write('<script src="../testdrive.js?1798004907973"><\/script>');})();</script>
+window.DRV_V=150;window.DRV_BUILT=1798004990099;if(true)document.write('<script src="../testdrive.js?1798004990099"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -20950,7 +20950,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   const tag = () => C2 ? nameTag(C2) : "";
   /* A newer version on the site. It is fetched first and only then offered, so that one press opens it at once */
   let newV = 0, looked = -1e9;
-  const ownV = 150, ownB = 1798004907973;
+  const ownV = 150, ownB = 1798004990099;
   let sameAt = LS.get("drevo:sameAt") || "";   // the last roll out found to be this very build
   async function lookNew() {
     if (framed || document.hidden || newV || !navigator.onLine || !/^http/.test(location.protocol) || performance.now() - looked < 5e4) return;
@@ -22299,7 +22299,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   const item = (a, ic, t, sm, n) => `<button class="mi2" data-a="${a}">${IC2[ic]}<span>${t}${sm ? `<small>${esc(cap1(sm))}</small>` : ""}</span>${n ? `<b class="nb">${n}</b>` : ""}</button>`;
   function account() {
     const p = mePerson(), m = p ? missing(p) : [];
-    sheet("acc", `<div class="me"><span class="ava" style="${avStyle()}">${avText()}</span><span><b>${esc(C2.name || "")}</b><small>${C2.admin ? "Администратор" : "Участник"}</small></span></div>` + (p ? item("card", "card", "Моя карточка", m.length ? "не хватает: " + m.slice(0, 3).map((x) => x[1]).join(", ") + (m.length > 3 ? ` и ещё ${m.length - 3}` : "") : "всё заполнено") : "") + (web() ? item("share", "share", "Поделиться древом") : "") + item("mine", "clock", "Мои изменения") + item("intro", "help", "Как здесь всё устроено") + (canApp() || BR.bip ? item("app", "phone", canApp() ? "Установить на телефон" : "Установить как приложение") : "") + (C2.admin ? `<h4>Администратор</h4>` + item("members", "people", "Участники") + (BRN && (BRN.mine || BRN.old) ? item("sent", "tree", "Второе древо: " + esc(BRN.label || ""), sentWhy() || "ваши правки переносятся", sentWhy() ? "!" : "") : "") + (BRN || C2.label || !web() ? "" : item("branch", "tree", "Отдельное древо", "вторая ссылка для части родных")) + item("backups", "box", "Резервные копии") + item("files", "file", "Файлы .drevo", "сохранить, открыть, объединить") : "") + `<div class="end">` + (C2.admin ? "" : item("admin", "shield", "Я администратор")) + item("pass", "key", "Сменить пароль") + item("out", "out", "Выйти") + `</div>`, {
+    sheet("acc", `<div class="me"><span class="ava" style="${avStyle()}">${avText()}</span><span><b>${esc(C2.name || "")}</b><small>${C2.admin ? "Администратор" : "Участник"}</small></span></div>` + (p ? item("card", "card", "Моя карточка", m.length ? "не хватает: " + m.slice(0, 3).map((x) => x[1]).join(", ") + (m.length > 3 ? ` и ещё ${m.length - 3}` : "") : "всё заполнено") : "") + (web() ? item("share", "share", "Поделиться древом") : "") + item("mine", "clock", "Мои изменения") + item("intro", "help", "Как здесь всё устроено") + (canApp() || BR.bip ? item("app", "phone", canApp() ? "Установить на телефон" : "Установить как приложение") : "") + (C2.admin ? `<h4>Администратор</h4>` + item("panel", "shield", "Панель обновлений", "выкатить новую версию, пожелания") + item("members", "people", "Участники") + (BRN && (BRN.mine || BRN.old) ? item("sent", "tree", "Второе древо: " + esc(BRN.label || ""), sentWhy() || "ваши правки переносятся", sentWhy() ? "!" : "") : "") + (BRN || C2.label || !web() ? "" : item("branch", "tree", "Отдельное древо", "вторая ссылка для части родных")) + item("backups", "box", "Резервные копии") + item("files", "file", "Файлы .drevo", "сохранить, открыть, объединить") : "") + `<div class="end">` + (C2.admin ? "" : item("admin", "shield", "Я администратор")) + item("pass", "key", "Сменить пароль") + item("out", "out", "Выйти") + `</div>`, {
       card() {
         select(C2.me, true);
         if (m.length) {
@@ -22314,6 +22314,9 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
         intro(true);
       },
       app: appAsk,
+      panel() {
+        window.open((window.DRV_V ? "../../" : "") + "admin/", "_blank", "noopener");
+      },
       members() {
         members();
       },
