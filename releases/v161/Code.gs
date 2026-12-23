@@ -408,7 +408,7 @@ function run(q,all,as){
       if(String(q.pass||'').length<6)return {err:'short'};tp.ok();u.salt=uuid();u.hash=stretch(secret(props,'PEPPER',32),u.salt,String(q.pass));u.tok=[th];A.save();return {ok:true};}
     if(/^lib/.test(q.act||''))return lib(q,all,props,u,st);
     if(q.act==='logout'){u.tok=u.tok.filter(function(t){return t!==th;});A.save();return {ok:true};}
-    var res={ok:true,sv:150},meta=st.tree?metaOf(st,H):null;
+    var res={ok:true,sv:161},meta=st.tree?metaOf(st,H):null;
     if(meta&&!st.metaSaved){st.metaSaved=1;changed=true;}
     if(q.act==='slim'){   // the administrator's app sends the same photos made smaller: no history line, nobody's name changes
       if(!u.admin)return {err:'admin'};
@@ -424,6 +424,18 @@ function run(q,all,as){
       if(small){st.rev++;changed=true;save();}
       return {ok:true,slimmed:small,rev:st.rev};
     }
+    if(q.act==='thank'){   // a quiet thank-you under somebody's change; only its author is told
+      var told={};
+      (q.ids||[]).slice(0,40).map(String).forEach(function(id){
+        var e=H().filter(function(x){return x.id===id;})[0];if(!e||e.b||e.undone||!e.uid||e.uid===u.id)return;
+        var au=A.users.filter(function(x){return x.id===e.uid&&!x.blocked;})[0];if(!au)return;
+        if(!e.th)e.th={};if(e.th[u.id])return;e.th[u.id]=u.name;histDirty=true;
+        if(!told[au.id]){told[au.id]=1;au.thx=(au.thx||[]).slice(-19).concat({from:u.name,pid:e.pid,name:e.name,ts:Date.now()});}
+      });
+      if(histDirty)A.save();
+      save();res.log=H().slice(-300).reverse().map(line);res.you=you(u);return res;
+    }
+    if(q.act==='thxok'){u.thx=(u.thx||[]).filter(function(t){return t.ts>+q.ts;});A.save();return res;}
     if(q.act==='log'){
       if(q.hello){res.since=u.read||u.created||Date.now();u.read=Date.now();A.save();}
       res.log=H().slice(-300).reverse().map(line);res.you=you(u);save();return res;
@@ -483,6 +495,7 @@ function run(q,all,as){
     if(hist&&histDirty){st.by={};hist.forEach(function(e){if(!e.undone)st.by[e.uid||e.who]=e.ts;});changed=true;}   // when each person last changed something
     if(!u.seen||Date.now()-u.seen>600000){u.seen=Date.now();A.save();}
     save();
+    if(u.thx&&u.thx.length)res.thx=u.thx;
     res.rev=st.rev;res.layRev=st.layRev;res.empty=!st.tree;res.you=you(u);res.claims=claims(A);res.by=st.by||{};
     if(st.relay)res.relay=1;
     res.lib=[+props.getProperty('LIBREV')||0,!SP&&all.getProperty(BR+'CODE')?+all.getProperty(BR+'LIBREV')||0:0];
@@ -527,7 +540,7 @@ function line(e){
     if(o.t==='p'&&!QUIET[o.k]&&o.k!=='photoSrc'&&o.k!=='photoEd')d.push([o.k,brief(o.k,o.gone?null:o.v)].concat(o.k in to?[to[o.k]]:[]));
     else if(o.t==='title')d.push(['title',brief('title',o.v)].concat('title' in to?[to.title]:[]));
     else if((o.t==='f-'||o.t==='f+')&&e.what.indexOf('-')<0)links.push([o.t==='f-'?1:0,o.f,o.side,o.p]);});
-  return {id:e.id,b:e.b,pid:e.pid,ts:e.ts,who:e.who,uid:e.uid||'',name:e.name,what:e.what,d:d,links:links,undone:!!e.undone};
+  return {id:e.id,b:e.b,pid:e.pid,ts:e.ts,who:e.who,uid:e.uid||'',name:e.name,what:e.what,d:d,links:links,undone:!!e.undone,th:Object.keys(e.th||{}).map(function(k){return [k,e.th[k]];})};
 }
 /* one line of history per person per burst of typing; keeps what is needed to take it back */
 function record(H,T,ops,u,meta,b){
