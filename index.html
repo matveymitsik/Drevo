@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_V=156;window.DRV_BUILT=1798019181563;if(true)document.write('<script src="../testdrive.js?1798019181563"><\/script>');})();</script>
+window.DRV_V=157;window.DRV_BUILT=1798044373213;if(true)document.write('<script src="../testdrive.js?1798044373213"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -5772,7 +5772,7 @@ const GX = (() => {
   const VS = `#version 300 es
 precision highp float;precision highp int;precision highp sampler2D;
 layout(location=0) in vec4 a0;layout(location=1) in vec4 a1;layout(location=2) in vec4 a2;layout(location=3) in uvec4 a3;
-uniform vec3 V;uniform vec2 S;uniform sampler2D O;uniform vec4 T[8];uniform vec4 E[4];uniform float D;uniform int N[8];uniform vec2 G;
+uniform vec3 V;uniform vec2 S;uniform sampler2D O;uniform vec4 T[64];uniform vec4 E[4];uniform float D;uniform int N[8];uniform vec2 G;
 out vec4 p;out vec3 e;flat out vec4 q,h,c1,c2,c3;flat out uvec2 t;out vec4 er;
 vec4 un(uint c){return vec4(float(c&255u),float((c>>8)&255u),float((c>>16)&255u),float(c>>24))/255.;}
 void main(){
@@ -6092,7 +6092,7 @@ void main(){o=textureLod(S,vec3(gl_FragCoord.xy*L.xy,L.z),0.);}`;
     if (cv.width !== w || cv.height !== h) cv.width = w, cv.height = h, cv.style.width = VW + "px", cv.style.height = VH + "px";
     need();
   };
-  const mat = new Float32Array(32), wip = new Float32Array(16), nid = new Int32Array(8).fill(-1), KEY = new Float64Array(66), LAST = new Float64Array(66).fill(NaN);
+  const mat = new Float32Array(256), wip = new Float32Array(16), nid = new Int32Array(8).fill(-1), KEY = new Float64Array(290), LAST = new Float64Array(290).fill(NaN);
   X.same = 0;
   let main = new Float32Array(16 * 4096), loop = 0;
   const holds = /* @__PURE__ */ new Set();   // animations that have ended and keep their last look
@@ -6226,14 +6226,14 @@ void main(){o=textureLod(S,vec3(gl_FragCoord.xy*L.xy,L.z),0.);}`;
       obA = 1e9, obZ = -1;
     }
     const d = X.dpr, bg = rgba(TH.bg), S = cur(X.svg, "sc", 1), tr = cur(X.svg, "tr", null), vx = (view.x * S + (tr ? tr[0] : 0)) * d, vy = (view.y * S + (tr ? tr[1] : 0)) * d, vz = view.k * S * d;
-    for (let i = 0; i < 4; i++) {
-      const t = X.tilts[i], w = X.wipes[i];
-      if (t) mat.set([t.x, t.y, -t.ax * 9.5 * Math.PI / 180, t.ay * 9.5 * Math.PI / 180, t.sc, 0, t.up, CW * 3.4], i * 8);
+    for (let i = 0; i < 32; i++) {
+      const t = X.tilts[i], w = i < 4 ? X.wipes[i] : null;
+      if (t) mat.set([t.x, t.y, -t.ax * 9.5 * Math.PI / 180, t.ay * 9.5 * Math.PI / 180, t.sc, 0, t.up, t.d || CW * 3.4], i * 8);
       if (w) wip.set([w.x * vz + vx, w.w * vz, w.top * vz + vy, w.a], i * 4);
-      else wip[i * 4 + 3] = 0;
+      else if (i < 4) wip[i * 4 + 3] = 0;
     }
     KEY.set([vx, vy, vz, bg[0], bg[1], bg[2], cv.width, cv.height, X.lostN || 0, X.redraw || 0]);
-    KEY.set(mat, 10), KEY.set(wip, 42), KEY.set(nid, 58);
+    KEY.set(mat, 10), KEY.set(wip, 266), KEY.set(nid, 282);
     if (KEY.every((q, i) => q === LAST[i])) X.same++;
     else {
     LAST.set(KEY);
@@ -9829,6 +9829,8 @@ function area() {
     const q = boxOf("#relp");
     if (q) a.b = Math.min(a.b, q.top - 10);
   }
+  const feedUp = !sideMode() && VW <= 720 && $("#acc.on[data-k=feed]");
+  if (feedUp) a.b = Math.min(a.b, VH - feedUp.offsetHeight - 18);
   const mb = $("#modebar");
   if (mb && mb.classList.contains("on")) a.b = Math.min(a.b, VH - 64);
   const c = $("#intro.on");
@@ -10827,7 +10829,7 @@ function popHtml0() {
       ${VM !== "scheme" ? `<div class="acts"><button class="btn" data-visit>Показать в схеме</button></div>` : ""}
       <div class="acts two"><button class="chip ego${T.ego === p.id ? " on" : ""}" data-ego title="Подписи поколений считаются от этого человека">Это я</button><button class="btn" data-edit><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Изменить</button></div>`;
   }
-  return `<div class="ph">${avHtml(p, col, true)}<div class="nm" id="pnm">${esc(fullName(p))}</div><button class="x" data-close>${xIcon}</button></div>
+  return `<div class="ph">${avHtml(p, col, true)}<div class="nm" id="pnm">${esc(fullName(p))}</div><button class="fold" type="button" data-fold aria-label="Свернуть карточку" title="Свернуть карточку"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><button class="x" data-close>${xIcon}</button></div>
   <div class="seg"><button class="m ${p.sex === "m" ? "on" : ""}" data-sex="m">Мужчина</button><button class="f ${p.sex === "f" ? "on" : ""}" data-sex="f">Женщина</button></div>
   ${editFields(p)}
   ${DRV.canDel(p.id) ? '<div class="acts"><button class="chip del" data-del>Удалить</button></div>' : ""}
@@ -10853,7 +10855,8 @@ function popInset() {
 let popToggle = () => {
 }, ZC = null;
 const docked = () => matchMedia("(min-width:900px) and (min-aspect-ratio:1/1)").matches;
-let POPS = "peek", keepPOPS = 0;
+let POPS = "peek", keepPOPS = 0, popFold = () => {
+};
 const sheetCls = () => " " + POPS;
 function renderPop(focusName) {
   POPSZ = null;
@@ -11031,6 +11034,7 @@ function renderPop(focusName) {
       render();
       renderPop();
     });
+    q("[data-fold]").onclick = () => popFold();
     const xd = q("[data-del]");
     if (xd) xd.onclick = () => del(p);
     q("[data-done]").onclick = () => {
@@ -11096,7 +11100,27 @@ function renderPop(focusName) {
     el.classList.add("full");
     animH(from, hf, "full");
   };
-  const shut = (from, hp) => animH(from, hp, "peek");
+  /* folding a card that is being filled in: what was typed is already kept, so it simply becomes the small card again */
+  popFold = (from, hp) => {
+    if (mode !== "edit" || sel === "__title") return;
+    if (el.contains(document.activeElement)) document.activeElement.blur();
+    if (from == null) {
+      const z = sizes();
+      from = z.cur, hp = z.hp;
+    }
+    el.scrollTop = 0;
+    animH(from, hp, "peek");
+    setTimeout(() => {
+      if (mode !== "edit" || !sel) return;
+      mode = "view";
+      EDBACK = false;
+      POPS = "peek";
+      applyFocus();
+      renderPop();
+      flushLayout();
+    }, reduceMotion() ? 0 : 290);
+  };
+  const shut = (from, hp) => mode === "edit" ? popFold(from, hp) : animH(from, hp, "peek");
   let tmr = 0;
   popToggle = () => {
     if (!sel || mode === "edit" || sel === "__title") return;
@@ -11134,7 +11158,7 @@ function renderPop(focusName) {
   el.addEventListener("pointerdown", (e) => {
     if (e.button > 0 || !sel || g || e.target.closest && e.target.closest(".fact,.dir")) return;
     const peek = POPS === "peek", edit = mode === "edit" || sel === "__title";
-    if (!peek && (edit || !e.target.closest(".grab,.ph") || e.target.closest("button,input,textarea,a"))) return;
+    if (!peek && (sel === "__title" || edit && sideMode() || !e.target.closest(".grab,.ph") || e.target.closest("button,input,textarea,a"))) return;
     g = { id: e.pointerId, y0: e.clientY, t0: performance.now(), peek, drag: false, dy: 0, z: sizes(), btn: !!(e.target.closest && e.target.closest("button:not(.tg),[data-ek]")) };
   });
   el.addEventListener("pointermove", (e) => {
@@ -11174,7 +11198,7 @@ function renderPop(focusName) {
     const { hp, hf, cur } = g.z, dy = g.dy, v = dy / Math.max(1, performance.now() - g.t0), was = g;
     g = null;
     if (!was.drag) {
-      if (!was.btn) popToggle();
+      if (!was.btn && mode !== "edit") popToggle();
       return;
     }
     el.classList.remove("dragging");
@@ -11206,7 +11230,7 @@ function renderPop(focusName) {
       }
     } else {
       const h = Math.max(hp, Math.min(cur, cur - dy));
-      if (cur - h > (cur - hp) * 0.3 || v > 0.5) shut(h, hp);
+      if (cur - h > Math.min((cur - hp) * 0.3, 130) || v > 0.5) shut(h, hp);
       else animH(h, cur, "full");
     }
   };
@@ -11215,7 +11239,7 @@ function renderPop(focusName) {
   let tg = null;
   el.addEventListener("touchstart", (e) => {
     tg = null;
-    if (!sel || g || POPS !== "full" || mode === "edit" || sel === "__title" || e.touches.length !== 1 || el.scrollTop > 0) return;
+    if (!sel || g || POPS !== "full" || sel === "__title" || sideMode() || e.touches.length !== 1 || el.scrollTop > 0 || e.target === document.activeElement) return;
     if (e.target.closest(".grab,.ph")) return;
     tg = { y: e.touches[0].clientY, x: e.touches[0].clientX, t: performance.now(), dec: false, drag: false, dy: 0, z: null };
   }, { passive: true });
@@ -11250,7 +11274,7 @@ function renderPop(focusName) {
     tg = null;
     el.classList.remove("dragging");
     const h = Math.max(hp, Math.min(cur, cur - dy));
-    if (cur - h > (cur - hp) * 0.3 || v > 0.5) shut(h, hp);
+    if (cur - h > Math.min((cur - hp) * 0.3, 130) || v > 0.5) shut(h, hp);
     else animH(h, cur, "full");
   };
   el.addEventListener("touchend", tend);
@@ -12140,7 +12164,7 @@ const EZH = (() => {
   const teach = () => {
     clearTimeout(again);
     if (!COARSE.matches || seen() >= 3) return;
-    if (sel || pts.size || document.hidden || BD.lit || $("#intro.on") || $("#mg") || $("#boot") || document.body.classList.contains("pgon") || REL.on) return void (again = setTimeout(teach, 4e3));
+    if (sel || pts.size || document.hidden || BD.lit || $("#acc.on,.menu.open,#find.open,#news.on") || $("#intro.on") || $("#mg") || $("#boot") || document.body.classList.contains("pgon") || REL.on) return void (again = setTimeout(teach, 4e3));
     make().classList.add("teach");
     show = 1;
     born = performance.now();
@@ -12149,6 +12173,7 @@ const EZH = (() => {
     LS.set(KEY, String(seen() + 1));
   };
   again = setTimeout(teach, 3500);
+  addEventListener("pointerdown", () => show && hide(), true);
   return {
     hide,
     /* the same guide over the map, until the swipe has been used there */
@@ -14886,7 +14911,7 @@ function relSync() {
 function relRender() {
   const el = $("#relp"), A = P(REL.a), B = P(REL.b), res = REL.res;
   const dates = (p) => [p.birth, p.death].filter(Boolean).join(" — ");
-  const card = (p, slot) => p ? `<button class="rcard" data-slot="${slot}" title="Выбрать другого человека"><div class="av" style="background-color:${cardFill(p)}">${p.photo ? `<i style="background-image:url(${photoHref(p)})"></i>` : DUMMY}</div><span class="rnm">${esc(fullName(p))}${dates(p) ? `<small>${esc(dates(p))}</small>` : ""}</span></button>` : `<div class="rcard empty" data-eslot="${slot}"><input class="rin" type="text" autocomplete="off" autocapitalize="words" enterkeyhint="search" placeholder="${slot === "a" ? "Первый человек" : "Второй человек"}" aria-label="${slot === "a" ? "Имя первого человека" : "Имя второго человека"}"><small>Введите имя или нажмите на карточку в дереве</small><div class="rsug"></div></div>`;
+  const card = (p, slot) => p ? `<button class="rcard" data-slot="${slot}" title="Выбрать другого человека"><div class="av" style="background-color:${cardFill(p)}">${p.photo ? `<i style="background-image:url(${photoHref(p)})"></i>` : DUMMY}</div><span class="rnm">${esc(fullName(p))}${dates(p) ? `<small>${esc(dates(p))}</small>` : ""}</span></button>` : `<div class="rcard empty" data-eslot="${slot}"><input class="rin" type="text" autocomplete="off" autocapitalize="words" enterkeyhint="search" placeholder="${slot === "a" ? VW < 420 ? "Первый" : "Первый человек" : VW < 420 ? "Второй" : "Второй человек"}" aria-label="${slot === "a" ? "Имя первого человека" : "Имя второго человека"}"><small>Введите имя или нажмите на карточку в дереве</small><div class="rsug"></div></div>`;
   const hold = REL.hold && res, pill = (t) => t ? `<div class="rpill${hold ? " rph" : ""}">${esc(cap1(t))}</div>` : "";
   const hint = hold ? "Ищем связь…" : res ? "Кем они приходятся друг другу" : REL.act === "a" ? "Выберите первого" : "Выберите второго";
   const fn = (p) => esc(p.first || p.last || "?"), sum = A && B && res && res.kb && !hold ? `<div class="rsum"><span class="rp"><b>${fn(A)}</b><em>${esc(cap1(res.ka && res.ka.term || ""))}</em></span><span class="rp"><b>${fn(B)}</b><em>${esc(cap1(res.kb.term || ""))}</em></span></div>` : "";
@@ -15684,7 +15709,7 @@ function rcStart(cards, pieces, end, fams = [], hls = [], solid) {
   rcStop();
   const w = EID("world");
   if (!w || !VC) return;
-  Object.assign(RC, { on: true, els: [], an: [], end, inv: (t) => t, T0: performance.now() });
+  Object.assign(RC, { on: true, cards, els: [], an: [], end, inv: (t) => t, T0: performance.now() });
   const tok = RC.tok = {}, hide = (e, c) => (e.classList.add(c), RC.els.push(e));
   const box = [];
   for (const [id, o] of cards) {
@@ -15767,9 +15792,90 @@ function rcLineGX(p) {
   return g;
 }
 /* how far the light has come: the way back from the clock through RC.inv */
+const PN = document.createElement("div"), PNS = new Map();
+PN.id = "pn";
+PN.setAttribute("aria-hidden", "true");
+let PNK = "", PNF = null;
+/* below the size where letters can be read, every person on the path gets a small label of a fixed size,
+   side by side along their generation, so that no name is ever lost */
+function pathNames() {
+  const fs = NAME_FS * view.k, a = Math.max(0, Math.min(1, (6.2 - fs) / 1.2));
+  let fo = null;
+  if (a > 0 && sel && sel !== "__title" && L && VM === "scheme" && !REL.on) {
+    const key = sel + "|" + FLIP + "|" + T.people.length;
+    if (key !== PNK || PNF && PNF.L !== L) PNK = key, PNF = { L, fo: focusSets() };
+    fo = PNF.fo && PNF.fo.pk ? PNF.fo : null;
+  }
+  const rows = new Map(), seen = new Set();
+  if (fo) for (const id of fo.people) {
+    const p = P(id);
+    if (!p || L.rowTop[p.gen] == null || id === sel && mobile() && !namesOff()) continue;
+    const o = RC.on && RC.cards && RC.cards.get(id);
+    if (o && o.t > 0 && GX.clock < o.t) continue;   // the light has not come this far yet
+    const [gx, gy] = glOff(p), x = view.x + (p.x + gx) * view.k, y = view.y + (L.rowTop[p.gen] + CH + gy) * view.k;
+    if (x < -20 || x > VW + 20 || y < 0 || y > VH) continue;
+    if (!rows.has(p.gen)) rows.set(p.gen, []);
+    rows.get(p.gen).push({ id, p, x, y });
+  }
+  if (rows.size && !PN.parentNode) {
+    let n = $("#hud");
+    while (n.parentNode !== $("#stage")) n = n.parentNode;
+    $("#stage").insertBefore(PN, n);
+  }
+  const room = VW - railW() - 8;
+  for (const list of rows.values()) {
+    list.sort((u, v) => u.x - v.x);
+    /* the fullest writing that fits the row: name and surname, then the name alone, then smaller, then two lines */
+    let size = 10.5, texts, widths, lines = 1;
+    const fit = (full) => {
+      texts = list.map(({ p }) => (full ? [p.first, p.last] : [p.first || p.last]).filter(Boolean).join(" ") || "Без имени");
+      widths = texts.map((t) => tw(t) * size / NAME_FS * 1.06 + 9);
+      return widths.reduce((s2, w) => s2 + w + 2, 0) <= room;
+    };
+    if (!fit(true) && !fit(false)) {
+      size = 9;
+      if (!fit(false)) lines = 2;
+    }
+    for (let line = 0; line < lines; line++) {
+      const blocks = [];
+      list.forEach((q, i) => {
+        if (i % lines !== line) return;
+        let b = { n: [i], w: widths[i], s: q.x - widths[i] / 2, c: 1 };
+        const left = () => Math.max(4, Math.min(room + 4 - b.w, b.s / b.c));
+        while (blocks.length) {
+          const u = blocks[blocks.length - 1];
+          if (Math.max(4, Math.min(room + 4 - u.w, u.s / u.c)) + u.w + 2 <= left()) break;
+          blocks.pop();
+          b = { n: u.n.concat(b.n), w: u.w + b.w + 2, s: u.s + b.s - b.c * (u.w + 2), c: u.c + b.c };
+        }
+        blocks.push(b);
+      });
+      for (const b of blocks) {
+        let x = Math.max(4, Math.min(room + 4 - b.w, b.s / b.c));
+        for (const i of b.n) {
+          const q = list[i];
+          let el = PNS.get(q.id);
+          if (!el) {
+            el = document.createElement("b");
+            PN.appendChild(el);
+            PNS.set(q.id, el);
+          }
+          seen.add(q.id);
+          if (el.textContent !== texts[i]) el.textContent = texts[i];
+          const css = `transform:translate(${x.toFixed(1)}px,${(q.y + 1 + line * (size + 3)).toFixed(1)}px);font-size:${size}px;width:${widths[i].toFixed(0)}px;opacity:${a.toFixed(2)}`;
+          if (el.css !== css) el.style.cssText = el.css = css;
+          x += widths[i] + 2;
+        }
+      }
+    }
+  }
+  for (const [id, el] of PNS) if (!seen.has(id)) el.remove(), PNS.delete(id);
+}
 GX.before = () => {
+  pathNames();
   if (TILT && TILT.gx) TILT.gx();
   GX.moving = false;
+  if (TILT && TILT.lay) TILT.lay();
   if (GX.peers) GX.peers();
   if (GX.marks) GX.marks();
   if (GX.rail) GX.rail();
@@ -16651,7 +16757,7 @@ let TILT = null;
     });
   };
   /* on the chip nothing is copied: the card itself, its dates and its badge are turned, each at its own height */
-  const FREE = [0, 0, 0, 0], WIPE = [null, null, null, null];
+  const FREE = new Array(32).fill(0), WIPE = [null, null, null, null];
   const gxState = (tl, host) => {
     let i = FREE.findIndex((q) => !q);
     if (i < 0) {
@@ -16789,6 +16895,7 @@ let TILT = null;
         s[k] += s[v2] * dt;
         mv += Math.abs(s[tg] - s[k]) + Math.abs(s[v2]) * 0.05;
       }
+      if (s.lay) continue;   // held by where it stands, not by a pointer
       const still = dt && mv < 3e-3;
       if (still && !s.on) {
         drop3(tl, s);
@@ -16824,6 +16931,69 @@ let TILT = null;
     if (!raf) {
       last = performance.now();
       raf = requestAnimationFrame(tick);
+    }
+  };
+  /* On a touch screen nothing hovers: every card large enough to read leans by where it stands on the screen,
+     its far corner away from the middle. All of it follows from the view, so it moves exactly with the finger. */
+  let layOn = 0, layAt = 0;
+  const layDrop = (tl, s) => {
+    drop3(tl, s);
+    GX.tilts[s.slot - 1] = null;
+  };
+  const lay = () => {
+    if (!COARSE.matches || !GX.on) return;
+    const now = performance.now(), dt = Math.min(50, now - (layAt || now)), want = VM === "scheme" && L && !reduceMotion() ? 1 : 0;
+    layAt = now;
+    layOn = Math.max(0, Math.min(1, layOn + (want ? dt : -dt) / 220));
+    if (layOn !== want) GX.moving = true;
+    const k = view.k, w = CW * k, zoom = Math.max(0, Math.min(1, (w - 89) / 50)), u = layOn * zoom * zoom * (3 - 2 * zoom), near = [];
+    if (u > 0 && L) for (const p of T.people) {
+      const top = L.rowTop[p.gen];
+      if (top == null) continue;
+      const [gx, gy] = glOff(p), x = view.x + (p.x + gx) * k, y = view.y + (top + CH / 2 + gy) * k;
+      const far = Math.max(Math.abs(x - VW / 2) - VW / 2 - w / 2, Math.abs(y - VH / 2) - VH / 2 - CH * k / 2);
+      if (far < 30) near.push({ p, x, y, far, gx, gy, top });
+    }
+    near.sort((a, b) => a.far - b.far);
+    near.length = Math.min(near.length, 32);
+    const keep = new Set();
+    for (const c of near) {
+      const card = cardEl(c.p.id), tl = card && card.querySelector(":scope>.tl");
+      if (tl && tl.isVN) keep.add(c.tl = tl);
+    }
+    for (const [tl, s] of [...T3]) if (s.lay && (!keep.has(tl) || !tl.isConnected)) layDrop(tl, s);
+    let made = 0;
+    for (const c of near) {
+      if (!c.tl) continue;
+      let s = T3.get(c.tl);
+      if (!s) {
+        if (made > 5) {   // a screenful of new cards is taken up over a few pictures
+          GX.moving = true;
+          continue;
+        }
+        made++;
+        s = gxState(c.tl, stage);
+        if (!s) continue;
+        s.lay = true;
+        s.lu = -1;
+        s.born = now;
+      }
+      if (!s.lay) continue;
+      const own = Math.min(1, (now - s.born) / 260), f = u * own * (2 - own), lim = (v) => Math.max(-1.15, Math.min(1.15, v));
+      if (own < 1) GX.moving = true;
+      s.ay = lim((c.x - VW / 2) / (VW / 2 - w / 4)) * f * 1.7;
+      s.ax = lim((c.y - VH / 2) / (VH / 2 - CH * k / 4)) * f * 1.4;
+      s.sc = 1 + 0.03 * f;
+      s.up = f;
+      GX.tilts[s.slot - 1] = { x: c.p.x + c.gx, y: c.top + CH / 2 + c.gy, ax: s.ax, ay: s.ay, sc: s.sc, up: f, d: CW * 2.3 };
+      if (s.lu !== f) {
+        s.lu = f;
+        for (const o of s.lift) {
+          o.n.mv = [0, o.y * f, 1 + (o.s - 1) * f, 1];
+          if (o.p) o.p.opx = f, GX.stir(o.p);
+          GX.stir(o.n);
+        }
+      }
     }
   };
   let cur = null, pushed = [];
@@ -16869,7 +17039,7 @@ let TILT = null;
     host.addEventListener("pointerdown", release);
   };
   tiltOn(stage, () => pts.size || REV.an.length);
-  TILT = { gx: gxFrame, of: (c) => {
+  TILT = { lay, gx: gxFrame, of: (c) => {
     const s = T3.get(c.querySelector(":scope>.tl"));
     return s && s.gx ? s : null;
   }, busy: () => WIPE.some((q) => q && performance.now() - q.t < 260), on: tiltOn, sync: () => T3.size && go2(), now: () => T3.size && tick(-1), at: (c, x, y) => !reduceMotion() && lean(c, stage, x, y), clear: () => {
@@ -20357,7 +20527,7 @@ addEventListener("keydown", (e) => {
 /* it is there only where it does something: far out, on a phone, with nobody opened */
 function nmbSync() {
   if (BD.lit && (sel || selFam || REL.on || VM !== "scheme" || document.body.matches(".pgon") || document.querySelector("#mapv.on,#stats.on,#ped.open,#mg"))) bdayEnd();
-  const pop = $("#pop"), fold = mobile() && pop.classList.contains("open") && !document.body.matches(".pfull") && mode !== "edit" && POPS === "peek", free = mobile() && !!L && (fold || !sel && !selFam) && !REL.on && !msel.size && !PICKV && !document.querySelector("#intro.on,.menu.open,#find.open,#acc.on,#mapv.on,#stats.on,#ped.open,#mg,.toast.on") && !document.body.matches(".obon");
+  const pop = $("#pop"), fold = mobile() && pop.classList.contains("open") && !document.body.matches(".pfull") && mode !== "edit" && POPS === "peek", free = mobile() && !!L && (fold || !sel && !selFam) && !REL.on && !msel.size && !PICKV && !document.querySelector("#play.on,#intro.on,.menu.open,#find.open,#acc.on,#mapv.on,#stats.on,#ped.open,#mg,.toast.on") && !document.body.matches(".obon");
   NMB.classList.toggle("on", free && VM === "scheme" && view.k < MIDHI);
   RLB.classList.toggle("on", free && (VM === "scheme" || VM === "time"));
   ALB.classList.toggle("on", free && VM !== "family");
@@ -21233,7 +21403,7 @@ svg text{font-family:Inter}svg text.ui{font-family:Inter,system-ui,sans-serif}.b
 #pgs{position:fixed;left:0;right:0;top:0;z-index:54;display:none;background:var(--bg);color:var(--text);padding-top:env(safe-area-inset-top)}#pgs.on{display:block}.pgi{display:grid;grid-template-columns:44px auto auto 1fr;align-items:center;gap:12px;width:100%;box-sizing:border-box;padding:10px var(--whow,14px) 10px 12px}.pgb{width:44px;height:44px;border:0;border-radius:50%;background:var(--soft);color:inherit;display:grid;place-items:center;cursor:pointer}.pgb svg{width:20px;height:20px}#pgs h2{margin:0;font-size:24px;line-height:1.15;font-weight:800;letter-spacing:-.025em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#pgs h2 small{display:block;margin-top:2px;font-family:Inter,sans-serif;font-size:13px;font-weight:600;letter-spacing:0;color:var(--grey);overflow:hidden;text-overflow:ellipsis}.pgt{display:flex;gap:4px;padding:4px;border-radius:16px;background:var(--soft)}.pgt button{font:inherit;font-size:15px;font-weight:600;min-height:38px;padding:0 20px;border:0;border-radius:12px;background:none;color:inherit;opacity:.62;cursor:pointer;white-space:nowrap}.pgt button[aria-selected=true]{background:color-mix(in srgb,var(--text) var(--pgx,0%),var(--panel));opacity:1;box-shadow:var(--sh1)}.pga{justify-self:start;min-height:44px;display:flex;align-items:center}.pga .btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;width:auto;margin:0;padding:0 18px;border-radius:14px;font-size:15px}.pga .btn svg{width:20px;height:20px}.pgi.one{grid-template-columns:44px minmax(0,1fr)}.pgi.one .pga{display:none}body.pgon #lib,body.pgon #stats,body.pgon #mapv{top:var(--pgh,68px)}body.pgon #lib{padding-top:0}body.pgon #tdbar{display:none!important}body.pgon #lib .la,body.pgon #lib .lv{position:fixed}#lib .lbar{padding:4px 20px 12px}#stats{background:var(--bg)}#stats .sbd{display:none}#stats .ssh{left:0;top:0;bottom:0;width:100%;max-height:none;border-radius:0;box-shadow:none;transform:none!important;opacity:1!important;transition:none}#stats .sbody{flex:1;width:100%;max-width:1240px;box-sizing:border-box;margin:0 auto;padding:4px 20px max(32px,env(safe-area-inset-bottom))}#stats .sbody,#stats #sgeo{column-gap:32px}#stats .ss{break-inside:avoid}#stats .s3{column-span:all;gap:12px;grid-template-columns:repeat(auto-fit,minmax(90px,1fr))}#stats .sn{padding:18px 20px 16px}#stats .sn b{font-size:44px}#stats .sn span{font-size:14px}#stats .ss h3{font-size:17px;font-weight:800;letter-spacing:-.015em;color:var(--text);margin-bottom:12px}#stats .ss{margin-bottom:32px}@media (min-width:780px){#stats .sbody{columns:2}}@media (min-width:1160px){#stats .sbody{columns:3}}@media (min-width:780px){body.h-one #stats .sbody{columns:2;max-width:900px}}#mapv .mtop{top:4px;left:0;right:auto;width:100%;box-sizing:border-box;padding:0 12px}#mapv .mf{gap:4px;padding:4px;border-radius:14px;background:var(--panel);box-shadow:var(--sh1)}#mapv .mf button{min-height:34px;padding:0 14px;font-size:14px;border-radius:10px;background:none;box-shadow:none}#mapv .mf button:not(.on){opacity:.75}@media (max-width:720px){.pgi{grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:2px 10px 8px}.pgi.one{grid-template-columns:minmax(0,1fr)}.pgi .pgb{width:42px;height:42px;grid-column:1/-1}.pgi h2{padding-left:4px}.pgt button{flex:1;padding:0 6px;font-size:14.500px;min-height:40px}#pgs h2{font-size:21px}.pga .btn{padding:0 14px;font-size:14.500px}#lib .lbar{padding:2px 14px 10px}#stats .sbody{padding-left:14px;padding-right:14px}#stats .s3{gap:8px}#stats .sn{padding:13px 13px 12px}#stats .sn b{font-size:32px}#stats .sn span{font-size:12.500px}#mapv .mtop{padding:0 14px}#mapv .mz{top:62px;right:14px}#mapv .mf button{padding:0 11px}#mapv .mp{left:14px;right:14px;bottom:14px}}@media (max-height:460px){#intro{max-height:calc(100dvh - 20px)}#intro .body{min-height:52px}}
 body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env(safe-area-inset-bottom),var(--ih,0px));max-height:calc(100dvh - 96px - var(--ih,0px) - var(--kb,0px))}}@media (min-width:900px) and (min-aspect-ratio:1/1){body.h-td #pop{max-height:calc(100dvh - 128px)}}
 @media (prefers-reduced-motion:reduce){#ob *,#intro *,.iring{animation:none!important;transition:none!important}}
-@media (max-width:720px){#who{top:84px;right:10px}#acc{right:10px;top:136px;max-height:calc(100dvh - 150px)}}`;
+@media (max-width:720px){#who{top:84px;right:10px}#acc{right:10px;top:136px;max-height:calc(100dvh - 150px)}}#acc [data-fold],#acc .fh .n{display:none}#acc .fh .n{font-style:normal;font-weight:600;opacity:.55}body.pfull #stage [data-act=dir]{visibility:hidden}#pn{position:absolute;left:0;top:0;pointer-events:none}#pn b{position:absolute;left:0;top:0;box-sizing:border-box;text-align:center;white-space:nowrap;font-weight:700;line-height:1.25;border-radius:5px;background:var(--panel);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.18)}#pop .fold{flex:none;width:44px;height:44px;padding:0;margin:0;border:0;border-radius:50%;background:var(--soft);color:var(--text);display:grid;place-items:center;cursor:pointer;align-self:flex-start}#pop .fold svg{width:20px;height:20px}@media (min-width:900px) and (min-aspect-ratio:1/1){#pop .fold{display:none}}@media (pointer:coarse){#bar .tb .lbl,#bar .tb .lbl .mb{font-size:12px}#who button{height:38px;min-width:38px}#relp .rh button.x{width:40px;height:40px}#mg .acc button,#mg .edt .edo button{min-height:40px}#mg .tabs button{min-height:40px;min-width:64px}}@media not all and (min-width:900px) and (min-aspect-ratio:1/1){#pop.ed:not(.ttl):not(.peek)>div>.grab{display:none}#pop.ed:not(.ttl) .ph{position:sticky;top:-6px;z-index:6;background:var(--panel);margin:-6px -4px 8px;padding:18px 4px 8px}#pop.ed:not(.ttl) .ph::before{content:"";position:absolute;left:50%;top:7px;width:38px;height:5px;margin-left:-19px;border-radius:3px;background:var(--grey);opacity:.4}#pop.ed:not(.ttl) .ph .nm{flex:1;min-width:0;padding-right:0}}@media (max-width:720px) and (max-aspect-ratio:1/1){#acc[data-k=feed]{left:8px;right:8px;top:auto;bottom:max(8px,env(safe-area-inset-bottom));width:auto;max-height:min(42dvh,390px);padding:0 8px 8px;overscroll-behavior:contain}#acc[data-k=feed] .fh{position:sticky;top:0;z-index:2;background:var(--panel);padding:16px 0 8px 8px;gap:8px;touch-action:none;cursor:pointer}#acc[data-k=feed] .fh::before{content:"";position:absolute;left:50%;top:6px;width:38px;height:5px;margin-left:-19px;border-radius:3px;background:var(--grey);opacity:.4}#acc[data-k=feed] [data-fold]{display:grid}#acc[data-k=feed] .fx{width:40px;height:40px}#acc[data-k=feed] .fh .n{display:inline}#acc[data-k=feed] [data-fold] svg{width:18px;height:18px;transition:rotate .28s}#acc[data-k=feed].min{overflow:hidden}#acc[data-k=feed].min>:not(.fh){display:none}#acc[data-k=feed].min .fh{padding-bottom:0}#acc[data-k=feed].min [data-fold] svg{rotate:180deg}}`;
   document.head.appendChild(css);
   const who = document.createElement("div");
   who.id = "who";
@@ -21297,7 +21467,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   const tag = () => C2 ? nameTag(C2) : "";
   /* A newer version on the site. It is fetched first and only then offered, so that one press opens it at once */
   let newV = 0, looked = -1e9;
-  const ownV = 156, ownB = 1798019181563;
+  const ownV = 157, ownB = 1798044373213;
   let sameAt = LS.get("drevo:sameAt") || "";   // the last roll out found to be this very build
   async function lookNew() {
     if (framed || document.hidden || newV || !navigator.onLine || !/^http/.test(location.protocol) || performance.now() - looked < 5e4) return;
@@ -22300,7 +22470,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     }, draw = () => {
       list = live(log || []).slice(0, 12);
       const top = accEl.scrollTop;
-      accEl.innerHTML = `<div class="fh"><b>Что нового</b>${wait ? SPIN : ""}${list.length > 1 ? `<button class="btn" data-a="play">${IC2.play}Показать</button>` : ""}<button class="fx" data-a="x" aria-label="Закрыть">${IC2.x}</button></div>${err ? errLine(err, log) : ""}` + (list.map((g, i) => `<button class="mi2 fr" data-a="g${i}" data-k="${esc(rowKey(g))}"><span class="ava s" style="background:${hue(g.uid || g.who)}">${esc(initials(g.who))}</span><span>${headHtml(rowsOf(g))}<b>${esc(nameOf(g))}</b><small>${esc(g.who + bLabel(g))} · ${at(g.ts)}</small>${rowsHtml(rowsOf(g), 2)}</span>${g.ts > was && g.uid !== C2.uid ? '<i class="dt"></i>' : ""}</button>`).join("") || (wait && !log ? waitRows(5) : err && !log ? "" : '<div class="hi">Изменений пока нет</div>')) + (log && log.length ? `<div class="end">${item("all", "clock", "Все изменения", "здесь их можно отменить")}</div>` : "");
+      accEl.innerHTML = `<div class="fh"><b>Что нового${list.length ? `<i class="n"> · ${list.length}</i>` : ""}</b>${wait ? SPIN : ""}${list.length > 1 ? `<button class="btn" data-a="play">${IC2.play}Показать</button>` : ""}<button class="fx" data-fold aria-label="Свернуть или развернуть список" title="Свернуть или развернуть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><button class="fx" data-a="x" aria-label="Закрыть">${IC2.x}</button></div>${err ? errLine(err, log) : ""}` + (list.map((g, i) => `<button class="mi2 fr" data-a="g${i}" data-k="${esc(rowKey(g))}"><span class="ava s" style="background:${hue(g.uid || g.who)}">${esc(initials(g.who))}</span><span>${headHtml(rowsOf(g))}<b>${esc(nameOf(g))}</b><small>${esc(g.who + bLabel(g))} · ${at(g.ts)}</small>${rowsHtml(rowsOf(g), 2)}</span>${g.ts > was && g.uid !== C2.uid ? '<i class="dt"></i>' : ""}</button>`).join("") || (wait && !log ? waitRows(5) : err && !log ? "" : '<div class="hi">Изменений пока нет</div>')) + (log && log.length ? `<div class="end">${item("all", "clock", "Все изменения", "здесь их можно отменить")}</div>` : "");
       accEl.scrollTop = top;
       accEl.querySelectorAll("[data-a]").forEach((b) => b.onclick = () => {
         const a = b.dataset.a, g = /^g\d/.test(a) && list[+a.slice(1)];
@@ -22314,6 +22484,8 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     };
     sheet("feed", "", {});
     draw();
+    feedAt = null;
+    frameChanges(list);
     const a = await getLog();
     if (my !== feed.n || accEl.dataset.k !== "feed" || !accEl.classList.contains("on")) return;
     wait = false;
@@ -22321,6 +22493,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     else log = a.log;
     slideIn(accEl, draw);
     if (a.err) return;
+    if (!feedAt || feedAt.was === [view.k, view.x, view.y].join()) frameChanges(list);
     markSeen();
   }
   const mk = document.createElement("div");
@@ -22622,9 +22795,65 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   accEl.id = "acc";
   accEl.setAttribute("role", "dialog");
   document.body.appendChild(accEl);
+  const lowSheet = () => mobile() && !sideMode() && accEl.dataset.k === "feed";
+  /* every change that is marked, in the part of the screen the sheet leaves free */
+  let feedAt = null;
+  const frameChanges = (list) => {
+    if (!lowSheet() || VM !== "scheme" || !L) return;
+    const ps = list.map((g) => P(g.pid)).filter((p) => p && L.rowTop[p.gen] != null);
+    if (!ps.length) return;
+    const x0 = Math.min(...ps.map((p) => p.x)) - CW / 2, x1 = Math.max(...ps.map((p) => p.x)) + CW / 2, y0 = Math.min(...ps.map((p) => L.rowTop[p.gen])), y1 = Math.max(...ps.map((p) => L.rowTop[p.gen])) + CH + 70;
+    const A = area(), l = 24, r = VW - 24, t = A.t + 46, b = Math.max(t + 80, A.b - 8), k = Math.min((r - l) / (x1 - x0), (b - t) / (y1 - y0), 0.5);
+    const to = [k, (l + r) / 2 - (x0 + x1) / 2 * k, (t + b) / 2 - (y0 + y1) / 2 * k];
+    camTo(to[0], to[1], to[2], 700);
+    feedAt = { list, was: to.join() };
+  };
+  const lowFold = (min) => {
+    if (accEl.classList.contains("min") === min) return;
+    const h0 = accEl.offsetHeight, mine = feedAt && feedAt.was === [view.k, view.x, view.y].join();
+    accEl.scrollTop = 0;
+    accEl.classList.toggle("min", min);
+    const h1 = accEl.offsetHeight;
+    if (!reduceMotion()) accEl.animate([{ height: h0 + "px" }, { height: h1 + "px" }], { duration: 280, easing: "cubic-bezier(.22,.9,.28,1)" });
+    if (mine) frameChanges(feedAt.list);
+  };
+  /* the sheet is held by its top: a pull down folds it, a pull up opens it, a tap does either */
+  let fg = null, ate = 0;
+  accEl.addEventListener("pointerdown", (e) => {
+    fg = null;
+    if (e.button > 0 || !lowSheet() || !e.target.closest(".fh") || e.target.closest("button")) return;
+    fg = { id: e.pointerId, y: e.clientY, h: accEl.offsetHeight, dy: 0 };
+    try {
+      accEl.setPointerCapture(e.pointerId);
+    } catch (_) {
+    }
+  });
+  accEl.addEventListener("pointermove", (e) => {
+    if (!fg || e.pointerId !== fg.id) return;
+    fg.dy = e.clientY - fg.y;
+    const min = accEl.classList.contains("min");
+    accEl.style.translate = `0 ${Math.max(min ? -24 : 0, fg.dy)}px`;
+  });
+  const fgEnd = (e) => {
+    if (!fg || e.pointerId !== fg.id) return;
+    const dy = e.type === "pointercancel" ? 0 : fg.dy, min = accEl.classList.contains("min");
+    fg = null;
+    const from = accEl.style.translate;
+    accEl.style.translate = "";
+    if (from && !reduceMotion()) accEl.animate([{ translate: from }, { translate: "0 0" }], { duration: 200, easing: "ease-out" });
+    if (e.type === "pointercancel") return;
+    if (Math.abs(dy) < 8) lowFold(!min);
+    else if (dy > 30) min ? accClose() : lowFold(true);
+    else if (dy < -20) lowFold(false);
+  };
+  accEl.addEventListener("pointerup", fgEnd);
+  accEl.addEventListener("pointercancel", fgEnd);
+  accEl.addEventListener("click", (e) => {
+    if (e.target.closest("[data-fold]")) lowFold(!accEl.classList.contains("min"));
+  });
   const accClose = () => {
     if (accEl.dataset.k === "feed" && !PL) marks([]);
-    accEl.classList.remove("on");
+    accEl.classList.remove("on", "min");
     accEl.dataset.k = "";
   };
   function sheet(key, html, acts) {
