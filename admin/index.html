@@ -14,12 +14,15 @@ button,input{font:inherit;border:0;border-radius:12px;padding:11px 16px}button{b
 input{background:var(--s);color:var(--t);width:100%}.warn{color:var(--w);font-size:13.5px}.ok{color:var(--g);font-weight:700}
 .row{display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--p);border-radius:16px;padding:12px 14px}.row b{font-size:17px}.row small{display:block;color:var(--m)}.row{flex-wrap:wrap}.row .acts{flex:none;margin:0}.row>div:first-child{flex:1;min-width:120px}.row>details{flex:0 0 100%}.row>details,.row>details:last-of-type{border:0}.row>details>summary{font-weight:600;font-size:13.5px;color:var(--m);padding:0;min-height:30px;justify-content:flex-start}.row>details>summary::after{margin-left:4px}
 a{color:inherit}.t{font-weight:700;color:var(--t)}.st{display:flex;align-items:center;gap:8px;color:var(--m);font-size:13.5px;margin-top:-8px}.st i{width:8px;height:8px;border-radius:50%;background:var(--g);animation:p 2.4s infinite}.st.off i{background:var(--w);animation:none}@keyframes p{50%{opacity:.35}}.new{animation:nw 2.4s ease-out}@keyframes nw{from{box-shadow:0 0 0 4px var(--g)}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}[hidden]{display:none!important}
+.w{border-top:1px solid var(--s);padding:12px 0;display:flex;flex-direction:column;gap:6px}.w:first-child{border-top:0;padding-top:0}.w p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px}.w.done p{color:var(--m)}.w .re{border-left:3px solid var(--s);padding-left:10px;white-space:pre-wrap}.w .nw{background:var(--g);color:#fff;border-radius:99px;padding:1px 8px;font-size:12px;font-weight:700}.w .acts{display:flex;gap:6px;flex-wrap:wrap}.w .acts button{padding:7px 12px;font-size:13.5px}.w input{padding:9px 12px}
+.pcs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}.pcv{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.82);display:grid;place-items:center;cursor:zoom-out;color:#fff}.pcv img{max-width:94vw;max-height:94vh;border-radius:12px}
 </style></head><body><main>
 <h1>Обновления</h1><div class="st" id="st"><i></i><span>Проверяю…</span></div>
 <div id="msg" hidden class="c"></div>
 <section class="c" id="key" hidden><b>Ключ для кнопки «Выкатить»</b><span class="d"><a href="https://github.com/settings/personal-access-tokens/new?name=Drevo&amp;expires_in=365&amp;contents=write" target="_blank" rel="noopener">Создайте ключ на GitHub</a>: нужное право (Contents, Read and write) уже выбрано. В Repository access выберите Only select repositories и Drevo, внизу нажмите Generate token. Ключ останется только в этом браузере.</span><input id="tok" type="password" placeholder="github_pat_…" autocomplete="off"><div class="acts"><button class="go" id="save">Сохранить ключ</button></div></section>
 <div class="two"><section class="c" id="latest"></section><section class="c" id="server"></section></div>
 <section class="c" id="script"><b id="scT">Скрипт на Google Диске</b><span class="d">script.google.com → заменить весь код → сохранить → Deploy → Manage deployments → карандаш → Version: New version → Deploy</span><div class="acts"><button id="copy">Скопировать код</button></div></section>
+<section class="c" id="wish" hidden><b>Пожелания родных</b><div id="wl" style="display:flex;flex-direction:column"></div></section>
 <h2>Все версии</h2><div id="list" style="display:flex;flex-direction:column;gap:8px"></div>
 <div class="acts"><button id="forget" hidden>Убрать ключ из этого браузера</button></div>
 </main><script>
@@ -119,5 +122,35 @@ $('#save').onclick=async()=>{const t=$('#tok').value.replace(/\s+/g,'');if(!t)re
   b.disabled=false;};
 $('#forget').onclick=()=>{localStorage.removeItem('admin:gh');paint();};
 $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(await file('releases/Code.gs'));say('Код скопирован','ok');}catch(e){say('Не удалось скопировать','warn');}};
+/* wishes about the app: asked from the Google script with the sign-in the tree itself keeps in this browser */
+let W_=null,wc=null,wOld='';
+const ask=async(c,b)=>(await fetch(c.url,{method:'POST',body:JSON.stringify({token:c.token,code:c.code,...b})})).json();
+function links(){const a=[];try{a.push(JSON.parse(localStorage.getItem('drevo:share')||'null'));a.push(...JSON.parse(localStorage.getItem('drevo:shares')||'[]'));}catch(e){}return a.filter(c=>c&&c.token&&/^https:\/\/script\.google\.com\//.test(c.url||''));}
+async function wishes(){
+  if(document.hidden||$('#wl input'))return;
+  const L=wc?[wc]:links();let why=L.length?'':'Чтобы видеть пожелания здесь, откройте древо в этом же браузере и войдите. Потом вернитесь на эту страницу.';
+  for(const c of L){try{const r=await ask(c,{act:'wishall',read:1});
+    if(r.wishes){wc=c;why='';const f=new Set((W_||[]).filter(w=>w.fresh).map(w=>w.id));W_=r.wishes.map(w=>({...w,fresh:w.fresh||f.has(w.id)}));break;}
+    why=r.ok?'Пожелания появятся здесь, когда вы обновите скрипт на Google Диске.':r.err==='admin'?'Пожелания видит только администратор древа.':'Не удалось войти. Откройте древо в этом браузере и войдите заново.';if(r.err!=='admin')break;}
+    catch(e){why=W_?'':'Нет связи с Google Диском.';}}
+  wPaint(why);}
+/* a screenshot sent with a wish, shown over the page */
+async function wPic(id,i){
+  const d=document.createElement('div');d.className='pcv';d.innerHTML='<span>Загружаю…</span>';d.onclick=()=>d.remove();document.body.append(d);
+  const k=e=>{if(e.key==='Escape'){d.remove();removeEventListener('keydown',k);}};addEventListener('keydown',k);
+  try{const r=await ask(wc,{act:'wishpic',id,i});if(!/^data:image\/jpeg;base64,/.test(r.data||''))throw 0;const m=new Image();m.alt='Снимок экрана';m.src=r.data;d.replaceChildren(m);}
+  catch(e){d.firstChild.textContent='Снимок не открылся. Попробуйте ещё раз.';}}
+function wPaint(why){
+  $('#wish').hidden=false;const h=why&&!W_?`<span class="d">${esc(why)}</span>`:!W_||!W_.length?'<span class="d">Пока пусто. Родные пишут их кнопкой «Пожелания» в углу древа.</span>':
+    [...W_].sort((a,b)=>!!a.done-!!b.done||b.at-a.at).map(w=>`<div class="w${w.done?' done':''}" data-w="${esc(w.id)}"><span class="d">${w.fresh?'<span class="nw">Новое</span> ':''}<span class="t">${esc(w.name)}</span>${w.tree?` · ${esc(w.tree)}`:''} · ${at(w.at)}${w.on?` · ${esc(w.on)}`:''}${w.v?` · v${+w.v}`:''}</span>${w.t?`<p>${esc(w.t)}</p>`:''}${w.pics?`<div class="pcs">${Array.from({length:+w.pics},(_,i)=>`<button data-p="${i}">Снимок ${i+1}</button>`).join('')}</div>`:''}${w.re?`<div class="re d">Ваш ответ: ${esc(w.re)}</div>`:''}<div class="acts"><button data-d>${w.done?'Вернуть':'Сделано'}</button><button data-r>${w.re?'Изменить ответ':'Ответить'}</button><button data-x>Удалить</button></div></div>`).join('');
+  if(h===wOld)return;wOld=h;$('#wl').innerHTML=h;
+  document.querySelectorAll('[data-w]').forEach(e=>{const w=W_.find(x=>x.id===e.dataset.w),
+    set=async b=>{e.querySelectorAll('button').forEach(x=>x.disabled=true);try{const r=await ask(wc,{act:'wishset',id:w.id,...b});if(r.wishes)W_=r.wishes;}catch(x){say('Нет связи с Google Диском. Попробуйте ещё раз.','warn');}wOld='';wPaint('');};
+    e.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>wPic(w.id,+b.dataset.p));
+    e.querySelector('[data-d]').onclick=()=>set({done:!w.done});
+    e.querySelector('[data-x]').onclick=()=>confirm('Удалить это пожелание?')&&set({del:1});
+    e.querySelector('[data-r]').onclick=()=>{const a=e.querySelector('.acts');a.innerHTML='<input maxlength="2000" placeholder="Ответ увидит только автор"><button class="go" data-ok>Отправить</button><button data-no>Отмена</button>';const i=a.querySelector('input');i.value=w.re||'';i.focus();
+      a.querySelector('[data-no]').onclick=()=>{wOld='';wPaint('');};a.querySelector('[data-ok]').onclick=()=>set({re:i.value});i.onkeydown=k=>{if(k.key==='Enter')set({re:i.value});};};});}
+wishes();setInterval(wishes,60000);document.addEventListener('visibilitychange',()=>setTimeout(wishes,300));
 load();
 </script></body></html>

@@ -143,6 +143,7 @@ function handle(q){
     if(!u)u=at('');
     if(!u&&second&&q.code!==second){u=at(BR);if(u)SP=BR;}
     if(!u)return {err:'auth'};
+    if(/^wish/.test(q.act||''))return wish(q,all,u);
     if(!SP&&!u.blocked&&(q.act==='branch'||q.act==='bopen'||q.space==='b')){
       if(!u.admin)return {err:'admin'};
       if(q.act==='branch')return branch(q,all,u);
@@ -153,7 +154,7 @@ function handle(q){
         if(!me){me={id:u.id,me:'',name:u.name,created:Date.now(),hash:u.hash,salt:u.salt,tok:[]};ZA.users.push(me);}
         me.admin=true;me.blocked=false;var s=session(ZA,me);s.code=second;s.label=all.getProperty(BR+'LABEL')||'';return s;
       }
-      if(/^(members|block|reset|newcode|revert|backups|restore|log|logdel)$/.test(q.act||''))return run(q,all,{id:u.id,name:u.name,me:'',admin:true,tok:[],seen:Date.now()});
+      if(/^(members|block|reset|newcode|revert|backups|copy|restore|log|logdel)$/.test(q.act||''))return run(q,all,{id:u.id,name:u.name,me:'',admin:true,tok:[],seen:Date.now()});
       return {err:'act'};
     }
     return run(q,all,null);
@@ -386,7 +387,7 @@ function run(q,all,as){
       if(String(q.pass||'').length<6)return {err:'short'};tp.ok();u.salt=uuid();u.hash=stretch(secret(props,'PEPPER',32),u.salt,String(q.pass));u.tok=[th];A.save();return {ok:true};}
     if(/^lib/.test(q.act||''))return lib(q,all,props,u,st);
     if(q.act==='logout'){u.tok=u.tok.filter(function(t){return t!==th;});A.save();return {ok:true};}
-    var res={ok:true,sv:148},meta=st.tree?metaOf(st,H):null;
+    var res={ok:true,sv:150},meta=st.tree?metaOf(st,H):null;
     if(meta&&!st.metaSaved){st.metaSaved=1;changed=true;}
     if(q.act==='slim'){   // the administrator's app sends the same photos made smaller: no history line, nobody's name changes
       if(!u.admin)return {err:'admin'};
@@ -417,7 +418,7 @@ function run(q,all,as){
     }
     if(q.claim){var t=tries('admin:'+u.id);if(t.blocked)return {err:'wait'};if(String(q.claim).trim()===props.getProperty('ADMIN')){u.admin=true;A.save();t.ok();res.claimed_admin=true;}else{t.fail();res.claimed_admin=false;}}
 
-    if(q.act==='members'||q.act==='block'||q.act==='reset'||q.act==='revert'||q.act==='newcode'||q.act==='backups'||q.act==='restore'){
+    if(q.act==='members'||q.act==='block'||q.act==='reset'||q.act==='revert'||q.act==='newcode'||q.act==='backups'||q.act==='copy'||q.act==='restore'){
       if(!u.admin)return {err:'admin'};
       var x=A.users.filter(function(y){return y.id===q.uid;})[0];
       if(q.act==='block'&&x&&x.id!==u.id){x.blocked=!!q.on;x.tok=[];A.save();}
@@ -435,9 +436,12 @@ function run(q,all,as){
         var src=copies(props).filter(function(f){return f.getName()===q.copy;})[0];
         if(src){var old=JSON.parse(src.getBlob().getDataAsString('UTF-8'));
           if(old.tree){backup(props,file,'перед восстановлением');st.tree=old.tree;st.meta=meta=old.meta||{p:{},l:{}};st.born=old.born||st.born;st.rev++;st.layRev=st.rev;changed=true;
-            H().push({id:uuid().slice(0,8),pid:'__title',ts:Date.now(),who:u.name,uid:u.id,name:src.getName().replace('.drevo',''),what:['restore'],inv:[],fields:false});histDirty=true;res.restored=true;}}
+            H().push({id:uuid().slice(0,8),pid:'__title',ts:Date.now(),who:u.name,uid:u.id,name:src.getName().replace('.drevo',''),what:['restore'],inv:[],fields:false});histDirty=true;res.restored=1;
+            if(!SP&&/ своя\.drevo$/.test(q.copy)&&all.getProperty(BR+'CODE')&&twin(space(all,BR),q.copy,u)){st.sent=old.sent;st.alias=old.alias||st.alias;res.restored=2;}}}
       }
-      if(q.act==='backups')res.copies=copies(props).map(function(f){return f.getName();});
+      if(q.act==='copy'&&st.tree){var tm=new Date();if(changed)file.setContent(JSON.stringify(st));backup(props,file,'своя',tm);res.copied=1;   // the second tree's administrator is told of his own tree only
+        if(!SP&&all.getProperty(BR+'CODE')){var zp=space(all,BR);backup(zp,DriveApp.getFileById(zp.getProperty('TREE')),'своя',tm);res.copied=2;}}
+      if(q.act==='backups'||q.act==='copy')res.copies=copies(props).map(function(f){return f.getName();});
       if(q.act==='members'||q.act==='block'||q.act==='reset'||q.act==='revert'){var hh=H();res.members=A.users.map(function(y){return {uid:y.id,name:y.name,me:y.me,admin:!!y.admin,blocked:!!y.blocked,open:!y.hash,seen:y.seen||0,changes:hh.filter(function(e){return e.uid===y.id&&!e.undone;}).length};});}
     }else if(st.tree){
       var ops=(q.ops||[]).slice(0,3000),undoing=false;
@@ -531,13 +535,56 @@ function record(H,T,ops,u,meta,b){
     H.push(x);lines.push(x);});
   return lines;
 }
-/* a copy of the tree from before the first change of each day (the last 30 kept), and one before anything drastic */
-function backup(props,file,why){
-  var day=new Date().toISOString().slice(0,10);if(!why&&props.getProperty('DAY')===day)return;
+/* a copy of the tree from before the first change of each day and before anything drastic: only the newest of these is kept. Besides it the three newest made by hand */
+function backup(props,file,why,when){
+  when=when||new Date();var day=when.toISOString().slice(0,10);if(!why&&props.getProperty('DAY')===day)return;
   var d=DriveApp.getFolderById(props.getProperty('FOLDER'));
-  file.makeCopy('копия '+(why?day+' '+new Date().toISOString().slice(11,19).replace(/:/g,'-')+' '+why:day)+'.drevo',d);
+  file.makeCopy('копия '+(why?day+' '+when.toISOString().slice(11,19).replace(/:/g,'-')+' '+why:day)+'.drevo',d);
   if(!why)props.setProperty('DAY',day);
-  var all=copies(props);while(all.length>40)all.pop().setTrashed(true);
+  var mine=0,own=0;copies(props).forEach(function(f){var hand=/ своя\.drevo$/.test(f.getName());if(hand?++mine>3:++own>1)f.setTrashed(true);});   // the Drive keeps them in the bin for 30 days
+}
+/* the second tree goes back to the copy made in the same moment */
+function twin(p,name,u){
+  var src=copies(p).filter(function(f){return f.getName()===name;})[0];if(!src)return false;
+  var old=JSON.parse(src.getBlob().getDataAsString('UTF-8')),file=DriveApp.getFileById(p.getProperty('TREE')),st=JSON.parse(file.getBlob().getDataAsString('UTF-8'));if(!old.tree)return false;
+  backup(p,file,'перед восстановлением');
+  st.tree=old.tree;st.meta=old.meta||{p:{},l:{}};st.born=old.born||st.born;st.rev++;st.layRev=st.rev;file.setContent(JSON.stringify(st));
+  var hf=DriveApp.getFileById(p.getProperty('HIST')),H=JSON.parse(hf.getBlob().getDataAsString('UTF-8'));
+  H.push({id:uuid().slice(0,8),pid:'__title',ts:Date.now(),who:u.name,uid:u.id,name:name.replace('.drevo',''),what:['restore'],inv:[],fields:false});hf.setContent(JSON.stringify(slim(H.slice(-3000))));
+  return true;
+}
+/* wishes about the app. They lie in a file of their own beside the main tree and are never part of any answer about a tree */
+function wish(q,all,u){
+  if(u.blocked)return {err:'blocked'};
+  var id=all.getProperty('WISH'),f=id?DriveApp.getFileById(id):null,L=f?JSON.parse(f.getBlob().getDataAsString('UTF-8')):[],me=SP+u.id,dirty=false;
+  var keep=function(){var s=JSON.stringify(L);if(f)f.setContent(s);else{f=DriveApp.getFolderById(all.getProperty('FOLDER')).createFile('wishes.json',s);all.setProperty('WISH',f.getId());}};
+  if(q.act==='wishall'||q.act==='wishset'){
+    if(!u.admin||SP)return {err:'admin'};
+    if(q.act==='wishset'){
+      var w=L.filter(function(x){return x.id===q.id;})[0];if(!w)return {err:'gone'};
+      if(q.del){(w.f||[]).forEach(function(i){try{DriveApp.getFileById(i).setTrashed(true);}catch(e){}});L=L.filter(function(x){return x!==w;});}
+      else{if('done' in q)w.done=q.done?Date.now():0;if('re' in q){w.re=String(q.re||'').trim().slice(0,2000);w.reAt=w.re?Date.now():0;}w.seen=1;}
+      dirty=true;
+    }
+    var out=L.map(function(x){return {id:x.id,at:x.at,name:x.name,t:x.t,v:x.v,on:x.on,tree:x.u.indexOf(BR)===0?(all.getProperty(BR+'LABEL')||''):'',done:x.done||0,re:x.re||'',pics:(x.f||[]).length,fresh:!x.seen};}).reverse();
+    if(q.read)L.forEach(function(x){if(!x.seen){x.seen=1;dirty=true;}});
+    if(dirty)keep();
+    return {ok:true,wishes:out};
+  }
+  if(q.act==='wishpic'){
+    var y=L.filter(function(x){return x.id===q.id&&(u.admin&&!SP||x.u===me);})[0],pf=y&&(y.f||[])[+q.i||0];if(!pf)return {err:'gone'};
+    return {ok:true,data:'data:image/jpeg;base64,'+Utilities.base64Encode(DriveApp.getFileById(pf).getBlob().getBytes())};
+  }
+  if(q.act==='wish'){
+    var t=String(q.t||'').trim().slice(0,2000),n=String(q.n||'').slice(0,40);
+    var pics=(Array.isArray(q.pics)?q.pics:[]).filter(function(d){return typeof d==='string'&&d.length<3e6&&/^data:image\/jpeg;base64,[\w+\/=]+$/.test(d);}).slice(0,3);
+    if((t||pics.length)&&!L.some(function(x){return x.u===me&&x.n===n;})){   // the same one sent twice counts once
+      if(L.filter(function(x){return x.u===me&&Date.now()-x.at<864e5;}).length>=30)return {err:'wait'};
+      var wid=uuid().slice(0,12),dir=pics.length?DriveApp.getFolderById(all.getProperty('FOLDER')):null,fs=pics.map(function(d,i){return dir.createFile(Utilities.newBlob(Utilities.base64Decode(d.slice(23)),'image/jpeg','пожелание-'+wid+'-'+(i+1)+'.jpg')).getId();});
+      L.push({id:wid,f:fs,n:n,u:me,name:String(u.name||'').slice(0,80),at:Date.now(),t:t,v:+q.v||0,on:String(q.on||'').slice(0,60)});L=L.slice(-2000);keep();
+    }
+  }
+  return {ok:true,mine:L.filter(function(x){return x.u===me;}).slice(-50).reverse().map(function(x){return {n:x.n,at:x.at,t:x.t,done:x.done||0,re:x.re||'',pics:(x.f||[]).length};})};
 }
 function presence(q){
   var c=CacheService.getScriptCache(),all={},now=Date.now();try{all=JSON.parse(c.get((q.key||SP)+'pres')||'{}');}catch(e){}
