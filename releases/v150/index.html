@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_V=150;window.DRV_BUILT=1798000980425;if(true)document.write('<script src="../testdrive.js?1798000980425"><\/script>');})();</script>
+window.DRV_V=150;window.DRV_BUILT=1798001978854;if(true)document.write('<script src="../testdrive.js?1798001978854"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -2496,9 +2496,17 @@ textarea.t {
     margin: 0;
     padding: 16px 14px 14px;
     top: 72px;
-    bottom: auto;
+    bottom: 12px;
+    height: fit-content;
+    margin: auto 0;
     left: 12px;
     right: auto;
+    box-sizing: border-box;
+  }
+
+  #pop.ed {
+    height: auto;
+    max-height: none;
   }
 
   #pop.peek {
@@ -10759,11 +10767,19 @@ function renderPop(focusName) {
     el.removeAttribute("style");
     POPS = must || docked() ? "full" : "peek";
   } else if (must) POPS = "full";
-  el.className = "open" + (was ? " glide" : "") + sheetCls();
+  const old = was && sideMode() ? el.getBoundingClientRect() : null;
+  el.className = "open" + (was ? " glide" : "") + (mode === "edit" || sel === "__title" ? " ed" : "") + sheetCls();
   el.innerHTML = `<div${was && renderPop.key !== key ? ' class="in"' : ""}><i class="grab"></i>${popHtml()}</div>`;
   if (renderPop.key !== key) el.scrollTop = 0;
   renderPop.key = key;
   if (was) renderPop.t = setTimeout(() => el.classList.remove("glide"), 300);
+  /* from its old place and height to the new ones, in one movement */
+  if (old && !reduceMotion()) requestAnimationFrame(() => {
+    const now = el.getBoundingClientRect();
+    if (Math.abs(now.top - old.top) + Math.abs(now.height - old.height) < 3) return;
+    const at = (q) => ({ top: q.top + "px", bottom: "auto", height: q.height + "px", marginTop: 0, marginBottom: 0 });
+    el.animate([at(old), at(now)], { duration: 280, easing: "cubic-bezier(.22,.8,.3,1)" });
+  });
   const p = sel !== "__title" && P(sel), q = (s) => el.querySelector(s);
   LIBR.wireCard();
   const xb = q("[data-close]");
@@ -15085,7 +15101,7 @@ function relTry(ws, k, fp, { HARD, SEG, B0, ONE, wd, ht, E }, base) {
       const th = L.rowTop[hi.gen], yt = over ? th - 16 - Math.max(34, M * 1.4) - RLH * ls / 2 - (over > 1 ? CH * 0.55 : 0) : yh, trunk = [...st, [x, yt]], c0 = way(trunk, null);
       if (c0 === Infinity || win && c0 >= win.c) continue;
       const keepP = put.length, keepW = ways.length;
-      let b = box, c = c0 + Math.abs(x - lo.x) / 9e3, ok = true;
+      let b = box, c = c0 + Math.abs(x - lo.x) / 350, ok = true;
       for (const s of segs(trunk)) b = uni(b, s);
       if (!fits(b)) continue;
       const got = [];
@@ -15911,56 +15927,50 @@ function litFlight(tok, boxAt, tEnd, cut) {
   const F = farView(box), wx = p.x, wy = (L.rowTop[p.gen] + nameBottom(p)) / 2, T0 = RC.on ? RC.T0 : performance.now(), DT = 33;
   const l0 = Math.log(view.k), l1 = Math.log(F.k), x0 = view.x + wx * view.k, y0 = view.y + wy * view.k, x1 = F.x + wx * F.k, y1 = F.y + wy * F.k;
   const D = Math.abs(l1 - l0), way = D + Math.hypot(x1 - x0, y1 - y0) / Math.min(VW, VH), T = Math.max(1500, 1300 * D + 300, Math.min(tEnd * 0.95, 1400 + 2500 * way));
-  const lift = cut ? 0.22 : Math.max(0.06, Math.min(0.4, 0.5 * Math.log(0.46 / view.k))), TB = Math.min(T, 2600);
-  /* the view e of the way there (0: as it was, 1: the whole path), with the small zoom in laid over the beginning */
-  const pos = (e, t) => {
-    const w = Math.max(0, Math.min(1, t / TB)), k = Math.exp(l0 + (l1 - l0) * e + lift * w ** 2.5 * (1 - w) ** 3 / 0.02261);
-    return { k, x: x0 + (x1 - x0) * e - wx * k, y: y0 + (y1 - y0) * e - wy * k };
-  };
-  const ease = (t) => {
-    const u = Math.pow(Math.max(0, Math.min(1, t / T)), 0.8);
-    return u * u * u * (u * (u * 6 - 15) + 10);
-  };
-  /* The line never stands still and never runs away: on the screen it goes at one unhurried pace, so from close up it draws less of the
-     tree each moment, and more as the view opens. The view itself keeps its gentle way */
-  const clk = [0];
-  while (clk[clk.length - 1] < tEnd + DT && clk.length < 2e3) {
-    const t = (clk.length - 0.5) * DT, k = pos(ease(t), t).k;
-    clk.push(clk[clk.length - 1] + DT * (clk[clk.length - 1] < 60 ? 1 : Math.max(0.05, Math.min(1, 0.5 / (REV.v * k)))));
+  /* The view follows the lines. At every moment it wants the closest view that still holds everything lit so far (and a little ahead);
+     it only ever opens, and is drawn there on a soft spring: it starts from rest and never changes pace or direction at once.
+     The line goes at one unhurried pace on the screen: from close up it draws less of the tree each moment, and it never stands still */
+  const PX = 0.34, AHEAD_MS = 560, OM = 55e-4, m = 16, mx = (F.l + F.r) / 2, my = (F.t + F.b) / 2;
+  const sx = (F.r - F.l) * 0.04, sy = (F.b - F.t) * 0.04, W = [(F.l + sx - F.x) / F.k, (F.t + sy - F.y) / F.k, (F.r - sx - F.x) / F.k, (F.b - sy - F.y) / F.k];
+  /* a view is told by its zoom and by the point of the tree under the middle of the free screen: [log zoom, x, y] */
+  const v0 = [Math.log(view.k), (mx - view.x) / view.k, (my - view.y) / view.k], end = [Math.log(F.k), (mx - F.x) / F.k, (my - F.y) / F.k];
+  const clk = [0], path = [v0.slice()], cur = v0.slice(), vel = [0, 0, 0], aim = v0.slice(), want = v0.slice();
+  for (let i = 1; i < 1200; i++) {
+    const c = clk[i - 1], k = Math.exp(cur[0]), pace = Math.max(0.05, Math.min(1, PX / (REV.v * k)));
+    const done = c >= tEnd;
+    if (!done) {
+      const q = boxAt(c + AHEAD_MS * pace), b = [Math.max(q[0], W[0]), Math.max(q[1], W[1]), Math.min(q[2], W[2]), Math.min(q[3], W[3])];
+      const bw = Math.max(1, b[2] - b[0]), bh = Math.max(1, b[3] - b[1]);
+      /* never closer than before, never further than the whole path */
+      want[0] = Math.max(Math.min(want[0], Math.log(Math.max(1e-6, Math.min((F.r - F.l - 2 * m) / bw, (F.b - F.t - 2 * m) / bh)))), Math.min(want[0], end[0]));
+      const kw = Math.exp(want[0]), hw = (F.r - F.l) / 2 / kw - m / kw, hh = (F.b - F.t) / 2 / kw - m / kw;
+      const fit = (at2, lo, hi, head) => lo <= hi ? Math.max(lo, Math.min(hi, at2)) : head == null ? (lo + hi) / 2 : head;
+      want[1] = fit(want[1], b[2] - hw, b[0] + hw);
+      want[2] = fit(want[2], b[3] - hh, b[1] + hh, box.down ? b[3] - hh : b[1] + hh);
+    } else want[0] = end[0], want[1] = end[1], want[2] = end[2];
+    for (let j = 0; j < 4; j++) {
+      const h = DT / 4;
+      for (let n = 0; n < 3; n++) {
+        aim[n] += (want[n] - aim[n]) * Math.min(1, h / 110);
+        vel[n] += (OM * OM * (aim[n] - cur[n]) - 2 * OM * vel[n]) * h;
+        cur[n] += vel[n] * h;
+      }
+    }
+    /* and the line waits a little, without stopping, while the view is still opening to its end */
+    const q1 = boxAt(c), kc = Math.exp(cur[0]), out = done ? 0 : Math.max(0, (Math.max(q1[0], W[0]) - cur[1]) * -kc - (F.r - F.l) / 2, (Math.min(q1[2], W[2]) - cur[1]) * kc - (F.r - F.l) / 2, (cur[2] - Math.max(q1[1], W[1])) * kc - (F.b - F.t) / 2, (Math.min(q1[3], W[3]) - cur[2]) * kc - (F.b - F.t) / 2);
+    clk.push(c + DT * (c < 60 ? 1 : pace * Math.max(0.2, 1 - out / 160)));
+    path.push(cur.slice());
+    if (done && Math.abs(cur[0] - end[0]) < 2e-3 && (Math.abs(cur[1] - end[1]) + Math.abs(cur[2] - end[2])) * F.k < 0.5) break;
   }
+  path[path.length - 1] = end.slice();
   const reach = (t) => {
     const n = Math.max(0, t / DT), i = Math.min(clk.length - 2, Math.floor(n));
     return clk[i] + (clk[i + 1] - clk[i]) * (n - i);
   };
-  /* The zoom keeps its own gentle way. The view slides so that the end of the line stays on the screen while the zoom opens up.
-     The slide is drawn on a soft spring that looks a little ahead: it starts from rest and never changes pace or direction at once */
-  const sx = (F.r - F.l) * 0.04, sy = (F.b - F.t) * 0.04, W = [(F.l + sx - F.x) / F.k, (F.t + sy - F.y) / F.k, (F.r - sx - F.x) / F.k, (F.b - sy - F.y) / F.k];
-  const slide = (t) => {
-    const q = boxAt(reach(t)), v = pos(ease(t), t), m = 14;
-    const l = Math.max(0, F.l + m - v.x - Math.max(q[0], W[0]) * v.k), r = Math.max(0, v.x + Math.min(q[2], W[2]) * v.k - F.r + m);
-    const u = Math.max(0, F.t + m - v.y - Math.max(q[1], W[1]) * v.k), d = Math.max(0, v.y + Math.min(q[3], W[3]) * v.k - F.b + m);
-    return [l && r ? (l - r) / 2 : l - r, box.down ? -d : u];
-  };
-  const OM = 45e-4, AHEAD_MS = 420, off = [[0, 0]], o = [0, 0], vo = [0, 0], aim = [0, 0];
-  for (let i = 1; i < 900; i++) {
-    const t = i * DT, want = slide(t + AHEAD_MS);
-    for (let j = 0; j < 4; j++) {
-      const h = DT / 4;
-      for (let c = 0; c < 2; c++) {
-        aim[c] += (want[c] - aim[c]) * Math.min(1, h / 90);
-        vo[c] += (OM * OM * (aim[c] - o[c]) - 2 * OM * vo[c]) * h;
-        o[c] += vo[c] * h;
-      }
-    }
-    off.push([o[0], o[1]]);
-    if (t > T && t > tEnd && Math.abs(o[0]) + Math.abs(o[1]) < 0.4 && Math.abs(vo[0]) + Math.abs(vo[1]) < 0.01) break;
-  }
-  off[off.length - 1] = [0, 0];
-  const TT = (off.length - 1) * DT, at = (t) => {
-    const n = Math.max(0, Math.min(off.length - 1.001, t / DT)), i = Math.floor(n), f = n - i, v = pos(ease(t), t);
-    v.x += off[i][0] + (off[i + 1][0] - off[i][0]) * f;
-    v.y += off[i][1] + (off[i + 1][1] - off[i][1]) * f;
-    return v;
+  const TT = (path.length - 1) * DT, at = (t) => {
+    const n = Math.max(0, Math.min(path.length - 1.001, t / DT)), i = Math.floor(n), f = n - i, a2 = path[i], b2 = path[i + 1];
+    const k = Math.exp(a2[0] + (b2[0] - a2[0]) * f);
+    return { k, x: mx - (a2[1] + (b2[1] - a2[1]) * f) * k, y: my - (a2[2] + (b2[2] - a2[2]) * f) * k };
   };
   RC.inv = (z) => {
     if (z <= 0) return z;
