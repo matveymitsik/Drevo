@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_V=172;window.DRV_BUILT=1798154743000;if(true)document.write('<script src="../testdrive.js?1798154743000"><\/script>');})();</script>
+window.DRV_V=174;window.DRV_BUILT=1798161943000;if(true)document.write('<script src="../testdrive.js?1798161943000"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -165,8 +165,8 @@ setTimeout(function(){if(!B.ready)B.fail('timeout','не запустилось 
 <script>/* Android paints the bar under an installed app from the manifest, so each style has its own; it must be the right one before the page has loaded */
 function manSet(k){var m=document.querySelector('link[rel="manifest"]'),h='manifest'+(k==='light'?'':'-'+k)+'.webmanifest';if(m&&m.getAttribute('href')!==h)m.setAttribute('href',h);}
 try{var mq=JSON.parse(localStorage.getItem('drevo:boot'));if(mq)manSet(mq.length===4?'auto':mq[0]==='#16181c'?'dark':'light');}catch(e){}</script>
-<link rel="icon" type="image/png" sizes="64x64" href="favicon.png?4">
-<link rel="apple-touch-icon" href="icon-apple.png?4">
+<link rel="icon" type="image/png" sizes="64x64" href="favicon.png?5">
+<link rel="apple-touch-icon" href="icon-apple.png?5">
 <meta property="og:title" content="Семейное древо">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://matveymitsik.github.io/Drevo/icon-512.png">
@@ -10691,7 +10691,7 @@ const dirStep = () => {
 /* Touch screens have no cursor to rest on a card. Come very close to one and it gets what the mouse gets:
    the grey outline, the eye and the pen, and the four + buttons */
 let CLOSE = null;
-const closeW = () => 134;   // how wide on the screen a card has to be
+const closeW = () => Math.max(84, Math.min(108, VW * 0.27, (VH - 330) * 0.3));   // less on a short screen, so that all of it fits   // how wide on the screen a card has to be
 function closePick() {
   if (PAR || LNK || !COARSE.matches || VM !== "scheme" || !L || !L.rowTop || CW * view.k < closeW() * (CLOSE ? 0.9 : 1)) return null;
   if (REL.on || PICKV || msel.size || mode === "edit" || FLY || REV.cam || RC.on || document.body.matches(".pgon,.pfull,.obon") || $("#intro.on") || typeof BD === "object" && BD.lit) return null;
@@ -10731,7 +10731,7 @@ function closeGo(id) {
     const A = area(), y = L.rowTop[p.gen];
     if (y == null) return;
     const up = descCount(id) && hasUp(id) ? 112 : 62, down = 76, tall = nameBottom(p) - y;
-    const k = Math.max(closeW() * 1.02 / CW, Math.min(closeW() * 1.1 / CW, (A.b - A.t - up - down) / tall));
+    const k = Math.max(closeW() * 1.04 / CW, Math.min(124 / CW, (A.b - A.t - up - down) / tall));
     camTo(k, (A.l + A.r) / 2 - p.x * k, (A.t + A.b + up - down) / 2 - (y + tall / 2) * k, 520);
     const t0 = performance.now(), check = () => {
       if (closeSync()) return;
@@ -10740,6 +10740,18 @@ function closeGo(id) {
     };
     setTimeout(check, 300);
   }, 80);
+}
+/* a finger's tap on a card: straight to where the + buttons and «Изменить» are */
+function tapClose(id) {
+  setTimeout(() => {
+    const p = P(id), y = p && L && L.rowTop[p.gen];
+    if (y == null || sel !== id || mode === "edit" || VM !== "scheme" || REL.on || PICKV || PAR || msel.size) return;
+    const A = area(), up = pathWays(id).length ? 126 : 74, down = 76, tall = nameBottom(p) - y;
+    const k = Math.max(closeW() * 1.04 / CW, Math.min(124 / CW, (A.b - A.t - up - down) / tall));
+    const x0 = view.x + p.x * view.k, y0 = view.y + y * view.k, y1 = view.y + nameBottom(p) * view.k;
+    if (CW * view.k >= closeW() && CW * view.k <= 190 && x0 > A.l + CW * view.k / 2 && x0 < A.r - CW * view.k / 2 && y0 - up >= A.t && y1 + down <= A.b) return;
+    camTo(k, (A.l + A.r) / 2 - p.x * k, Math.max(A.t + up - y * k, (A.t + A.b + up - down) / 2 - (y + tall / 2) * k), 520);   // short of room, it is the bottom that gives way
+  }, 60);
 }
 /* two partners with nobody under their line: a touch on the line offers a child right there */
 const famBare = (id) => {
@@ -10839,28 +10851,40 @@ function drawHud() {
       { a: "sibling", w: [p.x - CW / 2, y + CH / 2], o: [-ro - 18, 0], t: "Брат, сестра", al: "r" },
       { a: "partner", w: [p.x + CW / 2, y + CH / 2], o: [ro + 18, 0], t: "Партнёр", al: "l" }
     ];
+    if (CLOSE === p.id && hs.length) hs.push({ a: "edit", w: [p.x, y + CH], o: [0, -6], t: "Изменить", al: "c" });
     if (hs.length && roomy() && k >= 0.17) {
       const u = kinPill("Ребёнок") / 2 + 12 - CW / 2 * k;
       hs.forEach((q) => {
-        if (q.al !== "c" && kinTaken(p, q.al === "r" ? -1 : 1)) q.w = [q.w[0], y], q.o = [q.al === "r" ? -u : u, -ro - 33];
+        if (q.al !== "c" && !narrow() && kinTaken(p, q.al === "r" ? -1 : 1)) q.w = [q.w[0], y], q.o = [q.al === "r" ? -u : u, -ro - 33];
       });
     }
     if (hs.length && narrow()) {
-      const W = (t) => 34 + txtW(t, 13.5) + 14, c = W("Ребёнок"), l = W("Брат, сестра"), r2 = W("Партнёр"), gap = 6;
-      let mid = view.x + p.x * k;
-      if (CLOSE === p.id) mid = Math.max(6 + l + gap + c / 2, Math.min(VW - 6 - r2 - gap - c / 2, mid));
+      const mid = view.x + p.x * k, half = CW / 2 * k, edge = CW * 0.59 * k;
       hs.forEach((q) => {
-        if (q.a === "par") return;
-        const dx = mid - (view.x + p.x * k);
-        q.w = [p.x, y];
-        q.o = [q.a === "child" ? dx : q.a === "sibling" ? dx - c / 2 - gap : dx + c / 2 + gap, -ro - 44];
+        if (q.a === "child") q.w = [p.x, y], q.o = [0, -(CW * 0.27 * k + 25)];   // over the end of the line and the dates
+        if (q.a !== "sibling" && q.a !== "partner") return;
+        const side = q.a === "sibling" ? -1 : 1, W = 34 + txtW(q.t, 13.5) + 14;
+        let d = 1e9;
+        for (const z of T.people) if (z.gen === p.gen && (z.x - p.x) * side > 0) d = Math.min(d, (z.x - p.x) * side);
+        const next = d * k - half;   // where the neighbour's card begins
+        q.w = [p.x, y + CH / 2];
+        if (edge + 4 + W <= next - 4 && mid + side * (edge + 4 + W) >= 6 && mid + side * (edge + 4 + W) <= VW - 6) q.o = [side * (edge + 4), 0];
+        else {
+          q.tile = 58;
+          q.o = [side * Math.max(half + 23, Math.min(edge + 31, next - 30)), 0];
+        }
       });
     }
     if (mode === "edit") AHEAD.want(p.id);
     const tc = COARSE.matches || VW <= 720;
     h = hs.map((q) => {
+      if (q.tile) {
+        const [sx, sy] = S(...q.w), W = q.tile, H = 54, cx = Math.max(6 + W / 2, Math.min(VW - 6 - W / 2, sx + q.o[0])), cy = sy + q.o[1], words = q.t.split(" ");
+        return `<g class="handle" data-act="${q.a}" data-near="${p.id}" style="cursor:pointer"><g class="pl" style="transform-origin:${cx.toFixed(1)}px ${cy.toFixed(1)}px"><rect x="${(cx - W / 2).toFixed(1)}" y="${(cy - H / 2).toFixed(1)}" width="${W}" height="${H}" rx="17" fill="${TH.text}" stroke="${TH.bg}" stroke-width="4" paint-order="stroke"/><path d="M${(cx - 5.5).toFixed(1)} ${(cy - (words[1] ? 15 : 8)).toFixed(1)}h11M${cx.toFixed(1)} ${(cy - (words[1] ? 20.5 : 13.5)).toFixed(1)}v11" stroke="${TH.bg}" stroke-width="2.2" stroke-linecap="round"/>${words.map((w, i) => `<text x="${cx.toFixed(1)}" y="${(cy + (words[1] ? 3 : 14) + i * 13).toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="600" fill="${TH.bg}" font-family="Inter, system-ui, sans-serif">${w}</text>`).join("")}</g></g>`;
+      }
       const [sx, sy] = S(...q.w), H = 34, fs = 13.5, tw2 = txtW(q.t, fs) * fs / fs, W = H + tw2 + 14;
       const cy = sy + q.o[1], xq = q.al === "c" ? sx + q.o[0] - W / 2 : q.al === "r" ? sx + q.o[0] - W : sx + q.o[0], x0 = CLOSE === p.id ? Math.max(6, Math.min(VW - 6 - W, xq)) : xq, y0 = cy - H / 2;
+      if (q.a === "edit") return `<g class="handle" data-act="edit" data-near="${p.id}" style="cursor:pointer"><rect x="${(x0 - 6).toFixed(1)}" y="${(cy - 20).toFixed(1)}" width="${(W + 12).toFixed(1)}" height="40" fill="transparent"/><g class="pl" style="transform-origin:${(x0 + W / 2).toFixed(1)}px ${cy.toFixed(1)}px"><rect x="${x0.toFixed(1)}" y="${y0.toFixed(1)}" width="${W.toFixed(1)}" height="${H}" rx="${H / 2}" fill="${TH.panel}" stroke="${TH.border}" stroke-width="1" style="filter:drop-shadow(0 2px 8px rgba(0,0,0,.22))"/><path transform="translate(${(x0 + H / 2 - 7.5).toFixed(1)} ${(cy - 7.5).toFixed(1)}) scale(.625)" d="M4 20l4-1L19 8a2.1 2.1 0 0 0-3-3L5 16zM14 7l3 3" fill="none" stroke="${TH.text}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="${(x0 + H - 3).toFixed(1)}" y="${(cy + fs * 0.36).toFixed(1)}" font-size="${fs}" font-weight="600" fill="${TH.text}" font-family="Inter, system-ui, sans-serif">${q.t}</text></g></g>`;
       return `<g class="handle" data-act="${q.a}"${CLOSE === p.id ? ` data-near="${p.id}"` : ""} style="cursor:pointer">${tc ? `<rect x="${(x0 - 6).toFixed(1)}" y="${(cy - 22).toFixed(1)}" width="${(W + 12).toFixed(1)}" height="44" fill="transparent"/>` : ""}<g class="pl" style="transform-origin:${(x0 + W / 2).toFixed(1)}px ${cy.toFixed(1)}px"><rect x="${x0.toFixed(1)}" y="${y0.toFixed(1)}" width="${W.toFixed(1)}" height="${H}" rx="${H / 2}" fill="${TH.text}" stroke="${TH.bg}" stroke-width="4" paint-order="stroke"/>${q.a === "par" ? `<path transform="translate(${(x0 + H / 2 - 7.5).toFixed(1)} ${(cy - 7.5).toFixed(1)}) scale(.625)" d="M4 20l4-1L19 8a2.1 2.1 0 0 0-3-3L5 16zM14 7l3 3" fill="none" stroke="${TH.bg}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>` : `<path d="M${(x0 + H / 2 - 5.5).toFixed(1)} ${cy.toFixed(1)}h11M${(x0 + H / 2).toFixed(1)} ${(cy - 5.5).toFixed(1)}v11" stroke="${TH.bg}" stroke-width="2.2" stroke-linecap="round"/>`}<text x="${(x0 + H - 3).toFixed(1)}" y="${(cy + fs * 0.36).toFixed(1)}" font-size="${fs}" font-weight="600" fill="${TH.bg}" font-family="Inter, system-ui, sans-serif">${q.t}</text></g></g>`;
     }).join("");
   }
@@ -10868,7 +10892,7 @@ function drawHud() {
   if (p && L && mode !== "edit" && pathWays(p.id).length && (!CLOSE || CLOSE === sel)) {
     const k = view.k, sx = view.x + p.x * k, sy0 = view.y + L.rowTop[p.gen] * k, sy1 = view.y + nameBottom(p) * k, BH = 36, fs = 13.5, ways = pathWays(p.id), segW = ways.map((d) => txtW(PATHT[d], fs) + 44), BW = segW.reduce((a, b) => a + b, 0) + 6;
     const full2 = famsAsChild(p.id).some((f) => f.parents.filter((i) => P(i)).length >= 2);
-    const zq = Math.max(0, Math.min(1, (view.k - 0.1) / 0.07)), zs = zq * zq * (3 - 2 * zq), ro = 17 * k, ed = mode === "edit" || CLOSE === p.id ? zs : 0, dn = 12 + ro + (46 + ro * 0.2) * ed, ct = sy0 - dn - BH / 2, cb = sy1 + (full2 ? 18 : 18 + (42 + ro) * ed) + BH / 2, cy = ct + (cb - ct) * DIRA.v;
+    const zq = Math.max(0, Math.min(1, (view.k - 0.1) / 0.07)), zs = zq * zq * (3 - 2 * zq), ro = 17 * k, ed = mode === "edit" || CLOSE === p.id ? zs : 0, dn = narrow() && CLOSE === p.id && mode !== "edit" ? CW * 0.27 * k + 25 + 29 : 12 + ro + (46 + ro * 0.2) * ed, ct = sy0 - dn - BH / 2, cb = sy1 + (full2 ? 18 : 18 + (42 + ro) * ed) + BH / 2, cy = ct + (cb - ct) * DIRA.v;
     DIRB = { l: sx - BW / 2 - 4, r: sx + BW / 2 + 4, t: cy - BH / 2 - 4, b: cy + BH / 2 + 4, up: cy - BH / 2 - sy0, low: cy + BH / 2 - sy0 };
     if (!h) {
       const A = area(), big = mobile() && !$("#pop").classList.contains("peek");
@@ -13823,6 +13847,7 @@ const up = (e) => {
         if (f) selFam = null, act("child", P(f.parents[0]), { parents: f.parents.slice() });
       } else if (t.dataset.act === "near") kinGo(sel);
       else if (t.dataset.act === "par") parStart(t.dataset.near || sel);
+      else if (t.dataset.act === "edit") editP(t.dataset.near || sel);
       else if (KSHAT = t.getBoundingClientRect(), t.dataset.near) kinAdd(t.dataset.near, t.dataset.act);
       else if (t.dataset.act === "dir") pathTo(t.dataset.way);
       else if (t.dataset.act === "gen") {
@@ -13841,6 +13866,7 @@ const up = (e) => {
       else {
         msel.clear();
         select(id);
+        if (COARSE.matches) tapClose(id);
       }
     } else if (mode === "edit" && sel) {   // a stray click never closes an open form or moves the view
     } else if (t && t.classList.contains("hit") && VM === "scheme") {
@@ -21910,7 +21936,7 @@ function closeShow() {
   const z = Math.max(0.7, Math.min(1.3, r.width / 150)), hx = r.left + r.width / 2, hy = r.top + r.height - 8 * z;
   HVP = { x: hx, y: hy };
   HV.style.transform = `translate(${hx.toFixed(1)}px,${hy.toFixed(1)}px) scale(${z.toFixed(3)}) translate(-50%,-100%)`;
-  HV.classList.add("on");
+  HV.classList.add("on", "nob");
 }
 function hovSync() {
   if (!HVID) return;
@@ -23202,7 +23228,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   const tag = () => C2 ? nameTag(C2) : "";
   /* A newer version on the site. It is fetched first and only then offered, so that one press opens it at once */
   let newV = 0, looked = -1e9;
-  const ownV = 172, ownB = 1798154743000;
+  const ownV = 174, ownB = 1798161943000;
   let sameAt = LS.get("drevo:sameAt") || "";   // the last roll out found to be this very build
   async function lookNew() {
     if (framed || document.hidden || newV || !navigator.onLine || !/^http/.test(location.protocol) || performance.now() - looked < 5e4) return;
@@ -25743,7 +25769,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     const me = C2 && C2.me && P(C2.me), q = me || T.people.find((x) => famsAsChild(x.id).length) || T.people[0], pc = fineP(), qid = q.id;
     const card = () => Q1(`#world .card[data-id="${CSS.escape(qid)}"] .tl > rect, #world .card[data-id="${CSS.escape(qid)}"] .tl > path`);
     const seen = () => !!(sel && sel !== "__title" && P(sel)), pen = () => shownEl($("#pop .qe")) || shownEl($("#pop [data-edit]"));
-    const eye = (h) => HVID === qid && HV.classList.contains("on") ? HV.querySelector(`[data-h="${h}"]`) : null;
+    const eye = (h) => HVID === qid && HV.classList.contains("on") && !HV.classList.contains("nob") ? HV.querySelector(`[data-h="${h}"]`) : null;
     const at = () => frame(q, mobile() ? 0.42 : 0.5);
     const a = [
       {
