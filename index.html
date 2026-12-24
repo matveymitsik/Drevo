@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_V=174;window.DRV_BUILT=1798161943000;if(true)document.write('<script src="../testdrive.js?1798161943000"><\/script>');})();</script>
+window.DRV_V=176;window.DRV_BUILT=1798169143000;if(true)document.write('<script src="../testdrive.js?1798169143000"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -24,8 +24,8 @@ window.DRV_V=174;window.DRV_BUILT=1798161943000;if(true)document.write('<script 
 
 .izm{display:flex;gap:10px;margin-top:10px}.izm figure{flex:1;margin:0;display:flex;flex-direction:column;align-items:center;gap:6px}.izm figcaption{font-size:12.5px;font-weight:600;color:var(--grey);text-align:center}.iz{position:relative;width:100%;height:58px;border-radius:14px;background:var(--soft);overflow:hidden}.iz i{position:absolute;width:18px;height:18px;margin:-9px;border-radius:50%;background:var(--text)}.iz.pin i{left:50%;top:50%;animation:izp 1.9s ease-in-out infinite alternate}.iz.pin i+i{animation-name:izq}.iz.edge:after{content:"";position:absolute;right:9px;top:8px;bottom:8px;width:5px;border-radius:3px;background:var(--line)}.iz.edge i{right:11.5px;margin:-9px -9px 0 0;top:50%;z-index:1;animation:ize 1.9s ease-in-out infinite alternate}@keyframes izp{from{transform:translate(-9px,6px)}to{transform:translate(-32px,18px)}}@keyframes izq{from{transform:translate(9px,-6px)}to{transform:translate(32px,-18px)}}@keyframes ize{from{transform:translateY(16px)}to{transform:translateY(-16px)}}
 #ezh.mute span{display:none}
-#lnk{position:absolute;inset:0;pointer-events:none;z-index:5}#lnk>svg,#lnk .pn{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}#lnk>svg path{fill:none;stroke:var(--text);stroke-linecap:round}#lnk button{position:absolute;margin:0;padding:0;border:0;font:inherit;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}#lnk .end{left:0;top:0;pointer-events:auto;width:44px;height:44px;margin:-22px 0 0 -22px;background:none;cursor:grab;color:var(--bg)}#lnk .end:active{cursor:grabbing}#lnk .end:before{content:"";position:absolute;left:50%;top:50%;width:var(--d);height:var(--d);margin:calc(var(--d)/-2) 0 0 calc(var(--d)/-2);box-sizing:border-box;border-radius:50%;background:var(--bg);border:calc(var(--d)*.24) solid var(--text);box-shadow:0 0 0 2px var(--bg);transition:scale .16s}#lnk .more:before{background:var(--text)}#lnk .more svg{position:absolute;left:50%;top:50%;width:calc(var(--d)*.72);height:calc(var(--d)*.72);transform:translate(-50%,-50%)}#lnk .end.on{z-index:2}#lnk .end.on:before{scale:1.4;background:var(--text);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--text)}#lnk .end:focus-visible{outline:none}#lnk .end:focus-visible:before{box-shadow:0 0 0 2px var(--bg),0 0 0 5px #3f7ff5}#lnk .aim{position:absolute;left:0;top:0;box-sizing:border-box;border:3px solid var(--text);opacity:0}#lnk .aim.on{opacity:1}#lnk .who{position:absolute;left:0;top:0;padding:8px 14px;border-radius:14px;background:var(--text);color:var(--bg);font-size:14.5px;font-weight:600;white-space:nowrap;opacity:0;z-index:3}#lnk .who.on{opacity:1}#lnk .who.no{background:var(--panel);color:var(--grey);box-shadow:var(--sh2)}#lnk .cut{left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);display:none;align-items:center;gap:8px;height:46px;padding:0 20px 0 16px;border-radius:23px;background:var(--panel);color:var(--text);font-size:15px;font-weight:700;box-shadow:var(--sh2)}#lnk .cut.on{display:flex;pointer-events:auto}#lnk .cut svg{width:18px;height:18px}body.lnkc #toast{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 60px)}
-#par{position:absolute;inset:0;pointer-events:none;z-index:5}#par>.pl,#par .pn{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}#par .pl path{fill:none;stroke:var(--text);stroke-width:3;stroke-linecap:round;stroke-dasharray:7 7}#par button{position:absolute;left:0;top:0;pointer-events:auto;margin:0;padding:0;border:0;font:inherit;cursor:pointer;touch-action:none}#par .slot{display:grid;place-items:center;box-sizing:border-box;background:var(--bg);color:var(--text);border:2.5px dashed var(--grey)}#par .slot[data-sex=f]{border-color:#e0719a}#par .slot[data-sex=m]{border-color:#5b93e6}#par .slot svg{width:34%;max-width:34px;height:auto}#par .slot.hot{border-color:var(--text);border-width:4px;background:var(--soft)}#par .slot.asked{border-color:var(--text)}#par .pgrab{width:44px;height:44px;margin:-22px 0 0 -22px;background:none;cursor:grab}#par .pgrab:after{content:"";position:absolute;left:11px;top:11px;width:22px;height:22px;box-sizing:border-box;border-radius:50%;background:var(--text);border:5px solid var(--bg);box-shadow:0 0 0 2px var(--text)}#par .poff{width:30px;height:30px;margin:-13px 0 0 -17px;border-radius:50%;background:var(--panel);color:var(--text);box-shadow:var(--sh2);display:grid;place-items:center}#par .poff svg{width:14px;height:14px}#par .pring{background:none;border:3px solid var(--text);box-sizing:border-box;animation:parp .8s ease-in-out infinite alternate}@keyframes parp{to{opacity:.25}}#par .pdone{left:50%;top:auto;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:8px;height:46px;padding:0 22px 0 18px;border-radius:23px;background:var(--text);color:var(--bg);font-size:15px;font-weight:700;box-shadow:var(--sh2)}#par .pdone svg{width:18px;height:18px}body.parm :is(#pop,#hv,#bRuler,#bNames,#bLive,#bBday,#ezh,#modebar){display:none!important}body.parm #toast{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 60px)!important;top:auto!important}#pop .ph .x.kin{margin-right:2px}
+#lnk{position:absolute;inset:0;pointer-events:none;z-index:5}#lnk>svg,#lnk .pn{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}#lnk>svg path{fill:none;stroke:var(--text);stroke-linecap:round}#lnk button{position:absolute;margin:0;padding:0;border:0;font:inherit;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}:is(#lnk,#par) .end{left:0;top:0;pointer-events:auto;width:44px;height:44px;margin:-22px 0 0 -22px;background:none;cursor:grab;color:var(--bg)}:is(#lnk,#par) .end:active{cursor:grabbing}:is(#lnk,#par) .end:before{content:"";position:absolute;left:50%;top:50%;width:var(--d);height:var(--d);margin:calc(var(--d)/-2) 0 0 calc(var(--d)/-2);box-sizing:border-box;border-radius:50%;background:var(--bg);border:calc(var(--d)*.24) solid var(--text);box-shadow:0 0 0 2px var(--bg);transition:scale .16s}#lnk .more:before{background:var(--text)}#lnk .more svg{position:absolute;left:50%;top:50%;width:calc(var(--d)*.72);height:calc(var(--d)*.72);transform:translate(-50%,-50%)}:is(#lnk,#par) .end.on{z-index:2}:is(#lnk,#par) .end.on:before{scale:1.4;background:var(--text);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--text)}:is(#lnk,#par) .end:focus-visible{outline:none}:is(#lnk,#par) .end:focus-visible:before{box-shadow:0 0 0 2px var(--bg),0 0 0 5px #3f7ff5}:is(#lnk,#par) .aim{position:absolute;left:0;top:0;box-sizing:border-box;border:3px solid var(--text);opacity:0}:is(#lnk,#par) .aim.on{opacity:1}:is(#lnk,#par) .who{position:absolute;left:0;top:0;padding:8px 14px;border-radius:14px;background:var(--text);color:var(--bg);font-size:14.5px;font-weight:600;white-space:nowrap;opacity:0;z-index:3}:is(#lnk,#par) .who.on{opacity:1}:is(#lnk,#par) .who.no{background:var(--panel);color:var(--grey);box-shadow:var(--sh2)}#lnk .cut{left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);display:none;align-items:center;gap:8px;height:46px;padding:0 20px 0 16px;border-radius:23px;background:var(--panel);color:var(--text);font-size:15px;font-weight:700;box-shadow:var(--sh2)}#lnk .cut.on{display:flex;pointer-events:auto}#lnk .cut svg{width:18px;height:18px}body.lnkc #toast{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 60px)}
+#par{position:absolute;inset:0;pointer-events:none;z-index:5}#par>.pl,#par .pn{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}#par .pl path{fill:none;stroke:var(--text);stroke-linecap:round}#par .pl .ph{stroke:var(--grey)}#par button{position:absolute;left:0;top:0;pointer-events:auto;margin:0;padding:0;border:0;font:inherit;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}#par .slot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6%;box-sizing:border-box;background:var(--bg);color:var(--text);border:2.5px dashed var(--grey);font-weight:600}#par .slot[data-sex=f]{border-color:#e0719a}#par .slot[data-sex=m]{border-color:#5b93e6}#par .slot svg{width:34%;max-width:34px;height:auto}#par .slot i{font-style:normal;line-height:1.2}#par .slot.tiny i{display:none}#par .slot.hot{border-color:var(--text);border-width:4px;background:var(--soft)}#par .slot:active,#par .pbar button:active,#par .edge:active{opacity:.7}#par .edge{height:44px;display:flex;align-items:center;gap:8px;padding:0 16px;border-radius:22px;background:var(--panel);color:var(--text);box-shadow:var(--sh2);font-size:14px;font-weight:600;white-space:nowrap}#par .edge:after,#par .edge.l:before{content:"";width:7px;height:7px;border:solid currentColor;border-width:2.2px 2.2px 0 0;rotate:45deg}#par .edge.l:before{rotate:-135deg}#par .edge.l:after{display:none}#par .pbar{position:absolute;left:0;right:0;bottom:max(16px,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:10px}#par .pbar button{position:static;display:flex;align-items:center;gap:8px;height:48px;padding:0 20px 0 16px;border-radius:24px;background:var(--text);color:var(--bg);font-size:15px;font-weight:700;white-space:nowrap;box-shadow:var(--sh2)}#par .pbar svg{width:18px;height:18px;flex:none}#par .pbar .pcut{background:var(--panel);color:var(--text)}#par:not(.pk) :is(.pnew,.pcut),#par.pk .pdone,#par.pe .pcut{display:none}@media(max-width:380px){#par .pbar{gap:8px}#par .pbar button{padding:0 14px 0 12px;font-size:14px;gap:6px}}body.parm :is(#pop,#hv,#bRuler,#bNames,#bLive,#bBday,#ezh,#modebar){display:none!important}body.parm #toast{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 60px)!important;top:auto!important}#pop .ph .x.kin{margin-right:2px}
 #gate{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:24px;background:var(--bg);color:var(--text)}#gate>div{width:min(360px,100%);display:grid;gap:12px}#gate h2{margin:0;font-size:28px;font-weight:700}#gate p{margin:0 0 6px;font-size:16px;color:var(--grey)}#gate input{font:inherit;font-size:17px;height:52px;box-sizing:border-box;width:100%;padding:0 16px;border-radius:14px;border:0;background:var(--soft);color:var(--text)}#gate button{font:inherit;font-size:16px;font-weight:700;height:52px;border:0;border-radius:26px;background:var(--text);color:var(--bg);cursor:pointer}#gate button:disabled{opacity:.3}#acc .gh4{margin:14px 10px 4px;font-size:13px;font-weight:600;color:var(--grey)}#acc .gnone{margin:6px 10px 10px;font-size:14px;color:var(--grey)}#acc div.glog{cursor:default}#acc div.glog:hover{background:none}#modebar [data-vback]{padding-right:12px}#modebar [data-vback] .who{padding:0;max-width:none}
 @media (max-width:720px){#modebar:has([data-vback]){top:84px;bottom:auto;left:10px;transform:none;border:0;border-radius:50%;padding:0;width:42px;height:42px;box-shadow:var(--sh1);box-sizing:border-box;max-width:none;overflow:hidden}#modebar [data-vback]{width:42px;height:42px;border-radius:50%;padding:0;display:grid;place-items:center}#modebar [data-vback] svg{width:21px;height:21px}#modebar [data-vback] .who{display:none}#modebar [data-vx]{display:none}}
 /* the toolbar stays on top of the pages of О семье */
@@ -1787,6 +1787,7 @@ body.ed #svg * {
 }
 
 @media (max-width:720px) and (max-aspect-ratio:1/1){#pop.open.newc{max-height:min(52dvh,calc(100dvh - 96px - var(--kb,0px)))}#toast.upsheet{bottom:auto!important;top:calc(78px + env(safe-area-inset-top,0px))!important}}
+@media (max-width:720px){#pop.open.peek{transition:translate .22s ease,opacity .18s}body.adding #pop.open.peek{translate:0 calc(100% + 30px);opacity:0;pointer-events:none}}
 body.addmv #pop.open {
   animation: none;
   translate: 0 115%;
@@ -9238,7 +9239,7 @@ const pathOn = () => !!sel && PATH === sel;
 function focusSets() {
   if (PAR && P(PAR.kid)) {
     const fs = famsAsChild(PAR.kid);
-    return { people: /* @__PURE__ */ new Set([PAR.kid, ...parIds(PAR.kid)]), fams: new Set(fs.map((f) => f.id)), pk: new Map(fs.map((f) => [f.id, /* @__PURE__ */ new Set([PAR.kid])])) };
+    return { people: /* @__PURE__ */ new Set([PAR.kid, ...parIds(PAR.kid), ...PAR.fits || []]), fams: new Set(fs.map((f) => f.id)), pk: new Map(fs.map((f) => [f.id, /* @__PURE__ */ new Set([PAR.kid])])), half: new Set(PAR.drag && PAR.drag.moved && PAR.drag.end.id ? [PAR.drag.end.id] : []) };
   }
   if (BD.lit && VM === "scheme" && !REL.on) return { people: BD.lit, fams: /* @__PURE__ */ new Set() };
   if (VM === "family" || mode === "edit" && !REL.on) return null;
@@ -10005,7 +10006,7 @@ function homeView(ms) {
 }
 function zoomBy(f) {
   REV.home = null;
-  const k = Math.max(zLow(), Math.min(3, view.k * f)), cx = VW / 2, cy = VH / 2, v = { x: view.x, y: view.y, k: view.k };
+  const k = Math.max(zLow(), Math.min(Math.max(kMost(), view.k), view.k * f)), cx = VW / 2, cy = VH / 2, v = { x: view.x, y: view.y, k: view.k };
   holdMark();
   Object.assign(view, { x: cx - (cx - view.x) * k / view.k, y: cy - (cy - view.y) * k / view.k, k });
   holdView();
@@ -10690,7 +10691,10 @@ const dirStep = () => {
 };
 /* Touch screens have no cursor to rest on a card. Come very close to one and it gets what the mouse gets:
    the grey outline, the eye and the pen, and the four + buttons */
-let CLOSE = null;
+let CLOSE = null, ADDOF = null;   // ADDOF: whose pencil was pressed, so that the + buttons are out
+/* a finger on a phone comes no closer than where all the buttons around a card fit */
+const kTop = () => closeW() * 1.15 / CW;
+const kMost = () => COARSE.matches && VW <= 720 && !sideMode() && VM === "scheme" && !REL.on ? kTop() : 3;
 const closeW = () => Math.max(84, Math.min(108, VW * 0.27, (VH - 330) * 0.3));   // less on a short screen, so that all of it fits   // how wide on the screen a card has to be
 function closePick() {
   if (PAR || LNK || !COARSE.matches || VM !== "scheme" || !L || !L.rowTop || CW * view.k < closeW() * (CLOSE ? 0.9 : 1)) return null;
@@ -10710,6 +10714,7 @@ function closeSync() {
   if (id !== CLOSE) {
     const was = CLOSE;
     CLOSE = id;
+    if (ADDOF !== id) ADDOF = null;
     if (id) hudT = performance.now();
     else if (was && HVID === was) hovOff(true);
     queueHud();
@@ -10731,10 +10736,10 @@ function closeGo(id) {
     const A = area(), y = L.rowTop[p.gen];
     if (y == null) return;
     const up = descCount(id) && hasUp(id) ? 112 : 62, down = 76, tall = nameBottom(p) - y;
-    const k = Math.max(closeW() * 1.04 / CW, Math.min(124 / CW, (A.b - A.t - up - down) / tall));
+    const k = Math.max(closeW() * 1.04 / CW, Math.min(kTop(), (A.b - A.t - up - down) / tall));
     camTo(k, (A.l + A.r) / 2 - p.x * k, (A.t + A.b + up - down) / 2 - (y + tall / 2) * k, 520);
     const t0 = performance.now(), check = () => {
-      if (closeSync()) return;
+      if (closeSync()) return void (ADDOF = id, queueHud());
       if (performance.now() - t0 < 4e3) return void setTimeout(check, 150);
       kinAdd(id);   // no room for the buttons: ask in the sheet instead
     };
@@ -10747,7 +10752,7 @@ function tapClose(id) {
     const p = P(id), y = p && L && L.rowTop[p.gen];
     if (y == null || sel !== id || mode === "edit" || VM !== "scheme" || REL.on || PICKV || PAR || msel.size) return;
     const A = area(), up = pathWays(id).length ? 126 : 74, down = 76, tall = nameBottom(p) - y;
-    const k = Math.max(closeW() * 1.04 / CW, Math.min(124 / CW, (A.b - A.t - up - down) / tall));
+    const k = Math.max(closeW() * 1.04 / CW, Math.min(kTop(), (A.b - A.t - up - down) / tall));
     const x0 = view.x + p.x * view.k, y0 = view.y + y * view.k, y1 = view.y + nameBottom(p) * view.k;
     if (CW * view.k >= closeW() && CW * view.k <= 190 && x0 > A.l + CW * view.k / 2 && x0 < A.r - CW * view.k / 2 && y0 - up >= A.t && y1 + down <= A.b) return;
     camTo(k, (A.l + A.r) / 2 - p.x * k, Math.max(A.t + up - y * k, (A.t + A.b + up - down) / 2 - (y + tall / 2) * k), 520);   // short of room, it is the bottom that gives way
@@ -10831,10 +10836,16 @@ function kinGo(id) {
   };
   far ? setTimeout(go, 80) : go();
 }
+/* «Родители» stands on the person's own line, just below its round point */
+function parSpot(p, k) {
+  const G = famsAsChild(p.id).map((f) => FG.get(f.id)).find((g) => g && g.o.kids.includes(p));
+  return { a: "par", w: [G ? G.E[G.o.kids.indexOf(p)].x : p.x, G ? kidYp(p) : nameBottom(p)], o: [0, G ? (DOT + SW / 2) * k + 25 : 29], t: "Родители", al: "c", plus: !parIds(p.id).length };
+}
 function drawHud() {
   const hud = $("#hud");
   let h = "", dirG = "", solo = null;
   const q0 = CLOSE && P(CLOSE), p = VM === "scheme" && (q0 || sel && sel !== "__title" && P(sel));
+  document.body.classList.toggle("adding", !!(q0 && ADDOF === CLOSE && mode !== "edit" && VM === "scheme"));
   if (p && p.id !== hudSel) {
     hudSel = p.id;
     hudT = performance.now();
@@ -10847,11 +10858,14 @@ function drawHud() {
     /* clear of the outline around the card, at any zoom */
     const ro = 17 * k, hs = mode !== "edit" && CLOSE !== p.id || narrow() && mode === "edit" ? [] : [
       { a: "child", w: [p.x, y], o: [0, -ro - 33], t: "Ребёнок", al: "c" },
-      { a: "par", w: [p.x, nameBottom(p)], o: [0, 38 + ro], t: "Родители", al: "c" },
+      parSpot(p, k),
       { a: "sibling", w: [p.x - CW / 2, y + CH / 2], o: [-ro - 18, 0], t: "Брат, сестра", al: "r" },
       { a: "partner", w: [p.x + CW / 2, y + CH / 2], o: [ro + 18, 0], t: "Партнёр", al: "l" }
     ];
-    if (CLOSE === p.id && hs.length) hs.push({ a: "edit", w: [p.x, y + CH], o: [0, -6], t: "Изменить", al: "c" });
+    if (CLOSE === p.id && hs.length) {
+      if (ADDOF !== p.id) hs.length = 0;
+      hs.push({ a: "edit", w: [p.x, y + CH], o: [0, -31], t: "Изменить", al: "c" });
+    }
     if (hs.length && roomy() && k >= 0.17) {
       const u = kinPill("Ребёнок") / 2 + 12 - CW / 2 * k;
       hs.forEach((q) => {
@@ -10860,19 +10874,15 @@ function drawHud() {
     }
     if (hs.length && narrow()) {
       const mid = view.x + p.x * k, half = CW / 2 * k, edge = CW * 0.59 * k;
+      let out = edge + 39;
+      for (const z of T.people) if (z.gen === p.gen && z !== p && Math.abs(z.x - p.x) > 1) out = Math.min(out, Math.abs(z.x - p.x) * k - half - 30);
+      out = Math.max(half + 23, out);   // as far from the card as the nearest neighbour allows, the same on both sides
       hs.forEach((q) => {
-        if (q.a === "child") q.w = [p.x, y], q.o = [0, -(CW * 0.27 * k + 25)];   // over the end of the line and the dates
+        if (q.a === "child") q.w = [p.x, y], q.o = [0, -(CW * 0.27 * k + 34)];   // over the end of the line and the dates
         if (q.a !== "sibling" && q.a !== "partner") return;
-        const side = q.a === "sibling" ? -1 : 1, W = 34 + txtW(q.t, 13.5) + 14;
-        let d = 1e9;
-        for (const z of T.people) if (z.gen === p.gen && (z.x - p.x) * side > 0) d = Math.min(d, (z.x - p.x) * side);
-        const next = d * k - half;   // where the neighbour's card begins
+        q.tile = 58;
         q.w = [p.x, y + CH / 2];
-        if (edge + 4 + W <= next - 4 && mid + side * (edge + 4 + W) >= 6 && mid + side * (edge + 4 + W) <= VW - 6) q.o = [side * (edge + 4), 0];
-        else {
-          q.tile = 58;
-          q.o = [side * Math.max(half + 23, Math.min(edge + 31, next - 30)), 0];
-        }
+        q.o = [(q.a === "sibling" ? -1 : 1) * out, 0];
       });
     }
     if (mode === "edit") AHEAD.want(p.id);
@@ -10880,19 +10890,19 @@ function drawHud() {
     h = hs.map((q) => {
       if (q.tile) {
         const [sx, sy] = S(...q.w), W = q.tile, H = 54, cx = Math.max(6 + W / 2, Math.min(VW - 6 - W / 2, sx + q.o[0])), cy = sy + q.o[1], words = q.t.split(" ");
-        return `<g class="handle" data-act="${q.a}" data-near="${p.id}" style="cursor:pointer"><g class="pl" style="transform-origin:${cx.toFixed(1)}px ${cy.toFixed(1)}px"><rect x="${(cx - W / 2).toFixed(1)}" y="${(cy - H / 2).toFixed(1)}" width="${W}" height="${H}" rx="17" fill="${TH.text}" stroke="${TH.bg}" stroke-width="4" paint-order="stroke"/><path d="M${(cx - 5.5).toFixed(1)} ${(cy - (words[1] ? 15 : 8)).toFixed(1)}h11M${cx.toFixed(1)} ${(cy - (words[1] ? 20.5 : 13.5)).toFixed(1)}v11" stroke="${TH.bg}" stroke-width="2.2" stroke-linecap="round"/>${words.map((w, i) => `<text x="${cx.toFixed(1)}" y="${(cy + (words[1] ? 3 : 14) + i * 13).toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="600" fill="${TH.bg}" font-family="Inter, system-ui, sans-serif">${w}</text>`).join("")}</g></g>`;
+        return `<g class="handle" data-act="${q.a}" data-near="${p.id}" style="cursor:pointer"><g class="pl" style="transform-origin:${cx.toFixed(1)}px ${cy.toFixed(1)}px"><rect x="${(cx - W / 2).toFixed(1)}" y="${(cy - H / 2).toFixed(1)}" width="${W}" height="${H}" rx="17" fill="${TH.text}" stroke="${TH.bg}" stroke-width="4" paint-order="stroke"/><path d="M${(cx - 5.5).toFixed(1)} ${(cy - (words[1] ? 15 : 10)).toFixed(1)}h11M${cx.toFixed(1)} ${(cy - (words[1] ? 20.5 : 15.5)).toFixed(1)}v11" stroke="${TH.bg}" stroke-width="2.2" stroke-linecap="round"/>${words.map((w, i) => `<text x="${cx.toFixed(1)}" y="${(cy + (words[1] ? 3 : 12) + i * 13).toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="600" fill="${TH.bg}" font-family="Inter, system-ui, sans-serif">${w}</text>`).join("")}</g></g>`;
       }
       const [sx, sy] = S(...q.w), H = 34, fs = 13.5, tw2 = txtW(q.t, fs) * fs / fs, W = H + tw2 + 14;
       const cy = sy + q.o[1], xq = q.al === "c" ? sx + q.o[0] - W / 2 : q.al === "r" ? sx + q.o[0] - W : sx + q.o[0], x0 = CLOSE === p.id ? Math.max(6, Math.min(VW - 6 - W, xq)) : xq, y0 = cy - H / 2;
-      if (q.a === "edit") return `<g class="handle" data-act="edit" data-near="${p.id}" style="cursor:pointer"><rect x="${(x0 - 6).toFixed(1)}" y="${(cy - 20).toFixed(1)}" width="${(W + 12).toFixed(1)}" height="40" fill="transparent"/><g class="pl" style="transform-origin:${(x0 + W / 2).toFixed(1)}px ${cy.toFixed(1)}px"><rect x="${x0.toFixed(1)}" y="${y0.toFixed(1)}" width="${W.toFixed(1)}" height="${H}" rx="${H / 2}" fill="${TH.panel}" stroke="${TH.border}" stroke-width="1" style="filter:drop-shadow(0 2px 8px rgba(0,0,0,.22))"/><path transform="translate(${(x0 + H / 2 - 7.5).toFixed(1)} ${(cy - 7.5).toFixed(1)}) scale(.625)" d="M4 20l4-1L19 8a2.1 2.1 0 0 0-3-3L5 16zM14 7l3 3" fill="none" stroke="${TH.text}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="${(x0 + H - 3).toFixed(1)}" y="${(cy + fs * 0.36).toFixed(1)}" font-size="${fs}" font-weight="600" fill="${TH.text}" font-family="Inter, system-ui, sans-serif">${q.t}</text></g></g>`;
-      return `<g class="handle" data-act="${q.a}"${CLOSE === p.id ? ` data-near="${p.id}"` : ""} style="cursor:pointer">${tc ? `<rect x="${(x0 - 6).toFixed(1)}" y="${(cy - 22).toFixed(1)}" width="${(W + 12).toFixed(1)}" height="44" fill="transparent"/>` : ""}<g class="pl" style="transform-origin:${(x0 + W / 2).toFixed(1)}px ${cy.toFixed(1)}px"><rect x="${x0.toFixed(1)}" y="${y0.toFixed(1)}" width="${W.toFixed(1)}" height="${H}" rx="${H / 2}" fill="${TH.text}" stroke="${TH.bg}" stroke-width="4" paint-order="stroke"/>${q.a === "par" ? `<path transform="translate(${(x0 + H / 2 - 7.5).toFixed(1)} ${(cy - 7.5).toFixed(1)}) scale(.625)" d="M4 20l4-1L19 8a2.1 2.1 0 0 0-3-3L5 16zM14 7l3 3" fill="none" stroke="${TH.bg}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>` : `<path d="M${(x0 + H / 2 - 5.5).toFixed(1)} ${cy.toFixed(1)}h11M${(x0 + H / 2).toFixed(1)} ${(cy - 5.5).toFixed(1)}v11" stroke="${TH.bg}" stroke-width="2.2" stroke-linecap="round"/>`}<text x="${(x0 + H - 3).toFixed(1)}" y="${(cy + fs * 0.36).toFixed(1)}" font-size="${fs}" font-weight="600" fill="${TH.bg}" font-family="Inter, system-ui, sans-serif">${q.t}</text></g></g>`;
+      if (q.a === "edit") return `<g class="handle" data-act="edit" data-near="${p.id}" style="cursor:pointer"><title>${q.t}</title><circle cx="${sx.toFixed(1)}" cy="${cy.toFixed(1)}" r="28" fill="transparent"/><g class="pl" style="transform-origin:${sx.toFixed(1)}px ${cy.toFixed(1)}px"><circle cx="${sx.toFixed(1)}" cy="${cy.toFixed(1)}" r="23" fill="${TH.panel}" stroke="${TH.border}" stroke-width="1" style="filter:drop-shadow(0 2px 8px rgba(0,0,0,.22))"/><path transform="translate(${(sx - 10).toFixed(1)} ${(cy - 10).toFixed(1)}) scale(.8333)" d="M4 20h4L19 9l-4-4L4 16z" fill="none" stroke="${TH.text}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g></g>`;
+      return `<g class="handle" data-act="${q.a}"${CLOSE === p.id ? ` data-near="${p.id}"` : ""} style="cursor:pointer">${tc ? `<rect x="${(x0 - 6).toFixed(1)}" y="${(cy - 22).toFixed(1)}" width="${(W + 12).toFixed(1)}" height="44" fill="transparent"/>` : ""}<g class="pl" style="transform-origin:${(x0 + W / 2).toFixed(1)}px ${cy.toFixed(1)}px"><rect x="${x0.toFixed(1)}" y="${y0.toFixed(1)}" width="${W.toFixed(1)}" height="${H}" rx="${H / 2}" fill="${TH.text}" stroke="${TH.bg}" stroke-width="4" paint-order="stroke"/>${q.a === "par" && !q.plus ? `<path transform="translate(${(x0 + H / 2 - 7.5).toFixed(1)} ${(cy - 7.5).toFixed(1)}) scale(.625)" d="M4 20l4-1L19 8a2.1 2.1 0 0 0-3-3L5 16zM14 7l3 3" fill="none" stroke="${TH.bg}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>` : `<path d="M${(x0 + H / 2 - 5.5).toFixed(1)} ${cy.toFixed(1)}h11M${(x0 + H / 2).toFixed(1)} ${(cy - 5.5).toFixed(1)}v11" stroke="${TH.bg}" stroke-width="2.2" stroke-linecap="round"/>`}<text x="${(x0 + H - 3).toFixed(1)}" y="${(cy + fs * 0.36).toFixed(1)}" font-size="${fs}" font-weight="600" fill="${TH.bg}" font-family="Inter, system-ui, sans-serif">${q.t}</text></g></g>`;
     }).join("");
   }
   DIRB = null;
-  if (p && L && mode !== "edit" && pathWays(p.id).length && (!CLOSE || CLOSE === sel)) {
+  if (p && L && mode !== "edit" && pathWays(p.id).length && (!CLOSE || CLOSE === sel && ADDOF !== sel)) {
     const k = view.k, sx = view.x + p.x * k, sy0 = view.y + L.rowTop[p.gen] * k, sy1 = view.y + nameBottom(p) * k, BH = 36, fs = 13.5, ways = pathWays(p.id), segW = ways.map((d) => txtW(PATHT[d], fs) + 44), BW = segW.reduce((a, b) => a + b, 0) + 6;
     const full2 = famsAsChild(p.id).some((f) => f.parents.filter((i) => P(i)).length >= 2);
-    const zq = Math.max(0, Math.min(1, (view.k - 0.1) / 0.07)), zs = zq * zq * (3 - 2 * zq), ro = 17 * k, ed = mode === "edit" || CLOSE === p.id ? zs : 0, dn = narrow() && CLOSE === p.id && mode !== "edit" ? CW * 0.27 * k + 25 + 29 : 12 + ro + (46 + ro * 0.2) * ed, ct = sy0 - dn - BH / 2, cb = sy1 + (full2 ? 18 : 18 + (42 + ro) * ed) + BH / 2, cy = ct + (cb - ct) * DIRA.v;
+    const zq = Math.max(0, Math.min(1, (view.k - 0.1) / 0.07)), zs = zq * zq * (3 - 2 * zq), ro = 17 * k, ed = mode === "edit" || CLOSE === p.id ? zs : 0, dn = narrow() && CLOSE === p.id && mode !== "edit" ? CW * 0.27 * k + 14 : 12 + ro + (46 + ro * 0.2) * ed, ct = sy0 - dn - BH / 2, cb = sy1 + (full2 ? 18 : 18 + (42 + ro) * ed) + BH / 2, cy = ct + (cb - ct) * DIRA.v;
     DIRB = { l: sx - BW / 2 - 4, r: sx + BW / 2 + 4, t: cy - BH / 2 - 4, b: cy + BH / 2 + 4, up: cy - BH / 2 - sy0, low: cy + BH / 2 - sy0 };
     if (!h) {
       const A = area(), big = mobile() && !$("#pop").classList.contains("peek");
@@ -11317,6 +11327,7 @@ function newDone(id) {
   if (NEWCARD !== id) return;
   const from = NEWFROM;
   NEWCARD = NEWFROM = null;
+  if (parBack(id)) return;
   if (narrow()) setTimeout(() => !PAR && P(id) && mode !== "edit" && newFrame(id, from), 260);
 }
 function renderPop(focusName) {
@@ -11858,6 +11869,7 @@ function formTo(e) {
 }
 const fineP = () => matchMedia("(hover:hover) and (pointer:fine)").matches;
 function select(id, nav) {
+  if (id !== ADDOF) ADDOF = null, document.body.classList.remove("adding");
   if (PAR) parEnd(false);
   if (id) PG.leave();
   if (PICKV) return id && P(id) ? pickDone(id) : void 0;
@@ -11922,6 +11934,7 @@ function cutNear(down) {
   return null;
 }
 function go(id, from) {
+  if (PAR) return closeFind(), parFound(id);
   if (PICKV) return pickDone(id);
   msel.clear();
   closeFind();
@@ -12621,37 +12634,46 @@ function toastAct(m, label, fn) {
   tt = setTimeout(() => t.classList.remove("on", "act"), 6e3);
 }
 const blankCard = (p) => p && NEWP.has(p.id) && !["first", "last", "middle", "birth", "death", "notes", "photo"].some((k) => p[k] && !(k === "last"));
-/* Parents on the tree: the lines to them are lit, an empty dashed card floats beside them. Drag the circle of a line onto it or onto
-   somebody else, or just touch: the dashed card for a new person, a card one row up for somebody who is there already */
-let PAR = null;
+/* The parents of one person, on the tree itself. There are two places, «Папа» and «Мама». A place that is taken is a card with a round
+   point on its line, the same point as on a family's line (LNK); an empty one is a dashed card on a dashed line. A touch on the dashed card
+   adds a new person. A touch on a parent or on a point chooses that place: whoever may stand there lights up, and the bar below offers
+   a new person or to take the tie off. A point can also be pulled straight onto somebody */
+let PAR = null, PARNEXT = null;   // PARNEXT: one parent is being filled in, the other place is still empty
 const parIds = (kid) => [...new Set(famsAsChild(kid).flatMap((f) => f.parents))].filter((i) => P(i));
-function parStart(id) {
+const parWord = (sex) => sex === "f" ? "Мама" : "Папа";
+function parStart(id, keep) {
   if (!P(id)) return;
   if (PAR) parEnd(false);
+  PARNEXT = null;
   kshClose();
   closeMenus();
   closeFind();
   hovOff();
   if (VM !== "scheme") setView("scheme");
-  const keep = { sel, mode, k: view.k, x: view.x, y: view.y };
+  /* the way back is remembered from the card, since the tree may have moved by then */
+  const p = P(id), at = keep || { sel, mode, add: ADDOF === id, k: view.k, x: view.x + p.x * view.k, y: view.y + L.rowTop[p.gen] * view.k };
   sel = selFam = null;
   mode = "view";
   CLOSE = null;
   renderPop();
   const box = document.createElement("div");
   box.id = "par";
-  box.innerHTML = '<svg class="pl" aria-hidden="true"><path/></svg><div class="pn"></div><button type="button" class="pdone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.500 4.500L19 7.500"/></svg>Готово</button>';
+  const ic = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+  box.innerHTML = '<svg class="pl" aria-hidden="true"><path class="ph"/><path class="pd"/></svg><div class="aim"></div><div class="pn"></div><b class="who"></b><div class="pbar"><button type="button" class="pnew">' + ic("M12 5v14M5 12h14") + 'Новый человек</button><button type="button" class="pcut">' + ic("M7 7l10 10M17 7L7 17") + 'Отсоединить</button><button type="button" class="pdone">' + ic("M5 12.5l4.500 4.500L19 7.500") + "Готово</button></div>";
   $("#stage").appendChild(box);
   const born = performance.now();
   box.addEventListener("click", (e) => performance.now() - born < 450 && (e.stopImmediatePropagation(), e.preventDefault()), true);
   ["pointerdown", "pointermove", "pointerup", "click", "dblclick", "contextmenu"].forEach((n) => box.addEventListener(n, (e) => e.stopPropagation()));
   box.querySelector(".pdone").onclick = () => parEnd(true);
-  PAR = { kid: id, keep, box, ask: null, drag: null, key: "", raf: 0 };
+  box.querySelector(".pnew").onclick = () => PAR && PAR.pick && parApply(PAR.pick.id, "new", PAR.pick.sex);
+  box.querySelector(".pcut").onclick = () => PAR && PAR.pick && PAR.pick.id && parApply(PAR.pick.id, null);
+  PAR = { kid: id, keep: at, box, pick: null, drag: null, fits: null, dots: [], key: "", raf: 0, t: 0 };
   document.body.classList.add("parm");
   applyFocus();
   buzz("soft");
   parFit();
   parLoop();
+  if (parIds(id).length && !LS.get("drevo:lnk")) toast("Потяните точку к нужному человеку");
 }
 function parEnd(back) {
   if (!PAR) return;
@@ -12663,214 +12685,374 @@ function parEnd(back) {
   if (back && P(kid)) {
     sel = keep.sel && P(keep.sel) ? keep.sel : null;
     mode = sel ? keep.mode : "view";
+    if (keep.add) ADDOF = kid;   // the + buttons are out again
     applyFocus();
     renderPop();
-    camTo(keep.k, keep.x, keep.y, 420);
+    camTo(keep.k, keep.x - P(kid).x * keep.k, keep.y - L.rowTop[P(kid).gen] * keep.k, 420);
+    if (keep.add) {   // on the way somebody else may have been nearer: once the card is there, its + buttons are out again
+      const t0 = performance.now(), m = GMOVE, there = () => {
+        if (PAR || sel !== kid || mode !== "view" || GMOVE !== m || performance.now() - t0 > 4e3) return;
+        if (Math.abs(view.k / keep.k - 1) > 0.004) return void setTimeout(there, 60);
+        CLOSE = ADDOF = kid;
+        hudT = performance.now();
+        closeSync();
+        queueHud();
+      };
+      setTimeout(there, 120);
+    }
   } else applyFocus();
 }
-/* where the empty cards stand, in the tree's own units */
+/* where the empty cards stand, in the tree's own units: in the parents' row, at the nearest free place */
 function parSlots() {
-  const c = P(PAR.kid), ps = parIds(PAR.kid).map(P), up = ps.length ? L.rowTop[ps[0].gen] : L.rowTop[c.gen + 1];
-  const top = up == null ? nameBottom(c) + CH * 0.75 : up, gen = ps.length ? ps[0].gen : c.gen + 1;
-  /* the nearest free place in the row, so that nobody is covered; very crowded rows: over somebody dimmed */
-  const row = T.people.filter((p) => p.gen === gen && !p.ghostOf);
-  const put = (all, y) => {
+  const c = P(PAR.kid), ps = parIds(PAR.kid).map(P), gen = ps.length ? ps[0].gen : c.gen + 1;
+  if (ps.length > 1) return [];
+  const y = L.rowTop[gen] == null ? kidYp(c) + 2 * GAP + 60 : L.rowTop[gen], row = T.people.filter((p) => p.gen === gen && !p.ghostOf);
+  const put = (all) => {
     let d = 0;
-    for (let i = 0; i <= 40; i++) {
+    for (let i = 0; i <= 80; i++) {
       const t = (i % 2 ? 1 : -1) * Math.ceil(i / 2) * CW * 0.25;
-      if (all.every((q) => row.every((p) => Math.abs(p.x - q.x - t) >= CW * 1.05))) {
+      if (all.every((q) => row.every((p) => Math.abs(p.x - q.x - t) >= CW * 1.08))) {
         d = t;
         break;
       }
     }
-    return all.map((q) => __spreadProps(__spreadValues({}, q), { x: q.x + d, y }));
+    return all.map((q) => ({ key: "s" + q.sex, sex: q.sex, x: q.x + d, y }));
   };
-  if (!ps.length) return put([{ x: c.x - CW * 0.65, sex: "f" }, { x: c.x + CW * 0.65, sex: "m" }], top);
-  if (ps.length === 1) {
-    const sex = ps[0].sex === "f" ? "m" : "f";
-    return put([{ x: ps[0].x + CW * 1.3 * (sex === "f" ? -1 : 1), sex }], top - CH * 0.18);
-  }
-  return put([{ x: Math.max(...ps.map((p) => p.x)) + CW * 1.3, sex: "" }], top - CH * 0.18);
+  if (!ps.length) return put([{ x: c.x - CW * 0.6, sex: "m" }, { x: c.x + CW * 0.6, sex: "f" }]);
+  const sex = ps[0].sex === "f" ? "m" : "f";
+  return put([{ x: ps[0].x + CW * 1.25 * (sex === "f" ? 1 : -1), sex }]);
 }
+const parK = 50;   // a card is never narrower than this on the screen when the view is set
 function parFit() {
-  const c = P(PAR.kid), box = [{ x: c.x, y: L.rowTop[c.gen], h: nameBottom(c) - L.rowTop[c.gen] + 40 }, ...parSlots().map((q) => ({ x: q.x, y: q.y, h: CH })), ...parIds(c.id).map(P).map((p) => ({ x: p.x, y: L.rowTop[p.gen], h: nameBottom(p) - L.rowTop[p.gen] }))];
-  const x0 = Math.min(...box.map((q) => q.x - CW / 2)), x1 = Math.max(...box.map((q) => q.x + CW / 2)), y0 = Math.min(...box.map((q) => q.y)), y1 = Math.max(...box.map((q) => q.y + q.h));
+  const c = P(PAR.kid), S = parSlots(), rect = (x, y, h) => ({ x0: x - CW * 0.62, x1: x + CW * 0.62, y0: y, y1: y + h });
+  const kid = rect(c.x, L.rowTop[c.gen], nameBottom(c) - L.rowTop[c.gen]), up = parIds(c.id).map(P).map((p) => rect(p.x, L.rowTop[p.gen], nameBottom(p) - L.rowTop[p.gen])), empty = S.map((q) => rect(q.x, q.y, CH));
   const A = area();
-  A.b -= 118;   // the button that ends it, and the undo note above it
-  const k = Math.min((A.r - A.l - 16) / (x1 - x0), (A.b - A.t - 24) / (y1 - y0), 140 / CW);
-  camTo(k, (A.l + A.r) / 2 - (x0 + x1) / 2 * k, (A.t + A.b) / 2 - (y0 + y1) / 2 * k, 560);
-}
-const parRect = (x, y) => ({ l: view.x + (x - CW / 2) * view.k, t: view.y + y * view.k, w: CW * view.k, h: CH * view.k });
-const parIn = (q, x, y) => x >= q.l - 6 && x <= q.l + q.w + 6 && y >= q.t - 6 && y <= q.t + q.h + 6;
-/* who is under the finger: an empty card, or somebody */
-function parAt(x, y) {
-  const i = parSlots().findIndex((q) => parIn(parRect(q.x, q.y), x, y));
-  if (i >= 0) return { slot: i };
-  const p = T.people.find((q) => L.rowTop[q.gen] != null && !q.ghostOf && parIn(parRect(q.x, L.rowTop[q.gen]), x, y));
-  return p ? { id: p.id } : null;
-}
-const parFits = (id) => id !== PAR.kid && P(id).gen === P(PAR.kid).gen + 1 && !parIds(PAR.kid).includes(id);
-function parLoop() {
-  if (!PAR) return;
-  if (!P(PAR.kid) || VM !== "scheme" || sel) return parEnd(false);
-  PAR.raf = requestAnimationFrame(parLoop);
-  const c = P(PAR.kid), ps = parIds(c.id), slots = parSlots(), k = view.k;
-  const dots = famsAsChild(c.id).flatMap((f) => {
-    const g = FG.get(f.id);
-    return g ? g.o.pars.map((q, j) => ({ id: q.id, e: g.E[g.o.kids.length + j] })).filter((d) => d.e && P(d.id)) : [];
-  });
-  const key = [view.x, view.y, k, ps, slots.map((q) => q.x + " " + q.y), dots.map((d) => d.e.x + " " + d.e.y), PAR.ask && PAR.ask.with, PAR.drag && [PAR.drag.x, PAR.drag.y]].join();
-  if (key === PAR.key) return;
-  PAR.key = key;
-  const n = PAR.box.querySelector(".pn"), set = (kind, i, make) => {
-    let e = n.querySelector(`[data-k="${kind}${i}"]`);
-    if (!e) {
-      e = document.createElement("button");
-      e.type = "button";
-      e.dataset.k = kind + i;
-      e.className = kind;
-      make(e);
-      n.appendChild(e);
-    }
-    e.seen = key;
-    return e;
+  A.b -= 128;   // the bar, and a note above it
+  const see = (all) => {
+    const x0 = Math.min(...all.map((q) => q.x0)), x1 = Math.max(...all.map((q) => q.x1)), y0 = Math.min(...all.map((q) => q.y0)), y1 = Math.max(...all.map((q) => q.y1));
+    return { k: Math.min((A.r - A.l - 8) / (x1 - x0), (A.b - A.t - 16) / (y1 - y0), 124 / CW), x: (x0 + x1) / 2, y: (y0 + y1) / 2 };
   };
-  slots.forEach((q, i) => {
-    const e = set("slot", i, (b) => {
-      b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
-      b.onclick = () => parSlot(+b.dataset.k.slice(4));
-    }), m = parRect(q.x, q.y);
-    e.setAttribute("aria-label", q.sex === "f" ? "Новая мама" : q.sex === "m" ? "Новый папа" : "Новый родитель");
-    e.dataset.sex = q.sex;
-    e.style.cssText = `transform:translate(${m.l}px,${m.t}px);width:${m.w}px;height:${m.h}px;border-radius:${28 * k}px`;
-    e.classList.toggle("hot", !!(PAR.drag && PAR.drag.hit && PAR.drag.hit.slot === i));
-    e.classList.toggle("asked", !!(PAR.ask && PAR.ask.with === "new"));
-  });
-  dots.forEach((d) => {
-    const e = set("pgrab", d.id, (b) => {
-      b.setAttribute("aria-label", "Потяните линию: " + kinName(P(d.id)));
-      b.onpointerdown = (ev) => {
-        b.setPointerCapture(ev.pointerId);
-        PAR.drag = { from: d.id, x: ev.clientX, y: ev.clientY, sx: ev.clientX, sy: ev.clientY, hit: null };
-        buzz("tick");
-      };
-      b.onpointermove = (ev) => {
-        const g = PAR && PAR.drag;
-        if (!g) return;
-        g.x = ev.clientX, g.y = ev.clientY;
-        const h = parAt(g.x, g.y), was = g.hit && JSON.stringify(g.hit);
-        g.hit = h && (h.slot != null || parFits(h.id)) ? h : null;
-        if (g.hit && JSON.stringify(g.hit) !== was) buzz("tick");
-      };
-      b.onpointerup = () => {
-        const g = PAR && PAR.drag;
-        if (!g) return;
-        PAR.drag = null;
-        if (!g.hit) return;
-        if (g.hit.slot != null) parApply(g.from, "new", parSlots()[g.hit.slot].sex || P(g.from).sex);
-        else parApply(g.from, g.hit.id);
-      };
-      b.onpointercancel = () => PAR && (PAR.drag = null);
-    });
-    e.style.transform = `translate(${view.x + d.e.x * k}px,${view.y + d.e.y * k}px)`;
-  });
-  ps.forEach((id) => {
-    const p = P(id), m = parRect(p.x, L.rowTop[p.gen]);
-    const x = set("poff", id, (b) => {
-      b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg>';
-      b.setAttribute("aria-label", "Не родитель: " + kinName(p));
-      b.onclick = () => parApply(id, null);
-    });
-    x.style.transform = `translate(${m.l + m.w}px,${m.t}px)`;
-    if (PAR.ask) {
-      const a = set("pring", id, (b) => {
-        b.setAttribute("aria-label", "Заменить: " + kinName(p));
-        b.onclick = () => parCard(id);
-      });
-      a.style.cssText = `transform:translate(${m.l}px,${m.t}px);width:${m.w}px;height:${m.h}px;border-radius:${28 * k}px`;
-    }
-  });
-  [...n.children].forEach((e) => e.seen !== key && e.remove());
-  const g = PAR.drag, path = PAR.box.querySelector(".pl path");
-  if (g) {
-    const a = dots.find((d) => d.id === g.from), x0 = a ? view.x + a.e.x * k : g.sx, y0 = a ? view.y + a.e.y * k : g.sy, ym = (y0 + g.y) / 2;
-    path.setAttribute("d", `M${x0} ${y0}C${x0} ${ym} ${g.x} ${ym} ${g.x} ${g.y}`);
-  } else path.setAttribute("d", "");
+  let f = see([kid, ...up, ...empty]);
+  if (f.k * CW < parK) {   // parents standing far apart: the child in the middle, and names at the edges of the screen lead to them
+    const y = f.y, h = Math.max(...up.map((q) => q.y1)) - kid.y0;
+    f = { k: Math.min(84 / CW, (A.b - A.t - 16) / h), x: c.x, y };
+  }
+  camTo(f.k, (A.l + A.r) / 2 - f.x * f.k, (A.t + A.b) / 2 - f.y * f.k, 560);
 }
-function parSlot(i) {
-  if (!PAR) return;
-  const ps = parIds(PAR.kid), q = parSlots()[i];
-  if (ps.length < 2) return parApply(null, "new", q.sex);
-  PAR.ask = PAR.ask && PAR.ask.with === "new" ? null : { with: "new" };
+/* to a parent who is off the screen */
+function parGo(id) {
+  const p = P(id), A = area(), k = Math.max(view.k, 70 / CW);
+  if (p) camTo(k, (A.l + A.r) / 2 - p.x * k, (A.t + A.b - 128) / 2 - (L.rowTop[p.gen] + CH * 0.4) * k, 560);
+}
+/* somebody was looked up while the parents are being changed: show them, nothing is left */
+function parFound(id) {
+  if (P(id) && L.rowTop[P(id).gen] != null) parGo(id);
+}
+const parFits = (id) => {
+  const p = P(id);
+  return !!p && !p.ghostOf && id !== PAR.kid && p.gen === P(PAR.kid).gen + 1 && !parIds(PAR.kid).includes(id);
+};
+function parHold(end) {   // this place is in the hand: whoever may stand there is lit
+  PAR.fits = end ? new Set(T.people.filter((p) => parFits(p.id)).map((p) => p.id)) : null;
   PAR.key = "";
-  if (PAR.ask) toast("Нажмите, кого заменить");
+  applyFocus();
 }
+function parPick(end) {
+  if (!PAR) return;
+  PAR.pick = end && !(PAR.pick && PAR.pick.key === end.key) ? end : null;
+  parHold(PAR.pick);
+  buzz("tick");
+  if (PAR.pick) parNear(PAR.pick), toast("Нажмите на нужного человека");
+  else {
+    $("#toast").classList.remove("on");
+    if (PAR.out) PAR.out = false, parFit();
+  }
+}
+/* a place is chosen: some of those who may stand there have to be on the screen */
+function parNear(end) {
+  const A = area(), S = parSlots().find((q) => q.key === end.key), at = end.id ? P(end.id) : S, k0 = view.k;
+  A.b -= 128;
+  if (!at || !PAR.fits.size) return;
+  const y = L.rowTop[P(PAR.kid).gen + 1] + CH / 2, all = [...PAR.fits].map(P).sort((a, b) => Math.abs(a.x - at.x) - Math.abs(b.x - at.x));
+  const seen = (p) => view.x + (p.x - CW / 2) * k0 >= A.l && view.x + (p.x + CW / 2) * k0 <= A.r && view.y + y * k0 > A.t && view.y + y * k0 < A.b;
+  if (all.slice(0, 6).filter(seen).length >= Math.min(2, all.length)) return;
+  const near = all.slice(0, 3).map((p) => p.x).concat(at.x), x0 = Math.min(...near) - CW * 0.6, x1 = Math.max(...near) + CW * 0.6, k = Math.max(parK / CW, Math.min(k0, (A.r - A.l) / (x1 - x0)));
+  const half = (A.r - A.l) / 2 / k, x = Math.max(at.x - half + CW * 0.6, Math.min(at.x + half - CW * 0.6, (x0 + x1) / 2));   // the chosen place stays in sight
+  PAR.out = true;
+  camTo(k, (A.l + A.r) / 2 - x * k, view.y + y * k0 - y * k, 460);
+}
+const parEnd1 = (id) => ({ key: "p" + id, id, sex: P(id).sex });
+/* a card of the tree was touched */
 function parCard(id) {
   if (!PAR || !P(id)) return;
   const ps = parIds(PAR.kid);
-  if (ps.includes(id)) {
-    if (PAR.ask) parApply(id, PAR.ask.with, P(id).sex);
-    return;
-  }
-  if (!parFits(id)) return id === PAR.kid ? void 0 : toast("Родитель стоит на ряд выше");
+  if (ps.includes(id)) return parPick(parEnd1(id));
+  if (id === PAR.kid) return PAR.pick && parPick(null);
+  if (!parFits(id)) return toast("Сюда нельзя: это другое поколение");
+  if (PAR.pick) return parApply(PAR.pick.id, id);
   if (ps.length < 2) return parApply(null, id);
-  const same = ps.filter((i) => P(i).sex === P(id).sex);
-  if (same.length === 1) return parApply(same[0], id);
-  PAR.ask = { with: id };
-  PAR.key = "";
-  toast("Нажмите, кого заменить");
+  toast("Сначала нажмите, кого заменить");
+}
+/* What the families become. A place that was empty is filled for the whole family, since brothers and sisters hang on the same line;
+   another parent instead of the old one is a change for this child only. The new person is called "new" here */
+function parPlan(old, neu) {
+  const kid = PAR.kid, F = T.families.map((f) => __spreadProps(__spreadValues({}, f), { parents: f.parents.slice(), children: f.children.slice() })), own = F.filter((f) => f.children.includes(kid));
+  let move = [kid], ids = parIds(kid).filter((i) => i !== old).concat(neu ? [neu] : []);
+  if (!old && neu && own.length === 1) {
+    const f = own[0], g = F.find((x) => x !== f && sameSet(x.parents, ids));
+    if (!g) {
+      f.parents = ids;
+      return { F, more: f.children.length - 1 };
+    }
+    if (!f.parents.length) move = f.children.slice();
+  }
+  F.forEach((f) => f.children = f.children.filter((i) => !move.includes(i)));
+  if (ids.length) {
+    let f = F.find((x) => sameSet(x.parents, ids));
+    if (!f) F.push(f = { id: uid("f"), parents: ids.slice(), children: [] });
+    f.children.push(...move);
+  }
+  return { F: F.filter((f) => f.parents.length + f.children.length > 1), more: 0 };
+}
+/* everybody may add ties; one that is there already can be taken off by whoever made it and by the administrator, as the script has it */
+function tiesFree(F) {
+  const now = new Map(F.map((f) => [f.id, f]));
+  return T.families.every((f) => ["parents", "children"].every((s) => f[s].every((q) => {
+    const g = now.get(f.id);
+    return g && g[s].includes(q) || DRV.canCut(f.id, s, q);
+  })));
 }
 /* old: the parent who leaves, if anyone. neu: who comes: an id, "new", or nobody */
 function parApply(old, neu, sex) {
   const c = P(PAR.kid);
   if (!c) return;
+  const plan = parPlan(old, neu), first = !parIds(c.id).length;
+  if (!tiesFree(plan.F)) {
+    PAR.pick = PAR.drag = null;
+    parHold(null);
+    buzz("no");
+    return void toast("Менять эту связь может тот, кто её добавил, или администратор");
+  }
   layKeep();
   snapshot();
   let n = null;
   if (neu === "new") {
-    n = newPerson({ gen: c.gen + 1, x: (old ? P(old).x : c.x) + 0.5, sex, last: sex === "m" ? c.last : "" });
+    n = newPerson({ gen: c.gen + 1, x: (old ? P(old).x : c.x) + (sex === "m" ? -0.5 : 0.5), sex, last: sex === "m" ? c.last.replace(/(ов|ев|ёв|ин|ын)а$/, "$1").replace(/ая$/, "ий") : "" });
     neu = n.id;
+    plan.F.forEach((f) => f.parents = f.parents.map((i) => i === "new" ? n.id : i));
   }
-  const ids = parIds(c.id).filter((i) => i !== old).concat(neu ? [neu] : []);
-  T.families.forEach((f) => f.children = f.children.filter((i) => i !== c.id));
-  if (ids.length) {
-    let f = T.families.find((x) => sameSet(x.parents, ids));
-    if (!f) {
-      f = { id: uid("f"), parents: ids.slice(), children: [] };
-      T.families.push(f);
-    }
-    f.children.push(c.id);
-  }
-  T.families = T.families.filter((f) => f.parents.length + f.children.length > 1);
+  T.families = plan.F;
+  const ids = parIds(c.id);
   if (n) placeBest([n], c.id, null);
   else rejoin([c], [c.id, ...ids].flatMap((i) => [i, ...famsAsParent(i).flatMap((f) => f.parents)]).map(P).filter(Boolean), c.id);
   settle(c.id);
-  PAR.ask = null;
+  PAR.pick = PAR.drag = PAR.fits = null;
+  PAR.out = false;
   PAR.key = "";
+  LS.set("drevo:lnk", "1");
   buzz("done");
-  if (n) {   // a new card wants its name: straight to it
+  if (n) {   // a new card wants its name: straight to it, and then back for the other parent
+    const next = first ? { kid: c.id, neu: n.id, keep: PAR.keep } : null;
     parEnd(false);
     render(false, null, false, true);
     SEEP = { src: c.id, low: 56 };   // the undo note stands below
     NEWCARD = n.id, NEWFROM = c.id;
     editP(n.id);
     SEEP = null;
+    PARNEXT = next;
     if (narrow()) setTimeout(() => sel === n.id && mode === "edit" && newFrame(n.id, c.id), 700);
   } else {
     render(false, null, false, true);
     applyFocus();
     parFit();
   }
+  const say = !neu ? "Отсоединено: " + kinName(P(old)) : plan.more > 0 ? "Добавлено и братьям, сёстрам" : n ? "Карточка добавлена" : "Связь изменена";
   setTimeout(() => {
-    toastAct("Связь изменена", "Отменить", undo);
+    toastAct(say, "Отменить", undo);
     const t = $("#toast");
     t.classList.toggle("upsheet", !!n && narrow());
     clearTimeout(parApply.t);
     parApply.t = setTimeout(() => t.classList.remove("upsheet"), 6300);
   }, 0);
 }
+/* the first parent is filled in: back to the place that is still empty */
+function parBack(id) {
+  const q = PARNEXT;
+  PARNEXT = null;
+  if (!q || q.neu !== id || !P(id) || !P(q.kid) || blankCard(P(id)) || parIds(q.kid).length !== 1) return false;
+  setTimeout(() => !PAR && !sel && mode !== "edit" && VM === "scheme" && !REL.on && P(q.kid) && parStart(q.kid, q.keep), 260);
+  return true;
+}
+/* who is under the finger: an empty card, or somebody */
+function parAt(x, y) {
+  const k = view.k, i = parSlots().findIndex((q) => Math.abs(x - view.x - q.x * k) <= CW / 2 * k + 6 && y >= view.y + q.y * k - 6 && y <= view.y + (q.y + CH) * k + 6);
+  return i >= 0 ? { slot: i } : { id: lnkAt(x, y) };
+}
+function parDown(ev) {
+  if (!PAR || PAR.drag || ev.button > 0) return;
+  let d = null, bd = 1e9;   // points close to each other: the nearest one is meant
+  for (const q of PAR.dots) {
+    const n = Math.hypot(q.x - ev.clientX, q.y - ev.clientY);
+    if (n < bd) bd = n, d = q;
+  }
+  if (!d) return;
+  cancelAnimationFrame(camRaf);
+  treeZ.stop();
+  const b = ev.currentTarget, g = PAR.drag = { end: d.end, x: ev.clientX, y: ev.clientY, sx: ev.clientX, sy: ev.clientY, moved: false, hit: null, no: false, pid: ev.pointerId };
+  b.setPointerCapture(ev.pointerId);
+  buzz("tick");
+  b.onpointermove = (e) => {
+    if (!PAR || PAR.drag !== g || e.pointerId !== g.pid) return;
+    g.x = e.clientX, g.y = e.clientY;
+    if (!g.moved && Math.hypot(g.x - g.sx, g.y - g.sy) > 6) {
+      g.moved = true;
+      PAR.pick = null;
+      parHold(g.end);
+      parNear(g.end);
+    }
+  };
+  b.onpointerup = b.onpointercancel = (e) => {
+    if (!PAR || PAR.drag !== g || e.pointerId !== g.pid) return;
+    PAR.drag = null;
+    PAR.key = "";
+    b.onpointermove = b.onpointerup = b.onpointercancel = null;
+    if (g.pan) applyView();
+    if (!g.moved) return e.type === "pointercancel" ? void 0 : parPick(g.end);
+    if (e.type !== "pointercancel" && g.hit) return g.hit.slot != null ? parApply(g.end.id, "new", parSlots()[g.hit.slot].sex) : parApply(g.end.id, g.hit.id);
+    parHold(null);
+    if (PAR.out) PAR.out = false, parFit();
+    if (g.no) buzz("no"), toast("Сюда нельзя: это другое поколение");
+  };
+}
+function parLoop() {
+  if (!PAR) return;
+  if (!P(PAR.kid) || VM !== "scheme" || sel || REL.on) return parEnd(false);
+  PAR.raf = requestAnimationFrame(parLoop);
+  if (PAR.pick && PAR.pick.id && !parIds(PAR.kid).includes(PAR.pick.id)) PAR.pick = null, parHold(null);   // undone, or changed on another phone
+  const c = P(PAR.kid), g = PAR.drag, A = area(), now = performance.now(), dt = Math.min(34, now - PAR.t);
+  PAR.t = now;
+  if (g && g.moved) {   // near the edge of the screen the tree moves along under the finger
+    const M = 46, v = (a, lo, hi) => a < lo + M ? Math.min(1, (lo + M - a) / M) : a > hi - M ? -Math.min(1, (a - hi + M) / M) : 0;
+    const vx = Math.abs(g.x - g.sx) > 24 ? v(g.x, 0, VW) : 0, vy = Math.abs(g.y - g.sy) > 24 ? v(g.y, A.t - 10, VH) : 0;
+    if ((vx || vy) && !(g.hit && now - g.since < 900)) {   // somebody under the finger does not slide away at once
+      cancelAnimationFrame(camRaf);
+      holdMark();
+      view.x += vx * dt * 0.55;
+      view.y += vy * dt * 0.55;
+      holdView();
+      g.pan = true;
+      applyView(true);
+    } else if (g.pan) g.pan = false, applyView();
+  }
+  const k = view.k, slots = parSlots(), fams = famsAsChild(c.id).map((f) => FG.get(f.id)).filter(Boolean);
+  const key = [view.x, view.y, k, GL.on ? now : 0, slots.map((q) => q.x + " " + q.y), fams.map((G) => G.E.map((e) => e.x + " " + e.y)), PAR.pick && PAR.pick.key, g && [g.x, g.y, g.moved], VW, VH].join();
+  if (key === PAR.key) return;
+  PAR.key = key;
+  const X = (x) => view.x + x * k, Y = (y) => view.y + y * k, co = glOff(c);
+  /* the lines: a point at every parent, one more at every empty card */
+  let kx = c.x + co[0], ky = kidYp(c) + co[1], yb = null;
+  const dots = fams.flatMap((G) => {
+    const nk = G.o.kids.length, i = G.o.kids.indexOf(c);
+    if (i >= 0) kx = G.E[i].x + co[0], yb = G.yb + co[1];
+    return G.o.pars.map((p, j) => {
+      const o = glOff(p), e = G.E[nk + j];
+      return e && P(p.id) && { key: "p" + p.id, end: parEnd1(p.id), x: X(e.x + o[0]), y: Y(e.y + o[1]), bar: Y(G.yb + o[1]) };
+    }).filter(Boolean);
+  });
+  let dash = "";
+  slots.forEach((q) => {
+    const top = q.y - GAP, b = yb == null ? (ky + top) / 2 : yb, dir = Math.sign(q.x - kx) || 1, r = Math.min(RL, Math.abs(q.x - kx) / 2, Math.abs(top - b));
+    dash += (yb == null ? `M${X(kx)} ${Y(ky)}V${Y(b - r)}Q${X(kx)} ${Y(b)} ${X(kx + dir * r)} ${Y(b)}` : `M${X(kx)} ${Y(b)}`) + `H${X(q.x - dir * r)}Q${X(q.x)} ${Y(b)} ${X(q.x)} ${Y(b + r)}V${Y(top)}`;
+    dots.push({ key: q.key, end: { key: q.key, id: null, sex: q.sex }, x: X(q.x), y: Y(top), bar: Y(b) });
+  });
+  PAR.dots = dots;
+  const near = Math.min(44, ...dots.flatMap((d, i) => dots.slice(i + 1).map((e) => Math.hypot(d.x - e.x, d.y - e.y)))), size = Math.max(11, Math.min(22, 80 * k, near * 0.8)), n = PAR.box.querySelector(".pn");
+  const set = (id, cls, make) => {
+    let e = n.querySelector(`[data-k="${id}"]`);
+    if (!e) {
+      e = document.createElement("button");
+      e.type = "button";
+      e.dataset.k = id;
+      e.className = cls;
+      make(e);
+      n.appendChild(e);
+    }
+    e.seen = key;
+    return e;
+  };
+  if (g && g.moved) {
+    const h = parAt(g.x, g.y), was = JSON.stringify(g.hit), own = h.id && (h.id === c.id || parIds(c.id).includes(h.id)), ok = h.slot != null ? slots[h.slot].key !== g.end.key : h.id && parFits(h.id);
+    g.hit = ok ? h : null;
+    g.no = !!h.id && !own && !ok;
+    g.name = h.slot != null ? "Новый человек" : own || !h.id ? "" : ok ? kinName(P(h.id)) : "Другое поколение";
+    if (ok && JSON.stringify(h) !== was) buzz("tick"), g.since = now;
+  }
+  slots.forEach((q, i) => {
+    const e = set("c" + q.key, "slot", (b) => {
+      b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><i></i>';
+      b.onclick = () => PAR && parApply(null, "new", b.dataset.sex);
+    }), w = CW * k;
+    if (e.dataset.sex !== q.sex) e.dataset.sex = q.sex, e.lastChild.textContent = parWord(q.sex), e.setAttribute("aria-label", "Добавить: " + parWord(q.sex));
+    e.style.cssText = `transform:translate(${X(q.x) - w / 2}px,${Y(q.y)}px);width:${w}px;height:${CH * k}px;border-radius:${28 * k}px;font-size:${Math.max(11, Math.min(17, w * 0.19)).toFixed(1)}px`;
+    e.classList.toggle("tiny", w < 44);
+    e.classList.toggle("hot", !!(g && g.hit && g.hit.slot === i));
+  });
+  let drag = "";
+  const edge = [0, 0];
+  dots.forEach((d) => {
+    const e = set(d.key, "end", (b) => {
+      b.setAttribute("aria-label", d.end.id ? "Потяните точку: " + kinName(P(d.end.id)) : parWord(d.end.sex) + ": выбрать на древе");
+      b.onpointerdown = parDown;
+      b.onclick = (v) => v.detail || !PAR || PAR.drag || parPick(d.end);   // from the keyboard
+    });
+    let x = d.x, y = d.y;
+    if (g && g.moved && g.end.key === d.key) {
+      x = g.x, y = g.y;
+      const m = (d.bar + y) / 2;
+      drag = `M${X(kx)} ${d.bar}C${X(kx)} ${m} ${x} ${m} ${x} ${y}`;   // from the child, whose line it is
+    }
+    e.style.transform = `translate(${x}px,${y}px)`;
+    e.classList.toggle("on", !!(PAR.pick && PAR.pick.key === d.key || g && g.moved && g.end.key === d.key));
+    /* a parent off the screen to the side: their name at the edge leads there */
+    if (d.end.id && (d.x < 4 || d.x > VW - 4) && !(g && g.moved)) {
+      const p = P(d.end.id), left = d.x < 4, t = set("e" + d.end.id, "edge", (b) => {
+        b.innerHTML = "<span></span>";
+        b.firstChild.textContent = p.first || kinName(p);
+        b.setAttribute("aria-label", "Показать: " + kinName(p));
+        b.onclick = () => parGo(d.end.id);
+      });
+      t.classList.toggle("l", left);
+      const w = t.offsetWidth;
+      t.style.transform = `translate(${left ? 8 : VW - 8 - w - (RAILS.scheme && VW > 720 ? 40 : 0)}px,${Math.max(A.t + 4, Math.min(A.b - 190, d.y + 6)) + 52 * edge[left ? 0 : 1]++}px)`;
+    }
+  });
+  [...n.children].forEach((e) => e.seen !== key && e.remove());
+  n.style.setProperty("--d", size.toFixed(1) + "px");
+  const hint = PAR.box.querySelector(".ph"), pull = PAR.box.querySelector(".pd"), ring = PAR.box.querySelector(".aim"), who = PAR.box.querySelector(".who"), sw = Math.max(2, SW * k).toFixed(1);
+  hint.setAttribute("d", dash);
+  hint.setAttribute("stroke-width", sw);
+  hint.setAttribute("stroke-dasharray", `${(18 * k + 2).toFixed(1)} ${(22 * k + 4).toFixed(1)}`);
+  pull.setAttribute("d", drag);
+  pull.setAttribute("stroke-width", sw);
+  const at = g && g.moved ? g.hit && g.hit.id && P(g.hit.id) : PAR.pick && PAR.pick.id && P(PAR.pick.id);
+  ring.classList.toggle("on", !!at);
+  if (at) {
+    const o = glOff(at), w = CW * k + 12, h = CH * k + 12;
+    ring.style.cssText = `transform:translate(${X(at.x + o[0]) - w / 2}px,${Y(L.rowTop[at.gen] + o[1]) - 6}px);width:${w}px;height:${h}px;border-radius:${28 * k + 6}px`;
+  }
+  const name = g && g.moved && g.name;
+  who.classList.toggle("on", !!name);
+  who.classList.toggle("no", !!name && !g.hit);
+  if (name) {
+    if (who.textContent !== name) who.textContent = name;
+    const hw = who.offsetWidth / 2 + 8, up = g.y - 78 > A.t ? g.y - 78 : g.y + 46;
+    who.style.transform = `translate(${Math.max(hw, Math.min(VW - hw, g.x))}px,${up}px) translateX(-50%)`;
+  }
+  PAR.box.classList.toggle("pk", !!PAR.pick);
+  PAR.box.classList.toggle("pe", !!(PAR.pick && !PAR.pick.id));
+}
 addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && PAR) e.stopPropagation(), parEnd(true);
+  if (e.key === "Escape" && PAR && !$("#find").classList.contains("open")) e.stopPropagation(), PAR.pick ? parPick(null) : parEnd(true);
 }, true);
 /* The line of a family, once touched, shows its ends as round points. Pull one onto somebody else and the line goes there; or touch the
    point, then the person. The small plus on the line pulls out one more end. */
@@ -13518,7 +13700,7 @@ stage.addEventListener("pointermove", (e) => {
   pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (gest.type === "pinch") {
     if (pts.size < 2) return;
-    const [a, b] = [...pts.values()], d = Math.hypot(a.x - b.x, a.y - b.y), k = Math.max(0.02, Math.min(3, gest.k * d / gest.d)), cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2;
+    const [a, b] = [...pts.values()], d = Math.hypot(a.x - b.x, a.y - b.y), k = Math.max(0.02, Math.min(Math.max(kMost(), gest.k), gest.k * d / gest.d)), cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2;
     treeZ.target(Math.log(k), cx, cy);
     return;
   }
@@ -13548,7 +13730,7 @@ stage.addEventListener("pointermove", (e) => {
     }
   }
   if (gest.type === "slide") {   // up comes closer, down goes further; 170 px is e times
-    treeZ.target(Math.log(Math.max(0.02, Math.min(3, gest.k * Math.exp((gest.sy - e.clientY) / 170)))), VW / 2, VH / 2);
+    treeZ.target(Math.log(Math.max(0.02, Math.min(Math.max(kMost(), gest.k), gest.k * Math.exp((gest.sy - e.clientY) / 170)))), VW / 2, VH / 2);
     EZH.slide(e.clientY, e.clientY - gest.sy);
   } else if (gest.type === "pan") {
     holdMark();
@@ -13836,6 +14018,7 @@ const up = (e) => {
     const t = gest.t;
     if (PAR) {
       if (t && t.classList.contains("card")) parCard(t.dataset.id);
+      else if (PAR.pick) parPick(null);
     } else if (lnkHeld() && !(t && t.classList.contains("handle"))) {
       if (t && t.classList.contains("card")) lnkCard(t.dataset.id);
       else lnkDrop();
@@ -13847,7 +14030,11 @@ const up = (e) => {
         if (f) selFam = null, act("child", P(f.parents[0]), { parents: f.parents.slice() });
       } else if (t.dataset.act === "near") kinGo(sel);
       else if (t.dataset.act === "par") parStart(t.dataset.near || sel);
-      else if (t.dataset.act === "edit") editP(t.dataset.near || sel);
+      else if (t.dataset.act === "edit") {
+        const id = t.dataset.near || sel;
+        if (ADDOF === id) editP(id);
+        else ADDOF = id, hudT = performance.now(), buzz("tick"), queueHud();
+      }
       else if (KSHAT = t.getBoundingClientRect(), t.dataset.near) kinAdd(t.dataset.near, t.dataset.act);
       else if (t.dataset.act === "dir") pathTo(t.dataset.way);
       else if (t.dataset.act === "gen") {
@@ -13865,7 +14052,9 @@ const up = (e) => {
       if (VM === "family" && id !== rootId() && mode !== "edit") grow(id);
       else {
         msel.clear();
+        ADDOF = null;
         select(id);
+        queueHud();
         if (COARSE.matches) tapClose(id);
       }
     } else if (mode === "edit" && sel) {   // a stray click never closes an open form or moves the view
@@ -23154,7 +23343,7 @@ body.obon #tdtab{left:auto!important;right:0;top:6px!important;padding:8px 3px!i
 .lpic{position:relative;flex:1;min-width:0;background:var(--soft);display:flex}.lpic>.lb{position:absolute!important;left:14px;top:14px;background:var(--panel)!important;box-shadow:var(--sh1);z-index:1}.lz{flex:1;min-width:0;overflow:auto;display:flex;align-items:center;justify-content:center;position:relative}.lz img{max-width:100%;max-height:100%;display:block;cursor:zoom-in;user-select:none;-webkit-user-drag:none}.lz img.soft{width:100%;height:100%;object-fit:contain;filter:blur(8px);opacity:.7}.lz.big{display:block}.lz.big img{max-width:none;max-height:none;cursor:grab}.lspin{position:absolute;left:50%;top:50%;width:36px;height:36px;margin:-18px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--text);animation:lsp .8s linear infinite}@keyframes lsp{to{transform:rotate(1turn)}}
 .lfile{display:flex;flex-direction:column;align-items:center;gap:14px;color:var(--text)}#lib .lfile>svg{width:74px;height:74px;stroke-width:1.200;color:var(--grey)}.lnav{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:var(--panel);border-radius:99px;box-shadow:var(--sh2);padding:4px;font-size:14px;font-weight:600;white-space:nowrap}.lnav:empty{display:none}.lnav button{width:40px;height:40px;border:0;border-radius:50%;background:var(--soft);color:inherit;display:grid;place-items:center;cursor:pointer}.lnav button:disabled{opacity:.3}.lnav .fw svg{transform:scaleX(-1)}
 .linf{width:360px;flex:none;overflow:auto;padding:22px 22px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}.linf>*{flex:none}.linf h3{margin:0;font-size:22px;line-height:1.2;letter-spacing:-.02em;overflow-wrap:anywhere}.linf h5{margin:10px 0 0;font-size:13px;font-weight:600;color:var(--grey)}.linf p{margin:0;font-size:15.500px;line-height:1.45;overflow-wrap:anywhere}.linf a{color:inherit;font-weight:600}.linf .ldate{color:var(--grey);margin-top:-6px}.lnote{white-space:pre-wrap;user-select:text;-webkit-user-select:text}.lppl2{display:flex;flex-direction:column;gap:6px}.lppl2 .lplus{background:none;color:var(--grey);min-height:44px}.lplus svg{margin:0 6px}.linf .lby{font-size:13px;color:var(--grey);margin-top:8px}.linf .lnone{color:var(--grey)}.lacts{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}#lib .lacts .btn{flex:1 1 auto}#lib .lacts .chip{min-height:44px;border-radius:14px}
-.ldocs{margin-top:12px}.ldocs h5{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px;font-size:13px;font-weight:600;color:var(--grey)}.ldocs h5 button{font:inherit;color:var(--text);border:0;background:none;cursor:pointer;padding:6px 0}.lstrip{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -2px;padding:2px}.lstrip::-webkit-scrollbar{display:none}.ls{flex:none;width:72px;height:72px;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}.ls .lt{border-radius:13px}.ls .lt.pg{padding:7px 7px 0}.ls .lt.no{gap:2px}.ls .lt.no em{font-size:11px}.ls.plus{display:flex;align-items:center;justify-content:center;gap:9px;border-radius:13px;background:var(--soft);color:var(--grey)}.ls.plus svg{width:20px;height:20px}.ls.plus.wide{width:100%;height:44px;font-size:14px;font-weight:600}
+.ldocs{margin-top:12px}.ldocs h5{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px;font-size:13px;font-weight:600;color:var(--grey)}.ldocs h5 button{font:inherit;color:var(--text);border:0;background:none;cursor:pointer;padding:6px 0}.lstrip{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -2px;padding:2px}.lstrip::-webkit-scrollbar{display:none}.ls{flex:none;width:72px;height:72px;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}.ls .lt{border-radius:13px}.ls .lt.pg{padding:7px 7px 0}.ls .lt.no{gap:2px}.ls .lt.no em{font-size:11px}.ls.plus{display:flex;align-items:center;justify-content:center;gap:9px;border-radius:13px;background:var(--soft);color:var(--grey)}.ls.plus svg{width:20px;height:20px}.ls.plus.wide{width:100%;height:44px;font-size:14px;font-weight:600}.ldocs.adds svg{width:18px;height:18px;flex:none}
 @media (max-width:720px){#lib>header{padding:10px 14px 8px}#lib h2{font-size:21px}#lib .lbar{padding:0 14px 10px;gap:8px}#lib .lq{flex:1 1 100%}#lib .tabs button{padding:0 11px;font-size:13.5px}#lib .lsort svg{width:16px;height:16px}#lib .lsort{display:flex;align-items:center;gap:6px;font-size:13px}#lib main{padding:4px 14px 40px}#lib .lgrid{grid-template-columns:1fr 1fr;gap:18px 12px}#lib .la{align-items:stretch}.lpan{max-height:none;border-radius:0;width:100%}#lib .lv{flex-direction:column}.lpic{flex:0 0 52%;min-height:0}.lz{min-height:0}#lib .lv:has(.lz.big):not(:has(.lkind)) .linf{display:none}#lib .lv:has(.lz.big):not(:has(.lkind)) .lpic{flex:1}.linf{width:100%;flex:1;min-height:0;padding:16px 18px calc(24px + env(safe-area-inset-bottom))}#lib .lv:has(.lkind) .lpic{flex-basis:26%}}
 @media (min-width:721px) and (max-width:899.98px) and (min-height:621px),(min-width:721px) and (max-aspect-ratio:9999/10000) and (min-height:621px){#pop.ed:not(.ttl){max-height:max(300px,calc(48dvh - var(--kb,0px)/2))}}@media (min-width:721px){body.psheet #toast.act{bottom:calc(var(--sheet,0px) + 24px)}}#ksh.pin,#ksh.pin.on{background:none}#ksh.pin .kp{position:absolute;width:340px;max-height:calc(100dvh - 24px);box-shadow:var(--sh2);border:.5px solid var(--line);transform:scale(.96);transition:transform .18s cubic-bezier(.22,.9,.28,1),opacity .14s}#ksh.pin.on .kp{transform:none}#ksh.pin header{padding:14px 14px 4px 18px}#ksh.pin .kb{padding-bottom:10px}#ksh.pin .kbig{min-height:52px}#ksh{position:fixed;inset:0;z-index:90;display:flex;align-items:flex-end;justify-content:center;background:#0000;transition:background .2s}#ksh.on{background:#0006}#ksh.top{align-items:flex-start;padding-top:8px;box-sizing:border-box}#ksh.top .kp{border-radius:24px;max-height:58dvh}@media(max-width:400px){#pop.peek .nm>span{white-space:normal;line-height:1.15}}#ksh .kp{width:100%;max-width:440px;max-height:86dvh;display:flex;flex-direction:column;background:var(--panel);color:var(--text);border-radius:24px 24px 0 0;box-shadow:var(--sh1);transform:translateY(100%);transition:transform .24s cubic-bezier(.22,.9,.28,1);padding-bottom:env(safe-area-inset-bottom)}#ksh.on .kp{transform:none}@media (min-width:721px){#ksh{align-items:center}#ksh .kp{border-radius:24px;transform:translateY(20px);opacity:0}#ksh.on .kp{opacity:1}}@media (max-width:720px){#ksh .kp{position:relative}#ksh .kp:before{content:"";position:absolute;top:7px;left:50%;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:var(--line)}}#ksh header{display:flex;gap:12px;align-items:flex-start;padding:18px 18px 8px}#ksh header>div{flex:1;min-width:0}#ksh h3{margin:0;font-size:19px;font-weight:600}#ksh header p{margin:3px 0 0;font-size:14px;color:var(--grey)}#ksh button{font:inherit;color:inherit;border:0;cursor:pointer}#ksh .kx{width:44px;height:44px;border-radius:50%;background:var(--soft);flex:none}#ksh .kb{overflow:auto;overscroll-behavior:contain;padding:4px 14px 18px}#ksh h4{margin:10px 4px 8px;font-size:13px;font-weight:600;color:var(--grey)}#ksh .kr,#ksh .ko{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 14px;margin:0 0 6px;text-align:left;background:var(--soft);border-radius:16px}#ksh b{display:block;font-size:16px;font-weight:600;line-height:1.25}#ksh small{display:block;font-size:13px;color:var(--grey);margin-top:1px}#ksh .ko{background:none;box-shadow:inset 0 0 0 1.5px var(--line)}#ksh .ko i{width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--grey);flex:none}#ksh .ko.on{box-shadow:inset 0 0 0 2px var(--text)}#ksh .ko.on i{box-shadow:inset 0 0 0 6px var(--text)}#ksh .kgo{display:flex;gap:10px;margin:4px 0 10px}#ksh .kbig{flex:1;min-height:60px;border-radius:18px;font-size:17px;font-weight:600;background:var(--soft)}#ksh .kbig.m{background:var(--m);color:var(--on)}#ksh .kbig.f{background:var(--f);color:var(--on)}#ksh .ks{width:100%;box-sizing:border-box;height:52px;border:0;border-radius:16px;background:var(--soft);color:inherit;font:inherit;font-size:16px;padding:0 16px;margin-bottom:10px}#ksh .klist{max-height:46dvh;overflow:auto}#ksh .knone{color:var(--grey);text-align:center;font-size:14px}.eg.kin .kl{display:block;margin:0 0 10px}.eg.kin .kl>span{display:block;font-size:13px;font-weight:600;color:var(--grey);margin:0 0 5px}.eg.kin .kl>div{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.kc{font:inherit;font-size:14px;font-weight:600;min-height:40px;padding:0 14px;border:0;border-radius:12px;cursor:pointer;background:var(--soft);color:var(--text)}.kc.m{background:var(--m);color:var(--on)}.kc.f{background:var(--f);color:var(--on)}.kc.add{background:none;box-shadow:inset 0 0 0 1.5px var(--line)}.kc.edit{background:none;color:var(--grey);text-decoration:underline;padding:0 8px}.kk{display:flex;gap:8px;align-items:center;width:100%}.kw{font:inherit;font-size:13px;color:var(--grey);background:none;border:0;min-height:40px;text-align:left;cursor:pointer;flex:1;min-width:0}.kw em{font-style:normal;text-decoration:underline;margin-left:8px;color:var(--text)}.knew{margin:-4px 0 10px;font-size:13.5px;font-weight:600;color:var(--grey)}.qk{display:none}#pop.peek .qk{position:absolute;display:grid;place-items:center;border:0;border-radius:50%;background:var(--soft);color:inherit;cursor:pointer;width:42px;height:42px;top:19px;right:100px}.qk svg{width:19px;height:19px}#pop.peek .tg{right:6px!important;width:42px!important;height:42px!important}#pop.peek .qe{right:53px!important;width:42px!important;height:42px!important}#pop.peek .nm{padding-right:142px!important;flex-wrap:wrap;row-gap:0;column-gap:8px}.acts.two .chip.kin{min-height:44px;border-radius:14px;font-weight:600;white-space:nowrap}#toast.act{pointer-events:auto;display:flex;align-items:center;gap:14px;white-space:nowrap;padding:6px 8px 6px 16px;z-index:95}#toast button{font:inherit;font-weight:600;min-height:36px;padding:0 14px;border:0;border-radius:9px;background:var(--bg);color:var(--text);cursor:pointer}svg text{font-family:Inter}svg text.title{font-family:InterDisplay,Inter}#ob.start h2,.abh b{font-family:InterDisplay,Inter,sans-serif;font-weight:900}svg text.ui{font-family:Inter,system-ui,sans-serif}.btn,#ob .obg{background:var(--acc,var(--text));color:var(--acct,var(--bg))}html{color-scheme:light}html.ldark{color-scheme:dark}
 #bNames,#bRuler,#bLive,#bBday{transition:opacity .2s,transform .2s,bottom .28s cubic-bezier(.22,.8,.3,1),margin-left .28s cubic-bezier(.22,.8,.3,1),visibility 0s .2s}#bNames.on,#bRuler.on,#bLive.on,#bBday.on{transition:opacity .2s,transform .2s,bottom .28s cubic-bezier(.22,.8,.3,1),margin-left .28s cubic-bezier(.22,.8,.3,1)}
@@ -23228,7 +23417,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   const tag = () => C2 ? nameTag(C2) : "";
   /* A newer version on the site. It is fetched first and only then offered, so that one press opens it at once */
   let newV = 0, looked = -1e9;
-  const ownV = 174, ownB = 1798161943000;
+  const ownV = 176, ownB = 1798169143000;
   let sameAt = LS.get("drevo:sameAt") || "";   // the last roll out found to be this very build
   async function lookNew() {
     if (framed || document.hidden || newV || !navigator.onLine || !/^http/.test(location.protocol) || performance.now() - looked < 5e4) return;
@@ -26727,6 +26916,7 @@ const LIBR = (() => {
   function cardRow(p) {
     ready();
     const a = own(p.id);
+    if (!a.length) return `<div class="ldocs adds"><button type="button" data-ladd>${G.plus}Документ или фото из архива</button></div>`;
     return `<div class="ldocs">${a.length ? `<h5>Документы и фото<button type="button" data-lall>${a.length > 4 ? "Все " + a.length : "Библиотека"}</button></h5>` : ""}<div class="lstrip">${a.slice(0, 8).map((it) => `<button type="button" class="ls" data-it="${esc(it.id)}" title="${esc(it.title || "")}">${cover(it)}</button>`).join("")}<button type="button" class="ls plus${a.length ? "" : " wide"}" data-ladd aria-label="Добавить документ или фото">${G.plus}${a.length ? "" : "<span>Документ или фото из архива</span>"}</button></div></div>`;
   }
   function wireCard() {
