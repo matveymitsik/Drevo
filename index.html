@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_V=161;window.DRV_BUILT=1798056698297;if(true)document.write('<script src="../testdrive.js?1798056698297"><\/script>');})();</script>
+window.DRV_V=162;window.DRV_BUILT=1798060298297;if(true)document.write('<script src="../testdrive.js?1798060298297"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -24,6 +24,7 @@ window.DRV_V=161;window.DRV_BUILT=1798056698297;if(true)document.write('<script 
 
 .izm{display:flex;gap:10px;margin-top:10px}.izm figure{flex:1;margin:0;display:flex;flex-direction:column;align-items:center;gap:6px}.izm figcaption{font-size:12.5px;font-weight:600;color:var(--grey);text-align:center}.iz{position:relative;width:100%;height:58px;border-radius:14px;background:var(--soft);overflow:hidden}.iz i{position:absolute;width:18px;height:18px;margin:-9px;border-radius:50%;background:var(--text)}.iz.pin i{left:50%;top:50%;animation:izp 1.9s ease-in-out infinite alternate}.iz.pin i+i{animation-name:izq}.iz.edge:after{content:"";position:absolute;right:9px;top:8px;bottom:8px;width:5px;border-radius:3px;background:var(--line)}.iz.edge i{right:11.5px;margin:-9px -9px 0 0;top:50%;z-index:1;animation:ize 1.9s ease-in-out infinite alternate}@keyframes izp{from{transform:translate(-9px,6px)}to{transform:translate(-32px,18px)}}@keyframes izq{from{transform:translate(9px,-6px)}to{transform:translate(32px,-18px)}}@keyframes ize{from{transform:translateY(16px)}to{transform:translateY(-16px)}}
 #ezh.mute span{display:none}
+#par{position:absolute;inset:0;pointer-events:none;z-index:5}#par>.pl,#par .pn{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}#par .pl path{fill:none;stroke:var(--text);stroke-width:3;stroke-linecap:round;stroke-dasharray:7 7}#par button{position:absolute;left:0;top:0;pointer-events:auto;margin:0;padding:0;border:0;font:inherit;cursor:pointer;touch-action:none}#par .slot{display:grid;place-items:center;box-sizing:border-box;background:var(--bg);color:var(--text);border:2.5px dashed var(--grey)}#par .slot[data-sex=f]{border-color:#e0719a}#par .slot[data-sex=m]{border-color:#5b93e6}#par .slot svg{width:34%;max-width:34px;height:auto}#par .slot.hot{border-color:var(--text);border-width:4px;background:var(--soft)}#par .slot.asked{border-color:var(--text)}#par .pgrab{width:44px;height:44px;margin:-22px 0 0 -22px;background:none;cursor:grab}#par .pgrab:after{content:"";position:absolute;left:11px;top:11px;width:22px;height:22px;box-sizing:border-box;border-radius:50%;background:var(--text);border:5px solid var(--bg);box-shadow:0 0 0 2px var(--text)}#par .poff{width:30px;height:30px;margin:-13px 0 0 -17px;border-radius:50%;background:var(--panel);color:var(--text);box-shadow:var(--sh2);display:grid;place-items:center}#par .poff svg{width:14px;height:14px}#par .pring{background:none;border:3px solid var(--text);box-sizing:border-box;animation:parp .8s ease-in-out infinite alternate}@keyframes parp{to{opacity:.25}}#par .pdone{left:50%;top:auto;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:8px;height:46px;padding:0 22px 0 18px;border-radius:23px;background:var(--text);color:var(--bg);font-size:15px;font-weight:700;box-shadow:var(--sh2)}#par .pdone svg{width:18px;height:18px}body.parm :is(#pop,#hv,#bRuler,#bNames,#bLive,#bBday,#ezh,#modebar){display:none!important}body.parm #toast{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 60px)!important;top:auto!important}#pop .ph .x.kin{margin-right:2px}
 #modebar [data-vback]{padding-right:12px}#modebar [data-vback] .who{padding:0;max-width:none}
 @media (max-width:720px){#modebar:has([data-vback]){top:84px;bottom:auto;left:10px;transform:none;border:0;border-radius:50%;padding:0;width:42px;height:42px;box-shadow:var(--sh1);box-sizing:border-box;max-width:none;overflow:hidden}#modebar [data-vback]{width:42px;height:42px;border-radius:50%;padding:0;display:grid;place-items:center}#modebar [data-vback] svg{width:21px;height:21px}#modebar [data-vback] .who{display:none}#modebar [data-vx]{display:none}}
 /* the toolbar stays on top of the pages of О семье */
@@ -9050,6 +9051,10 @@ function buildScene0(ex) {
 }
 let FLIP = false;
 function focusSets() {
+  if (PAR && P(PAR.kid)) {
+    const fs = famsAsChild(PAR.kid);
+    return { people: /* @__PURE__ */ new Set([PAR.kid, ...parIds(PAR.kid)]), fams: new Set(fs.map((f) => f.id)), pk: new Map(fs.map((f) => [f.id, /* @__PURE__ */ new Set([PAR.kid])])) };
+  }
   if (BD.lit && VM === "scheme" && !REL.on) return { people: BD.lit, fams: /* @__PURE__ */ new Set() };
   if (VM === "family" || mode === "edit" && !REL.on) return null;
   if (REL.on) return REL.res && REL.res.lit ? { people: REL.res.lit, fams: /* @__PURE__ */ new Set() } : null;
@@ -10246,7 +10251,7 @@ function railBars(key, list) {
   RBAR = { key, n };
   GX.redo(n);
 }
-const railSig = () => [VM, RAILS[VM], REL.on, view.x, view.y, view.k, VW, VH, RAIL_TOP, T.egoGen, sel, GX.val(GX.svg, "op", 1), GSET, DIRB ? [DIRB.l, DIRB.t, DIRB.r, DIRB.b] : 0].join(), railSame = () => STILL.L === L && STILL.TL === TL && STILL.TH === TH && STILL.sig === railSig();
+const railSig = () => [document.body.classList.contains("parm"), VM, RAILS[VM], REL.on, view.x, view.y, view.k, VW, VH, RAIL_TOP, T.egoGen, sel, GX.val(GX.svg, "op", 1), GSET, DIRB ? [DIRB.l, DIRB.t, DIRB.r, DIRB.b] : 0].join(), railSame = () => STILL.L === L && STILL.TL === TL && STILL.TH === TH && STILL.sig === railSig();
 /* called before every picture */
 GX.rail = () => {
   const s = VM === "scheme" && RAILS.scheme && !!L && !!L.bandTop && !(REL.on && mobile()), t = VM === "time" && RAILS.time && !!TL, op = GX.val(GX.svg, "op", 1);
@@ -10280,7 +10285,7 @@ function railDraw(told) {
     });
     return;
   }
-  const on = VM === "scheme" && RAILS.scheme && !!L && !!L.bandTop && !(REL.on && mobile());
+  const on = VM === "scheme" && RAILS.scheme && !document.body.classList.contains("parm") && !!L && !!L.bandTop && !(REL.on && mobile());
   if (!GX.on && RAIL.hidden === on) RAIL.hidden = !on;
   if (!on) return;
   const k = view.k, bot = VH - 10, xr = VW - 20, now = performance.now(), lk = RLA.L === L && RLA.TH === TH && RLA.eg === T.egoGen, key = lk ? RLA.key : [T.id, T.egoGen, TH.bg, TH.sub, TH.text].join();
@@ -10498,7 +10503,7 @@ const dirStep = () => {
 let CLOSE = null;
 const closeW = () => Math.max(145, Math.min(200, VW * 0.3));   // how wide on the screen a card has to be
 function closePick() {
-  if (!COARSE.matches || VM !== "scheme" || !L || !L.rowTop || CW * view.k < closeW() * (CLOSE ? 0.9 : 1)) return null;
+  if (PAR || !COARSE.matches || VM !== "scheme" || !L || !L.rowTop || CW * view.k < closeW() * (CLOSE ? 0.9 : 1)) return null;
   if (REL.on || PICKV || msel.size || mode === "edit" || FLY || REV.cam || RC.on || document.body.matches(".pgon,.pfull,.obon") || $("#intro.on") || typeof BD === "object" && BD.lit) return null;
   const A = area(), k = view.k, cx = (A.l + A.r) / 2, cy = (A.t + A.b) / 2;
   let best = null, bd = 1e9;
@@ -10518,6 +10523,7 @@ function closeSync() {
     if (id) hudT = performance.now();
     else if (was && HVID === was) hovOff(true);
     queueHud();
+    requestAnimationFrame(nmbSync);
   }
   if (!id) return false;
   MID = false;
@@ -10534,7 +10540,7 @@ function closeGo(id) {
   setTimeout(() => {
     const A = area(), y = L.rowTop[p.gen];
     if (y == null) return;
-    const up = descCount(id) && hasUp(id) ? 112 : 62, down = 62, tall = nameBottom(p) - y;
+    const up = descCount(id) && hasUp(id) ? 112 : 62, down = 76, tall = nameBottom(p) - y;
     const k = Math.max(closeW() * 1.02 / CW, Math.min(closeW() * 1.1 / CW, (A.b - A.t - up - down) / tall));
     camTo(k, (A.l + A.r) / 2 - p.x * k, (A.t + A.b + up - down) / 2 - (y + tall / 2) * k, 520);
     const t0 = performance.now(), check = () => {
@@ -10561,17 +10567,16 @@ function drawHud() {
     /* clear of the outline around the card, at any zoom */
     const ro = 17 * k, hs = mode !== "edit" && CLOSE !== p.id ? [] : [
       { a: "child", w: [p.x, y], o: [0, -ro - 33], t: "Ребёнок", al: "c" },
-      { a: "parents", w: [p.x, nameBottom(p)], o: [0, 38 + ro], t: "Родители", al: "c" },
+      { a: "par", w: [p.x, nameBottom(p)], o: [0, 38 + ro], t: "Родители", al: "c" },
       { a: "sibling", w: [p.x - CW / 2, y + CH / 2], o: [-ro - 18, 0], t: "Брат, сестра", al: "r" },
       { a: "partner", w: [p.x + CW / 2, y + CH / 2], o: [ro + 18, 0], t: "Партнёр", al: "l" }
     ];
-    const full = famsAsChild(p.id).some((f) => f.parents.filter((i) => P(i)).length >= 2);
     if (mode === "edit") AHEAD.want(p.id);
     const tc = COARSE.matches || VW <= 720;
-    h = hs.filter((q) => !(full && q.a === "parents")).map((q) => {
+    h = hs.map((q) => {
       const [sx, sy] = S(...q.w), H = 34, fs = 13.5, tw2 = txtW(q.t, fs) * fs / fs, W = H + tw2 + 14;
       const cy = sy + q.o[1], xq = q.al === "c" ? sx - W / 2 : q.al === "r" ? sx + q.o[0] - W : sx + q.o[0], x0 = CLOSE === p.id ? Math.max(6, Math.min(VW - 6 - W, xq)) : xq, y0 = cy - H / 2;
-      return `<g class="handle" data-act="${q.a}"${CLOSE === p.id ? ` data-near="${p.id}"` : ""} style="cursor:pointer">${tc ? `<rect x="${(x0 - 6).toFixed(1)}" y="${(cy - 22).toFixed(1)}" width="${(W + 12).toFixed(1)}" height="44" fill="transparent"/>` : ""}<g class="pl" style="transform-origin:${(x0 + W / 2).toFixed(1)}px ${cy.toFixed(1)}px"><rect x="${x0.toFixed(1)}" y="${y0.toFixed(1)}" width="${W.toFixed(1)}" height="${H}" rx="${H / 2}" fill="${TH.text}" stroke="${TH.bg}" stroke-width="4" paint-order="stroke"/><path d="M${(x0 + H / 2 - 5.5).toFixed(1)} ${cy.toFixed(1)}h11M${(x0 + H / 2).toFixed(1)} ${(cy - 5.5).toFixed(1)}v11" stroke="${TH.bg}" stroke-width="2.2" stroke-linecap="round"/><text x="${(x0 + H - 3).toFixed(1)}" y="${(cy + fs * 0.36).toFixed(1)}" font-size="${fs}" font-weight="600" fill="${TH.bg}" font-family="Inter, system-ui, sans-serif">${q.t}</text></g></g>`;
+      return `<g class="handle" data-act="${q.a}"${CLOSE === p.id ? ` data-near="${p.id}"` : ""} style="cursor:pointer">${tc ? `<rect x="${(x0 - 6).toFixed(1)}" y="${(cy - 22).toFixed(1)}" width="${(W + 12).toFixed(1)}" height="44" fill="transparent"/>` : ""}<g class="pl" style="transform-origin:${(x0 + W / 2).toFixed(1)}px ${cy.toFixed(1)}px"><rect x="${x0.toFixed(1)}" y="${y0.toFixed(1)}" width="${W.toFixed(1)}" height="${H}" rx="${H / 2}" fill="${TH.text}" stroke="${TH.bg}" stroke-width="4" paint-order="stroke"/>${q.a === "par" ? `<path transform="translate(${(x0 + H / 2 - 7.5).toFixed(1)} ${(cy - 7.5).toFixed(1)}) scale(.625)" d="M4 20l4-1L19 8a2.1 2.1 0 0 0-3-3L5 16zM14 7l3 3" fill="none" stroke="${TH.bg}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>` : `<path d="M${(x0 + H / 2 - 5.5).toFixed(1)} ${cy.toFixed(1)}h11M${(x0 + H / 2).toFixed(1)} ${(cy - 5.5).toFixed(1)}v11" stroke="${TH.bg}" stroke-width="2.2" stroke-linecap="round"/>`}<text x="${(x0 + H - 3).toFixed(1)}" y="${(cy + fs * 0.36).toFixed(1)}" font-size="${fs}" font-weight="600" fill="${TH.bg}" font-family="Inter, system-ui, sans-serif">${q.t}</text></g></g>`;
     }).join("");
   }
   DIRB = null;
@@ -10896,9 +10901,8 @@ function popHtml0() {
       ${VM !== "scheme" ? `<div class="acts"><button class="btn" data-visit>Показать в схеме</button></div>` : ""}
       <div class="acts two"><button class="chip ego${T.ego === p.id ? " on" : ""}" data-ego title="Подписи поколений считаются от этого человека">Это я</button><button class="chip kin" type="button" data-kmenu>+ Родные</button><button class="btn" data-edit><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Изменить</button></div>`;
   }
-  return `<div class="ph">${avHtml(p, col, true)}<div class="nm" id="pnm">${esc(fullName(p))}</div><button class="fold" type="button" data-fold aria-label="Свернуть карточку" title="Свернуть карточку"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><button class="x" data-close>${xIcon}</button></div>
+  return `<div class="ph">${avHtml(p, col, true)}<div class="nm" id="pnm">${esc(fullName(p))}</div>${COARSE.matches && VM === "scheme" ? `<button class="x kin" type="button" data-kview aria-label="Родные на древе" title="Родные на древе"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="3.500"/><path d="M3.500 20a6.500 6.500 0 0 1 13 0M18.500 8v6M15.500 11h6"/></svg></button>` : ""}<button class="fold" type="button" data-fold aria-label="Свернуть карточку" title="Свернуть карточку"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><button class="x" data-close>${xIcon}</button></div>
   ${newNote(p)}<div class="seg"><button class="m ${p.sex === "m" ? "on" : ""}" data-sex="m">Мужчина</button><button class="f ${p.sex === "f" ? "on" : ""}" data-sex="f">Женщина</button></div>
-  ${kinSection(p)}
   ${editFields(p)}
   ${DRV.canDel(p.id) ? '<div class="acts"><button class="chip del" data-del>Удалить</button></div>' : ""}
   <div class="acts"><button class="btn" data-done>Готово</button></div>`;
@@ -11133,9 +11137,13 @@ function renderPop(focusName) {
       render();
       renderPop();
     });
-    el.querySelectorAll("[data-kadd]").forEach((b) => b.onclick = () => kinAdd(p.id, b.dataset.kadd));
-    el.querySelectorAll("[data-kpar]").forEach((b) => b.onclick = () => pickParents(b.dataset.kpar));
-    el.querySelectorAll("[data-kgo]").forEach((b) => b.onclick = () => editP(b.dataset.kgo));
+    el.querySelectorAll("[data-kview]").forEach((b) => b.onclick = () => {
+      mode = "view";
+      POPS = "peek";
+      renderPop();
+      flushLayout();
+      closeGo(p.id);
+    });
     q("[data-fold]").onclick = () => popFold();
     const xd = q("[data-del]");
     if (xd) xd.onclick = () => del(p);
@@ -11477,6 +11485,7 @@ function formTo(e) {
 }
 const fineP = () => matchMedia("(hover:hover) and (pointer:fine)").matches;
 function select(id, nav) {
+  if (PAR) parEnd(false);
   if (id) PG.leave();
   if (PICKV) return id && P(id) ? pickDone(id) : void 0;
   if (mode === "edit" && id && id !== "__title" && P(id)) return id === sel ? void 0 : editP(id);
@@ -12155,6 +12164,7 @@ const kGo = (list) => `<div class="kgo">${list.map(([attr, t, cls]) => `<button 
 function kinAdd(id, which) {
   const p = P(id);
   if (!p) return;
+  if (which === "parents") return parStart(id);
   const have = knPar(id), needF = !have.some((q) => q.sex !== "f"), needM = !have.some((q) => q.sex === "f");
   if (!which) {
     const full = have.length >= 2;
@@ -12203,83 +12213,6 @@ function kinAdd(id, which) {
     b.querySelectorAll("[data-s]").forEach((x) => x.onclick = () => run(which, { sex: x.dataset.s, parents: ask || kids && opts.length ? opts[at][0] : null }));
   });
 }
-/* whose child: the ready pairs first, then anybody of the generation above */
-function pickParents(kid) {
-  const c = P(kid);
-  if (!c) return;
-  const cur = famsAsChild(kid).flatMap((f) => f.parents).filter((i, n, a) => P(i) && a.indexOf(i) === n);
-  const sets = [], add = (ids) => {
-    if (!sets.some((s) => sameSet(s, ids))) sets.push(ids);
-  };
-  if (cur.length) add(cur);
-  for (const i of cur) {
-    for (const m of knMates(i)) if (m.id !== kid) add([i, m.id]);
-    add([i]);
-  }
-  add([]);
-  const rows = (list) => list.map((s, i) => `<button type="button" class="ko${sameSet(s, cur) ? " on" : ""}" data-set="${i}"><i></i><span><b>${esc(pairName(s))}</b></span></button>`).join("");
-  kshOpen("Чей это ребёнок?", kinName(c), `<div class="kopts">${rows(sets)}</div>` + kRow("data-other", "Другой человек с древа", "Найти по имени"), (b) => {
-    b.querySelectorAll("[data-set]").forEach((x) => x.onclick = () => setParents(kid, sets[+x.dataset.set]));
-    b.querySelector("[data-other]").onclick = () => {
-      const all = T.people.filter((q) => q.id !== kid && q.gen === c.gen + 1 && !cur.includes(q.id) && (q.first || q.last)).sort((a, z) => kinName(a).localeCompare(kinName(z), "ru"));
-      kshOpen("Найти родителя", "Люди на поколение старше", `<input class="ks" type="search" placeholder="Имя или фамилия" autocomplete="off"><div class="klist"></div>`, (bb) => {
-        const inp = bb.querySelector(".ks"), list = bb.querySelector(".klist");
-        const draw = () => {
-          const q = inp.value.trim().toLowerCase(), hit = all.filter((x) => !q || fullName(x).toLowerCase().includes(q) || kinName(x).toLowerCase().includes(q)).slice(0, 40);
-          list.innerHTML = hit.length ? hit.map((x) => kRow(`data-id="${x.id}"`, fullName(x) || "Без имени", x.birth || "")).join("") : '<p class="knone">Никого не нашлось</p>';
-          list.querySelectorAll("[data-id]").forEach((r) => r.onclick = () => {
-            const i = r.dataset.id, mates = knMates(i).filter((m) => m.id !== kid);
-            if (!mates.length) return setParents(kid, [i]);
-            const pairs = mates.map((m) => [i, m.id]).concat([[i]]);
-            kshOpen("Кто второй родитель?", kinName(c), `<div class="kopts">${rows(pairs)}</div>`, (b3) => b3.querySelectorAll("[data-set]").forEach((y) => y.onclick = () => setParents(kid, pairs[+y.dataset.set])));
-          });
-        };
-        inp.oninput = draw;
-        draw();
-      });
-    };
-  });
-}
-function setParents(kid, ids) {
-  kshClose();
-  const cur = famsAsChild(kid).flatMap((f) => f.parents);
-  if (sameSet([...new Set(cur)], ids)) return;
-  layKeep();
-  snapshot();
-  T.families.forEach((f) => f.children = f.children.filter((i) => i !== kid));
-  if (ids.length) {
-    let f = T.families.find((x) => sameSet(x.parents, ids));
-    if (!f) {
-      f = { id: uid("f"), parents: ids.slice(), children: [] };
-      T.families.push(f);
-    }
-    f.children.push(kid);
-  }
-  T.families = T.families.filter((f) => f.parents.length + f.children.length > 1);
-  arrange(kid);
-  settle(kid);
-  render(false, null, false, true);
-  renderPop();
-  buzz("done");
-  toastAct("Связь изменена", "Отменить", undo);
-}
-/* the part of the edit card that shows who is whose */
-function kinSection(p) {
-  const chip = (q) => `<button type="button" class="kc ${q.sex}" data-kgo="${q.id}">${esc(kinName(q))}</button>`;
-  const plus = (w, t) => `<button type="button" class="kc add" data-kadd="${w}">+ ${t}</button>`;
-  const par = knPar(p.id), mates = knMates(p.id), kids = knKids(p.id), sib = [...new Set(famsAsChild(p.id).flatMap((f) => f.children).filter((i) => i !== p.id))].map(P).filter(Boolean);
-  const row = (t, list, add, more) => `<div class="kl"><span>${t}</span><div>${list}${add}${more || ""}</div></div>`;
-  const kid = (q) => {
-    const other = knPar(q.id).filter((x) => x.id !== p.id);
-    return `<div class="kk">${chip(q)}<button type="button" class="kw" data-kpar="${q.id}" aria-label="Чей ребёнок: ${esc(kinName(q))}">${other.length ? "и " + esc(kinName(other[0])) : "без второго родителя"}<em>изменить</em></button></div>`;
-  };
-  return `<section class="eg kin"><h5>Семья</h5>
-  ${row("Родители", par.map(chip).join(""), par.length < 2 ? plus("parents", "Добавить") : "", par.length ? `<button type="button" class="kc edit" data-kpar="${p.id}">Изменить</button>` : "")}
-  ${row("Пара", mates.map(chip).join(""), plus("partner", "Добавить"))}
-  ${row("Дети", kids.map(kid).join(""), plus("child", "Ребёнок"))}
-  ${row("Братья, сёстры", sib.map(chip).join(""), plus("sibling", "Добавить"))}
-  </section>`;
-}
 /* what a new, still nameless card is to the one it was added from */
 function newNote(p) {
   if (!NEWP.has(p.id) || p.first) return "";
@@ -12303,6 +12236,245 @@ function toastAct(m, label, fn) {
   tt = setTimeout(() => t.classList.remove("on", "act"), 6e3);
 }
 const blankCard = (p) => p && NEWP.has(p.id) && !["first", "last", "middle", "birth", "death", "notes", "photo"].some((k) => p[k] && !(k === "last"));
+/* Parents on the tree: the lines to them are lit, an empty dashed card floats beside them. Drag the circle of a line onto it or onto
+   somebody else, or just touch: the dashed card for a new person, a card one row up for somebody who is there already */
+let PAR = null;
+const parIds = (kid) => [...new Set(famsAsChild(kid).flatMap((f) => f.parents))].filter((i) => P(i));
+function parStart(id) {
+  if (!P(id)) return;
+  if (PAR) parEnd(false);
+  kshClose();
+  closeMenus();
+  closeFind();
+  hovOff();
+  if (VM !== "scheme") setView("scheme");
+  const keep = { sel, mode, k: view.k, x: view.x, y: view.y };
+  sel = selFam = null;
+  mode = "view";
+  CLOSE = null;
+  renderPop();
+  const box = document.createElement("div");
+  box.id = "par";
+  box.innerHTML = '<svg class="pl" aria-hidden="true"><path/></svg><div class="pn"></div><button type="button" class="pdone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.500 4.500L19 7.500"/></svg>Готово</button>';
+  $("#stage").appendChild(box);
+  ["pointerdown", "pointermove", "pointerup", "click", "dblclick", "contextmenu"].forEach((n) => box.addEventListener(n, (e) => e.stopPropagation()));
+  box.querySelector(".pdone").onclick = () => parEnd(true);
+  PAR = { kid: id, keep, box, ask: null, drag: null, key: "", raf: 0 };
+  document.body.classList.add("parm");
+  applyFocus();
+  buzz("soft");
+  parFit();
+  parLoop();
+}
+function parEnd(back) {
+  if (!PAR) return;
+  const { kid, keep, box, raf } = PAR;
+  PAR = null;
+  cancelAnimationFrame(raf);
+  box.remove();
+  document.body.classList.remove("parm");
+  if (back && P(kid)) {
+    sel = keep.sel && P(keep.sel) ? keep.sel : null;
+    mode = sel ? keep.mode : "view";
+    applyFocus();
+    renderPop();
+    camTo(keep.k, keep.x, keep.y, 420);
+  } else applyFocus();
+}
+/* where the empty cards stand, in the tree's own units */
+function parSlots() {
+  const c = P(PAR.kid), ps = parIds(PAR.kid).map(P), up = ps.length ? L.rowTop[ps[0].gen] : L.rowTop[c.gen + 1];
+  const top = up == null ? L.rowTop[c.gen] - CH * 1.7 : up, gen = ps.length ? ps[0].gen : c.gen + 1;
+  /* the nearest free place in the row, so that nobody is covered; very crowded rows: over somebody dimmed */
+  const row = T.people.filter((p) => p.gen === gen && !p.ghostOf);
+  const put = (all, y) => {
+    let d = 0;
+    for (let i = 0; i <= 40; i++) {
+      const t = (i % 2 ? 1 : -1) * Math.ceil(i / 2) * CW * 0.25;
+      if (all.every((q) => row.every((p) => Math.abs(p.x - q.x - t) >= CW * 1.05))) {
+        d = t;
+        break;
+      }
+    }
+    return all.map((q) => __spreadProps(__spreadValues({}, q), { x: q.x + d, y }));
+  };
+  if (!ps.length) return put([{ x: c.x - CW * 0.65, sex: "f" }, { x: c.x + CW * 0.65, sex: "m" }], top);
+  if (ps.length === 1) {
+    const sex = ps[0].sex === "f" ? "m" : "f";
+    return put([{ x: ps[0].x + CW * 1.3 * (sex === "f" ? -1 : 1), sex }], top - CH * 0.18);
+  }
+  return put([{ x: Math.max(...ps.map((p) => p.x)) + CW * 1.3, sex: "" }], top - CH * 0.18);
+}
+function parFit() {
+  const c = P(PAR.kid), box = [{ x: c.x, y: L.rowTop[c.gen], h: nameBottom(c) - L.rowTop[c.gen] + 40 }, ...parSlots().map((q) => ({ x: q.x, y: q.y, h: CH })), ...parIds(c.id).map(P).map((p) => ({ x: p.x, y: L.rowTop[p.gen], h: nameBottom(p) - L.rowTop[p.gen] }))];
+  const x0 = Math.min(...box.map((q) => q.x - CW / 2)), x1 = Math.max(...box.map((q) => q.x + CW / 2)), y0 = Math.min(...box.map((q) => q.y)), y1 = Math.max(...box.map((q) => q.y + q.h));
+  const A = area();
+  A.b -= 118;   // the button that ends it, and the undo note above it
+  const k = Math.min((A.r - A.l - 16) / (x1 - x0), (A.b - A.t - 24) / (y1 - y0), 140 / CW);
+  camTo(k, (A.l + A.r) / 2 - (x0 + x1) / 2 * k, (A.t + A.b) / 2 - (y0 + y1) / 2 * k, 560);
+}
+const parRect = (x, y) => ({ l: view.x + (x - CW / 2) * view.k, t: view.y + y * view.k, w: CW * view.k, h: CH * view.k });
+const parIn = (q, x, y) => x >= q.l - 6 && x <= q.l + q.w + 6 && y >= q.t - 6 && y <= q.t + q.h + 6;
+/* who is under the finger: an empty card, or somebody */
+function parAt(x, y) {
+  const i = parSlots().findIndex((q) => parIn(parRect(q.x, q.y), x, y));
+  if (i >= 0) return { slot: i };
+  const p = T.people.find((q) => L.rowTop[q.gen] != null && !q.ghostOf && parIn(parRect(q.x, L.rowTop[q.gen]), x, y));
+  return p ? { id: p.id } : null;
+}
+const parFits = (id) => id !== PAR.kid && P(id).gen === P(PAR.kid).gen + 1 && !parIds(PAR.kid).includes(id);
+function parLoop() {
+  if (!PAR) return;
+  if (!P(PAR.kid) || VM !== "scheme" || sel) return parEnd(false);
+  PAR.raf = requestAnimationFrame(parLoop);
+  const c = P(PAR.kid), ps = parIds(c.id), slots = parSlots(), k = view.k;
+  const dots = famsAsChild(c.id).flatMap((f) => {
+    const g = FG.get(f.id);
+    return g ? g.o.pars.map((q, j) => ({ id: q.id, e: g.E[g.o.kids.length + j] })).filter((d) => d.e && P(d.id)) : [];
+  });
+  const key = [view.x, view.y, k, ps, slots.map((q) => q.x + " " + q.y), dots.map((d) => d.e.x + " " + d.e.y), PAR.ask && PAR.ask.with, PAR.drag && [PAR.drag.x, PAR.drag.y]].join();
+  if (key === PAR.key) return;
+  PAR.key = key;
+  const n = PAR.box.querySelector(".pn"), set = (kind, i, make) => {
+    let e = n.querySelector(`[data-k="${kind}${i}"]`);
+    if (!e) {
+      e = document.createElement("button");
+      e.type = "button";
+      e.dataset.k = kind + i;
+      e.className = kind;
+      make(e);
+      n.appendChild(e);
+    }
+    e.seen = key;
+    return e;
+  };
+  slots.forEach((q, i) => {
+    const e = set("slot", i, (b) => {
+      b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
+      b.onclick = () => parSlot(+b.dataset.k.slice(4));
+    }), m = parRect(q.x, q.y);
+    e.setAttribute("aria-label", q.sex === "f" ? "Новая мама" : q.sex === "m" ? "Новый папа" : "Новый родитель");
+    e.dataset.sex = q.sex;
+    e.style.cssText = `transform:translate(${m.l}px,${m.t}px);width:${m.w}px;height:${m.h}px;border-radius:${28 * k}px`;
+    e.classList.toggle("hot", !!(PAR.drag && PAR.drag.hit && PAR.drag.hit.slot === i));
+    e.classList.toggle("asked", !!(PAR.ask && PAR.ask.with === "new"));
+  });
+  dots.forEach((d) => {
+    const e = set("pgrab", d.id, (b) => {
+      b.setAttribute("aria-label", "Потяните линию: " + kinName(P(d.id)));
+      b.onpointerdown = (ev) => {
+        b.setPointerCapture(ev.pointerId);
+        PAR.drag = { from: d.id, x: ev.clientX, y: ev.clientY, sx: ev.clientX, sy: ev.clientY, hit: null };
+        buzz("tick");
+      };
+      b.onpointermove = (ev) => {
+        const g = PAR && PAR.drag;
+        if (!g) return;
+        g.x = ev.clientX, g.y = ev.clientY;
+        const h = parAt(g.x, g.y), was = g.hit && JSON.stringify(g.hit);
+        g.hit = h && (h.slot != null || parFits(h.id)) ? h : null;
+        if (g.hit && JSON.stringify(g.hit) !== was) buzz("tick");
+      };
+      b.onpointerup = () => {
+        const g = PAR && PAR.drag;
+        if (!g) return;
+        PAR.drag = null;
+        if (!g.hit) return;
+        if (g.hit.slot != null) parApply(g.from, "new", parSlots()[g.hit.slot].sex || P(g.from).sex);
+        else parApply(g.from, g.hit.id);
+      };
+      b.onpointercancel = () => PAR && (PAR.drag = null);
+    });
+    e.style.transform = `translate(${view.x + d.e.x * k}px,${view.y + d.e.y * k}px)`;
+  });
+  ps.forEach((id) => {
+    const p = P(id), m = parRect(p.x, L.rowTop[p.gen]);
+    const x = set("poff", id, (b) => {
+      b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg>';
+      b.setAttribute("aria-label", "Не родитель: " + kinName(p));
+      b.onclick = () => parApply(id, null);
+    });
+    x.style.transform = `translate(${m.l + m.w}px,${m.t}px)`;
+    if (PAR.ask) {
+      const a = set("pring", id, (b) => {
+        b.setAttribute("aria-label", "Заменить: " + kinName(p));
+        b.onclick = () => parCard(id);
+      });
+      a.style.cssText = `transform:translate(${m.l}px,${m.t}px);width:${m.w}px;height:${m.h}px;border-radius:${28 * k}px`;
+    }
+  });
+  [...n.children].forEach((e) => e.seen !== key && e.remove());
+  const g = PAR.drag, path = PAR.box.querySelector(".pl path");
+  if (g) {
+    const a = dots.find((d) => d.id === g.from), x0 = a ? view.x + a.e.x * k : g.sx, y0 = a ? view.y + a.e.y * k : g.sy, ym = (y0 + g.y) / 2;
+    path.setAttribute("d", `M${x0} ${y0}C${x0} ${ym} ${g.x} ${ym} ${g.x} ${g.y}`);
+  } else path.setAttribute("d", "");
+}
+function parSlot(i) {
+  if (!PAR) return;
+  const ps = parIds(PAR.kid), q = parSlots()[i];
+  if (ps.length < 2) return parApply(null, "new", q.sex);
+  PAR.ask = PAR.ask && PAR.ask.with === "new" ? null : { with: "new" };
+  PAR.key = "";
+  if (PAR.ask) toast("Нажмите, кого заменить");
+}
+function parCard(id) {
+  if (!PAR || !P(id)) return;
+  const ps = parIds(PAR.kid);
+  if (ps.includes(id)) {
+    if (PAR.ask) parApply(id, PAR.ask.with, P(id).sex);
+    return;
+  }
+  if (!parFits(id)) return id === PAR.kid ? void 0 : toast("Родитель стоит на ряд выше");
+  if (ps.length < 2) return parApply(null, id);
+  const same = ps.filter((i) => P(i).sex === P(id).sex);
+  if (same.length === 1) return parApply(same[0], id);
+  PAR.ask = { with: id };
+  PAR.key = "";
+  toast("Нажмите, кого заменить");
+}
+/* old: the parent who leaves, if anyone. neu: who comes: an id, "new", or nobody */
+function parApply(old, neu, sex) {
+  const c = P(PAR.kid);
+  if (!c) return;
+  layKeep();
+  snapshot();
+  let n = null;
+  if (neu === "new") {
+    n = newPerson({ gen: c.gen + 1, x: (old ? P(old).x : c.x) + 0.5, sex, last: sex === "m" ? c.last : "" });
+    neu = n.id;
+  }
+  const ids = parIds(c.id).filter((i) => i !== old).concat(neu ? [neu] : []);
+  T.families.forEach((f) => f.children = f.children.filter((i) => i !== c.id));
+  if (ids.length) {
+    let f = T.families.find((x) => sameSet(x.parents, ids));
+    if (!f) {
+      f = { id: uid("f"), parents: ids.slice(), children: [] };
+      T.families.push(f);
+    }
+    f.children.push(c.id);
+  }
+  T.families = T.families.filter((f) => f.parents.length + f.children.length > 1);
+  if (n) placeBest([n], c.id, null);
+  else arrange(c.id);
+  settle(c.id);
+  PAR.ask = null;
+  PAR.key = "";
+  buzz("done");
+  if (n) {   // a new card wants its name: straight to it
+    parEnd(false);
+    render(false, null, false, true);
+    editP(n.id);
+  } else {
+    render(false, null, false, true);
+    applyFocus();
+    parFit();
+  }
+  setTimeout(() => toastAct("Связь изменена", "Отменить", undo), 0);
+}
+addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && PAR) e.stopPropagation(), parEnd(true);
+}, true);
 function newPerson(o) {
   const p = __spreadValues({ id: uid("p"), last: "", first: "", middle: "", sex: "m", gen: 0, x: 0, birth: "", death: "", notes: "", photo: null }, o);
   NEWP.add(p.id);
@@ -12589,7 +12761,7 @@ stage.addEventListener("pointerdown", (e) => {
   if (pts.size > 2) return;
   const t = inPop || vt(e).closest(".card,.handle,.title,.hit");
   gest = { type: "tap", sx: e.clientX, sy: e.clientY, vx: view.x, vy: view.y, t, moved: false, add: e.shiftKey || e.ctrlKey || e.metaKey, edge: e.pointerType !== "mouse" && e.clientX > VW - 34 };
-  if (e.pointerType !== "mouse" && t && t.classList.contains("card") && !REL.on) {   // hold a card: straight to editing
+  if (e.pointerType !== "mouse" && t && t.classList.contains("card") && !REL.on && !PAR) {   // hold a card: straight to editing
     const g = gest, id = t.dataset.id;
     g.lp = setTimeout(() => {
       holdTap();
@@ -12921,10 +13093,13 @@ const up = (e) => {
   }
   if (gest.type === "tap" && !gest.moved) {
     const t = gest.t;
-    if (REL.on) {
+    if (PAR) {
+      if (t && t.classList.contains("card")) parCard(t.dataset.id);
+    } else if (REL.on) {
       if (t && t.classList.contains("card")) relPick(t.dataset.id);
     } else if (t && t.classList.contains("handle")) {
-      if (t.dataset.near) kinAdd(t.dataset.near, t.dataset.act);
+      if (t.dataset.act === "par") parStart(t.dataset.near || sel);
+      else if (t.dataset.near) kinAdd(t.dataset.near, t.dataset.act);
       else if (t.dataset.act === "dir") flipDir();
       else if (t.dataset.act === "gen") {
         const gi = +t.dataset.gi;
@@ -21071,6 +21246,7 @@ function hovNear(x, y) {
   return best;
 }
 function hovAt(t) {
+  if (PAR) return hovFade();
   if (REV.cam || msel.size || t && t.closest && t.closest("#pop")) return hovFade();
   const c = t && t.closest && t.closest("#world .card"), r = c && hovRect(c);
   if (r && r.width >= 88 && r.height >= 60 && !hovIn(r, HVX, HVY)) return HVID ? hovFade() : void 0;
@@ -21336,7 +21512,7 @@ addEventListener("keydown", (e) => {
 /* it is there only where it does something: far out, on a phone, with nobody opened */
 function nmbSync() {
   if (BD.lit && (sel || selFam || REL.on || VM !== "scheme" || document.body.matches(".pgon") || document.querySelector("#mapv.on,#stats.on,#ped.open,#mg"))) bdayEnd();
-  const pop = $("#pop"), fold = mobile() && pop.classList.contains("open") && !document.body.matches(".pfull") && mode !== "edit" && POPS === "peek", free = mobile() && !!L && (fold || !sel && !selFam) && !REL.on && !msel.size && !PICKV && !document.querySelector("#play.on,#intro.on,.menu.open,#find.open,#acc.on,#mapv.on,#stats.on,#ped.open,#mg,.toast.on") && !document.body.matches(".obon");
+  const pop = $("#pop"), fold = mobile() && pop.classList.contains("open") && !document.body.matches(".pfull") && mode !== "edit" && POPS === "peek", free = mobile() && !!L && !CLOSE && (fold || !sel && !selFam) && !REL.on && !msel.size && !PICKV && !document.querySelector("#play.on,#intro.on,.menu.open,#find.open,#acc.on,#mapv.on,#stats.on,#ped.open,#mg,.toast.on") && !document.body.matches(".obon");
   NMB.classList.toggle("on", free && VM === "scheme" && view.k < MIDHI);
   RLB.classList.toggle("on", free && (VM === "scheme" || VM === "time"));
   ALB.classList.toggle("on", free && VM !== "family");
@@ -21393,7 +21569,7 @@ function midPick() {
 let MIDN = 0;
 function hovMid() {
   if (HVX >= 0) return void (MID = false);
-  if (closeSync()) return;
+  if (PAR || closeSync()) return;
   const id = !still(60) && MID && HVID && P(HVID) && ++MIDN % 4 ? HVID : midPick(), v = view.x + "," + view.y + "," + view.k;
   const nw = performance.now(), dt = nw - MST;
   if (dt > 8) {
@@ -21441,7 +21617,7 @@ function hovMoved() {
     const id = hovHit(HVX, HVY), el = id && cardEl(id);
     if (!el || mode === "edit" && id === sel) {
       if (HVID) hovFade();
-    } else if (id !== HVID) hovOn(id);
+    } else if (id !== HVID && !PAR) hovOn(id);
     if (TILT) TILT.at(el, HVX, HVY);
   }
   hovSync();
@@ -22285,7 +22461,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   const tag = () => C2 ? nameTag(C2) : "";
   /* A newer version on the site. It is fetched first and only then offered, so that one press opens it at once */
   let newV = 0, looked = -1e9;
-  const ownV = 161, ownB = 1798056698297;
+  const ownV = 162, ownB = 1798060298297;
   let sameAt = LS.get("drevo:sameAt") || "";   // the last roll out found to be this very build
   async function lookNew() {
     if (framed || document.hidden || newV || !navigator.onLine || !/^http/.test(location.protocol) || performance.now() - looked < 5e4) return;
