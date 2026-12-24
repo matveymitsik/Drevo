@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_V=164;window.DRV_BUILT=1798067498297;if(true)document.write('<script src="../testdrive.js?1798067498297"><\/script>');})();</script>
+window.DRV_V=172;window.DRV_BUILT=1798154743000;if(true)document.write('<script src="../testdrive.js?1798154743000"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -24,6 +24,7 @@ window.DRV_V=164;window.DRV_BUILT=1798067498297;if(true)document.write('<script 
 
 .izm{display:flex;gap:10px;margin-top:10px}.izm figure{flex:1;margin:0;display:flex;flex-direction:column;align-items:center;gap:6px}.izm figcaption{font-size:12.5px;font-weight:600;color:var(--grey);text-align:center}.iz{position:relative;width:100%;height:58px;border-radius:14px;background:var(--soft);overflow:hidden}.iz i{position:absolute;width:18px;height:18px;margin:-9px;border-radius:50%;background:var(--text)}.iz.pin i{left:50%;top:50%;animation:izp 1.9s ease-in-out infinite alternate}.iz.pin i+i{animation-name:izq}.iz.edge:after{content:"";position:absolute;right:9px;top:8px;bottom:8px;width:5px;border-radius:3px;background:var(--line)}.iz.edge i{right:11.5px;margin:-9px -9px 0 0;top:50%;z-index:1;animation:ize 1.9s ease-in-out infinite alternate}@keyframes izp{from{transform:translate(-9px,6px)}to{transform:translate(-32px,18px)}}@keyframes izq{from{transform:translate(9px,-6px)}to{transform:translate(32px,-18px)}}@keyframes ize{from{transform:translateY(16px)}to{transform:translateY(-16px)}}
 #ezh.mute span{display:none}
+#lnk{position:absolute;inset:0;pointer-events:none;z-index:5}#lnk>svg,#lnk .pn{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}#lnk>svg path{fill:none;stroke:var(--text);stroke-linecap:round}#lnk button{position:absolute;margin:0;padding:0;border:0;font:inherit;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}#lnk .end{left:0;top:0;pointer-events:auto;width:44px;height:44px;margin:-22px 0 0 -22px;background:none;cursor:grab;color:var(--bg)}#lnk .end:active{cursor:grabbing}#lnk .end:before{content:"";position:absolute;left:50%;top:50%;width:var(--d);height:var(--d);margin:calc(var(--d)/-2) 0 0 calc(var(--d)/-2);box-sizing:border-box;border-radius:50%;background:var(--bg);border:calc(var(--d)*.24) solid var(--text);box-shadow:0 0 0 2px var(--bg);transition:scale .16s}#lnk .more:before{background:var(--text)}#lnk .more svg{position:absolute;left:50%;top:50%;width:calc(var(--d)*.72);height:calc(var(--d)*.72);transform:translate(-50%,-50%)}#lnk .end.on{z-index:2}#lnk .end.on:before{scale:1.4;background:var(--text);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--text)}#lnk .end:focus-visible{outline:none}#lnk .end:focus-visible:before{box-shadow:0 0 0 2px var(--bg),0 0 0 5px #3f7ff5}#lnk .aim{position:absolute;left:0;top:0;box-sizing:border-box;border:3px solid var(--text);opacity:0}#lnk .aim.on{opacity:1}#lnk .who{position:absolute;left:0;top:0;padding:8px 14px;border-radius:14px;background:var(--text);color:var(--bg);font-size:14.5px;font-weight:600;white-space:nowrap;opacity:0;z-index:3}#lnk .who.on{opacity:1}#lnk .who.no{background:var(--panel);color:var(--grey);box-shadow:var(--sh2)}#lnk .cut{left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);display:none;align-items:center;gap:8px;height:46px;padding:0 20px 0 16px;border-radius:23px;background:var(--panel);color:var(--text);font-size:15px;font-weight:700;box-shadow:var(--sh2)}#lnk .cut.on{display:flex;pointer-events:auto}#lnk .cut svg{width:18px;height:18px}body.lnkc #toast{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 60px)}
 #par{position:absolute;inset:0;pointer-events:none;z-index:5}#par>.pl,#par .pn{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}#par .pl path{fill:none;stroke:var(--text);stroke-width:3;stroke-linecap:round;stroke-dasharray:7 7}#par button{position:absolute;left:0;top:0;pointer-events:auto;margin:0;padding:0;border:0;font:inherit;cursor:pointer;touch-action:none}#par .slot{display:grid;place-items:center;box-sizing:border-box;background:var(--bg);color:var(--text);border:2.5px dashed var(--grey)}#par .slot[data-sex=f]{border-color:#e0719a}#par .slot[data-sex=m]{border-color:#5b93e6}#par .slot svg{width:34%;max-width:34px;height:auto}#par .slot.hot{border-color:var(--text);border-width:4px;background:var(--soft)}#par .slot.asked{border-color:var(--text)}#par .pgrab{width:44px;height:44px;margin:-22px 0 0 -22px;background:none;cursor:grab}#par .pgrab:after{content:"";position:absolute;left:11px;top:11px;width:22px;height:22px;box-sizing:border-box;border-radius:50%;background:var(--text);border:5px solid var(--bg);box-shadow:0 0 0 2px var(--text)}#par .poff{width:30px;height:30px;margin:-13px 0 0 -17px;border-radius:50%;background:var(--panel);color:var(--text);box-shadow:var(--sh2);display:grid;place-items:center}#par .poff svg{width:14px;height:14px}#par .pring{background:none;border:3px solid var(--text);box-sizing:border-box;animation:parp .8s ease-in-out infinite alternate}@keyframes parp{to{opacity:.25}}#par .pdone{left:50%;top:auto;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:8px;height:46px;padding:0 22px 0 18px;border-radius:23px;background:var(--text);color:var(--bg);font-size:15px;font-weight:700;box-shadow:var(--sh2)}#par .pdone svg{width:18px;height:18px}body.parm :is(#pop,#hv,#bRuler,#bNames,#bLive,#bBday,#ezh,#modebar){display:none!important}body.parm #toast{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 60px)!important;top:auto!important}#pop .ph .x.kin{margin-right:2px}
 #gate{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:24px;background:var(--bg);color:var(--text)}#gate>div{width:min(360px,100%);display:grid;gap:12px}#gate h2{margin:0;font-size:28px;font-weight:700}#gate p{margin:0 0 6px;font-size:16px;color:var(--grey)}#gate input{font:inherit;font-size:17px;height:52px;box-sizing:border-box;width:100%;padding:0 16px;border-radius:14px;border:0;background:var(--soft);color:var(--text)}#gate button{font:inherit;font-size:16px;font-weight:700;height:52px;border:0;border-radius:26px;background:var(--text);color:var(--bg);cursor:pointer}#gate button:disabled{opacity:.3}#acc .gh4{margin:14px 10px 4px;font-size:13px;font-weight:600;color:var(--grey)}#acc .gnone{margin:6px 10px 10px;font-size:14px;color:var(--grey)}#acc div.glog{cursor:default}#acc div.glog:hover{background:none}#modebar [data-vback]{padding-right:12px}#modebar [data-vback] .who{padding:0;max-width:none}
 @media (max-width:720px){#modebar:has([data-vback]){top:84px;bottom:auto;left:10px;transform:none;border:0;border-radius:50%;padding:0;width:42px;height:42px;box-shadow:var(--sh1);box-sizing:border-box;max-width:none;overflow:hidden}#modebar [data-vback]{width:42px;height:42px;border-radius:50%;padding:0;display:grid;place-items:center}#modebar [data-vback] svg{width:21px;height:21px}#modebar [data-vback] .who{display:none}#modebar [data-vx]{display:none}}
@@ -161,6 +162,9 @@ setTimeout(function(){if(!B.ready)B.fail('timeout','не запустилось 
 
 <meta name="theme-color" content="#ffffff">
 <link rel="manifest" href="manifest.webmanifest">
+<script>/* Android paints the bar under an installed app from the manifest, so each style has its own; it must be the right one before the page has loaded */
+function manSet(k){var m=document.querySelector('link[rel="manifest"]'),h='manifest'+(k==='light'?'':'-'+k)+'.webmanifest';if(m&&m.getAttribute('href')!==h)m.setAttribute('href',h);}
+try{var mq=JSON.parse(localStorage.getItem('drevo:boot'));if(mq)manSet(mq.length===4?'auto':mq[0]==='#16181c'?'dark':'light');}catch(e){}</script>
 <link rel="icon" type="image/png" sizes="64x64" href="favicon.png?4">
 <link rel="apple-touch-icon" href="icon-apple.png?4">
 <meta property="og:title" content="Семейное древо">
@@ -1782,6 +1786,7 @@ body.ed #svg * {
   transition: transform .26s var(--ease);
 }
 
+@media (max-width:720px) and (max-aspect-ratio:1/1){#pop.open.newc{max-height:min(52dvh,calc(100dvh - 96px - var(--kb,0px)))}#toast.upsheet{bottom:auto!important;top:calc(78px + env(safe-area-inset-top,0px))!important}}
 body.addmv #pop.open {
   animation: none;
   translate: 0 115%;
@@ -6724,7 +6729,7 @@ const rowOf = (g) => T.people.filter((p) => p.gen === g).sort((a, b) => a.x - b.
 /* The sorting engine: finds the order of the cards in every row and the exact place of each card.
    It knows nothing of the page, so the same text runs here and in a worker. People and families are numbers in it. */
 function sortEngine() {
-  const DS = 48, RGAP = 80, FGAP = 200, FLK = 100, WQ = 5e3, WREL = 0.3, WFAR = 0.03, EPS = 0.1, KEEP = 0.02, HOLD = 0.2, SOFT = 600, LX = 47.5, R2 = 80;
+  const DS = 48, RGAP = 80, FGAP = 200, FLK = 100, FLW = 180, WQ = 5e3, WREL = 0.3, WFAR = 0.03, EPS = 0.1, KEEP = 0.02, HOLD = 0.2, SOFT = 600, LX = 47.5, R2 = 80;
   /* d: gen, w (width with the name), yr (year of birth or null), gx, side, fam: [{par, kids}], root, seps */
   function prep(d) {
     const n = d.gen.length, S = { n, gen: Int32Array.from(d.gen), w: Float64Array.from(d.w), yr: d.yr, gx: d.gx, side: d.side, seps: d.seps || [], pin: d.pin, root: d.root, F: [], fo: [], ids: d.ids, fids: d.fids };
@@ -7008,7 +7013,7 @@ function sortEngine() {
       const ks = nk > 1 ? f.kids.slice().sort(by) : f.kids, ps = np > 1 ? f.par.slice().sort(by) : f.par, k0 = ks[0], k1 = ks[nk - 1], p0 = ps[0], p1 = ps[np - 1];
       const ok0 = O[n + k0].get(f.i), ok1 = O[n + k1].get(f.i), op0 = O[p0].get(f.i), op1 = O[p1].get(f.i);
       if (np === 2) {
-        ca.push(p0, k1), cb.push(k0, p1), cm.push(FLK - ok0 + op0, FLK - op1 + ok1), ck.push(K0 + f.i * 4, K0 + f.i * 4 + 1);
+        ca.push(p0, k1), cb.push(k0, p1), cm.push((nk > 1 ? FLW : FLK) - ok0 + op0, (nk > 1 ? FLW : FLK) - op1 + ok1), ck.push(K0 + f.i * 4, K0 + f.i * 4 + 1);
       } else if (np === 1 && nk === 1) lone.push([p0, k0, op0 - ok0, -1 - f.i]);   // straight under one another
       else if (np > 2 && pos[p1] - pos[p0] !== np - 1) {
         if (nk === 1) lone.push([p0, k0, 48, K0 + f.i * 4 + 2], [k0, p1, 48, K0 + f.i * 4 + 3]);
@@ -7323,6 +7328,25 @@ function sortEngine() {
   /* levels of the lines between two rows */
   function lanes(l) {
     l.sort((a, b) => a.x0 - b.x0 || a.x1 - b.x1);
+    let k = 1, cr = 0;
+    for (const c of apart(l)) {
+      const r = lanesIn(c);
+      k = Math.max(k, r.k), cr += r.cr;
+    }
+    return { k, cr };
+  }
+  /* the groups of lines that touch; l goes from left to right */
+  function apart(l) {
+    const out = [];
+    let end = -Infinity;
+    for (const o of l) {
+      if (o.x0 < end + LX) out[out.length - 1].push(o);
+      else out.push([o]);
+      end = Math.max(end, o.x1);
+    }
+    return out;
+  }
+  function lanesIn(l) {
     const n = l.length, hit = (a, b) => a.x1 + LX > b.x0 && b.x1 + LX > a.x0, end = [];
     for (const o of l) {
       let v = 0;
@@ -7467,6 +7491,7 @@ function sortEngine() {
       if (S.pin.at[i] == null) continue;
       for (const r of rows) if (r.includes(i)) for (const j of r) if (j !== i && S.pin.at[j] != null && (S.pin.at[i] - S.pin.at[j]) * (pos[i] - pos[j]) < 0) q.pin++;
     }
+    q.lines = by;
     q.cost = q.pin * 250 + q.sides * 2e4 + q.birth * 150 + q.levels * 5e3 + q.lanes * 150 + q.tight * 4e3 + q.hang * 6e3 + q.near * 12e3 + q.res * 40 + q.cross * 1500 + q.ilv * 4e3 + q.ctr * 1500 + q.bad * 5e4 + q.split * 2e4 + q.splitP * 2e4 + q.mates * 400 + q.bus * 0.2 + q.wide * 0.08;
     return q;
   }
@@ -7721,7 +7746,93 @@ function sortEngine() {
     }
     return out || cost(rows);
   }
-  return { grow, prep, decode, rowsOf, solve, score, copyD, blankD, look, full, near, search, anneal, mirror, insert, keep };
+  /* the two families at each crossing */
+  function pairs(q) {
+    const out = [];
+    for (const z of q.lines.values()) for (let i = 0; i < z.length; i++) for (let j = 0; j < z.length; j++) {
+      const a = z[i], b = z[j];
+      if (a.lane < b.lane && inn(b.kx, a) + inn(a.px, b)) out.push([a.f, b.f]);
+    }
+    return out;
+  }
+  /* a place for newcomers, and no needless crossing around them */
+  function settleIn(S, was, ids, ms) {
+    const x = insert(S, was, ids).x, only = new Set();
+    for (const f of near(S, ids, 1)) for (const i of S.F[f].all) only.add(i);
+    const r = untangle(S, x, only, ms);
+    return r ? r.x : x;
+  }
+  /* Takes needless crossings out of a picture that stands: a card, alone or with the partners beside it, steps over its neighbours if that leaves
+     fewer crossings and spoils nothing else. Everybody else keeps the order of their row. only: just these people may step; ms: how long it may look.
+     Gives null where nothing helps */
+  function untangle(S, was, only, ms = 4e3) {
+    const see = (rw, at, passes, shut) => {
+      const o = keep(S, rw, at, shut, passes);
+      o.q = score(S, o), o.rw = rw;
+      return o;
+    }, fine = (a, b) => a.cross < b.cross && a.cost < b.cost - 700 && ["split", "splitP", "ilv", "hang", "sides", "birth", "bad"].every((k) => a[k] <= b[k]);
+    const end = Date.now() + ms;
+    let cur = see(rowsOf(S, was), was, 2), n = 0;
+    while (n < 6 && cur.q.cross && Date.now() < end) {
+      const who = new Set(pairs(cur.q).flatMap(([a, b]) => [...a.all, ...b.all])), seen = new Set(), steps = [], tried = [];
+      cur.rw.forEach((r, ri) => r.forEach((p, i) => {
+        if (!who.has(p) || only && !only.has(p)) return;
+        let a = i, b = i;
+        while (a > 0 && S.mate[r[a - 1] * S.n + r[a]]) a--;
+        while (b < r.length - 1 && S.mate[r[b + 1] * S.n + r[b]]) b++;
+        for (const [u, v] of [[i, i], [a, b]]) for (let t = Math.max(0, u - 5); t <= Math.min(r.length, v + 6); t++) {
+          if (t >= u && t <= v + 1 || only && !r.slice(u, v + 1).every((q) => only.has(q))) continue;
+          const g = r.slice(u, v + 1), rest = [...r.slice(0, u), ...r.slice(v + 1)], z = t > v ? t - g.length : t, row = [...rest.slice(0, z), ...g, ...rest.slice(z)], key = ri + ":" + g + ":" + row;
+          if (seen.has(key)) continue;
+          seen.add(key);
+          steps.push({ rows: [[ri, row]], g, l: r[u - 1], m: r[v + 1], far: t < u ? u - t : t - v - 1 });
+        }
+      }));
+      steps.sort((a, b) => a.far - b.far);   // the short steps first, in case the time runs out
+      /* and for two families that cross, one of them as a whole: its children to the other side of their children, a parent to the other side or to its partner */
+      for (const [f, h] of pairs(cur.q)) for (const [a, b] of [[f, h], [h, f]]) {
+        if (!a.kids.length || !b.kids.length || !a.par.length || !b.par.length || S.gen[a.kids[0]] !== S.gen[b.kids[0]]) continue;
+        const kr = S.gens.indexOf(S.gen[a.kids[0]]), pr = S.gens.indexOf(S.gen[a.par[0]]), K = [null], Q = [null], put = (r, g, by, after) => {
+          const rest = r.filter((i) => !g.includes(i)), z = by.map((i) => rest.indexOf(i)).filter((i) => i >= 0);
+          if (!z.length) return null;
+          const at = after ? mx(z) + 1 : mn(z);
+          return { g, row: [...rest.slice(0, at), ...r.filter((i) => g.includes(i)), ...rest.slice(at)] };
+        }, wide = (l) => l.flatMap((i) => [i, ...cur.rw[kr].filter((q) => S.mate[i * S.n + q])]).filter((v, i, z) => z.indexOf(v) === i);
+        for (const side of [0, 1]) {
+          K.push(put(cur.rw[kr], a.kids, wide(b.kids), side), put(cur.rw[kr], wide(a.kids), wide(b.kids), side));
+          for (const g of a.par.length > 1 ? [a.par, ...a.par.map((i) => [i])] : [a.par]) Q.push(put(cur.rw[pr], g, b.par, side));
+          if (a.par.length > 1) for (const i of a.par) Q.push(put(cur.rw[pr], [i], a.par.filter((q) => q !== i), side));
+        }
+        for (const k of K) for (const q of Q) if ((k || q) && !(k === null && K.indexOf(k) > 0)) {
+          const g = [...k ? k.g : [], ...q ? q.g : []];
+          if (only && !g.every((i) => only.has(i))) continue;
+          const rows = [...k ? [[kr, k.row]] : [], ...q ? [[pr, q.row]] : []], key = rows.join("|");
+          if (seen.has(key)) continue;
+          seen.add(key);
+          steps.push({ rows, g });
+        }
+      }
+      for (const t of steps) {
+        if (Date.now() > end) break;
+        /* whoever steps gets a new place; the gap that is left behind closes, as after a card is deleted */
+        const rw = cur.rw.slice(), at = Float64Array.from(cur.x), shut = t.l != null && t.m != null ? [[t.l, t.m, t.g.reduce((c, q) => c + S.w[q] + RGAP, 0)]] : null;
+        for (const [ri, row] of t.rows) rw[ri] = row;
+        for (const q of t.g) at[q] = NaN;
+        const o = see(rw, at, 0, shut);   // a rough look: whether lines cross is mostly a matter of the order
+        if (o.q.cross <= cur.q.cross) tried.push({ c: o.q.cost + 3e3 * o.q.cross, rw, at, shut });
+      }
+      tried.sort((a, b) => a.c - b.c);
+      let hit = null;
+      for (const t of tried.slice(0, 14)) {
+        const o = see(t.rw, t.at, 2, t.shut);
+        if (fine(o.q, cur.q) && (!hit || o.q.cost < hit.q.cost)) hit = o;
+      }
+      if (!hit) break;
+      cur = hit, n++;
+    }
+    return n ? { x: cur.x, n, cross: cur.q.cross } : null;
+  }
+  return { grow, prep, decode, rowsOf, solve, score, copyD, blankD, look, full, near, search, anneal, mirror, insert, keep, untangle, settleIn };
 }
 /* the worker's side: looks for a better order while the page stays free; what it finds goes back step by step */
 function sortWorker(E, post, rest, slice) {
@@ -7765,7 +7876,7 @@ function sortWorker(E, post, rest, slice) {
       if (k === "parents" && m.d.fam.some((f) => f.par.length > 1 && f.kids.includes(m.p))) continue;
       const g = E.grow(m.d, m.D, k, m.p, m.w[k]), was = new Float64Array(g.d.gen.length).fill(NaN);
       was.set(m.x);
-      post({ ahead: m.key, k, x: E.insert(E.prep(g.d), was, g.ids).x });
+      post({ ahead: m.key, k, x: E.settleIn(E.prep(g.d), was, g.ids, 1500) });
       yield;
     }
   }
@@ -7793,6 +7904,14 @@ function sortWorker(E, post, rest, slice) {
     rest(step);
   };
   return (m) => {
+    if (m.cross) {
+      let r = null;
+      try {
+        r = E.untangle(E.prep(m.d), m.x, null, m.ms);
+      } catch (e) {
+      }
+      return post({ cross: m.cross, x: r && r.x });
+    }
     /* one job of each kind at a time; the one the person waits for comes first */
     jobs = jobs.filter((j) => m.ahead || m.noahead ? !j.m.ahead : !!j.m.ahead);
     if (!m.stop) m.ahead ? jobs.push({ m }) : jobs.unshift({ m });
@@ -7806,7 +7925,7 @@ const SW2 = { w: null, n: 0, tell: null };
 /* the line to the worker; where there can be none, the same work is done here in small pieces */
 function sortAsk(m) {
   if (!SW2.w) {
-    const got = (d) => d.ahead ? AHEAD.got(d) : jobGot(d);
+    const got = (d) => d.cross ? uncrossed(d) : d.ahead ? AHEAD.got(d) : jobGot(d);
     try {
       const u = URL.createObjectURL(new Blob([`const E=(${sortEngine})(),f=(${sortWorker})(E,(m)=>postMessage(m),(s)=>setTimeout(s,0),25);onmessage=(e)=>f(e.data)`], { type: "text/javascript" })), w = new Worker(u);
       w.onmessage = (e) => got(e.data);
@@ -7821,6 +7940,7 @@ function sortAsk(m) {
       here();
     }
     function here() {
+      SW2.here = true;
       const f = sortWorker(ENG, (d) => setTimeout(got, 0, d), (s) => setTimeout(function go() {
         pts.size || !still(150) ? setTimeout(go, 60) : s();
       }, 8), 6);
@@ -7881,6 +8001,17 @@ function arrange(anchor, shut) {
   EO = { act: S.act, o, S, ms: performance.now() - t0 };
   putX(o.x, anchor && P(anchor) ? anchor : null);
 }
+/* Do two neighbours in a row stand too close for their names? Places also come from other devices, from undo and from the second tree, and those may not know everybody.
+   Only the names count, not the spare room that a device keeps for its own newcomers: otherwise two devices would correct each other for ever */
+const crowded = (t = T) => {
+  const rows = /* @__PURE__ */ new Map(), w = (p) => Math.max(CW, ...nameLines(p).map(tw));
+  for (const p of t.people) rows.has(p.gen) ? rows.get(p.gen).push(p) : rows.set(p.gen, [p]);
+  for (const r of rows.values()) {
+    r.sort((a, b) => a.x - b.x);
+    for (let i = 1; i < r.length; i++) if (!(r[i].x - r[i - 1].x - (w(r[i]) + w(r[i - 1])) / 2 >= 60)) return true;
+  }
+  return false;
+};
 const costNow = () => {
   arrange();
   return ENG.score(EO.S, EO.o).cost;
@@ -8221,7 +8352,44 @@ function placeBest(list, anchor, ahead) {
   if (!list.length) return arrange(anchor);
   if (ahead && ahead.x.length === T.people.length) return putX(ahead.x, anchor);
   const { d } = engIn(), S = ENG.prep(d);
-  putX(ENG.insert(S, T.people.map((q) => q.x), list.map((q) => T.people.indexOf(q))).x, anchor);
+  putX(ENG.settleIn(S, T.people.map((q) => q.x), list.map((q) => T.people.indexOf(q)), 50), anchor);
+}
+/* Somebody who already stands got other parents or children: they may walk to their family, the others keep their order.
+   Of staying, stepping over a few neighbours and walking the whole way, the best picture is taken */
+function rejoin(list, kin, anchor) {
+  const { d } = engIn(), S = ENG.prep(d), was = T.people.map((q) => q.x), ix = (q) => T.people.indexOf(q), only = new Set(kin.map(ix)), cost = (x) => ENG.score(S, ENG.keep(S, ENG.rowsOf(S, x), x, null, 1)).cost;
+  const near = ENG.untangle(S, was, only, 50), all = [near ? near.x : ENG.keep(S, ENG.rowsOf(S, was), was).x];
+  if (list.length && list.length <= 12) {
+    const x = ENG.insert(S, was, list.map(ix)).x, y = ENG.untangle(S, x, only, 50);
+    all.push(y ? y.x : x);
+  }
+  const c = all.map(cost);
+  putX(all[c.length > 1 && c[1] < c[0] - 300 ? 1 : 0], anchor);
+}
+/* When a tree is opened, needless crossings are taken out once, in one movement and only while nobody is doing anything.
+   Not one card changes places for any other reason */
+const CROSS = { t: 0, key: "" };
+const crossKey = () => bonds() + T.people.map((q) => Math.round(q.x)).join();
+function uncross(n = 0) {
+  clearTimeout(CROSS.t);
+  if (!T.arranged || T.people.length < 4) return;
+  CROSS.t = setTimeout(() => {
+    if (JOB || busyLook()) return n < 8 && uncross(n + 1);
+    CROSS.key = crossKey();
+    sortAsk({ cross: CROSS.key, d: engIn().d, x: T.people.map((q) => q.x), ms: SW2.here ? 120 : 6e3 });
+  }, n ? 4e3 : 3200);
+}
+function uncrossed(m) {
+  if (m.cross !== CROSS.key) return;
+  CROSS.key = "";
+  if (JOB || busyLook() || crossKey() !== m.cross) return uncross(4);   // the tree changed or somebody took it in hand meanwhile: one more try
+  if (!m.x) return;
+  const a = centreAnchor();
+  ONCE.up = true;
+  putX(m.x, a);
+  settle(a);
+  dirty = true;
+  render(false, null, false, true);
 }
 function genLabel(g) {
   const r = g - T.egoGen, cap = (t) => t[0].toUpperCase() + t.slice(1);
@@ -8273,6 +8441,20 @@ function pairCost(a, la, b, lb) {
 const clash = (a, b) => a.x1 + LANE_X - 0.5 > b.x0 && b.x1 + LANE_X - 0.5 > a.x0;
 function assignLanes(list) {
   list.sort((a, b) => a.x0 - b.x0 || a.x1 - b.x1);
+  const parts = [];   // lines that never meet choose their levels apart from one another
+  let end = -Infinity, k = 1, cr = 0;
+  for (const o of list) {
+    if (o.x0 < end + LANE_X) parts[parts.length - 1].push(o);
+    else parts.push([o]);
+    end = Math.max(end, o.x1);
+  }
+  for (const c of parts) {
+    const r = assignIn(c);
+    k = Math.max(k, r.k), cr += r.cr;
+  }
+  return { k, cr };
+}
+function assignIn(list) {
   const lanes = [];
   for (const o of list) {
     let l = lanes.findIndex((q) => !q.some((r) => clash(r, o)));
@@ -8590,7 +8772,7 @@ function famSvg(o, ex) {
   s += `<path class="ln" d="${v}" ${st}${vmask} style="pointer-events:none"/>`;
   if (h) s += `<path class="ln" d="${h}" ${st}${mask} style="pointer-events:none"/>`;
   s += ex ? E.map((e) => `<circle cx="${e.x}" cy="${e.y}" r="${DOT}" fill="${TH.dot}" stroke="${TH.line}" stroke-width="${SW}"/>`).join("") : `<path class="dt" d="${E.map((e) => `M${e.x - DOT} ${e.y}a${DOT} ${DOT} 0 1 1 ${2 * DOT} 0a${DOT} ${DOT} 0 1 1 ${-2 * DOT} 0z`).join("")}" fill="${TH.dot}" stroke="${TH.line}" stroke-width="${SW}" style="pointer-events:none"/>`;
-  if (!ex) s += `<path class="hit" d="${v}${h}" fill="none" stroke="rgba(0,0,0,0)" stroke-width="${3 * U}" stroke-linecap="round" style="pointer-events:stroke"/>`;
+  if (!ex) s += `<path class="hit" d="${v}${h}" fill="none" stroke="rgba(0,0,0,0)" stroke-width="${(o.kids.length ? 3 : 8) * U}" stroke-linecap="round" style="pointer-events:stroke"/>`;
   return s + `</g><g class="hlg" data-fam="${o.f.id}" style="pointer-events:none"></g>`;
 }
 const FG = /* @__PURE__ */ new Map();
@@ -9008,7 +9190,7 @@ function glideStop() {
 function render(doArrange = true, anchor, keep = true, anim = false) {
   const aid = anchor || sel !== "__title" && sel || null, was = keep ? screenOf(aid) : null, onlyY = keep === "y";
   const prev = anim && VM === "scheme" ? LASTPOS : null, geo = prev && LASTG, x0 = prev && aid && P(aid) ? P(aid).x : null;
-  if (doArrange) arrange(aid);
+  if (doArrange || crowded()) arrange(aid);
   if (RC.on) rcStop();   // the lit copies stand at the old places
   L = layout();
   if (prev && keep && aid) settle(aid);
@@ -9050,6 +9232,9 @@ function buildScene0(ex) {
   return s;
 }
 let FLIP = false;
+/* the path is lit only when asked for: PATH is the person whose path that is, FLIP says which way it goes */
+let PATH = null;
+const pathOn = () => !!sel && PATH === sel;
 function focusSets() {
   if (PAR && P(PAR.kid)) {
     const fs = famsAsChild(PAR.kid);
@@ -9060,9 +9245,13 @@ function focusSets() {
   if (REL.on) return REL.res && REL.res.lit ? { people: REL.res.lit, fams: /* @__PURE__ */ new Set() } : null;
   if (selFam) {
     const f = T.families.find((f2) => f2.id === selFam);
+    if (f && LNK && LNK.fits && LNK.fam === f.id) {
+      const e = LNK.pick || LNK.drag && LNK.drag.end || {};
+      return { people: /* @__PURE__ */ new Set([...f.parents, ...f.children, ...LNK.fits]), fams: /* @__PURE__ */ new Set([f.id]), pk: /* @__PURE__ */ new Map([[f.id, new Set(f.children.filter((i) => LNK.pick || i !== e.id))]]), half: new Set(LNK.pick || e.side !== "parents" ? [] : [e.id]) };
+    }
     if (f) return { people: /* @__PURE__ */ new Set([...f.parents, ...f.children]), fams: /* @__PURE__ */ new Set([f.id]) };
   }
-  if (FLIP && sel && sel !== "__title" && P(sel)) {
+  if (FLIP && pathOn() && P(sel)) {
     const ppl = /* @__PURE__ */ new Set([sel]), fs = /* @__PURE__ */ new Set(), q = [sel], pk = /* @__PURE__ */ new Map();
     while (q.length) {
       const id = q.pop();
@@ -9086,7 +9275,7 @@ function focusSets() {
       return { people: own, fams: fs, pk, down: true, half: new Set([...ppl].filter((i) => !own.has(i))) };
     }
   }
-  if (sel && sel !== "__title" && P(sel)) {
+  if (pathOn() && P(sel)) {
     const ppl = /* @__PURE__ */ new Set([sel]), fs = /* @__PURE__ */ new Set(), q = [sel], pk = /* @__PURE__ */ new Map();
     while (q.length) {
       const id = q.pop();
@@ -9175,6 +9364,7 @@ function applyFocus0() {
   relPaint(false);
   drawHud();
   kinPaint();
+  lnkSync();
 }
 /* states of the page that its styles ask for */
 {
@@ -9615,7 +9805,7 @@ function hudPut(dx, dy) {
 }
 function hudSlide() {
   const h = $("#hud");
-  if (!HUDV || HUDV.k !== view.k || HUDV.vm !== VM || VM !== "scheme" || HUDV.sel !== sel || HUDV.mode !== mode) return false;
+  if (!HUDV || HUDV.k !== view.k || HUDV.vm !== VM || VM !== "scheme" || HUDV.sel !== sel || HUDV.selFam !== selFam || selFam || HUDV.mode !== mode) return false;
   if (h.firstChild) hudPut(view.x - HUDV.x, view.y - HUDV.y);
   if (DIRB && !HUDV.lim) {
     const dx = view.x - HUDV.dx, dy = view.y - HUDV.dy;
@@ -9843,7 +10033,7 @@ function area() {
   const p = $("#pop");
   if (p.classList.contains("open")) {
     if (sideMode()) a.l = Math.max(a.l, 12 + p.offsetWidth + 14);
-    else a.b = Math.min(a.b, VH - ($("#intro.on") ? parseFloat(document.body.style.getPropertyValue("--ih")) || 12 : 12) - p.offsetHeight - 10);
+    else a.b = Math.min(a.b, VH - ($("#intro.on") ? parseFloat(document.body.style.getPropertyValue("--ih")) || 12 : 12) - p.offsetHeight - 10 - (roomy() ? KB : 0));
   }
   if (REL.on) {
     const q = boxOf("#relp");
@@ -9868,7 +10058,7 @@ function area() {
   return a;
 }
 function popRects() {
-  const fo = focusSets();
+  const fo = focusSets() || (sel && P(sel) ? { people: new Set([sel]), fams: new Set() } : null);
   if (!fo || !L) return [];
   const k = view.k, out = [], pad = 10;
   const add = (x0, y0, x1, y1) => out.push([view.x + x0 * k - pad, view.y + y0 * k - pad, view.x + x1 * k + pad, view.y + y1 * k + pad]);
@@ -10251,7 +10441,7 @@ function railBars(key, list) {
   RBAR = { key, n };
   GX.redo(n);
 }
-const railSig = () => [document.body.classList.contains("parm"), VM, RAILS[VM], REL.on, view.x, view.y, view.k, VW, VH, RAIL_TOP, T.egoGen, sel, GX.val(GX.svg, "op", 1), GSET, DIRB ? [DIRB.l, DIRB.t, DIRB.r, DIRB.b] : 0].join(), railSame = () => STILL.L === L && STILL.TL === TL && STILL.TH === TH && STILL.sig === railSig();
+const railSig = () => [document.body.classList.contains("parm"), NEWCARD && mode === "edit" && narrow(), VM, RAILS[VM], REL.on, view.x, view.y, view.k, VW, VH, RAIL_TOP, T.egoGen, sel, GX.val(GX.svg, "op", 1), GSET, DIRB ? [DIRB.l, DIRB.t, DIRB.r, DIRB.b] : 0].join(), railSame = () => STILL.L === L && STILL.TL === TL && STILL.TH === TH && STILL.sig === railSig();
 /* called before every picture */
 GX.rail = () => {
   const s = VM === "scheme" && RAILS.scheme && !!L && !!L.bandTop && !(REL.on && mobile()), t = VM === "time" && RAILS.time && !!TL, op = GX.val(GX.svg, "op", 1);
@@ -10285,7 +10475,7 @@ function railDraw(told) {
     });
     return;
   }
-  const on = VM === "scheme" && RAILS.scheme && !document.body.classList.contains("parm") && !!L && !!L.bandTop && !(REL.on && mobile());
+  const on = VM === "scheme" && RAILS.scheme && !document.body.classList.contains("parm") && !(NEWCARD && mode === "edit" && narrow()) && !!L && !!L.bandTop && !(REL.on && mobile());
   if (!GX.on && RAIL.hidden === on) RAIL.hidden = !on;
   if (!on) return;
   const k = view.k, bot = VH - 10, xr = VW - 20, now = performance.now(), lk = RLA.L === L && RLA.TH === TH && RLA.eg === T.egoGen, key = lk ? RLA.key : [T.id, T.egoGen, TH.bg, TH.sub, TH.text].join();
@@ -10503,7 +10693,7 @@ const dirStep = () => {
 let CLOSE = null;
 const closeW = () => 134;   // how wide on the screen a card has to be
 function closePick() {
-  if (PAR || !COARSE.matches || VM !== "scheme" || !L || !L.rowTop || CW * view.k < closeW() * (CLOSE ? 0.9 : 1)) return null;
+  if (PAR || LNK || !COARSE.matches || VM !== "scheme" || !L || !L.rowTop || CW * view.k < closeW() * (CLOSE ? 0.9 : 1)) return null;
   if (REL.on || PICKV || msel.size || mode === "edit" || FLY || REV.cam || RC.on || document.body.matches(".pgon,.pfull,.obon") || $("#intro.on") || typeof BD === "object" && BD.lit) return null;
   const A = area(), k = view.k, cx = (A.l + A.r) / 2, cy = (A.t + A.b) / 2;
   let best = null, bd = 1e9;
@@ -10551,6 +10741,84 @@ function closeGo(id) {
     setTimeout(check, 300);
   }, 80);
 }
+/* two partners with nobody under their line: a touch on the line offers a child right there */
+const famBare = (id) => {
+  const f = id && T.families.find((x) => x.id === id);
+  return f && !f.children.length && f.parents.filter((i) => P(i)).length >= 2 ? f : null;
+};
+function famAdd() {
+  const f = VM === "scheme" && !sel && !REL.on && mode !== "edit" && famBare(selFam), g = f && FG.get(f.id);
+  if (!g || !g.E.length) return "";
+  const A = area(), k = view.k, H = 34, fs = 13.5, W = H + txtW("Ребёнок", fs) + 14, xs = g.E.map((e) => view.x + e.x * k), x0 = Math.min(...xs), x1 = Math.max(...xs);
+  /* the middle of the line; of a long one that runs off the screen, the middle of what is seen */
+  const a = Math.max(x0, A.l), b = Math.min(x1, A.r), sx = a < b ? (a + b) / 2 : (x0 + x1) / 2, cy = Math.min(view.y + g.yb * k, view.y + Math.min(...g.E.map((e) => e.y)) * k - 42), x = sx - W / 2, y = cy - H / 2;
+  return `<g class="handle" data-act="fchild" style="cursor:pointer;pointer-events:auto"><rect x="${(x - 6).toFixed(1)}" y="${(cy - 22).toFixed(1)}" width="${(W + 12).toFixed(1)}" height="44" fill="transparent"/><g class="pl" style="transform-origin:${sx.toFixed(1)}px ${cy.toFixed(1)}px"><rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${W.toFixed(1)}" height="${H}" rx="${H / 2}" fill="${TH.text}" stroke="${TH.bg}" stroke-width="4" paint-order="stroke"/><path d="M${(x + 12).toFixed(1)} ${cy.toFixed(1)}h11M${(x + 17.5).toFixed(1)} ${(cy - 5.5).toFixed(1)}v11" fill="none" stroke="${TH.bg}" stroke-width="2.2" stroke-linecap="round"/><text x="${(x + H - 3).toFixed(1)}" y="${(cy + fs * 0.36).toFixed(1)}" font-size="${fs}" font-weight="600" fill="${TH.bg}" font-family="Inter, system-ui, sans-serif">Ребёнок</text></g></g>`;
+}
+/* screens wider than a phone: the tree and the open card are seen together */
+const roomy = () => VW > 720;
+const kinPill = (t) => 34 + txtW(t, 13.5) + 14;
+/* somebody stands where the side button of this card would be (side: -1 left, 1 right) */
+function kinTaken(p, side, k = view.k) {
+  const a = CW / 2 + 17 + 18 / k, b = a + kinPill(side < 0 ? "Брат, сестра" : "Партнёр") / k;
+  return T.people.some((q) => {
+    const d = (q.x - p.x) * side;
+    return q !== p && q.gen === p.gen && d > 0 && d - CW / 2 < b && d + CW / 2 > a;
+  });
+}
+/* how much the + buttons take around a card, in points of the screen */
+function kinRoom(p, k) {
+  if (k < 0.2) return { l: 14, t: 60, r: 14, b: 14 };
+  const ro = 17 * k, up = kinPill("Ребёнок") / 2 + 12 - CW / 2 * k, w = (t, side) => (kinTaken(p, side, k) ? up : ro + 18) + kinPill(t) + 8;
+  return { l: w("Брат, сестра", -1), t: ro + 58, r: w("Партнёр", 1), b: ro + 63 };
+}
+/* the card, its + buttons and, as far as there is room, the card it was added from stay in the free part of the screen. One short move, only when needed */
+function kinSee(id, o = {}) {
+  const p = P(id), v = o.from || view;
+  if (!p || !L || L.rowTop[p.gen] == null) return;
+  const A = area(), W = A.r - A.l, H = A.b - A.t - (o.low || 0), src = o.src && P(o.src);
+  const need = (q, k, m) => ({ x0: (q.x - CW / 2) * k - m.l, x1: (q.x + CW / 2) * k + m.r, y0: L.rowTop[q.gen] * k - m.t, y1: nameBottom(q) * k + m.b });
+  const own = (k) => {
+    const b = need(p, k, kinRoom(p, k)), n = slotW(p) / 2 * k;
+    return { ...b, x0: Math.min(b.x0, p.x * k - n), x1: Math.max(b.x1, p.x * k + n) };
+  };
+  const both = (k) => {
+    const a = own(k);
+    if (!src || L.rowTop[src.gen] == null) return a;
+    const b = need(src, k, { l: 10, t: 10, r: 10, b: 10 });
+    return { x0: Math.min(a.x0, b.x0), x1: Math.max(a.x1, b.x1), y0: Math.min(a.y0, b.y0), y1: Math.max(a.y1, b.y1) };
+  };
+  const fits = (b) => b.x1 - b.x0 <= W && b.y1 - b.y0 <= H, k0 = Math.max(v.k, o.near || 0);
+  let k = k0;
+  if (k0 >= 0.2) {
+    const low = Math.min(k0, 0.34);
+    while (k > low && !fits(own(k))) k = Math.max(low, k * 0.97);
+    let j = k;
+    while (j > low && !fits(both(j))) j = Math.max(low, j * 0.97);
+    if (fits(both(j))) k = j;
+  }
+  const cy = (L.rowTop[p.gen] + nameBottom(p)) / 2;
+  let x = v.x + p.x * (v.k - k), y = v.y + cy * (v.k - k);
+  const into = (at, lo, hi, a, b) => hi - lo > b - a ? (a + b - lo - hi) / 2 : at + lo < a ? a - lo : at + hi > b ? b - hi : at;
+  for (const b of [both(k), own(k)]) x = into(x, b.x0, b.x1, A.l, A.r), y = into(y, b.y0, b.y1, A.t, A.t + H);
+  if (Math.abs(x - view.x) + Math.abs(y - view.y) > 1 || Math.abs(k / view.k - 1) > 1e-3) camTo(k, x, y, 500);
+}
+/* «+ Родные»: the card opens for editing, close enough for its + buttons */
+function kinStay() {
+  clearTimeout(kinStay.t);
+  kinStay.t = setTimeout(() => roomy() && VM === "scheme" && mode === "edit" && sel && sel !== "__title" && !PAR && kinSee(sel), 160);
+}
+addEventListener("resize", kinStay);
+if (window.visualViewport) visualViewport.addEventListener("resize", kinStay);
+function kinGo(id) {
+  const far = VM !== "scheme";
+  if (far) setView("scheme");
+  const go = () => {
+    if (!P(id)) return;
+    if (sel === id && mode === "edit") kinSee(id, { near: 0.46 });
+    else editP(id, "+");
+  };
+  far ? setTimeout(go, 80) : go();
+}
 function drawHud() {
   const hud = $("#hud");
   let h = "", dirG = "", solo = null;
@@ -10565,41 +10833,69 @@ function drawHud() {
     const k = view.k, S = (x, y2) => [view.x + x * k, view.y + y2 * k], y = L.rowTop[p.gen];
     const du = dirStep();
     /* clear of the outline around the card, at any zoom */
-    const ro = 17 * k, hs = mode !== "edit" && CLOSE !== p.id ? [] : [
+    const ro = 17 * k, hs = mode !== "edit" && CLOSE !== p.id || narrow() && mode === "edit" ? [] : [
       { a: "child", w: [p.x, y], o: [0, -ro - 33], t: "Ребёнок", al: "c" },
       { a: "par", w: [p.x, nameBottom(p)], o: [0, 38 + ro], t: "Родители", al: "c" },
       { a: "sibling", w: [p.x - CW / 2, y + CH / 2], o: [-ro - 18, 0], t: "Брат, сестра", al: "r" },
       { a: "partner", w: [p.x + CW / 2, y + CH / 2], o: [ro + 18, 0], t: "Партнёр", al: "l" }
     ];
+    if (hs.length && roomy() && k >= 0.17) {
+      const u = kinPill("Ребёнок") / 2 + 12 - CW / 2 * k;
+      hs.forEach((q) => {
+        if (q.al !== "c" && kinTaken(p, q.al === "r" ? -1 : 1)) q.w = [q.w[0], y], q.o = [q.al === "r" ? -u : u, -ro - 33];
+      });
+    }
+    if (hs.length && narrow()) {
+      const W = (t) => 34 + txtW(t, 13.5) + 14, c = W("Ребёнок"), l = W("Брат, сестра"), r2 = W("Партнёр"), gap = 6;
+      let mid = view.x + p.x * k;
+      if (CLOSE === p.id) mid = Math.max(6 + l + gap + c / 2, Math.min(VW - 6 - r2 - gap - c / 2, mid));
+      hs.forEach((q) => {
+        if (q.a === "par") return;
+        const dx = mid - (view.x + p.x * k);
+        q.w = [p.x, y];
+        q.o = [q.a === "child" ? dx : q.a === "sibling" ? dx - c / 2 - gap : dx + c / 2 + gap, -ro - 44];
+      });
+    }
     if (mode === "edit") AHEAD.want(p.id);
     const tc = COARSE.matches || VW <= 720;
     h = hs.map((q) => {
       const [sx, sy] = S(...q.w), H = 34, fs = 13.5, tw2 = txtW(q.t, fs) * fs / fs, W = H + tw2 + 14;
-      const cy = sy + q.o[1], xq = q.al === "c" ? sx - W / 2 : q.al === "r" ? sx + q.o[0] - W : sx + q.o[0], x0 = CLOSE === p.id ? Math.max(6, Math.min(VW - 6 - W, xq)) : xq, y0 = cy - H / 2;
+      const cy = sy + q.o[1], xq = q.al === "c" ? sx + q.o[0] - W / 2 : q.al === "r" ? sx + q.o[0] - W : sx + q.o[0], x0 = CLOSE === p.id ? Math.max(6, Math.min(VW - 6 - W, xq)) : xq, y0 = cy - H / 2;
       return `<g class="handle" data-act="${q.a}"${CLOSE === p.id ? ` data-near="${p.id}"` : ""} style="cursor:pointer">${tc ? `<rect x="${(x0 - 6).toFixed(1)}" y="${(cy - 22).toFixed(1)}" width="${(W + 12).toFixed(1)}" height="44" fill="transparent"/>` : ""}<g class="pl" style="transform-origin:${(x0 + W / 2).toFixed(1)}px ${cy.toFixed(1)}px"><rect x="${x0.toFixed(1)}" y="${y0.toFixed(1)}" width="${W.toFixed(1)}" height="${H}" rx="${H / 2}" fill="${TH.text}" stroke="${TH.bg}" stroke-width="4" paint-order="stroke"/>${q.a === "par" ? `<path transform="translate(${(x0 + H / 2 - 7.5).toFixed(1)} ${(cy - 7.5).toFixed(1)}) scale(.625)" d="M4 20l4-1L19 8a2.1 2.1 0 0 0-3-3L5 16zM14 7l3 3" fill="none" stroke="${TH.bg}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>` : `<path d="M${(x0 + H / 2 - 5.5).toFixed(1)} ${cy.toFixed(1)}h11M${(x0 + H / 2).toFixed(1)} ${(cy - 5.5).toFixed(1)}v11" stroke="${TH.bg}" stroke-width="2.2" stroke-linecap="round"/>`}<text x="${(x0 + H - 3).toFixed(1)}" y="${(cy + fs * 0.36).toFixed(1)}" font-size="${fs}" font-weight="600" fill="${TH.bg}" font-family="Inter, system-ui, sans-serif">${q.t}</text></g></g>`;
     }).join("");
   }
   DIRB = null;
-  if (p && L && descCount(p.id) && hasUp(p.id) && (!CLOSE || CLOSE === sel)) {
-    const k = view.k, sx = view.x + p.x * k, sy0 = view.y + L.rowTop[p.gen] * k, sy1 = view.y + nameBottom(p) * k, BH = 34, fs = 13.5, lab = FLIP ? "Потомки" : "Предки", BW = txtW(lab, fs) + 54, u = FLIP ? -1 : 1;
+  if (p && L && mode !== "edit" && pathWays(p.id).length && (!CLOSE || CLOSE === sel)) {
+    const k = view.k, sx = view.x + p.x * k, sy0 = view.y + L.rowTop[p.gen] * k, sy1 = view.y + nameBottom(p) * k, BH = 36, fs = 13.5, ways = pathWays(p.id), segW = ways.map((d) => txtW(PATHT[d], fs) + 44), BW = segW.reduce((a, b) => a + b, 0) + 6;
     const full2 = famsAsChild(p.id).some((f) => f.parents.filter((i) => P(i)).length >= 2);
-    const zq = Math.max(0, Math.min(1, (view.k - 0.1) / 0.07)), zs = zq * zq * (3 - 2 * zq), ro = 17 * k, ed = mode === "edit" || CLOSE === p.id ? zs : 0, dn = 12 + ro + (46 + ro * 0.2) * ed, ct = sy0 - dn - BH / 2, cb = sy1 + (full2 ? 18 : 18 + (42 + ro) * ed) + BH / 2, cy = ct + (cb - ct) * DIRA.v, ax = sx - BW / 2 + 22;
+    const zq = Math.max(0, Math.min(1, (view.k - 0.1) / 0.07)), zs = zq * zq * (3 - 2 * zq), ro = 17 * k, ed = mode === "edit" || CLOSE === p.id ? zs : 0, dn = 12 + ro + (46 + ro * 0.2) * ed, ct = sy0 - dn - BH / 2, cb = sy1 + (full2 ? 18 : 18 + (42 + ro) * ed) + BH / 2, cy = ct + (cb - ct) * DIRA.v;
     DIRB = { l: sx - BW / 2 - 4, r: sx + BW / 2 + 4, t: cy - BH / 2 - 4, b: cy + BH / 2 + 4, up: cy - BH / 2 - sy0, low: cy + BH / 2 - sy0 };
     if (!h) {
       const A = area(), big = mobile() && !$("#pop").classList.contains("peek");
       solo = [sx, cy, [BW / 2 + 8, VW - BW / 2 - 8, big ? -1e9 : A.t + BH / 2 + 4, big ? 1e9 : Math.max(A.t + BH, A.b - BH / 2 - (mobile() ? 62 : 4))], [BW / 2 + 4, BH / 2 + 4, cy - BH / 2 - sy0]];
     }
-    const ox = solo ? 0 : sx, oy = solo ? 0 : cy, oa = ax - sx + ox;
-    dirG = `<g class="handle" data-act="dir" style="cursor:pointer;pointer-events:auto"><title>${FLIP ? "Показать предков" : "Показать потомков"}</title>${COARSE.matches || VW <= 720 ? `<rect x="${(ox - BW / 2 - 5).toFixed(1)}" y="${(oy - 22).toFixed(1)}" width="${(BW + 10).toFixed(1)}" height="44" fill="transparent"/>` : ""}<g class="pl" style="transform-origin:${ox.toFixed(1)}px ${oy.toFixed(1)}px"><rect x="${(ox - BW / 2).toFixed(1)}" y="${(oy - BH / 2).toFixed(1)}" width="${BW.toFixed(1)}" height="${BH}" rx="12" fill="${TH.panel}" stroke="${TH.border}" stroke-width=".8" style="filter:drop-shadow(0 2px 8px rgba(0,0,0,.14))"/><path d="M${oa.toFixed(1)} ${(oy - 6 * u).toFixed(1)}V${(oy + 6 * u).toFixed(1)}M${(oa - 5).toFixed(1)} ${(oy + u).toFixed(1)}L${oa.toFixed(1)} ${(oy + 6 * u).toFixed(1)}L${(oa + 5).toFixed(1)} ${(oy + u).toFixed(1)}" fill="none" stroke="${TH.text}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><text x="${(oa + 13).toFixed(1)}" y="${(oy + fs * 0.36).toFixed(1)}" font-size="${fs}" font-weight="600" fill="${TH.text}" font-family="Inter, system-ui, sans-serif">${lab}</text></g></g>`;
+    const ox = solo ? 0 : sx, oy = solo ? 0 : cy;
+    const now = pathOn() ? FLIP ? "down" : "up" : "", tall = COARSE.matches || VW <= 720 ? 46 : BH;
+    let bx = ox - BW / 2 + 3;
+    dirG = `<g data-act="dir"><rect x="${(ox - BW / 2).toFixed(1)}" y="${(oy - BH / 2).toFixed(1)}" width="${BW.toFixed(1)}" height="${BH}" rx="13" fill="${TH.panel}" stroke="${TH.border}" stroke-width=".8" style="pointer-events:none;filter:drop-shadow(0 2px 8px rgba(0,0,0,.14))"/>` + ways.map((d, n) => {
+      const w = segW[n], x0 = bx, u = d === "down" ? -1 : 1, on = d === now, col = on ? TH.bg : TH.text, oa = x0 + 17, a = x0 - (n ? 0 : 3), b = x0 + w + (n === ways.length - 1 ? 3 : 0);
+      bx += w;
+      return `<g class="handle" data-act="dir" data-way="${d}" style="cursor:pointer;pointer-events:auto"><title>${on ? "Убрать линию" : d === "down" ? "Показать потомков" : "Показать предков"}</title><rect x="${a.toFixed(1)}" y="${(oy - tall / 2).toFixed(1)}" width="${(b - a).toFixed(1)}" height="${tall}" fill="transparent"/><g class="pl" style="transform-origin:${(x0 + w / 2).toFixed(1)}px ${oy.toFixed(1)}px"><rect x="${x0.toFixed(1)}" y="${(oy - BH / 2 + 3).toFixed(1)}" width="${w.toFixed(1)}" height="${BH - 6}" rx="10" fill="${on ? TH.text : "transparent"}"/><path d="M${oa.toFixed(1)} ${(oy - 6 * u).toFixed(1)}V${(oy + 6 * u).toFixed(1)}M${(oa - 5).toFixed(1)} ${(oy + u).toFixed(1)}L${oa.toFixed(1)} ${(oy + 6 * u).toFixed(1)}L${(oa + 5).toFixed(1)} ${(oy + u).toFixed(1)}" fill="none" stroke="${col}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><text x="${(oa + 12).toFixed(1)}" y="${(oy + fs * 0.36).toFixed(1)}" font-size="${fs}" font-weight="600" fill="${col}" font-family="Inter, system-ui, sans-serif">${PATHT[d]}</text></g></g>`;
+    }).join("") + "</g>";
   }
   if (h) {
-    const zk = Math.max(0, Math.min(1, (view.k - 0.17) / 0.15)), ft = Math.min(1, (performance.now() - hudT) / 240), op = zk * zk * (3 - 2 * zk) * ft;
+    const zk = Math.max(0, Math.min(1, (view.k - (roomy() && mode === "edit" ? 0.25 : 0.17)) / (roomy() && mode === "edit" ? 0.07 : 0.15))), ft = Math.min(1, (performance.now() - hudT) / 240), op = zk * zk * (3 - 2 * zk) * ft;
     h = `<g class="hh" style="opacity:${op.toFixed(3)};pointer-events:${op > 0.55 ? "auto" : "none"}">${h}</g>`;
     if (ft < 1) queueHud();
   }
   if (p && dirStep() < 1) queueHud();
   h += dirG;
-  HUDV = { x: view.x, y: view.y, dx: view.x, dy: view.y, k: view.k, vm: VM, sel, mode };
+  if (p && L && mode === "edit" && roomy() && view.k < 0.25) {   // too far out for the four buttons: one that comes closer
+    const sx = view.x + p.x * view.k, W = kinPill("Родные"), x = sx - W / 2, cy = view.y + L.rowTop[p.gen] * view.k - 34 - (DIRB && DIRA.v < 0.5 ? 40 : 0);
+    h += `<g class="handle" data-act="near" style="cursor:pointer;pointer-events:auto"><rect x="${(x - 6).toFixed(1)}" y="${(cy - 22).toFixed(1)}" width="${(W + 12).toFixed(1)}" height="44" fill="transparent"/><g class="pl" style="transform-origin:${sx.toFixed(1)}px ${cy.toFixed(1)}px"><rect x="${x.toFixed(1)}" y="${(cy - 17).toFixed(1)}" width="${W.toFixed(1)}" height="34" rx="17" fill="${TH.text}" stroke="${TH.bg}" stroke-width="4" paint-order="stroke"/><path d="M${(x + 12).toFixed(1)} ${cy.toFixed(1)}h11M${(x + 17.5).toFixed(1)} ${(cy - 5.5).toFixed(1)}v11" fill="none" stroke="${TH.bg}" stroke-width="2.2" stroke-linecap="round"/><text x="${(x + 31).toFixed(1)}" y="${(cy + 4.9).toFixed(1)}" font-size="13.5" font-weight="600" fill="${TH.bg}" font-family="Inter, system-ui, sans-serif">Родные</text></g></g>`;
+  }
+  h += famAdd();
+  HUDV = { x: view.x, y: view.y, dx: view.x, dy: view.y, k: view.k, vm: VM, sel, selFam, mode };
   HUDV.ox = solo ? solo[0] : 0, HUDV.oy = solo ? solo[1] : 0;
   HUDV.lim = solo && solo[2], HUDV.half = solo && solo[3];
   hudPut(0, 0);
@@ -10777,23 +11073,37 @@ function fitLit() {
   if (g >= 0.999 && Math.abs(dx) < 2 && Math.abs(dy) < 2) return;
   camTo(view.k * g, px + (view.x - px) * g + dx, py + (view.y - py) * g + dy, 420);
 }
-function flipDir() {
-  FLIP = !FLIP;
+const PATHT = { up: "Предки", down: "Потомки" };
+const pathWays = (id) => [hasUp(id) && "up", descCount(id) > 0 && "down"].filter(Boolean);
+/* lights the way up or down from the open person; the same button once more puts it out, and the view goes back to where it was */
+function pathTo(way) {
+  if (!sel || !P(sel) || mode === "edit") return;
+  const was = pathOn(), down = way === "down", off = was && FLIP === down, sch = VM === "scheme";
   dirStep();
   DIRA.from = DIRA.v;
-  DIRA.to = FLIP ? 1 : 0;
+  DIRA.to = down && !off ? 1 : 0;
   DIRA.t0 = performance.now();
+  if (sch && !off) {
+    const v = { k: view.k, x: view.x, y: view.y };
+    if (!REV.home) REV.home = v, REV.back = v;
+    else if (!was) REV.back = v;
+  }
+  PATH = off ? null : sel;
+  FLIP = down && !off;
+  if (off) revealStop();
   applyFocus();
-  revealAncestry();
-  renderPop();
-  fitLit();
+  if (!off) revealAncestry();
+  if (!sch) renderPop();
+  if (off) {
+    if (sch && REV.home && REV.back) camBack(REV.back);
+  } else fitLit();
   queueHud();
 }
+/* in the views without buttons by the card the same choice stands in the card itself */
 function dirRow(p) {
-  if (!descCount(p.id)) return "";
-  if (!hasUp(p.id)) return "";
+  const w = VM === "scheme" || VM === "family" ? [] : pathWays(p.id), now = pathOn() ? FLIP ? "down" : "up" : "";
   const ic = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
-  return `<div class="dir" role="group" aria-label="Что показать"><button type="button" data-dir="up" class="${FLIP ? "" : "on"}">${ic("M12 5v14M6 13l6 6 6-6")}Предки</button><button type="button" data-dir="down" class="${FLIP ? "on" : ""}">${ic("M12 19V5M6 11l6-6 6 6")}Потомки</button></div>`;
+  return w.length ? `<div class="dir" role="group" aria-label="Что показать">${w.map((d) => `<button type="button" data-dir="${d}" aria-pressed="${d === now}" class="${d === now ? "on" : ""}">${ic(d === "up" ? "M12 5v14M6 13l6 6 6-6" : "M12 19V5M6 11l6-6 6 6")}${PATHT[d]}</button>`).join("")}</div>` : "";
 }
 /* where someone lived: a line for each town, with the year of moving there */
 const liveRow = (o, i) => `<div class="lr" data-i="${i}"><div class="iw">${fic("home")}<input class="t" data-lr="${i}" data-pl="1" value="${esc(o.v)}" placeholder="${i ? "Куда переехали" : "Город или село"}" autocomplete="off" autocapitalize="words" aria-label="Город или село"></div><input class="t ly" data-ly="${i}" value="${o.y || ""}" placeholder="С года" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="С какого года"><small class="gh" data-gh="lr${i}"></small></div>`;
@@ -10895,13 +11205,13 @@ function popHtml0() {
     const rel = (t, a) => a.length ? `<div class="rel"><span>${t}</span><div>${chips(a)}</div></div>` : "";
     const sideUi = splitUi(p);
     return `<div class="ph">${avHtml(p, col)}
-      <div class="nm"><span>${nameLines(p).map(esc).join(" <br>")}</span>${`<small>${dates}${DRV.whoBtn("_")}</small>`}</div><button class="qe" type="button" data-ek="" aria-label="Изменить" title="Изменить">${PEN}</button><button class="qk" type="button" data-kmenu aria-label="Добавить родных" title="Добавить родных">${KIN_ICON}</button><button class="tg" type="button" aria-label="Открыть или свернуть карточку"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button></div>
+      <div class="nm"><span>${nameLines(p).map(esc).join(" <br>")}</span>${`<small>${dates}${DRV.whoBtn("_")}</small>`}</div><button class="qe" type="button" data-ek="" aria-label="Изменить" title="Изменить">${PEN}</button><button class="qk" type="button" data-kmenu aria-label="Добавить родных" title="Добавить родных">${KIN_ICON}</button><button class="tg" type="button" aria-label="Открыть или свернуть карточку"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button></div>${dirRow(p)}
       ${netRow(p)}${factRow(p)}${infoRows(p)}${notes.map((n, i) => `<div class="note" data-ek="notes" title="Изменить">${esc(n)}${i ? "" : DRV.whoBtn("notes")}</div>`).join("")}${LIBR.cardRow(p)}${addRow(p)}${sideUi}
       ${(VM === "tree" || VM === "fan") && sel !== (VM === "tree" ? trunkId() : rootId()) ? `<div class="acts"><button class="chip" data-grow>${VM === "tree" ? "Вырастить дерево отсюда" : "Показать предков этого человека"}</button></div>` : ""}
       ${VM !== "scheme" ? `<div class="acts"><button class="btn" data-visit>Показать в схеме</button></div>` : ""}
       <div class="acts two"><button class="chip ego${T.ego === p.id ? " on" : ""}" data-ego title="Подписи поколений считаются от этого человека">Это я</button><button class="chip kin" type="button" data-kmenu>+ Родные</button><button class="btn" data-edit><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Изменить</button></div>`;
   }
-  return `<div class="ph">${avHtml(p, col, true)}<div class="nm" id="pnm">${esc(fullName(p))}</div>${COARSE.matches && VM === "scheme" ? `<button class="x kin" type="button" data-kview aria-label="Родные на древе" title="Родные на древе"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="3.500"/><path d="M3.500 20a6.500 6.500 0 0 1 13 0M18.500 8v6M15.500 11h6"/></svg></button>` : ""}<button class="fold" type="button" data-fold aria-label="Свернуть карточку" title="Свернуть карточку"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><button class="x" data-close>${xIcon}</button></div>
+  return `<div class="ph">${avHtml(p, col, true)}<div class="nm" id="pnm">${esc(fullName(p))}</div>${(roomy() ? COARSE.matches || VM !== "scheme" : COARSE.matches && VM === "scheme") ? `<button class="x kin" type="button" data-kview aria-label="Родные на древе" title="Родные на древе"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="3.500"/><path d="M3.500 20a6.500 6.500 0 0 1 13 0M18.500 8v6M15.500 11h6"/></svg></button>` : ""}<button class="fold" type="button" data-fold aria-label="Свернуть карточку" title="Свернуть карточку"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><button class="x" data-close>${xIcon}</button></div>
   ${newNote(p)}<div class="seg"><button class="m ${p.sex === "m" ? "on" : ""}" data-sex="m">Мужчина</button><button class="f ${p.sex === "f" ? "on" : ""}" data-sex="f">Женщина</button></div>
   ${editFields(p)}
   ${DRV.canDel(p.id) ? '<div class="acts"><button class="chip del" data-del>Удалить</button></div>' : ""}
@@ -10956,6 +11266,35 @@ addEventListener("click", (e) => {
 let POPS = "peek", keepPOPS = 0, popFold = () => {
 };
 const sheetCls = () => " " + POPS;
+/* The card that has just been added, on a phone: whom it came from, so that both stay in sight while it is filled in and after */
+let NEWCARD = null, NEWFROM = null;
+const narrow = () => VW <= 720 && !sideMode();
+function newFrame(id, from) {
+  const a = P(id);
+  if (!a || VM !== "scheme" || !L || REL.on || PAR || L.rowTop[a.gen] == null) return;
+  const A = area(), b = P(from);
+  if ($("#toast").classList.contains("upsheet")) A.t += 58;   // the undo note stands there
+  A.b -= blankCard(a) && mode !== "edit" ? 108 : 8;   // the offer to remove an empty card has its own room
+  if (mode !== "edit" && RAILS.scheme) A.r -= 66;
+  const fit = (list) => {
+    const x0 = Math.min(...list.map((p) => p.x - slotW(p) / 2)), x1 = Math.max(...list.map((p) => p.x + slotW(p) / 2));
+    const y0 = Math.min(...list.map((p) => L.rowTop[p.gen])), y1 = Math.max(...list.map((p) => nameBottom(p)));
+    /* never so close that the buttons around a card come out, never so far that a name can't be read */
+    return { k: Math.min((A.r - A.l - 16) / (x1 - x0), (A.b - A.t - 16) / (y1 - y0), 112 / CW), x: (x0 + x1) / 2, y: (y0 + y1) / 2 };
+  };
+  let f = fit(b && L.rowTop[b.gen] != null ? [a, b] : [a]);
+  if (f.k * CW < 70) {   // too far apart to show both: the new one, with the side it came from still peeking in
+    const one = fit([a]);
+    f = { k: Math.min(one.k, 92 / CW), x: a.x, y: one.y };
+  }
+  camTo(f.k, (A.l + A.r) / 2 - f.x * f.k, (A.t + A.b) / 2 - f.y * f.k, 620);
+}
+function newDone(id) {
+  if (NEWCARD !== id) return;
+  const from = NEWFROM;
+  NEWCARD = NEWFROM = null;
+  if (narrow()) setTimeout(() => !PAR && P(id) && mode !== "edit" && newFrame(id, from), 260);
+}
 function renderPop(focusName) {
   POPSZ = null;
   ZC = null;
@@ -10989,7 +11328,7 @@ function renderPop(focusName) {
     POPS = must || docked() ? "full" : "peek";
   } else if (must) POPS = "full";
   const old = was && sideMode() ? el.getBoundingClientRect() : null;
-  el.className = "open" + (was ? " glide" : "") + (sel === "__title" ? " ed ttl" : mode === "edit" ? " ed" : "") + sheetCls();
+  el.className = "open" + (was ? " glide" : "") + (sel === "__title" ? " ed ttl" : mode === "edit" ? " ed" : "") + (mode === "edit" && sel === NEWCARD ? " newc" : "") + sheetCls();
   el.innerHTML = `<div${was && renderPop.key !== key ? ' class="in"' : ""}><i class="grab"></i>${popHtml()}</div>`;
   if (renderPop.key !== key) el.scrollTop = 0;
   renderPop.key = key;
@@ -11007,6 +11346,9 @@ function renderPop(focusName) {
   LIBR.wireCard();
   const xb = q("[data-close]");
   if (xb) xb.onclick = () => {
+    const was = sel;
+    if (was === NEWCARD && P(was) && blankCard(P(was))) setTimeout(() => toastAct("Карточка осталась пустой", "Убрать", () => P(was) && del(P(was))), 0);
+    setTimeout(() => newDone(was), 0);
     sel = null;
     mode = "view";
     applyFocus();
@@ -11032,7 +11374,8 @@ function renderPop(focusName) {
     netWire(el);
     el.querySelectorAll("[data-kmenu]").forEach((b) => b.onclick = (e) => {
       e.stopPropagation();
-      if (COARSE.matches) closeGo(p.id);
+      if (roomy()) kinGo(p.id);
+      else if (COARSE.matches) closeGo(p.id);
       else kinAdd(p.id);
     });
     const eb = q("[data-edit]");
@@ -11065,13 +11408,7 @@ function renderPop(focusName) {
     });
     el.querySelectorAll("[data-dir]").forEach((b) => b.onclick = (e) => {
       e.stopPropagation();
-      const f = b.dataset.dir === "down";
-      if (f === FLIP) return;
-      FLIP = f;
-      applyFocus();
-      revealAncestry();
-      renderPop();
-      if (f) fitLit();
+      pathTo(b.dataset.dir);
     });
     const fb = q("[data-fact]");
     if (fb) fb.onclick = (e) => {
@@ -11090,11 +11427,12 @@ function renderPop(focusName) {
     let nt;
     const w0 = slotW(p);
     const settleTxt = () => {
-      clearTimeout(nt);
+      clearTimeout(nt && nt.t || nt);
       nt = 0;
       if (!P(p.id)) return;
       if (EDIT && VM === "scheme") {
-        if (slotW(p) !== w0) PEND = true;
+        if (crowded()) PEND = false, render(true, p.id, true, true);
+        else if (slotW(p) !== w0) PEND = true;
         return;
       }
       if (slotW(p) !== w0 || VM !== "scheme") {
@@ -11126,8 +11464,10 @@ function renderPop(focusName) {
           return;
         }
         if (slotW(p) !== w0) {
-          clearTimeout(nt);
-          nt = setTimeout(settleTxt, 650);
+          const full = VM === "scheme" && crowded();
+          if (full && nt && nt.full) return;   // room is on its way already
+          clearTimeout(nt && nt.t);
+          nt = { full, t: setTimeout(settleTxt, full ? 120 : 650) };
         }
       };
     });
@@ -11138,6 +11478,7 @@ function renderPop(focusName) {
       renderPop();
     });
     el.querySelectorAll("[data-kview]").forEach((b) => b.onclick = () => {
+      if (roomy()) return kinGo(p.id);
       mode = "view";
       POPS = "peek";
       renderPop();
@@ -11155,6 +11496,7 @@ function renderPop(focusName) {
       applyFocus();
       renderPop();
       flushLayout();
+      newDone(p.id);
     };
     geoWire(el, p);
     liveWire(el, p);
@@ -11227,9 +11569,11 @@ function renderPop(focusName) {
       mode = "view";
       EDBACK = false;
       POPS = "peek";
+      const was = sel;
       applyFocus();
       renderPop();
       flushLayout();
+      newDone(was);
     }, reduceMotion() ? 0 : 290);
   };
   const shut = (from, hp) => mode === "edit" ? popFold(from, hp) : animH(from, hp, "peek");
@@ -11399,7 +11743,7 @@ function revealNode(id) {
     const p = P(id);
     if (!p || !L) return;
     const m = mode === "edit" && view.k >= 0.18 ? 138 / view.k : 14 / view.k;
-    b = { x0: p.x - slotW(p) / 2 - m, x1: p.x + slotW(p) / 2 + 14 / view.k, y0: L.rowTop[p.gen] - 14 / view.k, y1: nameBottom(p) + 14 / view.k };
+    b = { x0: p.x - slotW(p) / 2 - m, x1: p.x + slotW(p) / 2 + 14 / view.k, y0: L.rowTop[p.gen] - (mode !== "edit" && pathWays(id).length ? 62 : 14) / view.k, y1: nameBottom(p) + 14 / view.k };
   } else b = SC.nodes[id];
   if (!b) return;
   const k = view.k, sx0 = view.x + b.x0 * k, sx1 = view.x + b.x1 * k, sy0 = view.y + b.y0 * k, sy1 = view.y + b.y1 * k;
@@ -11440,7 +11784,7 @@ function setEdit(v) {
   }
 }
 /* straight to editing: the view stays where it is, nothing plays, nothing dims */
-let EDBACK = false;
+let EDBACK = false, SEEP = null;   // SEEP: what else has to stay in sight
 function editP(id, key) {
   const p = P(id);
   if (!p) return;
@@ -11451,7 +11795,7 @@ function editP(id, key) {
   closeMenus();
   if (REL.on) relClose();
   EDBACK = sel === id && mode === "view";
-  const h = REV.home;
+  const h = REV.home, wide = roomy() && VM === "scheme";
   revealStop();
   cancelAnimationFrame(camRaf);
   FLY = 0;
@@ -11460,9 +11804,14 @@ function editP(id, key) {
   selFam = null;
   mode = "edit";
   FLIP = false;
+  PATH = null;
   applyFocus();
   renderPop();
-  if (h) {
+  if (wide) {   // back and to the card in one move
+    REV.home = null;
+    kinSee(id, { from: h && key !== "+" ? h : view, near: key === "+" ? 0.46 : 0, ...SEEP });
+    SEEP = null;
+  } else if (h) {
     REV.home = null;
     camBack(h);
     if (!mobile()) setTimeout(() => sel === id && mode === "edit" && revealNode(id), 460);
@@ -11501,17 +11850,16 @@ function select(id, nav) {
     setTimeout(() => toast("Новый листок. Добавлено: " + l.who + ", " + l.when), 300);
   }
   if (VM === "scheme" && !REV.home) REV.home = { k: view.k, x: view.x, y: view.y };
-  if (id !== was) FLIP = !!(id && id !== "__title" && P(id) && !hasUp(id) && descCount(id) > 0);
+  if (id !== was) PATH = null, FLIP = false;
   sel = id;
   selFam = null;
   mode = EDIT && id && id !== "__title" && P(id) ? "edit" : "view";
   if (!keepPOPS) POPS = "peek";
   applyFocus();
   renderPop();
-  if (id !== was && id && id !== "__title") revealAncestry();
-  else if (id !== was) revealStop();
-  if (FLIP && id !== was && !EDIT) requestAnimationFrame(fitLit);
-  if (nav && !REV.cam) revealNode(id);
+  if (id !== was) revealStop();
+  /* the view moves only if the card would lie under something */
+  if (id && !REV.cut && !REV.cam && (nav || VM === "scheme" && id !== was && P(id))) revealNode(id);
   placePop();
 }
 /* once the keyboard has gone: the room for the picture is known only then */
@@ -11534,7 +11882,7 @@ function goFound(id) {
     }
     hovOff();
     select(id, true);
-    if (REV.cut) cutNear();   // nobody above or below: no lines to wait for
+    if (REV.cut) cutNear();
     REV.cut = false;
     out.forEach((a) => a.cancel());
     if (out.length) pic().forEach((e) => {
@@ -12091,7 +12439,7 @@ const knPar = (id) => [...new Set(famsAsChild(id).flatMap((f) => f.parents))].ma
 const knMates = (id) => [...new Set(famsAsParent(id).flatMap((f) => f.parents).filter((i) => i !== id))].map(P).filter(Boolean);
 const knKids = (id) => [...new Set(famsAsParent(id).flatMap((f) => f.children))].map(P).filter(Boolean);
 const pairName = (ids) => ids.length ? ids.map((i) => kinName(P(i))).join(" и ") : "Не показывать родителей";
-let KSH = null;
+let KSH = null, KSHAT = null;   // KSHAT: the button that asks
 function kshClose() {
   if (!KSH) return;
   const e = KSH;
@@ -12116,6 +12464,22 @@ function kshOpen(title, sub, body, wire) {
     v.stopPropagation();
     if (v.key === "Escape") kshClose();
   });
+  const at = roomy() && KSHAT;
+  KSHAT = null;
+  if (at) {
+    e.classList.add("pin");
+    const kp = e.firstElementChild, w = kp.offsetWidth, h = kp.offsetHeight, A = area(), q = CLOSE && P(CLOSE) || sel && P(sel);
+    A.r = VW - 12;
+    const c = q && VM === "scheme" ? cardRectScreen(q) : at, keep = { l: Math.min(c.x, at.left) - 12, r: Math.max(c.x + (c.w || c.width), at.right) + 12, t: Math.min(c.y, at.top) - 12, b: Math.max(c.y + (c.h || c.height), at.bottom) + 12 };
+    const cl = (v, a, b) => Math.max(a, Math.min(Math.max(a, b), v)), X = (x) => cl(x, A.l, A.r - w), Y = (y) => cl(y, 12, VH - 12 - h), mx = (at.left + at.right) / 2, my = (at.top + at.bottom) / 2;
+    /* the place that hides least of the card and its button, then the nearest */
+    const best = [[X(keep.r), Y(my - h / 2)], [X(keep.l - w), Y(my - h / 2)], [X(mx - w / 2), Y(keep.t - h)], [X(mx - w / 2), Y(keep.b)]].map(([x, y]) => {
+      const over = Math.max(0, Math.min(x + w, keep.r) - Math.max(x, keep.l)) * Math.max(0, Math.min(y + h, keep.b) - Math.max(y, keep.t));
+      return { x, y, n: over * 100 + Math.hypot(x + w / 2 - mx, y + h / 2 - my) };
+    }).sort((a, b) => a.n - b.n)[0];
+    kp.style.left = best.x + "px", kp.style.top = best.y + "px";
+    kp.style.transformOrigin = `${cl(mx - best.x, 0, w)}px ${cl(my - best.y, 0, h)}px`;
+  }
   requestAnimationFrame(() => e.classList.add("on"));
   kshPull(e);
   wire && wire(e.querySelector(".kb"));
@@ -12186,10 +12550,7 @@ function kinAdd(id, which) {
     });
     return;
   }
-  if (which === "partner") {
-    kshOpen("Добавить пару", kinName(p), kGo([['data-s="m"', "+ Муж", "m"], ['data-s="f"', "+ Жена", "f"]]), (b) => b.querySelectorAll("[data-s]").forEach((x) => x.onclick = () => run("partner", { sex: x.dataset.s })));
-    return;
-  }
+  if (which === "partner") return run("partner", { sex: p.sex === "m" ? "f" : "m" });
   const opts = [];
   if (which === "child") {
     for (const m of knMates(id)) opts.push([[id, m.id], "Вместе с: " + kinName(m)]);
@@ -12257,6 +12618,8 @@ function parStart(id) {
   box.id = "par";
   box.innerHTML = '<svg class="pl" aria-hidden="true"><path/></svg><div class="pn"></div><button type="button" class="pdone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.500 4.500L19 7.500"/></svg>Готово</button>';
   $("#stage").appendChild(box);
+  const born = performance.now();
+  box.addEventListener("click", (e) => performance.now() - born < 450 && (e.stopImmediatePropagation(), e.preventDefault()), true);
   ["pointerdown", "pointermove", "pointerup", "click", "dblclick", "contextmenu"].forEach((n) => box.addEventListener(n, (e) => e.stopPropagation()));
   box.querySelector(".pdone").onclick = () => parEnd(true);
   PAR = { kid: id, keep, box, ask: null, drag: null, key: "", raf: 0 };
@@ -12284,7 +12647,7 @@ function parEnd(back) {
 /* where the empty cards stand, in the tree's own units */
 function parSlots() {
   const c = P(PAR.kid), ps = parIds(PAR.kid).map(P), up = ps.length ? L.rowTop[ps[0].gen] : L.rowTop[c.gen + 1];
-  const top = up == null ? L.rowTop[c.gen] - CH * 1.7 : up, gen = ps.length ? ps[0].gen : c.gen + 1;
+  const top = up == null ? nameBottom(c) + CH * 0.75 : up, gen = ps.length ? ps[0].gen : c.gen + 1;
   /* the nearest free place in the row, so that nobody is covered; very crowded rows: over somebody dimmed */
   const row = T.people.filter((p) => p.gen === gen && !p.ghostOf);
   const put = (all, y) => {
@@ -12456,7 +12819,7 @@ function parApply(old, neu, sex) {
   }
   T.families = T.families.filter((f) => f.parents.length + f.children.length > 1);
   if (n) placeBest([n], c.id, null);
-  else arrange(c.id);
+  else rejoin([c], [c.id, ...ids].flatMap((i) => [i, ...famsAsParent(i).flatMap((f) => f.parents)]).map(P).filter(Boolean), c.id);
   settle(c.id);
   PAR.ask = null;
   PAR.key = "";
@@ -12464,16 +12827,365 @@ function parApply(old, neu, sex) {
   if (n) {   // a new card wants its name: straight to it
     parEnd(false);
     render(false, null, false, true);
+    SEEP = { src: c.id, low: 56 };   // the undo note stands below
+    NEWCARD = n.id, NEWFROM = c.id;
     editP(n.id);
+    SEEP = null;
+    if (narrow()) setTimeout(() => sel === n.id && mode === "edit" && newFrame(n.id, c.id), 700);
   } else {
     render(false, null, false, true);
     applyFocus();
     parFit();
   }
-  setTimeout(() => toastAct("Связь изменена", "Отменить", undo), 0);
+  setTimeout(() => {
+    toastAct("Связь изменена", "Отменить", undo);
+    const t = $("#toast");
+    t.classList.toggle("upsheet", !!n && narrow());
+    clearTimeout(parApply.t);
+    parApply.t = setTimeout(() => t.classList.remove("upsheet"), 6300);
+  }, 0);
 }
 addEventListener("keydown", (e) => {
   if (e.key === "Escape" && PAR) e.stopPropagation(), parEnd(true);
+}, true);
+/* The line of a family, once touched, shows its ends as round points. Pull one onto somebody else and the line goes there; or touch the
+   point, then the person. The small plus on the line pulls out one more end. */
+let LNK = null;
+const lnkOn = () => !!selFam && !sel && VM === "scheme" && !REL.on && !PAR && mode !== "edit" && !PICKV && !$("#intro.on") && T.families.some((f) => f.id === selFam);
+const lnkFam = () => T.families.find((f) => f.id === selFam);
+const lnkHeld = () => LNK && (LNK.drag || LNK.pick);
+function lnkSync() {
+  if (!lnkOn()) return lnkEnd();
+  if (LNK && LNK.fam === selFam) return;
+  lnkEnd();
+  const box = document.createElement("div");
+  box.id = "lnk";
+  box.innerHTML = '<svg aria-hidden="true"><path/></svg><div class="aim"></div><div class="pn"></div><b class="who"></b><button type="button" class="cut"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg>Отсоединить</button>';
+  $("#stage").appendChild(box);
+  ["pointerdown", "pointermove", "pointerup", "click", "dblclick", "contextmenu"].forEach((n) => box.addEventListener(n, (e) => e.stopPropagation()));
+  const cut = box.querySelector(".cut");
+  cut.onclick = () => LNK && LNK.pick && lnkApply(LNK.pick, null);
+  LNK = { fam: selFam, box, drag: null, pick: null, fits: null, dots: [], key: "", raf: 0, t: 0, back: null };
+  if (!LS.get("drevo:lnk")) toast("Потяните точку к нужному человеку");
+  lnkLoop();
+}
+function lnkEnd() {
+  if (!LNK) return;
+  cancelAnimationFrame(LNK.raf);
+  LNK.box.remove();
+  document.body.classList.remove("lnkc");
+  LNK = null;
+}
+/* What the families become when this end goes to that person (nobody: the end is taken off). An end is { side, id }, without an id it is a new one.
+   Rows are generations: somebody from another row can come only if nothing else ties them to this family, and then their own part of the tree moves to the right row. */
+function lnkPlan(end, neu) {
+  const f0 = lnkFam(), p = neu && P(neu);
+  if (!f0 || neu && (!p || p.ghostOf || f0.parents.includes(neu) || f0.children.includes(neu))) return null;
+  const side = end.side, kid = f0.children.map(P).find(Boolean), par = f0.parents.map(P).find(Boolean);
+  const need = side === "children" ? (kid ? kid.gen : par.gen - 1) : par ? par.gen : kid.gen + 1;
+  let F = T.families.map((f) => __spreadProps(__spreadValues({}, f), { parents: f.parents.slice(), children: f.children.slice() }));
+  let f = F.find((x) => x.id === f0.id);
+  if (neu && side === "children") F.forEach((x) => x.children = x.children.filter((i) => i !== neu));
+  const at = end.id ? f[side].indexOf(end.id) : f[side].length;
+  if (at < 0) return null;
+  f[side].splice(at, end.id ? 1 : 0, ...neu ? [neu] : []);
+  const shift = /* @__PURE__ */ new Map();
+  if (neu && p.gen !== need) {
+    const reach = (from) => {   // everybody tied to them otherwise than through the new end
+      const seen = new Set(from), q = [...from];
+      while (q.length) {
+        const i = q.pop();
+        for (const x of F) {
+          const has = x.parents.includes(i) || x.children.includes(i);
+          if (has) for (const j of x.parents.concat(x.children)) if (!seen.has(j) && !(x === f && (j === neu || i === neu))) seen.add(j), q.push(j);
+        }
+      }
+      return seen;
+    };
+    const mine = reach([neu]), rest = f.parents.concat(f.children).filter((i) => i !== neu);
+    if (!rest.length || rest.some((i) => mine.has(i))) return null;
+    const other = reach(rest), d = need - p.gen;
+    if (T.ego && mine.has(T.ego) || !(T.ego && other.has(T.ego)) && mine.size > other.size) other.forEach((i) => shift.set(i, -d));
+    else mine.forEach((i) => shift.set(i, d));
+  }
+  if (side === "parents" && f.parents.length) {   // these two are a family already: one line for all their children
+    const g = F.find((x) => x !== f && sameSet(x.parents, f.parents));
+    if (g) g.children = [.../* @__PURE__ */ new Set([...g.children, ...f.children])], F = F.filter((x) => x !== f), f = g;
+  }
+  return { F: F.filter((x) => x.parents.length + x.children.length > 1), fam: f.id, shift };
+}
+/* the new end of a line can be a child or, while there are fewer than two parents, a parent: the person's own row says which */
+function lnkEnds(end, id) {
+  if (end.side) return [end];
+  const f = lnkFam(), g = FG.get(selFam), kid = f.children.map(P).find(Boolean), par = f.parents.map(P).find(Boolean), p = P(id);
+  if (!p) return [];
+  const c = { side: "children" }, a = { side: "parents" }, all = f.parents.length < 2 ? [c, a] : [c], row = kid ? kid.gen : par.gen - 1;
+  if (all.length > 1 && (p.gen === row + 1 || p.gen !== row && g && L.rowTop[p.gen] > g.yb)) all.reverse();
+  return all;
+}
+const lnkFind = (end, id) => {
+  for (const e of lnkEnds(end, id)) {
+    const plan = lnkPlan(e, id);
+    if (plan) return { end: e, plan };
+  }
+  return null;
+};
+function lnkFits(end) {
+  return reading(() => {   // the same answer as lnkPlan gives, for everybody at once
+    const f = lnkFam(), rest = f.parents.concat(f.children).filter((i) => i !== end.id && P(i)), own = new Set(rest);
+    const kid = f.children.map(P).find(Boolean), par = f.parents.map(P).find(Boolean), row = kid ? kid.gen : par.gen - 1;
+    /* everybody tied to the first ones; free: whose tie to their parents does not count; until: stop at one of these */
+    const reach = (from, free, until) => {
+      const seen = new Set(from), q = [...from];
+      while (q.length) {
+        const i = q.pop();
+        for (const x of (i === free ? [] : famsAsChild(i)).concat(famsAsParent(i))) {
+          if (x === f && i === end.id) continue;
+          for (const j of x.parents.concat(x.children)) if (!seen.has(j) && !(x === f && j === end.id) && !(j === free && x.children.includes(j))) {
+            if (until && until.has(j)) return null;
+            seen.add(j), q.push(j);
+          }
+        }
+      }
+      return seen;
+    };
+    const tied = reach(rest), out = /* @__PURE__ */ new Set(), asKid = end.side !== "parents", asPar = end.side === "parents" || !end.side && f.parents.length < 2;
+    for (const p of T.people) {
+      if (p.ghostOf || p.id === end.id || own.has(p.id) || L.rowTop[p.gen] == null) continue;
+      if (asKid && p.gen === row || asPar && p.gen === row + 1 || rest.length && (!tied.has(p.id) || asKid && reach([p.id], p.id, own))) out.add(p.id);
+    }
+    return out;
+  });
+}
+function lnkHold(end) {   // this end is in the hand: whoever it may go to is lit
+  LNK.fits = end ? lnkFits(end) : null;
+  LNK.key = "";
+  applyFocus();
+}
+function lnkApply(end, id) {
+  const hit = id ? lnkFind(end, id) : { end, plan: lnkPlan(end, null) }, no = "Менять эту связь может тот, кто её добавил, или администратор";
+  LNK.pick = LNK.drag = LNK.back = null;
+  if (!hit || !hit.plan) {
+    lnkHold(null);
+    return void toast("Сюда нельзя: это другое поколение");
+  }
+  const { F, fam, shift } = hit.plan, was = new Map(T.families.map((f) => [f.id, f])), now = new Map(F.map((f) => [f.id, f]));
+  let ok = true;
+  was.forEach((f, i) => ["parents", "children"].forEach((s) => f[s].forEach((q) => {
+    const g = now.get(i);
+    if (!(g && g[s].includes(q)) && !DRV.canCut(i, s, q)) ok = false;
+  })));
+  if (!ok) {
+    lnkHold(null);
+    buzz("no");
+    return void toast(no);
+  }
+  layKeep();
+  snapshot();
+  const stay = lnkFam().parents.concat(lnkFam().children).find((i) => i !== end.id && P(i) && !shift.has(i)) || null;
+  T.families = F;
+  shift.forEach((d, i) => P(i) && (P(i).gen += d));
+  /* the one who came walks to the family, if there is a better place; the order of everybody else stays */
+  const come = (shift.size ? [...shift.keys()] : id ? [id] : []).map(P).filter(Boolean);
+  rejoin(come, [...come, ...(now.get(fam) || { parents: [] }).parents.map(P).filter(Boolean)], stay);
+  settle(stay);
+  LNK.fits = null;
+  LNK.key = "";
+  LS.set("drevo:lnk", "1");
+  selFam = now.has(fam) ? fam : null;
+  if (LNK) LNK.fam = selFam;
+  render(false, null, false, true);
+  buzz("done");
+  setTimeout(() => toastAct(id ? "Связь изменена" : "Отсоединено: " + kinName(P(end.id)), "Отменить", undo), 0);
+}
+/* a card is touched while an end is chosen */
+function lnkCard(id) {
+  const e = LNK.pick;
+  if (id === e.id) return lnkDrop();
+  if (LNK.fits && LNK.fits.has(id)) return lnkApply(e, id);
+  const f = lnkFam();
+  toast(f.parents.includes(id) || f.children.includes(id) ? "Уже на этой линии" : "Сюда нельзя: это другое поколение");
+}
+function lnkDrop() {
+  if (!LNK) return;
+  LNK.pick = LNK.drag = null;
+  lnkHold(null);
+}
+/* who is under the finger; far out, where cards are tiny, whoever is nearest to it */
+function lnkAt(x, y) {
+  const k = view.k;
+  let best = null, bd = 1e9;
+  for (const p of T.people) {
+    const top = L.rowTop[p.gen];
+    if (p.ghostOf || top == null) continue;
+    const cx = view.x + p.x * k, y0 = view.y + top * k, y1 = view.y + nameBottom(p) * k;
+    const dx = Math.max(0, Math.abs(x - cx) - CW / 2 * k), dy = Math.max(0, y0 - y, y - y1), d = Math.hypot(dx, dy);
+    if (d <= Math.max(8, 24 - CW / 2 * k) && d + Math.abs(x - cx) * 0.01 < bd) bd = d + Math.abs(x - cx) * 0.01, best = p.id;
+  }
+  return best;
+}
+function lnkDown(ev) {
+  if (!LNK || LNK.drag || ev.button > 0) return;
+  let d = null, bd = 1e9;   // points close to each other: the nearest one is meant
+  for (const q of LNK.dots) {
+    const n = Math.hypot(q.x - ev.clientX, q.y - ev.clientY);
+    if (n < bd) bd = n, d = q;
+  }
+  if (!d) return;
+  cancelAnimationFrame(camRaf);
+  treeZ.stop();
+  LNK.back = null;
+  const b = ev.currentTarget, g = LNK.drag = { end: d.end, key: d.key, x: ev.clientX, y: ev.clientY, sx: ev.clientX, sy: ev.clientY, ox: d.x - ev.clientX, oy: d.y - ev.clientY, moved: false, hit: null, no: false, pid: ev.pointerId };
+  b.setPointerCapture(ev.pointerId);
+  buzz("tick");
+  b.onpointermove = (e) => {
+    if (!LNK || LNK.drag !== g || e.pointerId !== g.pid) return;
+    g.x = e.clientX, g.y = e.clientY;
+    if (!g.moved && Math.hypot(g.x - g.sx, g.y - g.sy) > 6) {
+      g.moved = true;
+      LNK.pick = null;
+      hovOff();
+      lnkHold(g.end);
+    }
+  };
+  const done = (e) => {
+    if (!LNK || LNK.drag !== g || e.pointerId !== g.pid) return;
+    LNK.drag = null;
+    LNK.key = "";
+    b.onpointermove = b.onpointerup = b.onpointercancel = null;
+    if (g.pan) applyView();
+    if (e.type === "pointercancel") return lnkDrop();
+    if (!g.moved) {   // a touch: this end is chosen, the next touch says to whom
+      const same = LNK.pick && LNK.pick.key === g.key;
+      LNK.pick = same ? null : __spreadProps(__spreadValues({}, g.end), { key: g.key });
+      lnkHold(LNK.pick);
+      if (LNK.pick) toast("Нажмите на нужного человека");
+      return;
+    }
+    if (g.hit) return lnkApply(g.end, g.hit);
+    LNK.back = { key: g.key, x: g.x + g.ox * g.e, y: g.y + g.oy * g.e, t: performance.now() };
+    lnkDrop();
+    if (g.no) buzz("no"), toast("Сюда нельзя: это другое поколение");
+  };
+  b.onpointerup = b.onpointercancel = done;
+}
+function lnkLoop() {
+  if (!LNK) return;
+  if (!lnkOn() || LNK.fam !== selFam) return LNK.fam !== selFam && lnkOn() ? lnkSync() : lnkEnd();
+  LNK.raf = requestAnimationFrame(lnkLoop);
+  const G = FG.get(selFam), f = lnkFam(), now = performance.now(), dt = Math.min(34, now - LNK.t);
+  LNK.t = now;
+  if (!G || !G.E.length) return;
+  const g = LNK.drag, A = g && g.moved ? area() : null;
+  if (g && g.moved) {   // near the edge of the screen the tree moves along under the finger
+    const M = 46, v = (a, lo, hi) => a < lo + M ? Math.min(1, (lo + M - a) / M) : a > hi - M ? -Math.min(1, (a - hi + M) / M) : 0;
+    const vx = Math.abs(g.x - g.sx) > 24 ? v(g.x, 0, VW) : 0, vy = Math.abs(g.y - g.sy) > 24 ? v(g.y, A.t - 10, VH) : 0;
+    if (vx || vy) {
+      holdMark();
+      view.x += vx * dt * 0.55;
+      view.y += vy * dt * 0.55;
+      holdView();
+      g.pan = true;
+      applyView(true);
+    } else if (g.pan) g.pan = false, applyView();
+  }
+  const k = view.k, key = [view.x, view.y, k, GL.on ? now : 0, G.E.map((e) => e.x + " " + e.y), g && [g.x, g.y, g.moved], LNK.pick && LNK.pick.key, LNK.back ? now : 0, VW, VH].join();
+  if (key === LNK.key) return;
+  LNK.key = key;
+  const nk = G.o.kids.length, all = [...G.o.kids.map((p) => ["children", p]), ...G.o.pars.map((p) => ["parents", p])];
+  const dots = all.map(([side, p], i) => {
+    const o = glOff(p);
+    return { key: side[0] + p.id, end: { side, id: p.id }, x: view.x + (G.E[i].x + o[0]) * k, y: view.y + (G.E[i].y + o[1]) * k };
+  });
+  const yb = view.y + G.yb * k, ref = all[0] && glOff(all[0][1])[1] * k || 0, bar = yb + ref;
+  if (f.children.length) {   // the plus stands in the widest free stretch of the line that can be seen
+    const A2 = A || area(), xs = [...new Set(dots.map((d) => d.x))].sort((a, b) => a - b);
+    let x = xs[0], w = 0;
+    for (let i = 1; i < xs.length; i++) {
+      const a = Math.max(xs[i - 1], A2.l + 20), b = Math.min(xs[i], A2.r - 20);
+      if (b - a > w) w = b - a, x = (a + b) / 2;
+    }
+    if (g && g.key === "+" || LNK.pick && LNK.pick.key === "+" || dots.every((d) => Math.hypot(d.x - x, d.y - bar) >= 30)) dots.push({ key: "+", end: { side: null, id: null }, x, y: bar });
+  }
+  LNK.dots = dots;
+  const near = Math.min(44, ...dots.flatMap((d, i) => dots.slice(i + 1).map((e) => Math.hypot(d.x - e.x, d.y - e.y)))), size = Math.max(11, Math.min(22, 80 * k, near * 0.8)), n = LNK.box.querySelector(".pn");
+  const path = LNK.box.querySelector("path"), who = LNK.box.querySelector(".who"), ring = LNK.box.querySelector(".aim");
+  let d = "", name = "", at = null;
+  dots.forEach((q) => {
+    let e = n.querySelector(`[data-k="${q.key}"]`);
+    if (!e) {
+      e = document.createElement("button");
+      e.type = "button";
+      e.dataset.k = q.key;
+      e.className = q.key === "+" ? "end more" : "end";
+      e.setAttribute("aria-label", q.key === "+" ? "Добавить человека на эту линию" : "Потяните точку: " + kinName(P(q.end.id)));
+      if (q.key === "+") e.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
+      e.onpointerdown = lnkDown;
+      e.onclick = (v) => {   // from the keyboard
+        if (v.detail || !LNK || LNK.drag) return;
+        LNK.pick = LNK.pick && LNK.pick.key === q.key ? null : __spreadProps(__spreadValues({}, q.end), { key: q.key });
+        lnkHold(LNK.pick);
+      };
+      n.appendChild(e);
+    }
+    e.seen = key;
+    let x = q.x, y = q.y;
+    if (g && g.moved && g.key === q.key) {
+      const far = Math.hypot(g.x - g.sx, g.y - g.sy);
+      g.e = Math.max(0, 1 - far / 60);   // the point comes right under the finger
+      x = g.x + g.ox * g.e, y = g.y + g.oy * g.e;
+    } else if (LNK.back && LNK.back.key === q.key) {
+      const u = Math.min(1, (now - LNK.back.t) / 260), s2 = Math.pow(1 - u, 3);
+      x += (LNK.back.x - x) * s2, y += (LNK.back.y - y) * s2;
+      if (u >= 1) LNK.back = null, LNK.key = "";
+    }
+    if (x !== q.x || y !== q.y) {
+      const x0 = q.x, y0 = bar, m = (y0 + y) / 2;
+      d = `M${x0} ${y0}C${x0} ${m} ${x} ${m} ${x} ${y}`;
+    }
+    e.style.transform = `translate(${x}px,${y}px)`;
+    e.classList.toggle("on", !!(LNK.pick && LNK.pick.key === q.key || g && g.moved && g.key === q.key));
+  });
+  [...n.children].forEach((e) => e.seen !== key && e.remove());
+  n.style.setProperty("--d", size.toFixed(1) + "px");
+  path.setAttribute("d", d);
+  path.setAttribute("stroke-width", Math.max(2, SW * k).toFixed(1));
+  if (g && g.moved) {
+    const id = lnkAt(g.x, g.y), own = id && (id === g.end.id || f.parents.includes(id) || f.children.includes(id)), ok = id && !own && LNK.fits && LNK.fits.has(id) ? id : null;
+    if (ok && ok !== g.hit) buzz("tick");
+    g.hit = ok;
+    g.no = !!id && !own && !ok;
+    if (id && !own) name = ok ? kinName(P(id)) : "Другое поколение", at = P(id);
+  }
+  ring.classList.toggle("on", !!(at && g.hit));
+  if (at) {
+    const w = CW * k + 12, h = CH * k + 12;
+    ring.style.cssText = `transform:translate(${view.x + at.x * k - w / 2}px,${view.y + L.rowTop[at.gen] * k - 6}px);width:${w}px;height:${h}px;border-radius:${28 * k + 6}px`;
+    if (who.textContent !== name) who.textContent = name;
+    const hw = who.offsetWidth / 2 + 8, up = g.y - 78 > A.t ? g.y - 78 : g.y + 46;
+    who.style.transform = `translate(${Math.max(hw, Math.min(VW - hw, g.x))}px,${up}px) translateX(-50%)`;
+  }
+  who.classList.toggle("on", !!at);
+  who.classList.toggle("no", !!at && !g.hit);
+  const cut = !!(LNK.pick && LNK.pick.id);
+  LNK.box.querySelector(".cut").classList.toggle("on", cut);
+  document.body.classList.toggle("lnkc", cut);
+}
+/* a finger is thicker than a line: the nearest line within reach is meant */
+function lnkNear(x, y, tol) {
+  if (VM !== "scheme" || !L) return null;
+  const k = view.k, X = (x - view.x) / k, Y = (y - view.y) / k;
+  let best = null, bd = tol / k;
+  FG.forEach((g, id) => {
+    const xs = g.E.map((e) => e.x), a = Math.min(...xs), b = Math.max(...xs);
+    let d = Math.hypot(Math.max(0, a - X, X - b), Y - g.yb);
+    for (const e of g.E) d = Math.min(d, Math.hypot(X - e.x, Math.max(0, Math.min(e.y, g.yb) - Y, Y - Math.max(e.y, g.yb))));
+    if (d < bd && T.families.some((f) => f.id === id)) bd = d, best = id;
+  });
+  return best && Q1(`#world .fam[data-fam="${CSS.escape(best)}"] .hit`);
+}
+addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && lnkHeld()) e.stopPropagation(), lnkDrop();
 }, true);
 function newPerson(o) {
   const p = __spreadValues({ id: uid("p"), last: "", first: "", middle: "", sex: "m", gen: 0, x: 0, birth: "", death: "", notes: "", photo: null }, o);
@@ -12554,6 +13266,7 @@ function act(a, p, o) {
   }
   const add = T.people.filter((q) => !before.has(q.id));
   NEWBY = p.id;
+  NEWCARD = n.id, NEWFROM = p.id;
   placeBest(add, p.id, ready);
   settle(p.id);
   sel = n.id;
@@ -12563,10 +13276,12 @@ function act(a, p, o) {
   render(false, null, false, true);
   renderPop(true);
   const see = () => {
-    revealNode(n.id);
+    if (roomy() && VM === "scheme") kinSee(n.id, { src: p.id });
+    else if (narrow()) newFrame(n.id, p.id);
+    else revealNode(n.id);
     placePop();
   };
-  if (GL.on && !sideMode()) {
+  if (GL.on && !sideMode() && !roomy()) {
     document.body.classList.add("addmv");
     clearTimeout(act.t);
     act.t = setTimeout(() => {
@@ -12625,6 +13340,7 @@ function holdTap() {
     const o = pop.classList.contains("open"), sd = sideMode(), c = document.body.classList;
     c.toggle("pside", o && sd);
     c.toggle("psheet", o && !sd);
+    if (o && !sd && roomy()) document.documentElement.style.setProperty("--sheet", pop.offsetHeight + KB + "px");
     c.toggle("pfull", o && !sd && pop.classList.contains("full"));
   };
   new MutationObserver(tell).observe(pop, { attributes: true, attributeFilter: ["class"] });
@@ -12759,9 +13475,10 @@ stage.addEventListener("pointerdown", (e) => {
     return;
   }
   if (pts.size > 2) return;
-  const t = inPop || vt(e).closest(".card,.handle,.title,.hit");
+  let t = inPop || vt(e).closest(".card,.handle,.title,.hit");
+  if ((!t || t.classList.contains("title")) && !sel && !REL.on && !PAR && !PICKV) t = lnkNear(e.clientX, e.clientY, e.pointerType === "mouse" ? 6 : view.k < 0.12 ? 8 : 15) || t;
   gest = { type: "tap", sx: e.clientX, sy: e.clientY, vx: view.x, vy: view.y, t, moved: false, add: e.shiftKey || e.ctrlKey || e.metaKey, edge: e.pointerType !== "mouse" && e.clientX > VW - 34 };
-  if (e.pointerType !== "mouse" && t && t.classList.contains("card") && !REL.on && !PAR) {   // hold a card: straight to editing
+  if (e.pointerType !== "mouse" && t && t.classList.contains("card") && !REL.on && !PAR && !lnkHeld()) {   // hold a card: straight to editing
     const g = gest, id = t.dataset.id;
     g.lp = setTimeout(() => {
       holdTap();
@@ -13095,12 +13812,19 @@ const up = (e) => {
     const t = gest.t;
     if (PAR) {
       if (t && t.classList.contains("card")) parCard(t.dataset.id);
+    } else if (lnkHeld() && !(t && t.classList.contains("handle"))) {
+      if (t && t.classList.contains("card")) lnkCard(t.dataset.id);
+      else lnkDrop();
     } else if (REL.on) {
       if (t && t.classList.contains("card")) relPick(t.dataset.id);
     } else if (t && t.classList.contains("handle")) {
-      if (t.dataset.act === "par") parStart(t.dataset.near || sel);
-      else if (t.dataset.near) kinAdd(t.dataset.near, t.dataset.act);
-      else if (t.dataset.act === "dir") flipDir();
+      if (t.dataset.act === "fchild") {
+        const f = famBare(selFam);
+        if (f) selFam = null, act("child", P(f.parents[0]), { parents: f.parents.slice() });
+      } else if (t.dataset.act === "near") kinGo(sel);
+      else if (t.dataset.act === "par") parStart(t.dataset.near || sel);
+      else if (KSHAT = t.getBoundingClientRect(), t.dataset.near) kinAdd(t.dataset.near, t.dataset.act);
+      else if (t.dataset.act === "dir") pathTo(t.dataset.way);
       else if (t.dataset.act === "gen") {
         const gi = +t.dataset.gi;
         setTimeout(() => genOpen(gi), 90);
@@ -13418,7 +14142,7 @@ function load(data, handle) {
     render(false, null, false, true);
     fit(true);
   });
-  else firstLook();
+  else firstLook(), uncross();
 }
 async function openFile() {
   if ("showOpenFilePicker" in window && window.self === window.top) {
@@ -13826,6 +14550,7 @@ function setTheme() {
   [["--bg", TH.bg], ["--panel", TH.panel], ["--text", TH.text], ["--m", TH.m], ["--f", TH.f], ["--on", TH.on], ["--grey", TH.sub], ["--line", TH.border], ["--soft", TH.soft], ["--brd", hexMix(TH.bg, TH.bark, 0.13)], ["--acc", TH.acc || TH.text], ["--acct", TH.accT || TH.bg]].forEach(([a, b]) => r.setProperty(a, b));
   el.classList.toggle("ldark", !!TH.dark);
   document.querySelector("meta[name=theme-color]").setAttribute("content", TH.bg);
+  manSet(ST.auto ? "auto" : themeKey);
   /* for the page that is seen while the app loads: with the system followed, both of its looks */
   const two = (q) => [q.bg, q.text];
   LS.set("drevo:boot", JSON.stringify(ST.auto ? [...two(OWN.light), ...two(OWN.dark)] : two(TH)));
@@ -14727,7 +15452,7 @@ function visit(id) {
     applyView();
     REV.cut = true;
     select(id);
-    REV.cut = false;
+    cutNear();
     syncModeUI();
   });
 }
@@ -16627,7 +17352,7 @@ function farView(b, zoomIn) {
   A.l += side, A.r -= side;
   if (VM === "scheme" && RAILS.scheme) A.r -= Math.max(0, Math.min(mobile() ? 84 : 120, RAILX) - side);
   if (mobile() && document.querySelector("#bRuler.on,#bNames.on,#bLive.on,#bBday.on")) A.b -= 60;   // the round buttons stand above the folded card
-  const n = Math.min(noteH(zoomIn ? mobile() ? 0.24 : 0.32 : 0.03), (A.b - A.t) * 0.3), nb = descCount(sel) && hasUp(sel) ? 96 : 50, t = A.t + 4 + (b.down ? n : nb), bt = Math.max(t + 100, A.b - 8 - (b.down ? nb : n) - (zoomIn && mobile() && !b.down && n ? 56 : 0)), M = 60, p = P(sel);   // nb: the name box and the button by the card
+  const n = Math.min(noteH(zoomIn ? mobile() ? 0.24 : 0.32 : 0.03), (A.b - A.t) * 0.3), nb = 96, t = A.t + 4 + (b.down ? n : nb), bt = Math.max(t + 100, A.b - 8 - (b.down ? nb : n) - (zoomIn && mobile() && !b.down && n ? 56 : 0)), M = 60, p = P(sel);   // nb: the name box and the button by the card
   const fitK = Math.min((A.r - A.l) / (b.x1 - b.x0 + 2 * M), (bt - t) / (b.y1 - b.y0 + 2 * M)), k = Math.min(zoomIn ? mobile() ? 0.24 : 0.32 : view.k, Math.max(mobile() && document.querySelector("#intro.on") ? 0.09 : PHK, fitK));
   let x = (A.l + A.r) / 2 - (b.x0 + b.x1) / 2 * k, y = t + Math.max(0, bt - t - (b.y1 - b.y0) * k) * 0.45 - b.y0 * k;
   if (p && L.rowTop[p.gen] != null) {
@@ -21246,7 +21971,7 @@ function hovNear(x, y) {
   return best;
 }
 function hovAt(t) {
-  if (PAR) return hovFade();
+  if (PAR || lnkHeld()) return hovFade();
   if (REV.cam || msel.size || t && t.closest && t.closest("#pop")) return hovFade();
   const c = t && t.closest && t.closest("#world .card"), r = c && hovRect(c);
   if (r && r.width >= 88 && r.height >= 60 && !hovIn(r, HVX, HVY)) return HVID ? hovFade() : void 0;
@@ -21569,7 +22294,7 @@ function midPick() {
 let MIDN = 0;
 function hovMid() {
   if (HVX >= 0) return void (MID = false);
-  if (PAR || closeSync()) return;
+  if (PAR || lnkHeld() || closeSync()) return;
   const id = !still(60) && MID && HVID && P(HVID) && ++MIDN % 4 ? HVID : midPick(), v = view.x + "," + view.y + "," + view.k;
   const nw = performance.now(), dt = nw - MST;
   if (dt > 8) {
@@ -21617,7 +22342,7 @@ function hovMoved() {
     const id = hovHit(HVX, HVY), el = id && cardEl(id);
     if (!el || mode === "edit" && id === sel) {
       if (HVID) hovFade();
-    } else if (id !== HVID && !PAR) hovOn(id);
+    } else if (id !== HVID && !PAR && !lnkHeld()) hovOn(id);
     if (TILT) TILT.at(el, HVX, HVY);
   }
   hovSync();
@@ -21982,7 +22707,7 @@ const DRV = (() => {
   const initials = (n) => n.replace(/[^\p{L}\s]/gu, "").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase() || "?";
   const busyHand = () => {
     const a = document.activeElement;
-    return !!(PE || a && /INPUT|TEXTAREA/.test(a.tagName) && $("#pop").contains(a) || $("#stage").classList.contains("moving"));
+    return !!(PE || lnkHeld() || a && /INPUT|TEXTAREA/.test(a.tagName) && $("#pop").contains(a) || $("#stage").classList.contains("moving"));
   };
   const saveMeta = () => slotPut(slotKey("meta"), JSON.stringify(META));
   const loadMeta = async () => {
@@ -22216,9 +22941,13 @@ const DRV = (() => {
     paint();
     landed();
   }
+  let put = 0;
   async function take(res, sent) {
-    const S = res.tree, mine2 = SYNCORE.diff(sent, T), M0 = SYNCORE.apply(SYNCORE.copy(S), mine2), was0 = SYNCORE.copy(T), newLay = res.layRev !== C2.layRev;
-    let M = M0;
+    const S = res.tree, mine2 = SYNCORE.diff(sent, T), M0 = SYNCORE.apply(SYNCORE.copy(S), mine2), was0 = SYNCORE.copy(T), struct = (o) => SYNCORE.STRUCT[o.t];
+    let M = M0, newLay = res.layRev !== C2.layRev;
+    /* They were sent before somebody was added, here or on another device: the picture on this screen stays, the newcomers step into it, and the whole goes back to everyone */
+    if (newLay && mine2.some(struct)) newLay = false, layDirty = true, put = 0;
+    else if (newLay && crowded(M)) newLay = false, layDirty = layDirty || put++ < 3;   // a device that measures the letters differently must not go on for ever
     M.id = T.id;
     M.ego = T.ego;
     M.egoGen = T.egoGen;
@@ -22255,11 +22984,19 @@ const DRV = (() => {
       }
     }
     const structural = change.some((o) => SYNCORE.STRUCT[o.t]);
+    if (structural) put = 0;
     const fresh2 = change.filter((o) => o.t === "padd").map((o) => o.p.id);
     const typed = SYNCORE.diff(was0, T);
     if (typed.length) {
       const at = new Map(T.people.map((p) => [p.id, p.x]));
       M = SYNCORE.apply(M, typed);
+      if (newLay && (typed.some(struct) || crowded(M))) {
+        newLay = false;
+        layDirty = true;
+        put = 0;
+        for (const k of ["dec", "splits", "seps"]) if (T[k] === void 0) delete M[k];
+        else M[k] = SYNCORE.copy(T[k]);
+      }
       M.people.forEach((p) => {
         if (!newLay && at.has(p.id)) p.x = at.get(p.id);
       });
@@ -22270,12 +23007,16 @@ const DRV = (() => {
     saveBase();
     flash(change);
     const anchor = (sel && sel !== "__title" && P(sel) ? sel : null) || centreAnchor();
+    const come = newLay ? [] : fresh2.map(P).filter(Boolean);
     if (structural && !newLay && anchor && VM === "scheme") {
-      if (fresh2.length) placeBest(fresh2.map(P).filter(Boolean), anchor);
+      if (come.length) placeBest(come, anchor);
       else arrange(anchor);
       settle(anchor);
       render(false, null, false, true);
-    } else render(!newLay, null, true, true);
+    } else {
+      if (come.length) placeBest(come, anchor);
+      render(!newLay && !come.length, null, true, true);
+    }
     if (!(document.activeElement && $("#pop").contains(document.activeElement) && /INPUT|TEXTAREA/.test(document.activeElement.tagName))) renderPop();
   }
   const css = document.createElement("style");
@@ -22389,7 +23130,7 @@ body.obon #tdtab{left:auto!important;right:0;top:6px!important;padding:8px 3px!i
 .linf{width:360px;flex:none;overflow:auto;padding:22px 22px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}.linf>*{flex:none}.linf h3{margin:0;font-size:22px;line-height:1.2;letter-spacing:-.02em;overflow-wrap:anywhere}.linf h5{margin:10px 0 0;font-size:13px;font-weight:600;color:var(--grey)}.linf p{margin:0;font-size:15.500px;line-height:1.45;overflow-wrap:anywhere}.linf a{color:inherit;font-weight:600}.linf .ldate{color:var(--grey);margin-top:-6px}.lnote{white-space:pre-wrap;user-select:text;-webkit-user-select:text}.lppl2{display:flex;flex-direction:column;gap:6px}.lppl2 .lplus{background:none;color:var(--grey);min-height:44px}.lplus svg{margin:0 6px}.linf .lby{font-size:13px;color:var(--grey);margin-top:8px}.linf .lnone{color:var(--grey)}.lacts{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}#lib .lacts .btn{flex:1 1 auto}#lib .lacts .chip{min-height:44px;border-radius:14px}
 .ldocs{margin-top:12px}.ldocs h5{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px;font-size:13px;font-weight:600;color:var(--grey)}.ldocs h5 button{font:inherit;color:var(--text);border:0;background:none;cursor:pointer;padding:6px 0}.lstrip{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -2px;padding:2px}.lstrip::-webkit-scrollbar{display:none}.ls{flex:none;width:72px;height:72px;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}.ls .lt{border-radius:13px}.ls .lt.pg{padding:7px 7px 0}.ls .lt.no{gap:2px}.ls .lt.no em{font-size:11px}.ls.plus{display:flex;align-items:center;justify-content:center;gap:9px;border-radius:13px;background:var(--soft);color:var(--grey)}.ls.plus svg{width:20px;height:20px}.ls.plus.wide{width:100%;height:44px;font-size:14px;font-weight:600}
 @media (max-width:720px){#lib>header{padding:10px 14px 8px}#lib h2{font-size:21px}#lib .lbar{padding:0 14px 10px;gap:8px}#lib .lq{flex:1 1 100%}#lib .tabs button{padding:0 11px;font-size:13.5px}#lib .lsort svg{width:16px;height:16px}#lib .lsort{display:flex;align-items:center;gap:6px;font-size:13px}#lib main{padding:4px 14px 40px}#lib .lgrid{grid-template-columns:1fr 1fr;gap:18px 12px}#lib .la{align-items:stretch}.lpan{max-height:none;border-radius:0;width:100%}#lib .lv{flex-direction:column}.lpic{flex:0 0 52%;min-height:0}.lz{min-height:0}#lib .lv:has(.lz.big):not(:has(.lkind)) .linf{display:none}#lib .lv:has(.lz.big):not(:has(.lkind)) .lpic{flex:1}.linf{width:100%;flex:1;min-height:0;padding:16px 18px calc(24px + env(safe-area-inset-bottom))}#lib .lv:has(.lkind) .lpic{flex-basis:26%}}
-#ksh{position:fixed;inset:0;z-index:90;display:flex;align-items:flex-end;justify-content:center;background:#0000;transition:background .2s}#ksh.on{background:#0006}#ksh.top{align-items:flex-start;padding-top:8px;box-sizing:border-box}#ksh.top .kp{border-radius:24px;max-height:58dvh}@media(max-width:400px){#pop.peek .nm>span{white-space:normal;line-height:1.15}}#ksh .kp{width:100%;max-width:440px;max-height:86dvh;display:flex;flex-direction:column;background:var(--panel);color:var(--text);border-radius:24px 24px 0 0;box-shadow:var(--sh1);transform:translateY(100%);transition:transform .24s cubic-bezier(.22,.9,.28,1);padding-bottom:env(safe-area-inset-bottom)}#ksh.on .kp{transform:none}@media (min-width:721px){#ksh{align-items:center}#ksh .kp{border-radius:24px;transform:translateY(20px);opacity:0}#ksh.on .kp{opacity:1}}@media (max-width:720px){#ksh .kp{position:relative}#ksh .kp:before{content:"";position:absolute;top:7px;left:50%;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:var(--line)}}#ksh header{display:flex;gap:12px;align-items:flex-start;padding:18px 18px 8px}#ksh header>div{flex:1;min-width:0}#ksh h3{margin:0;font-size:19px;font-weight:600}#ksh header p{margin:3px 0 0;font-size:14px;color:var(--grey)}#ksh button{font:inherit;color:inherit;border:0;cursor:pointer}#ksh .kx{width:44px;height:44px;border-radius:50%;background:var(--soft);flex:none}#ksh .kb{overflow:auto;overscroll-behavior:contain;padding:4px 14px 18px}#ksh h4{margin:10px 4px 8px;font-size:13px;font-weight:600;color:var(--grey)}#ksh .kr,#ksh .ko{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 14px;margin:0 0 6px;text-align:left;background:var(--soft);border-radius:16px}#ksh b{display:block;font-size:16px;font-weight:600;line-height:1.25}#ksh small{display:block;font-size:13px;color:var(--grey);margin-top:1px}#ksh .ko{background:none;box-shadow:inset 0 0 0 1.5px var(--line)}#ksh .ko i{width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--grey);flex:none}#ksh .ko.on{box-shadow:inset 0 0 0 2px var(--text)}#ksh .ko.on i{box-shadow:inset 0 0 0 6px var(--text)}#ksh .kgo{display:flex;gap:10px;margin:4px 0 10px}#ksh .kbig{flex:1;min-height:60px;border-radius:18px;font-size:17px;font-weight:600;background:var(--soft)}#ksh .kbig.m{background:var(--m);color:var(--on)}#ksh .kbig.f{background:var(--f);color:var(--on)}#ksh .ks{width:100%;box-sizing:border-box;height:52px;border:0;border-radius:16px;background:var(--soft);color:inherit;font:inherit;font-size:16px;padding:0 16px;margin-bottom:10px}#ksh .klist{max-height:46dvh;overflow:auto}#ksh .knone{color:var(--grey);text-align:center;font-size:14px}.eg.kin .kl{display:block;margin:0 0 10px}.eg.kin .kl>span{display:block;font-size:13px;font-weight:600;color:var(--grey);margin:0 0 5px}.eg.kin .kl>div{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.kc{font:inherit;font-size:14px;font-weight:600;min-height:40px;padding:0 14px;border:0;border-radius:12px;cursor:pointer;background:var(--soft);color:var(--text)}.kc.m{background:var(--m);color:var(--on)}.kc.f{background:var(--f);color:var(--on)}.kc.add{background:none;box-shadow:inset 0 0 0 1.5px var(--line)}.kc.edit{background:none;color:var(--grey);text-decoration:underline;padding:0 8px}.kk{display:flex;gap:8px;align-items:center;width:100%}.kw{font:inherit;font-size:13px;color:var(--grey);background:none;border:0;min-height:40px;text-align:left;cursor:pointer;flex:1;min-width:0}.kw em{font-style:normal;text-decoration:underline;margin-left:8px;color:var(--text)}.knew{margin:-4px 0 10px;font-size:13.5px;font-weight:600;color:var(--grey)}.qk{display:none}#pop.peek .qk{position:absolute;display:grid;place-items:center;border:0;border-radius:50%;background:var(--soft);color:inherit;cursor:pointer;width:42px;height:42px;top:19px;right:100px}.qk svg{width:19px;height:19px}#pop.peek .tg{right:6px!important;width:42px!important;height:42px!important}#pop.peek .qe{right:53px!important;width:42px!important;height:42px!important}#pop.peek .nm{padding-right:142px!important;flex-wrap:wrap;row-gap:0;column-gap:8px}.acts.two .chip.kin{min-height:44px;border-radius:14px;font-weight:600;white-space:nowrap}#toast.act{pointer-events:auto;display:flex;align-items:center;gap:14px;white-space:nowrap;padding:6px 8px 6px 16px;z-index:95}#toast button{font:inherit;font-weight:600;min-height:36px;padding:0 14px;border:0;border-radius:9px;background:var(--bg);color:var(--text);cursor:pointer}svg text{font-family:Inter}svg text.title{font-family:InterDisplay,Inter}#ob.start h2,.abh b{font-family:InterDisplay,Inter,sans-serif;font-weight:900}svg text.ui{font-family:Inter,system-ui,sans-serif}.btn,#ob .obg{background:var(--acc,var(--text));color:var(--acct,var(--bg))}html{color-scheme:light}html.ldark{color-scheme:dark}
+@media (min-width:721px) and (max-width:899.98px) and (min-height:621px),(min-width:721px) and (max-aspect-ratio:9999/10000) and (min-height:621px){#pop.ed:not(.ttl){max-height:max(300px,calc(48dvh - var(--kb,0px)/2))}}@media (min-width:721px){body.psheet #toast.act{bottom:calc(var(--sheet,0px) + 24px)}}#ksh.pin,#ksh.pin.on{background:none}#ksh.pin .kp{position:absolute;width:340px;max-height:calc(100dvh - 24px);box-shadow:var(--sh2);border:.5px solid var(--line);transform:scale(.96);transition:transform .18s cubic-bezier(.22,.9,.28,1),opacity .14s}#ksh.pin.on .kp{transform:none}#ksh.pin header{padding:14px 14px 4px 18px}#ksh.pin .kb{padding-bottom:10px}#ksh.pin .kbig{min-height:52px}#ksh{position:fixed;inset:0;z-index:90;display:flex;align-items:flex-end;justify-content:center;background:#0000;transition:background .2s}#ksh.on{background:#0006}#ksh.top{align-items:flex-start;padding-top:8px;box-sizing:border-box}#ksh.top .kp{border-radius:24px;max-height:58dvh}@media(max-width:400px){#pop.peek .nm>span{white-space:normal;line-height:1.15}}#ksh .kp{width:100%;max-width:440px;max-height:86dvh;display:flex;flex-direction:column;background:var(--panel);color:var(--text);border-radius:24px 24px 0 0;box-shadow:var(--sh1);transform:translateY(100%);transition:transform .24s cubic-bezier(.22,.9,.28,1);padding-bottom:env(safe-area-inset-bottom)}#ksh.on .kp{transform:none}@media (min-width:721px){#ksh{align-items:center}#ksh .kp{border-radius:24px;transform:translateY(20px);opacity:0}#ksh.on .kp{opacity:1}}@media (max-width:720px){#ksh .kp{position:relative}#ksh .kp:before{content:"";position:absolute;top:7px;left:50%;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:var(--line)}}#ksh header{display:flex;gap:12px;align-items:flex-start;padding:18px 18px 8px}#ksh header>div{flex:1;min-width:0}#ksh h3{margin:0;font-size:19px;font-weight:600}#ksh header p{margin:3px 0 0;font-size:14px;color:var(--grey)}#ksh button{font:inherit;color:inherit;border:0;cursor:pointer}#ksh .kx{width:44px;height:44px;border-radius:50%;background:var(--soft);flex:none}#ksh .kb{overflow:auto;overscroll-behavior:contain;padding:4px 14px 18px}#ksh h4{margin:10px 4px 8px;font-size:13px;font-weight:600;color:var(--grey)}#ksh .kr,#ksh .ko{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 14px;margin:0 0 6px;text-align:left;background:var(--soft);border-radius:16px}#ksh b{display:block;font-size:16px;font-weight:600;line-height:1.25}#ksh small{display:block;font-size:13px;color:var(--grey);margin-top:1px}#ksh .ko{background:none;box-shadow:inset 0 0 0 1.5px var(--line)}#ksh .ko i{width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--grey);flex:none}#ksh .ko.on{box-shadow:inset 0 0 0 2px var(--text)}#ksh .ko.on i{box-shadow:inset 0 0 0 6px var(--text)}#ksh .kgo{display:flex;gap:10px;margin:4px 0 10px}#ksh .kbig{flex:1;min-height:60px;border-radius:18px;font-size:17px;font-weight:600;background:var(--soft)}#ksh .kbig.m{background:var(--m);color:var(--on)}#ksh .kbig.f{background:var(--f);color:var(--on)}#ksh .ks{width:100%;box-sizing:border-box;height:52px;border:0;border-radius:16px;background:var(--soft);color:inherit;font:inherit;font-size:16px;padding:0 16px;margin-bottom:10px}#ksh .klist{max-height:46dvh;overflow:auto}#ksh .knone{color:var(--grey);text-align:center;font-size:14px}.eg.kin .kl{display:block;margin:0 0 10px}.eg.kin .kl>span{display:block;font-size:13px;font-weight:600;color:var(--grey);margin:0 0 5px}.eg.kin .kl>div{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.kc{font:inherit;font-size:14px;font-weight:600;min-height:40px;padding:0 14px;border:0;border-radius:12px;cursor:pointer;background:var(--soft);color:var(--text)}.kc.m{background:var(--m);color:var(--on)}.kc.f{background:var(--f);color:var(--on)}.kc.add{background:none;box-shadow:inset 0 0 0 1.5px var(--line)}.kc.edit{background:none;color:var(--grey);text-decoration:underline;padding:0 8px}.kk{display:flex;gap:8px;align-items:center;width:100%}.kw{font:inherit;font-size:13px;color:var(--grey);background:none;border:0;min-height:40px;text-align:left;cursor:pointer;flex:1;min-width:0}.kw em{font-style:normal;text-decoration:underline;margin-left:8px;color:var(--text)}.knew{margin:-4px 0 10px;font-size:13.5px;font-weight:600;color:var(--grey)}.qk{display:none}#pop.peek .qk{position:absolute;display:grid;place-items:center;border:0;border-radius:50%;background:var(--soft);color:inherit;cursor:pointer;width:42px;height:42px;top:19px;right:100px}.qk svg{width:19px;height:19px}#pop.peek .tg{right:6px!important;width:42px!important;height:42px!important}#pop.peek .qe{right:53px!important;width:42px!important;height:42px!important}#pop.peek .nm{padding-right:142px!important;flex-wrap:wrap;row-gap:0;column-gap:8px}.acts.two .chip.kin{min-height:44px;border-radius:14px;font-weight:600;white-space:nowrap}#toast.act{pointer-events:auto;display:flex;align-items:center;gap:14px;white-space:nowrap;padding:6px 8px 6px 16px;z-index:95}#toast button{font:inherit;font-weight:600;min-height:36px;padding:0 14px;border:0;border-radius:9px;background:var(--bg);color:var(--text);cursor:pointer}svg text{font-family:Inter}svg text.title{font-family:InterDisplay,Inter}#ob.start h2,.abh b{font-family:InterDisplay,Inter,sans-serif;font-weight:900}svg text.ui{font-family:Inter,system-ui,sans-serif}.btn,#ob .obg{background:var(--acc,var(--text));color:var(--acct,var(--bg))}html{color-scheme:light}html.ldark{color-scheme:dark}
 #bNames,#bRuler,#bLive,#bBday{transition:opacity .2s,transform .2s,bottom .28s cubic-bezier(.22,.8,.3,1),margin-left .28s cubic-bezier(.22,.8,.3,1),visibility 0s .2s}#bNames.on,#bRuler.on,#bLive.on,#bBday.on{transition:opacity .2s,transform .2s,bottom .28s cubic-bezier(.22,.8,.3,1),margin-left .28s cubic-bezier(.22,.8,.3,1)}
 @media (max-width:720px){#bar .grp.gsee{display:none}}@media (min-width:721px) and (max-width:800px){#bar .tb{padding-left:6px;padding-right:6px;min-width:0}}
 #world .nm{letter-spacing:normal}
@@ -22461,7 +23202,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   const tag = () => C2 ? nameTag(C2) : "";
   /* A newer version on the site. It is fetched first and only then offered, so that one press opens it at once */
   let newV = 0, looked = -1e9;
-  const ownV = 164, ownB = 1798067498297;
+  const ownV = 172, ownB = 1798154743000;
   let sameAt = LS.get("drevo:sameAt") || "";   // the last roll out found to be this very build
   async function lookNew() {
     if (framed || document.hidden || newV || !navigator.onLine || !/^http/.test(location.protocol) || performance.now() - looked < 5e4) return;
@@ -24676,6 +25417,14 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     const e = ((META.meta || { p: {} }).p[id] || {})._;
     return !!(e && e[2] === C2.uid);
   };
+  /* a tie can be taken off by whoever made it, and by the administrator (the script checks the same) */
+  const canCut = (f, side, id) => {
+    if (!mine() || C2.admin) return true;
+    const g = base && base.families.find((x) => x.id === f);
+    if (base && !(g && (g[side] || []).includes(id))) return true;
+    const e = ((META.meta || {}).l || {})[f + "|" + side + "|" + id];
+    return !!(e && e[2] === C2.uid);
+  };
   const LBL = __spreadValues({ last: "Фамилия", first: "Имя", middle: "Отчество", birth: "Рождение", death: "Смерть", notes: "Заметки", photo: "Фото" }, Object.fromEntries([...INFO, ...NETS].map((x) => [x[0], x[1]])));
   /* who filled a line and when: a small clock beside that very line */
   const whoBtn = (k) => mine() && META.meta ? `<button type="button" class="wb" data-wf="${k}" title="Кто и когда заполнил" aria-label="Кто и когда заполнил">${IC2.clock}</button>` : "";
@@ -25018,9 +25767,9 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
         want: () => sel ? null : qid,
         look: () => sel ? null : at(),
         mh: () => IN.ok ? "Так начинается правка" : "Нажмите на карандаш",
-        mp: () => IN.ok ? pc ? "Всё сохраняется само." : "Всё сохраняется само. В другой раз просто подержите палец на карточке." : "Линия ведёт к предкам, а карандаш начинает правку.",
+        mp: () => IN.ok ? pc ? "Всё сохраняется само." : "Всё сохраняется само. В другой раз просто подержите палец на карточке." : "Карандаш начинает правку, а «Предки» покажут линию рода.",
         h: () => IN.ok || seen() ? "Чтобы дописать, берите карандаш" : me ? "Откройте свою карточку" : "Откройте карточку",
-        p: () => seen() ? "Здесь всё, что о человеке известно, а линия ведёт к его предкам. Нажмите на карандаш." : pc ? "Наведите курсор на карточку: появятся глаз и карандаш. Нажмите на глаз." : "Коснитесь её один раз.",
+        p: () => seen() ? "Здесь всё, что о человеке известно, а кнопка «Предки» над карточкой покажет линию рода. Нажмите на карандаш." : pc ? "Наведите курсор на карточку: появятся глаз и карандаш. Нажмите на глаз." : "Коснитесь её один раз.",
         ok: pc ? "Пока вы пишете, древо стоит на месте. Всё сохраняется само, а ошибку можно отменить." : "Всё сохраняется само, а ошибку можно отменить. В другой раз просто подержите палец на карточке, и правка начнётся сразу.",
         ring: () => IN.ok ? null : seen() ? pen() : sel ? null : eye("v") || card(),
         gate: () => sel && sel !== "__title" && mode === "edit",
@@ -25406,7 +26155,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   }, want: () => {
     const s = stepNow();
     return s && s.want ? s.want() : null;
-  }, shared: () => mine() && !!C2.token, canDel, whoBtn, whoText, changed() {
+  }, shared: () => mine() && !!C2.token, canDel, canCut, whoBtn, whoText, changed() {
     if (C2 && !busy) soon(1200);
   } };
 })();
