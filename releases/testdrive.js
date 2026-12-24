@@ -19,7 +19,7 @@ const folder=(dir='dir')=>({getId:()=>dir,createFile:(n,b)=>b===undefined?mk(n.n
 const env={PropertiesService:{getScriptProperties:()=>({getProperty:k=>S.props[k]||null,setProperty:(k,v)=>{S.props[k]=v;}})},
   DriveApp:{createFolder:()=>folder(S.n?'dir'+(++S.n):'dir'),getFolderById:folder,getFileById:api},
   CacheService:{getScriptCache:()=>({get:k=>S.cache[k]||null,put:(k,v)=>{S.cache[k]=v;}})},
-  LockService:{getScriptLock:()=>({waitLock(){},releaseLock(){}})},
+  LockService:{getScriptLock:()=>({waitLock(){},releaseLock(){}}),getUserLock:()=>({tryLock(){return true;},releaseLock(){}})},
   Utilities:{newBlob:(b,m,n)=>({b,m,n}),base64Decode:s=>({b64:s}),base64Encode:b=>b.b64,getUuid:()=>crypto.randomUUID(),DigestAlgorithm:{SHA_256:1},Charset:{UTF_8:1},computeDigest:(a,s)=>sha(s)},
   Logger:{log(){}},ContentService:{MimeType:{JSON:1},createTextOutput:s=>({s,setMimeType(){return this;}})}};
 const fresh=!ls.getItem('drevo:share');

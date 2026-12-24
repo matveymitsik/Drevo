@@ -126,6 +126,7 @@ function handle(q){
   var all=PropertiesService.getScriptProperties(),main=all.getProperty('CODE'),second=all.getProperty(BR+'CODE');
   if(!main)return {err:'setup'};
   secret(all,'ADMIN',12);
+  if(q.act==='room')return room(q,all,second);
   if(q.act==='libfile'){
     var tk=q.token?sha(String(q.token)):'-',who=function(p){return accounts(space(all,p)).users.filter(function(x){return !x.blocked&&(x.tok||[]).indexOf(tk)>=0;})[0];};
     return second&&q.code===second?(who(BR)?libRead(q,all,BR):{err:'auth'}):who('')?libRead(q,all,''):second&&who(BR)?libRead(q,all,BR):{err:'auth'};
@@ -408,7 +409,7 @@ function run(q,all,as){
       if(String(q.pass||'').length<6)return {err:'short'};tp.ok();u.salt=uuid();u.hash=stretch(secret(props,'PEPPER',32),u.salt,String(q.pass));u.tok=[th];A.save();return {ok:true};}
     if(/^lib/.test(q.act||''))return lib(q,all,props,u,st);
     if(q.act==='logout'){u.tok=u.tok.filter(function(t){return t!==th;});A.save();return {ok:true};}
-    var res={ok:true,sv:161},meta=st.tree?metaOf(st,H):null;
+    var res={ok:true,sv:164},meta=st.tree?metaOf(st,H):null;
     if(meta&&!st.metaSaved){st.metaSaved=1;changed=true;}
     if(q.act==='slim'){   // the administrator's app sends the same photos made smaller: no history line, nobody's name changes
       if(!u.admin)return {err:'admin'};
@@ -625,6 +626,49 @@ function wish(q,all,u){
     }
   }
   return {ok:true,mine:L.filter(function(x){return x.u===me;}).slice(-50).reverse().map(function(x){return {n:x.n,at:x.at,t:x.t,done:x.done||0,re:x.re||'',pics:(x.f||[]).length};})};
+}
+/* Who is looking at the example tree. Open to anybody who has the script's address, with no code and no password: nothing of the family passes here.
+   A name is told only to somebody signed in, and never across the wall between the two trees. Kept off the tree's lock, so that guests can't hold up saving. */
+function room(q,all,second){
+  var c=CacheService.getScriptCache(),now=Date.now(),id=String(q.client||''),ok=/^[\w-]{1,40}$/;
+  if(!ok.test(id))return {err:'act'};
+  var th=q.token?sha(String(q.token)):'',hit=th?c.get('roomt:'+th):null,me=null;
+  if(hit)me=JSON.parse(hit);
+  else{
+    var min='roomn:'+Math.floor(now/60000),n=+c.get(min)||0;if(n>600)return {err:'wait'};c.put(min,String(n+1),120);
+    if(th){
+      [''].concat(second?[BR]:[]).some(function(p){
+        var u=accounts(space(all,p)).users.filter(function(x){return !x.blocked&&(x.tok||[]).indexOf(th)>=0;})[0];
+        if(u)me={u:u.id,name:u.name,sp:p,shown:!p&&shown(all,u)?1:0};return !!u;});
+      if(me)c.put('roomt:'+th,JSON.stringify(me),600);
+    }
+  }
+  var gname=me?'':String(q.name||'').replace(/[<>"&\u0000-\u001f]/g,'').replace(/\s+/g,' ').trim().slice(0,30);
+  var lock=LockService.getUserLock(),L={};if(!lock.tryLock(3000))return {err:'wait'};
+  try{
+    try{L=JSON.parse(c.get('room')||'{}');}catch(e){}
+    if(gname&&!q.bye)guestIn(all,c,gname);
+    L[id]={t:now,sel:ok.test(q.sel||'')?q.sel:'',u:me?me.u:'',name:me?me.name:gname,sp:me?me.sp:'',shown:me?me.shown:0};
+    Object.keys(L).forEach(function(k){if(now-L[k].t>30000||(q.bye&&k===id))delete L[k];});
+    Object.keys(L).sort(function(a,b){return (!!L[b].u-!!L[a].u)||L[b].t-L[a].t;}).slice(40).forEach(function(k){delete L[k];});
+    c.put('room',JSON.stringify(L),120);
+  }finally{lock.releaseLock();}
+  return {ok:true,people:Object.keys(L).filter(function(k){return k!==id;}).map(function(k){
+    var v=L[k],see=!!me&&!!v.u&&(!me.sp||v.sp===me.sp||!!v.shown);
+    return {c:k,u:see?v.u:'',name:v.u?(see?String(v.name).slice(0,60):'Родственник'):v.name||'Гость',g:v.u?0:1,me:'',sel:v.sel};}),
+    log:q.log?guests(all):undefined};
+}
+function guests(all){try{return JSON.parse(all.getProperty('GUESTS')||'[]').slice().reverse();}catch(e){return [];}}
+/* one line per guest and visit (six hours); the oldest go when the list is full */
+function guestIn(all,c,name){
+  var key='guest:'+sha(name.toLowerCase()).slice(0,16);if(c.get(key))return;
+  var hour='guestn:'+Math.floor(Date.now()/3600000),n=+c.get(hour)||0;if(n>=40)return;
+  var G=guests(all).reverse(),now=Date.now();
+  if(!G.some(function(e){return e.n===name&&now-e.t<216e5;})){
+    G.push({n:name,t:now});while(G.length>80||JSON.stringify(G).length>4000)G.shift();
+    all.setProperty('GUESTS',JSON.stringify(G));c.put(hour,String(n+1),3600);
+  }
+  c.put(key,'1',21600);
 }
 function presence(q){
   var c=CacheService.getScriptCache(),all={},now=Date.now();try{all=JSON.parse(c.get((q.key!==undefined?q.key:SP)+'pres')||'{}');}catch(e){}

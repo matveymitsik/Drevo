@@ -79,6 +79,9 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){document.
 async function roll(v){
   if(!tok()){$('#key').hidden=false;$('#tok').focus();return;}
   let q=v<live?`Вернуть всем v${v}?`:v===live?`Выкатить обновлённую v${v} всем родным?`:`Выкатить v${v} всем родным?`;
+  /* from v164 guests without a link are seen on the example tree: the app needs the script's address for that (the address only, no invitation code) */
+  const gs=v>=164&&links().find(c=>/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(c.url));
+  if(v>=164)q+=gs?'\n\nЧтобы гости на «Романовых» были видны, адрес вашего скрипта (без кода приглашения) запишется в открытый код сайта.':'\n\nГостей без ссылки видно не будет: в этом браузере вы не вошли в древо. Войдите и выкатите ещё раз.';
   if(crosses(live,v))q+=v>live?'\n\nСначала обновите скрипт на Google Диске, иначе сохранение не заработает.':'\n\nЭта версия старше нынешнего скрипта: общее сохранение в ней может не работать.';
   if(!confirm(q))return;busy=v;paint();say('Выкатываю…');
   try{
@@ -87,6 +90,7 @@ async function roll(v){
     const pre=`releases/v${v}/`,files=all.tree.filter(e=>e.type==='blob'&&e.path.startsWith(pre)).map(e=>({path:e.path.slice(pre.length),mode:e.mode,type:'blob',sha:e.sha}));
     if(!files.some(f=>f.path==='index.html'))throw new Error('empty');
     files.push({path:'version.json',mode:'100644',type:'blob',content:JSON.stringify({v,at:stamp})});
+    if(gs)files.push({path:'room.json',mode:'100644',type:'blob',content:JSON.stringify({url:gs.url})});
     const tree=await gh('/git/trees',{method:'POST',body:{base_tree:c.tree.sha,tree:files}});
     const commit=await gh('/git/commits',{method:'POST',body:{message:`Выкатить v${v}`,tree:tree.sha,parents:[head]}});
     await gh(`/git/refs/heads/${BRANCH}`,{method:'PATCH',body:{sha:commit.sha}});
