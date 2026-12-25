@@ -95,7 +95,7 @@ addEventListener('DOMContentLoaded',()=>{
   // a newer build: a button while you are here, by itself when you come back to the tab
   let newer=null,upd=null,tabEl=null;
   const goNew=()=>{location.href=`../v${newer.v}/index.html?${newer.built}`;};
-  const look=async()=>{try{const r=await fetch('../index.json?'+Date.now(),{cache:'no-store'}),top=(await r.json()).filter(x=>x.built).sort((a,b)=>b.v-a.v)[0];
+  const look=async()=>{if(/[?&]was=/.test(location.search))return;try{const r=await fetch('../index.json?'+Date.now(),{cache:'no-store'}),top=(await r.json()).filter(x=>x.built).sort((a,b)=>b.v-a.v)[0];
     if(B&&top&&top.v>=V&&top.built>B){newer=top;if(!upd){upd=document.createElement('button');upd.id='tdnew';upd.onclick=goNew;upd.style.cssText='font:inherit;border:0;border-radius:99px;padding:6px 10px;cursor:pointer;background:#111;color:#fff';bar.appendChild(upd);}
       upd.textContent=`Открыть новую: v${top.v} · ${hm(top.built)}`;if(tabEl){tabEl.textContent='Есть новее';tabEl.style.background='#111';}}}catch(e){}};
   setInterval(()=>{if(!document.hidden)look();},20000);look();
@@ -104,7 +104,10 @@ addEventListener('DOMContentLoaded',()=>{
   // once the administrator has made a second tree: a first visit by its link
   TWO=()=>{if(!S.props.Z_CODE||[...bar.children].some(b=>b.textContent==='Вторая ссылка'))return;btn('Вторая ссылка',two(),()=>{session('new');ls.setItem('drevo:share',JSON.stringify({url:URL_,code:S.props.Z_CODE,client:'c-z'+Math.random().toString(36).slice(2,8),slot:'z'+Date.now(),rev:0}));['drevo:introAt','drevo:none','drevo:shares'].forEach(k=>ls.removeItem(k));location.reload();});bar.insertBefore(bar.lastChild,[...bar.children].find(b=>b.textContent==='Сброс'));};ready.then(TWO);
   btn('Сброс',false,()=>{['drevo:shares','drevo:share','drevo:news','drevo:last','drevo:tdnew','drevo:introAt','drevo:none'].forEach(k=>ls.removeItem(k));location.reload();});
+  // what changed in this version, shown on the tree
+  btn('Что нового',false,()=>window.WN&&WN.list());
   document.body.appendChild(bar);
+  const wn=document.createElement('script');wn.src='../whatsnew.js?'+Date.now();document.body.appendChild(wn);
   if(innerWidth<=720){   // on a phone: a tab on the edge, so it covers nothing
     const full=bar.style.cssText,small='position:fixed;left:0;top:46%;z-index:99;background:#c2410c;color:#fff;border:0;font:700 11px sans-serif;padding:10px 4px;border-radius:0 8px 8px 0;writing-mode:vertical-rl';
     const tab=document.createElement('button');tab.id='tdtab';tab.textContent='Проба';tabEl=tab;tab.style.cssText=small;bar.style.cssText=full+';display:none;top:46%;bottom:auto';document.body.appendChild(tab);

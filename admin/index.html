@@ -41,9 +41,10 @@ const file=async p=>{try{return await gh(`/contents/${p}?ref=${BRANCH}`,{raw:1})
 function say(t,cls){const m=$('#msg');m.hidden=!t;m.innerHTML=t?`<span class="${cls||''}">${esc(t)}</span>`:'';}
 /* a note is one line, or a part with a heading {h, items}. Parts fold; what was opened stays open when the page redraws */
 const opened=new Set();
-const list=a=>`<ul>${a.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`;
+/* a line with steps can be shown on the tree itself (releases/whatsnew.js) */
+const list=(a,v,i)=>`<ul>${a.map((n,k)=>`<li>${esc(n.t||n)}${n.do?` <a href="#" data-show="${v}-${i+k}">Показать</a>`:''}</li>`).join('')}</ul>`;
 const fold=(k,h,n,body)=>`<details data-k="${k}"${opened.has(k)?' open':''}><summary>${esc(h)} <em>${n}</em></summary>${body}</details>`;
-const notes=(r,where)=>{const one=r.notes.filter(n=>typeof n==='string');return `<div>${r.notes.filter(n=>n.h).map((n,i)=>fold(`${where}${r.v}.${i}`,n.h,n.items.length,list(n.items))).join('')}${one.length?list(one):''}</div>`;};
+const notes=(r,where)=>{let k=0;const at=r.notes.map(n=>{const a=k;k+=n.h?n.items.length:1;return a;}),one=r.notes.filter(n=>typeof n==='string');return `<div>${r.notes.map((n,i)=>n.h?fold(`${where}${r.v}.${i}`,n.h,n.items.length,list(n.items,r.v,at[i])):'').join('')}${one.length?list(one):''}</div>`;};
 const count=r=>r.notes.reduce((a,n)=>a+(n.h?n.items.length:1),0);
 document.addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.k;if(k)e.target.open?opened.add(k):opened.delete(k);},true);
 /* the version on the server was built anew after it was rolled out: it can be rolled out again */
@@ -56,6 +57,7 @@ function paint(){
   $('#list').innerHTML=R.map(r=>`<div class="row"><div><b>v${r.v}</b>${r.v===live?' <span class="ok">на сервере</span>':''}<small>${r.built?at(r.built):esc(r.date)}</small></div><div class="acts"><button data-try="${r.v}">Попробовать</button>${r.v===live?'':`<button data-roll="${r.v}"${busy?' disabled':''}>${r.v<live?'Вернуть':'Выкатить'}</button>`}</div>${fold('c'+r.v,'Что нового',count(r),notes(r,'d'))}</div>`).join('');
   $('#scT').textContent=top.v>live&&crosses(live,top.v)?'Нужно обновить скрипт на Google Диске':'Скрипт на Google Диске';$('#key').hidden=!!tok();$('#forget').hidden=!tok();
   document.querySelectorAll('[data-roll]').forEach(b=>b.onclick=()=>roll(+b.dataset.roll));
+  document.querySelectorAll('[data-show]').forEach(b=>b.onclick=e=>{e.preventDefault();preview(+b.dataset.show.split('-')[0],b.dataset.show);});
   document.querySelectorAll('[data-try]').forEach(b=>b.onclick=()=>preview(+b.dataset.try));
 }
 async function load(){
@@ -122,7 +124,7 @@ async function copyTree(){
   Object.keys(localStorage).filter(k=>k.startsWith('pv:')).forEach(k=>localStorage.removeItem(k));
   Object.keys(localStorage).filter(k=>k.startsWith('drevo')&&!k.startsWith('drevo:share')).forEach(k=>localStorage.setItem('pv:'+k,localStorage.getItem(k)));
 }
-async function preview(v){const w=window.open('','drevo-try'),r=R.find(x=>x.v===v);try{await copyTree();}catch(e){}const u=new URL(`../releases/v${v}/index.html?${r&&r.built||Date.now()}`,location.href).href;if(w){w.location=u;w.focus();}else location.href=u;}
+async function preview(v,show){const w=window.open('','drevo-try'),r=R.find(x=>x.v===v);try{await copyTree();}catch(e){}const u=new URL(`../releases/v${v}/index.html?${r&&r.built||Date.now()}${show?'&show='+show:''}`,location.href).href;if(w){w.location=u;w.focus();}else location.href=u;}
 $('#save').onclick=async()=>{const t=$('#tok').value.replace(/\s+/g,'');if(!t)return;const b=$('#save');b.disabled=true;say('Проверяю ключ…');
   try{const why=await keyFault(t);if(why&&why.startsWith('GitHub'))askKey(why);else{localStorage.setItem('admin:gh',t);$('#tok').value='';paint();why?askKey(why):say('Ключ подходит. Можно нажимать «Выкатить».','ok');}}
   catch(e){say('Не удалось проверить ключ. Проверьте связь и нажмите ещё раз.','warn');}
