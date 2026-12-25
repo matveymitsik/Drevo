@@ -40,6 +40,10 @@ async function localTree(){
     /* the open tree may be a part of a larger one kept on this device: the larger one is tried, as after the two are united */
     const has=t=>{const s=new Set(t.people.map(p=>p.id));return cur.people.filter(p=>s.has(p.id)).length>=cur.people.length*.6;},big=trees.find(has)||cur;
     if(big!==cur&&!big.ego&&big.people.some(p=>p.id===cur.ego))big.ego=cur.ego;
+    /* parts and older copies of it leave the list of the trial; the trial has its own copy of the library, the real one is not touched */
+    const all_=new Set(big.people.map(p=>p.id)),drop=trees.filter(t=>t!==big&&t.people.length&&t.people.filter(p=>all_.has(p.id)).length>=t.people.length*.6);
+    if(drop.length){const w=await open_('drevo-lib'),x=w.transaction(['m','d'],'readwrite');for(const t of drop){x.objectStore('m').delete(t.id);x.objectStore('d').delete(t.id);}await new Promise(ok=>{x.oncomplete=x.onerror=x.onabort=ok;});w.close();}
+    ls.setItem('drevo:cur',big.id);
     return big;}catch(e){return null;}
 }
 let server,TWO=()=>{};
