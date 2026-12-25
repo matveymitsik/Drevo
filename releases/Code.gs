@@ -54,6 +54,61 @@ function uuid(){return Utilities.getUuid().replace(/-/g,'');}
    its own folder, tree, history, accounts, codes and copies. SP says which of the two this request belongs to.
    Whatever changes in the second tree is repeated in the main one; nothing ever goes the other way, and an answer to the second link never mentions the main tree. */
 var BR='Z_',SP='';
+/* Besides, anybody may make copies of the tree they are in. Each copy is a space of its own, C_<id>_, and nothing passes between it and any other tree.
+   COPIES lists them: id -> [invitation code, whose it is: space and account]. Whoever makes a copy is its administrator. */
+var CP=/^C_/,MYMAX=5,ALLMAX=100;
+function copyMap(all){try{return JSON.parse(all.getProperty('COPIES')||'{}');}catch(e){return {};}}
+function copyPre(id){return 'C_'+id+'_';}
+function copyAt(M,q){var id=String(q.cp||'');if(id)return Object.prototype.hasOwnProperty.call(M,id)?id:null;return Object.keys(M).filter(function(i){return q.code&&M[i][0]===q.code;})[0]||'';}   // null: it has been deleted
+function myCopies(all,pre,u){var M=copyMap(all);return Object.keys(M).filter(function(i){return M[i][1]===pre+u.id;}).map(function(i){return {id:i,title:all.getProperty(copyPre(i)+'LABEL')||''};});}
+function copyNew(q,all,props,u,A){
+  var M=copyMap(all),T,st,id,pre,p,d,f,zl,L,Z;
+  if(myCopies(all,SP,u).length>=MYMAX||Object.keys(M).length>=ALLMAX)return {err:'many'};
+  st=readTree(DriveApp.getFileById(props.getProperty('TREE')).getBlob().getDataAsString('UTF-8'));T=st.tree;if(!T)return {err:'empty'};
+  var al=(st.alias||{}).p||{},title=String(q.title||'').trim().slice(0,80)||T.title||'Семейное древо',code=uuid().slice(0,20);
+  id=uuid().slice(0,10);pre=copyPre(id);p=space(all,pre);T.id='t'+uuid().slice(0,12);T.title=title;
+  d=DriveApp.createFolder(FOLDER+' — копия ('+u.name+')');p.setProperty('FOLDER',d.getId());
+  var ns={rev:st.rev,layRev:st.layRev,tree:T,born:st.born||Date.now(),meta:st.meta||{p:{},l:{}},metaSaved:1};if(st.relay)ns.relay=1;
+  f=d.createFile('family.drevo','{}');writeTree(f,ns);p.setProperty('TREE',f.getId());
+  p.setProperty('HIST',d.createFile('history.json','[]').getId());
+  var me={id:u.id,me:u.me||'',name:u.name,created:Date.now(),admin:true,hash:u.hash,salt:u.salt,tok:[]};
+  p.setProperty('ACC',d.createFile('accounts.json',JSON.stringify({users:[me]})).getId());
+  p.setProperty('PEPPER',secret(props,'PEPPER',32));p.setProperty('ADMIN',uuid().slice(0,12));p.setProperty('SRC',SP);p.setProperty('LABEL',title);
+  L=library(props);Z=!SP&&all.getProperty(BR+'CODE')?library(space(all,BR)):null;   // the papers themselves are not doubled: both lists point to the same files
+  var items=L.items.concat(Z?Z.items.map(function(i){var y=SYNCORE.copy(i),o=L.over[i.id]||{};y.people=y.people.map(function(k){return al[k]||k;});Object.keys(o).forEach(function(k){y[k]=o[k];});return y;}):[]);
+  if(items.length){items.forEach(function(i){i.r=1;});zl=library(p,true);zl.items=items;zl.rev=1;zl.save();}
+  p.setProperty('CODE',code);M[id]=[code,SP+u.id];all.setProperty('COPIES',JSON.stringify(M));   // last: from here on it works
+  return copyIn(all,id,u,{rev:ns.rev,layRev:ns.layRev,tid:T.id,title:title});
+}
+/* the maker walks into the copy without a password */
+function copyIn(all,id,u,more){
+  var p=space(all,copyPre(id)),A=accounts(p),x=A.users.filter(function(y){return y.id===u.id;})[0];if(!x)return {err:'gone'};
+  var s=session(A,x);s.code=p.getProperty('CODE');s.cp=id;s.own=x.admin?1:0;Object.keys(more||{}).forEach(function(k){s[k]=more[k];});return s;
+}
+/* a relative who is signed in to the tree the copy was made of needs no second password for it */
+function copyKin(all,pre,q){
+  var th=q.token?sha(String(q.token)):'';if(!th)return null;
+  return accounts(space(all,all.getProperty(pre+'SRC')||'')).users.filter(function(x){return !x.blocked&&x.hash&&(x.tok||[]).indexOf(th)>=0;})[0]||null;
+}
+function copyJoin(q,all,id){
+  var pre=copyPre(id),u=copyKin(all,pre,q);if(!u)return {err:'auth'};
+  var A=accounts(space(all,pre)),x=A.users.filter(function(y){return y.id===u.id;})[0];
+  if(x&&x.blocked)return {err:'blocked'};
+  if(!x){
+    var T=readTree(DriveApp.getFileById(all.getProperty(pre+'TREE')).getBlob().getDataAsString('UTF-8')).tree,free=u.me&&T.people.some(function(p){return p.id===u.me;})&&!A.users.some(function(y){return y.me===u.me;});
+    A.users.push({id:u.id,me:free?u.me:'',name:u.name,created:Date.now(),hash:u.hash,salt:u.salt,tok:[]});A.save();}
+  return copyIn(all,id,u);
+}
+/* only its maker deletes a copy. The Drive keeps the folder in the bin for 30 days */
+function copyDel(all,id,by){
+  var M=copyMap(all),pre=copyPre(id);if(!M[id])return {err:'gone'};if(M[id][1]!==by)return {err:'admin'};
+  var kids=Object.keys(M).some(function(i){return all.getProperty(copyPre(i)+'SRC')===pre;}),dir=all.getProperty(pre+'FOLDER');
+  delete M[id];all.setProperty('COPIES',JSON.stringify(M));
+  if(!kids)try{DriveApp.getFolderById(dir).setTrashed(true);}catch(e){}   // copies made of this copy may still point to its papers
+  return {ok:true,deleted:id};
+}
+/* a paper is thrown away only when no other tree lists it */
+function paperUsed(all,f){return ['',BR].concat(Object.keys(copyMap(all)).map(copyPre)).some(function(p){if(p===SP)return false;var id=all.getProperty(p+'LIB');return !!id&&DriveApp.getFileById(id).getBlob().getDataAsString('UTF-8').indexOf('"'+f+'"')>=0;});}
 function space(all,pre){return pre?{getProperty:function(k){return all.getProperty(pre+k);},setProperty:function(k,v){all.setProperty(pre+k,v);}}:all;}
 function accounts(props){
   var id=props.getProperty('ACC'),f;
@@ -73,7 +128,7 @@ function enter(q,props,A,st){
   var T=st.tree,u=null,name=String(q.who||'').trim().slice(0,60);
   var kin=function(id){var a=[];T.families.forEach(function(f){if(f.children.indexOf(id)>=0)f.parents.forEach(function(i){var x=T.people.filter(function(y){return y.id===i;})[0];if(x&&x.first)a.push(x.first);});});return a.join(' и ');};
   var known=q.token&&A.users.some(function(x){return (x.tok||[]).indexOf(sha(String(q.token)))>=0&&!x.blocked;});   // the same tree under a new link: no need to sign in again
-  if(q.act==='people')return {ok:true,same:known||undefined,empty:!T,count:T?T.people.filter(function(p){return !p.ghostOf;}).length:0,title:T?T.title:'',people:T?T.people.filter(function(p){return !p.ghostOf&&!p.death;}).map(function(p){
+  if(q.act==='people')return {ok:true,same:known||undefined,kin:CP.test(SP)&&copyKin(PropertiesService.getScriptProperties(),SP,q)?1:undefined,empty:!T,count:T?T.people.filter(function(p){return !p.ghostOf;}).length:0,title:T?T.title:'',people:T?T.people.filter(function(p){return !p.ghostOf&&!p.death;}).map(function(p){
     return {id:p.id,name:fullName(p),birth:p.birth||'',kin:kin(p.id),taken:A.users.some(function(x){return x.me===p.id&&x.hash;})};}):[]};
   var me=String(q.me||'');
   u=A.users.filter(function(x){return me?x.me===me:!x.me&&x.name.toLowerCase()===name.toLowerCase();})[0];
@@ -178,12 +233,26 @@ function handle(q){
   secret(all,'ADMIN',12);
   if(q.act==='room')return room(q,all,second);
   if(q.act==='libfile'){
+    var lc=copyAt(copyMap(all),q),lt=q.token?sha(String(q.token)):'-';if(lc===null)return {err:'gone'};
+    if(lc)return accounts(space(all,copyPre(lc))).users.some(function(x){return !x.blocked&&(x.tok||[]).indexOf(lt)>=0;})?libRead(q,all,copyPre(lc)):{err:'auth'};
     var tk=q.token?sha(String(q.token)):'-',who=function(p){return accounts(space(all,p)).users.filter(function(x){return !x.blocked&&(x.tok||[]).indexOf(tk)>=0;})[0];};
     return second&&q.code===second?(who(BR)?libRead(q,all,BR):{err:'auth'}):who('')?libRead(q,all,''):second&&who(BR)?libRead(q,all,BR):{err:'auth'};
   }
   var lock=LockService.getScriptLock();lock.waitLock(25000);
   try{
     SP='';
+    var cid=copyAt(copyMap(all),q);if(cid===null)return {err:'gone'};
+    if(cid){
+      if(q.act==='cpjoin')return copyJoin(q,all,cid);
+      SP=copyPre(cid);
+      if(q.init)return {err:'act'};
+      if(q.act==='people'||q.act==='login'||q.act==='signup')return run(q,all,null);
+      var ct=q.token?sha(String(q.token)):'',cu=ct?accounts(space(all,SP)).users.filter(function(x){return (x.tok||[]).indexOf(ct)>=0;})[0]:null;
+      if(!cu)return {err:'auth'};
+      if(/^wish/.test(q.act||''))return wish(q,all,cu);
+      if(q.act==='branch'||q.act==='bopen'||q.space)return {err:'act'};
+      return run(q,all,null);
+    }
     if(q.act==='people'||q.act==='login'||q.act==='signup'||q.init){
       if(second&&q.code===second)SP=BR;else if(q.code!==main)return {err:'code'};
       return run(q,all,null);
@@ -229,7 +298,7 @@ function branch(q,all,u){
   var zf=d.createFile('family.drevo','{}');writeTree(zf,st);p.setProperty('TREE',zf.getId());
   p.setProperty('HIST',d.createFile('history.json','[]').getId());
   p.setProperty('ACC',d.createFile('accounts.json',JSON.stringify({users:[{id:u.id,me:tw,name:u.name,created:Date.now(),admin:true,hash:u.hash,salt:u.salt,tok:[]}]})).getId());
-  p.setProperty('PEPPER',secret(all,'PEPPER',32));p.setProperty('ADMIN',uuid().slice(0,12));p.setProperty('DAY','');p.setProperty('LIB','');p.setProperty('LIBREV','0');p.setProperty('LABEL',label);
+  p.setProperty('PEPPER',secret(all,'PEPPER',32));p.setProperty('ADMIN',uuid().slice(0,12));p.setProperty('DAY','');p.setProperty('LIB','');p.setProperty('LIBREV','0');p.setProperty('COM','');p.setProperty('COMREV','0');p.setProperty('CHAT','');p.setProperty('CHATREV','0');p.setProperty('LABEL',label);
   p.setProperty('OWNER',u.id);p.setProperty('SHOW','[]');p.setProperty('CUTS',JSON.stringify(cuts));
   p.setProperty('CODE',code);   // last: from here on the second link works
   return {ok:true,n:T.people.length,branch:{label:label,invite:code}};
@@ -412,7 +481,7 @@ function lib(q,all,props,u,st){
     else if(q.act==='libpage'){if(x.files.length!==+q.n)return {ok:true,rev:L.rev};var b=x.files.length<60&&libFile(props,q.data,x.title+' '+(x.files.length+1));if(!b)return {err:'file'};x.files.push(b);x.r=++L.rev;L.save();}
     else if(q.act==='libset'){libText(q.item||{},x);x.ed=u.name;x.r=++L.rev;L.save();}
     else{
-      x.files.forEach(function(p){try{DriveApp.getFileById(p.f).setTrashed(true);}catch(e){}});   // the Drive keeps it in the bin for 30 days
+      x.files.forEach(function(p){if(paperUsed(all,p.f))return;try{DriveApp.getFileById(p.f).setTrashed(true);}catch(e){}});   // the Drive keeps it in the bin for 30 days
       L.items=L.items.filter(function(i){return i!==x;});L.rev++;L.save();}
   }
   L=library(props);var since=q.since||[0,0],al=(st.alias||{}).p||{},ids=[],out=[];
@@ -423,6 +492,77 @@ function lib(q,all,props,u,st){
     delete y.r;out.push(y);};
   L.items.forEach(function(i){show(i,0);});if(Z)Z.items.forEach(function(i){show(i,1,L.over[i.id]);});
   return {ok:true,items:out,ids:ids,rev:[L.rev,Z?Z.rev:0]};
+}
+/* Comments pinned to places on the tree (COM: pid is the nearest person, at says how far from their card, so the pin goes along when the tree is arranged; to names the comment it answers) and the chat of a tree (CHAT). They lie in files of their own, so that a comment can never touch the tree, its log or its copies.
+   A removed one is only marked and can be brought back. Everybody signed in may write; only the author changes a text, the author or an administrator removes it. */
+function talk(props,make,kind){
+  kind=kind||'COM';var id=props.getProperty(kind),f=null,L={items:[],rev:0};
+  if(id){f=DriveApp.getFileById(id);L=JSON.parse(f.getBlob().getDataAsString('UTF-8'));}
+  else if(make){f=DriveApp.getFolderById(props.getProperty('FOLDER')).createFile(kind==='COM'?'comments.json':'chat.json','{"items":[],"rev":0}');props.setProperty(kind,f.getId());}
+  L.save=function(){f.setContent(JSON.stringify({items:L.items,rev:L.rev}));props.setProperty(kind+'REV',String(L.rev));};
+  return L;
+}
+/* The main tree also shows what is written in the second one. The other way only what its maker, or a relative he has named, writes under a person
+   both trees have, and only if their app has told them so (z); such a comment is kept in the second tree alone. */
+function comment(q,all,props,u,st){
+  var id=String(q.id||''),al=(st.alias||{}).p||{},zp=!SP&&all.getProperty(BR+'CODE')?space(all,BR):null,both=null;
+  if(zp&&st.tree&&(owner(all,u)||shown(all,u))){
+    var zt=JSON.parse(DriveApp.getFileById(zp.getProperty('TREE')).getBlob().getDataAsString('UTF-8')).tree,here={};both={};
+    st.tree.people.forEach(function(p){here[p.id]=1;});
+    if(zt)zt.people.forEach(function(p){var m=al[p.id]||p.id;if(here[m])both[m]=p.id;});
+  }
+  var find=function(L){return L.items.filter(function(c){return c.id===id;})[0];},text=String(q.t||'').trim().slice(0,2000);
+  if(q.act!=='com'){
+    if(!/^[\w-]{1,40}$/.test(id))return {err:'id'};
+    var L=talk(props,true),x=find(L);if(!x&&zp){var ZL=talk(zp);x=find(ZL);if(x)L=ZL;}
+    if(q.act==='comadd'){
+      if(!x){   // sent twice on a weak signal it counts once
+        var pid=String(q.pid||'');if(!text)return {err:'empty'};
+        if(!st.tree||!st.tree.people.some(function(p){return p.id===pid;}))return {err:'gone'};
+        var to=String(q.to||''),root=null,far=false,n={};
+        if(to){id=to;root=find(L);if(!root&&zp){root=find(talk(zp));far=!!root;}id=String(q.id);if(!root||root.x||root.to)return {err:'gone'};}   // an answer lies where the comment itself does
+        if(q.z&&both&&both[pid]&&(!to||far)){L=talk(zp,true);pid=both[pid];}
+        n={id:id,pid:pid,t:text,by:u.name,uid:u.id,ts:Date.now(),r:++L.rev};
+        if(to)n.to=to;else n.at=(Array.isArray(q.at)?q.at:[]).slice(0,4).map(function(v){return Math.round(+v)||0;});
+        L.items.push(n);L.save();
+      }
+    }else{
+      if(!x)return {err:'gone'};
+      if(q.act==='comset'){if(x.x)return {err:'gone'};if(x.uid!==u.id)return {err:'admin'};if(!text)return {err:'empty'};if(x.t!==text){x.t=text;x.ed=Date.now();x.r=++L.rev;L.save();}}
+      else if(q.act==='comdel'){
+        if(!u.admin&&(x.uid!==u.id||q.back&&x.x&&x.x!==u.id))return {err:'admin'};   // what an administrator has removed stays removed
+        if(!x.x!==!!q.back){if(q.back)delete x.x;else x.x=u.id;x.r=++L.rev;L.save();}}
+      else return {err:'act'};
+    }
+  }
+  var A=talk(props),B=zp?talk(zp):null,since=q.since||[0,0],out=[];
+  var show=function(c,b){if(c.r<=(+since[b]||0))return;if(c.x){out.push({id:c.id,x:1});return;}
+    var y={id:c.id,pid:b?al[c.pid]||c.pid:c.pid,t:c.t,by:c.by,uid:c.uid,ts:c.ts};if(c.ed)y.ed=1;if(c.to)y.to=c.to;if(c.at)y.at=c.at;if(b)y.b=1;out.push(y);};
+  A.items.forEach(function(c){show(c,0);});if(B)B.items.forEach(function(c){show(c,1);});
+  return {ok:true,coms:out,rev:[A.rev,B?B.rev:0],both:both?Object.keys(both):[]};
+}
+/* The chat: every tree has its own, and neither of two trees learns anything of the other's. A long one keeps its oldest part in a file beside it. */
+function chat(q,props,u){
+  var L=talk(props,q.act!=='chat','CHAT'),id=String(q.id||''),text=String(q.t||'').trim().slice(0,2000),x=L.items.filter(function(c){return c.id===id;})[0];
+  if(q.act!=='chat'&&!/^[\w-]{1,40}$/.test(id))return {err:'id'};
+  if(q.act==='chatadd'){
+    if(!x){
+      if(!text)return {err:'empty'};
+      L.items.push({id:id,t:text,by:u.name,uid:u.id,ts:Date.now(),r:++L.rev});
+      if(L.items.length>6000)DriveApp.getFolderById(props.getProperty('FOLDER')).createFile('чат, начало до '+new Date(L.items[2999].ts).toISOString().slice(0,10)+'.json',JSON.stringify(L.items.splice(0,3000)));
+      L.save();
+    }
+  }else if(q.act==='chatset'){
+    if(!x||x.x)return {err:'gone'};if(x.uid!==u.id)return {err:'admin'};if(!text)return {err:'empty'};
+    if(x.t!==text){x.t=text;x.ed=Date.now();x.r=++L.rev;L.save();}
+  }else if(q.act==='chatdel'){
+    if(!x)return {err:'gone'};if(!u.admin&&(x.uid!==u.id||q.back&&x.x&&x.x!==u.id))return {err:'admin'};
+    if(!x.x!==!!q.back){if(q.back)delete x.x;else x.x=u.id;x.r=++L.rev;L.save();}
+  }else if(q.act!=='chat')return {err:'act'};
+  var since=+(q.since||[0])[0]||0,live=L.items.filter(function(c){return !c.x;}),out,res={ok:true,rev:[L.rev,0]},say=function(c){var y={id:c.id,t:c.t,by:c.by,uid:c.uid,ts:c.ts};if(c.ed)y.ed=1;return y;};
+  if(q.before){out=live.filter(function(c){return c.ts<+q.before;});res.more=out.length>100;res.coms=out.slice(-100).map(say);res.older=1;res.rev=q.since||[0,0];return res;}
+  if(!since){res.more=live.length>100;res.coms=live.slice(-100).map(say);return res;}
+  res.coms=L.items.filter(function(c){return c.r>since;}).map(function(c){return c.x?{id:c.id,x:1}:say(c);});return res;
 }
 /* The one exception to the wall between the two trees: relatives from the main tree whom the maker of the second one has named there (by their card).
    The second tree is told when they are online, which card is theirs, and what they themselves change on the maker's side of the tree. Nothing else. */
@@ -444,7 +584,8 @@ function run(q,all,as){
     if(q.act==='people'||q.act==='login'||q.act==='signup')return enter(q,props,A,st);
     var changed=false,hist=null,hf=null,histDirty=false,made=[],undone=[],mid=null,alone=false;
     var H=function(){if(!hist){hf=DriveApp.getFileById(props.getProperty('HIST'));hist=JSON.parse(hf.getBlob().getDataAsString('UTF-8'));}return hist;};
-    var save=function(){if(SP&&changed&&q.act!=='slim'){var was=readTree(raw).tree;if(was&&st.tree)mirror(all,was,st.tree,u);}
+    var save=function(){if(CP.test(SP)&&changed&&st.tree&&st.tree.title!==props.getProperty('LABEL'))props.setProperty('LABEL',st.tree.title||'');
+      if(SP===BR&&changed&&q.act!=='slim'){var was=readTree(raw).tree;if(was&&st.tree)mirror(all,was,st.tree,u);}
       if(!SP&&!q.act&&!q.init&&st.tree&&(changed||!st.sent||q.share)&&owner(all,u)){var hh=H();if(q.share&&st.sent)st.sent.again=1;try{share(all,mid||readTree(raw).tree,st,u,made,undone,hh);changed=true;if(made.length)histDirty=true;}catch(e){if(st.sent)st.sent.again=1;all.setProperty(BR+'SENT',JSON.stringify({at:Date.now(),why:'err',msg:String(e&&e.message||e).slice(0,200)}));}}   // the main tree is saved in any case, and next time the rest is caught up with
       else if(!SP&&!q.act&&!q.init&&st.tree&&shown(all,u)&&(changed||!(st.sentBy||{})[u.id])){var hs=H();shareAs(all,mid||readTree(raw).tree,st,u,A,made,undone,hs);changed=true;if(made.length)histDirty=true;}
       if(changed)writeTree(file,st);if(hist&&histDirty)hf.setContent(JSON.stringify(slim(hist.slice(-3000))));};
@@ -458,8 +599,13 @@ function run(q,all,as){
     if(q.act==='passwd'){var tp=tries(u.id);if(tp.blocked)return {err:'wait'};if(stretch(secret(props,'PEPPER',32),u.salt,String(q.old||''))!==u.hash){tp.fail();return {err:'pass'};}
       if(String(q.pass||'').length<6)return {err:'short'};tp.ok();u.salt=uuid();u.hash=stretch(secret(props,'PEPPER',32),u.salt,String(q.pass));u.tok=[th];A.save();return {ok:true};}
     if(/^lib/.test(q.act||''))return lib(q,all,props,u,st);
+    if(/^com/.test(q.act||''))return comment(q,all,props,u,st);
+    if(/^chat/.test(q.act||''))return chat(q,props,u);
+    if(q.act==='cpnew')return copyNew(q,all,props,u,A);
+    if(q.act==='cpopen'){var cm=copyMap(all)[String(q.id||'')];return !cm?{err:'gone'}:cm[1]!==SP+u.id?{err:'admin'}:copyIn(all,String(q.id),u);}
+    if(q.act==='cpdel')return CP.test(SP)?copyDel(all,SP.slice(2,-1),(copyMap(all)[SP.slice(2,-1)]||[])[1]===(props.getProperty('SRC')||'')+u.id?(props.getProperty('SRC')||'')+u.id:'-'):copyDel(all,String(q.id||''),SP+u.id);
     if(q.act==='logout'){u.tok=u.tok.filter(function(t){return t!==th;});A.save();return {ok:true};}
-    var res={ok:true,sv:194},meta=st.tree?metaOf(st,H):null;
+    var res={ok:true,sv:196},meta=st.tree?metaOf(st,H):null;
     if(meta&&!st.metaSaved){st.metaSaved=1;changed=true;}
     if(q.act==='slim'){   // the administrator's app sends the same photos made smaller: no history line, nobody's name changes
       if(!u.admin)return {err:'admin'};
@@ -512,7 +658,8 @@ function run(q,all,as){
       var x=A.users.filter(function(y){return y.id===q.uid;})[0];
       if(q.act==='block'&&x&&x.id!==u.id){x.blocked=!!q.on;x.tok=[];A.save();}
       if(q.act==='reset'&&x&&x.id!==u.id){x.hash='';x.tok=[];A.save();}
-      if(q.act==='newcode'){code=uuid().slice(0,20);props.setProperty('CODE',code);res.invite=code;}
+      if(q.act==='newcode'){code=uuid().slice(0,20);props.setProperty('CODE',code);res.invite=code;
+        if(CP.test(SP)){var nm=copyMap(all);nm[SP.slice(2,-1)][0]=code;all.setProperty('COPIES',JSON.stringify(nm));}}
       if(q.act==='revert'&&x&&st.tree){
         backup(props,file,'перед отменой');
         var n=0,h=H();
@@ -557,9 +704,13 @@ function run(q,all,as){
     res.rev=st.rev;res.layRev=st.layRev;res.empty=!st.tree;res.you=you(u);res.claims=claims(A);res.by=st.by||{};
     if(st.relay)res.relay=1;
     res.lib=[+props.getProperty('LIBREV')||0,!SP&&all.getProperty(BR+'CODE')?+all.getProperty(BR+'LIBREV')||0:0];
+    res.com=[+props.getProperty('COMREV')||0,!SP&&all.getProperty(BR+'CODE')?+all.getProperty(BR+'COMREV')||0:0];
+    res.chat=[+props.getProperty('CHATREV')||0,0];
     res.people=presence({uid:u.id,client:q.client,name:u.name,me:u.me,sel:q.sel,bye:q.bye});
     res.invite=code;   // everyone may pass the link on to relatives
-    if(SP&&shownIds(all).length){   // the named relatives from the main tree
+    if(CP.test(SP)){res.cp=SP.slice(2,-1);res.own=(copyMap(all)[res.cp]||[])[1]===(props.getProperty('SRC')||'')+u.id?1:0;}
+    res.mycp=myCopies(all,SP,u);
+    if(SP===BR&&shownIds(all).length){   // the named relatives from the main tree
       var guests=accounts(space(all,'')).users.filter(function(x){return shown(all,x)&&x.id!==u.id;}),here={},gid={};
       if(st.tree)st.tree.people.forEach(function(x){here[x.id]=1;});
       guests.forEach(function(x){gid[x.id]=x.name;if(here[x.me]&&!res.claims[x.me])res.claims[x.me]={uid:x.id,name:x.name};});
@@ -667,7 +818,7 @@ function wish(q,all,u){
       else{if('done' in q)w.done=q.done?Date.now():0;if('re' in q){w.re=String(q.re||'').trim().slice(0,2000);w.reAt=w.re?Date.now():0;}w.seen=1;}
       dirty=true;
     }
-    var out=L.map(function(x){return {id:x.id,at:x.at,name:x.name,t:x.t,v:x.v,on:x.on,tree:x.u.indexOf(BR)===0?(all.getProperty(BR+'LABEL')||''):'',done:x.done||0,re:x.re||'',pics:(x.f||[]).length,fresh:!x.seen};}).reverse();
+    var out=L.map(function(x){return {id:x.id,at:x.at,name:x.name,t:x.t,v:x.v,on:x.on,tree:x.u.indexOf(BR)===0?(all.getProperty(BR+'LABEL')||''):CP.test(x.u)?'Своя копия':'',done:x.done||0,re:x.re||'',pics:(x.f||[]).length,fresh:!x.seen};}).reverse();
     if(q.read)L.forEach(function(x){if(!x.seen){x.seen=1;dirty=true;}});
     if(dirty)keep();
     return {ok:true,wishes:out};
@@ -697,7 +848,8 @@ function room(q,all,second){
   else{
     var min='roomn:'+Math.floor(now/60000),n=+c.get(min)||0;if(n>600)return {err:'wait'};c.put(min,String(n+1),120);
     if(th){
-      [''].concat(second?[BR]:[]).some(function(p){
+      var rc=copyAt(copyMap(all),q);
+      (rc?[copyPre(rc)]:[''].concat(second?[BR]:[])).some(function(p){
         var u=accounts(space(all,p)).users.filter(function(x){return !x.blocked&&(x.tok||[]).indexOf(th)>=0;})[0];
         if(u)me={u:u.id,name:u.name,sp:p,shown:!p&&shown(all,u)?1:0};return !!u;});
       if(me)c.put('roomt:'+th,JSON.stringify(me),600);
