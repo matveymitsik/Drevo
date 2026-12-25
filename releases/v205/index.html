@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_V=205;window.DRV_BUILT=1798228188966;if(true)document.write('<script src="../testdrive.js?1798228188966"><\/script>');})();</script>
+window.DRV_V=205;window.DRV_BUILT=1798228240079;if(true)document.write('<script src="../testdrive.js?1798228240079"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -25290,7 +25290,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   const tag = () => C2 ? nameTag(C2) : "";
   /* A newer version on the site. It is fetched first and only then offered, so that one press opens it at once */
   let newV = 0, looked = -1e9;
-  const ownV = 205, ownB = 1798228188966;
+  const ownV = 205, ownB = 1798228240079;
   let sameAt = LS.get("drevo:sameAt") || "";   // the last roll out found to be this very build
   async function lookNew() {
     if (framed || document.hidden || newV || !navigator.onLine || !/^http/.test(location.protocol) || performance.now() - looked < 5e4) return;
@@ -26256,6 +26256,15 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   }
   const FN = (k) => k === "title" ? "Название" : LBL[k] || (WHAT[k] ? WHAT[k][0].toUpperCase() + WHAT[k].slice(1) : k);
   const val = (k, v) => k === "former" ? String(v).split(" ").map((i) => P(i) ? shortName(P(i)) : "").filter(Boolean).join(", ") : v === 1 && /^photo/.test(k) ? "есть" : k === "sex" ? v === "m" ? "мужской" : v === "f" ? "женский" : v : v;
+  /* partners parted or came together again: the field stands on one of them, but the change is about both */
+  const pairOf = (g) => {
+    const d = g.d.get("former"), p = P(g.pid);
+    if (!d || !p) return null;
+    const a = String(d[0] || "").split(" ").filter(Boolean), b = String(d[1] === void 0 ? p.former || "" : d[1]).split(" ").filter(Boolean);
+    const added = b.filter((i) => !a.includes(i) && P(i)), ids = added.length ? added : a.filter((i) => !b.includes(i) && P(i));
+    return ids.length ? { p, o: ids.map(P), ex: added.length > 0, only: g.d.size === 1 && !g.links && !g.com && !g.what.has("+") && !g.what.has("-") && !g.what.has("restore") } : null;
+  };
+  const both = (x, f) => [x.p, ...x.o].map(f).sort((a, b) => a.localeCompare(b, "ru")).join(" и ");
   /* each change: what it is about, the new value, its kind (for the icon) and what was done to it */
   function rowsOf(g) {
     const p = P(g.pid), out = [];
@@ -26266,6 +26275,12 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     for (const [k, [a, b0]] of g.d) {
       const pic = /^photo/.test(k), b = b0 === void 0 ? p ? pic ? p[k] ? 1 : "" : p[k] || "" : "" : b0;
       if (String(a) === String(b) && a !== 1) continue;
+      const pair = k === "former" && pairOf(g);
+      if (pair) {
+        const t = pair.ex ? "теперь бывшие" : "снова вместе";
+        out.push(["Пара", `<span class="add">${esc(pair.only ? t : both(pair, shortName) + ": " + t)}</span>`, "kin", "пара"]);
+        continue;
+      }
       const did = pic ? a && b ? "заменено" : b ? "добавлено" : "убрано" : a === "" ? "дописано" : b === "" ? "стёрто" : "исправлено";
       out.push([FN(k), pic ? "" : `${a !== "" ? `<del>${esc(val(k, a))}</del>` : ""}${b !== "" ? `<span class="add">${esc(val(k, b))}</span>` : ""}`, pic ? "photo" : k === "birth" || k === "death" ? "date" : /^net[A-Z]/.test(k) ? "soc" : "text", did]);
     }
@@ -26294,6 +26309,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     if (K.has("back")) return h("back", "plus", "Древо восстановлено");
     if (K.has("gone")) return h("gone", "minus", "Человек удалён с древа");
     if (K.has("new")) return h("new", "plus", "Новый человек на древе");
+    if (rows.length && rows.every((x) => x[3] === "пара")) return h("kin", "", "Изменена пара");
     if (all("photo")) return one === "убрано" ? h("photo", "minus", "Фото убрано") : one === "заменено" ? h("photo", "", "Фото заменено") : h("photo", "plus", "Новое фото");
     if (all("geo")) return h("geo", "plus", "Место на карте");
     if (all("soc")) return one === "стёрто" ? h("soc", "minus", "Убраны контакты") : one === "дописано" ? h("soc", "plus", "Новые контакты") : h("soc", "", "Исправлены контакты");
@@ -26320,7 +26336,8 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     return (k === 0 ? "сегодня" : k === 1 ? "вчера" : d.toLocaleDateString("ru-RU", __spreadValues({ day: "numeric", month: "long" }, d.getFullYear() !== n.getFullYear() ? { year: "numeric" } : {}))) + ", " + h;
   };
   const nameOf = (g) => {
-    const p = P(g.pid);
+    const p = P(g.pid), pair = pairOf(g);
+    if (pair && pair.only) return both(pair, fullName);
     return g.com && p ? "Рядом: " + shortName(p) : g.pid === "__title" ? g.what.has("restore") ? "Резервная копия" : "Название древа" : g.pid === "__geo" ? "Карта: " + g.name : (p ? fullName(p) : g.name) || "Без имени";
   };
   /* the edits as this device saw them last */
