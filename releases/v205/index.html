@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_V=205;window.DRV_BUILT=1798227435950;if(true)document.write('<script src="../testdrive.js?1798227435950"><\/script>');})();</script>
+window.DRV_V=205;window.DRV_BUILT=1798227583097;if(true)document.write('<script src="../testdrive.js?1798227583097"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -7010,7 +7010,7 @@ const PV = {
       o = JSON.parse(LS.get(PV.key()) || "{}") || {};
     } catch (e) {
     }
-    PV.all = !!o.all;
+    PV.all = false;   // there is no button for the whole tree any more, so nobody may be left in it
     PV.t = o.t || 0;
     PV.open = new Map((o.open || []).map((i) => [i, 1]));
     PV.shut = new Set(o.shut || []);
@@ -23523,9 +23523,8 @@ PVW.setAttribute("aria-label", "Кто показан на древе");
 PVW.innerHTML = '<button type="button" data-m="0"></button><button type="button" data-m="1"></button><button type="button" data-m="2" hidden></button>';
 document.body.appendChild(PVW);
 PVW.querySelectorAll("button").forEach((b) => b.onclick = () => {
-  if (b.classList.contains("on")) return;
   buzz("tick");
-  PV.mode(b.dataset.m === "1", sel && sel !== "__title" ? sel : null);
+  PV.mode(false, sel && sel !== "__title" ? sel : null);
   if (!sel) homeView(500);
   foldSync();
 });
@@ -23612,24 +23611,20 @@ function foldSync() {
     PV.may = PV.worth() || PV.on;
   }
   const quiet = !document.querySelector("#gate,#intro.on,.menu.open,#find.open,#acc.on,#mapv.on,#stats.on,#ped.open,#mg,#play.on,#chat.full") && !document.body.matches(".obon,.pgon,.pinning") && !REL.on && !PAR && !PICKV && !msel.size && !BD.lit && !BDP.classList.contains("on") && mode !== "edit";
-  const c = !mobile() && sel && boxOf("#pop.open"), on2 = !!PV.may && quiet && VM === "scheme" && !(mobile() ? !!sel || !!document.querySelector(".toast.on") || document.body.matches(".chaton,.lnkc") : c && c.top < 122 && c.left < 300);
+  const c = !mobile() && sel && boxOf("#pop.open"), on2 = !!PV.may && !!PV.house && quiet && VM === "scheme" && !(mobile() ? !!sel || !!document.querySelector(".toast.on") || document.body.matches(".chaton,.lnkc") : c && c.top < 122 && c.left < 300);
   PVW.classList.toggle("on", on2);
   if (PV.may) {
     const t = LOOKING() ? [mobile() ? "Семья" : "Эта семья", mobile() ? "Все" : "Всё древо"] : [mobile() ? "Мои" : "Мои родные", mobile() ? "Все" : "Всё древо"], n = [PV.on && !PV.house ? headcount(VP()) : PV.n || "", headcount(T.people)];
     if (PV.house) t.push(fkin().name(PV.house)), n.push(headcount(VP()));
     PVW.querySelectorAll("button").forEach((b, i) => {
-      const no = !t[i] || i === 1 && PV.house && mobile();   // three do not fit on a phone
+      const no = i !== 2 || !t[i];
       if (b.hidden !== no) b.hidden = no;
       if (no) return;
-      const h = PV.house && (i === 2 || mobile()) ? `<span>${esc(t[i])}</span>` : `<span>${esc(t[i])}</span> <i>${n[i]}</i>`;
-      if (b.h !== h) b.innerHTML = b.h = h, b.title = [LOOKING() ? "Показать только эту семью" : "Показать только моих родных", "Показать всё древо", "Одна семья"][i];
+      const h = i === 2 ? `<span>${esc(t[i] || "")}</span> <i>✕</i>` : `<span>${esc(t[i])}</span> <i>${n[i]}</i>`;
+      if (b.h !== h) b.innerHTML = b.h = h, b.title = "Вернуться к своим родным";
       const w = PV.house ? i === 2 : PV.on !== !!i;
       if (b.classList.contains("on") !== w || !b.hasAttribute("aria-pressed")) b.classList.toggle("on", w), b.setAttribute("aria-pressed", w);
     });
-  }
-  if (PV.on && quiet && !sel && VM === "scheme" && !LS.get("drevo:pvseen") && !document.querySelector(".toast.on")) {
-    LS.set("drevo:pvseen", "1");
-    toastAct(LOOKING() ? "Показана часть древа" : "Показаны только ваши родные", "Всё древо", () => (PV.mode(true), homeView(500), foldSync()));
   }
   /* the signs themselves */
   const tl = VM === "scheme" && !REL.on && !PAR && !PICKV && !BD.lit && mode !== "edit" ? PV.tops().filter((o) => SEE(o.i)).map((o) => ({ ...o })) : [];
@@ -25295,7 +25290,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   const tag = () => C2 ? nameTag(C2) : "";
   /* A newer version on the site. It is fetched first and only then offered, so that one press opens it at once */
   let newV = 0, looked = -1e9;
-  const ownV = 205, ownB = 1798227435950;
+  const ownV = 205, ownB = 1798227583097;
   let sameAt = LS.get("drevo:sameAt") || "";   // the last roll out found to be this very build
   async function lookNew() {
     if (framed || document.hidden || newV || !navigator.onLine || !/^http/.test(location.protocol) || performance.now() - looked < 5e4) return;
