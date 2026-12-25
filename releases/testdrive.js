@@ -100,13 +100,14 @@ addEventListener('DOMContentLoaded',()=>{
   bar.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;display:flex;gap:4px;align-items:center;background:#c2410c;color:#fff;font:700 12px sans-serif;padding:4px 4px 4px 10px;border-radius:99px;flex-wrap:wrap;max-width:calc(100vw - 16px);box-sizing:border-box;transform-origin:left bottom';
   const btn=(t,on,f)=>{const b=document.createElement('button');b.textContent=t;b.style.cssText=`font:inherit;border:0;border-radius:99px;padding:6px 10px;cursor:pointer;background:${on?'#fff':'rgba(255,255,255,.2)'};color:${on?'#c2410c':'#fff'}`;b.onclick=f;bar.appendChild(b);};
   const V=+(location.pathname.match(/\/v(\d+)\//)||[])[1]||0,B=window.DRV_BUILT||0,hm=t=>new Date(t).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
-  bar.append(`v${V}${B?' · '+hm(B):''}`);
+  const mark=document.createTextNode('');bar.append(mark);
+  let mine=window.DRV_VER||V;const show=()=>{mark.textContent=`v${mine}${B?' · '+hm(B):''}`;};show();
   // a newer build: a button while you are here, by itself when you come back to the tab
   let newer=null,upd=null,tabEl=null;
   const goNew=()=>{location.href=`../v${newer.v}/index.html?${newer.built}`;};
-  const look=async()=>{if(/[?&]was=/.test(location.search))return;try{const r=await fetch('../index.json?'+Date.now(),{cache:'no-store'}),top=(await r.json()).filter(x=>x.built).sort((a,b)=>b.v-a.v)[0];
+  const look=async()=>{if(/[?&]was=/.test(location.search))return;try{const r=await fetch('../index.json?'+Date.now(),{cache:'no-store'}),all=await r.json(),top=all.filter(x=>x.built).sort((a,b)=>b.v-a.v)[0];mine=(all.find(x=>x.v===V)||{}).ver||mine;show();
     if(B&&top&&top.v>=V&&top.built>B){newer=top;if(!upd){upd=document.createElement('button');upd.id='tdnew';upd.onclick=goNew;upd.style.cssText='font:inherit;border:0;border-radius:99px;padding:6px 10px;cursor:pointer;background:#111;color:#fff';bar.appendChild(upd);}
-      upd.textContent=`Открыть новую: v${top.v} · ${hm(top.built)}`;if(tabEl){tabEl.textContent='Есть новее';tabEl.style.background='#111';}}}catch(e){}};
+      upd.textContent=`Открыть новую: v${top.ver||top.v} · ${hm(top.built)}`;if(tabEl){tabEl.textContent='Есть новее';tabEl.style.background='#111';}}}catch(e){}};
   setInterval(()=>{if(!document.hidden)look();},20000);look();
   document.addEventListener('visibilitychange',async()=>{if(document.hidden)return;await look();if(newer)goNew();});
   for(const [r,t] of [['admin','Админ'],['rel','Родственник'],['new','Новичок']])btn(t,role()===r&&!slot(),()=>{session(r);ls.removeItem('drevo:shares');if(r!=='new')ls.setItem('drevo:intro','1');r==='new'?ls.setItem('drevo:tdnew','1'):ls.removeItem('drevo:tdnew');['drevo:news','drevo:introAt','drevo:none'].forEach(k=>ls.removeItem(k));location.reload();});

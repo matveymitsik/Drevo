@@ -33,6 +33,7 @@ body:has(#wns:not([hidden])) :is(#tdbar,#tdtab){visibility:hidden}
 @media(prefers-reduced-motion:reduce){.wnr{animation:none}.wnf{transition:none}}`;
 document.head.append(css);
 const el=(id)=>{const d=document.createElement('div');d.id=id;d.hidden=true;document.body.append(d);return d;},box=el('wn'),strip=el('wns');
+const nm=v=>(R.find(r=>r.v===v)||{}).ver||v;
 let R=[],all=[],shown=[],cur=-1,job=0,rings=[],finger=null,hint='';
 
 /* --- finding things on whatever tree is open --- */
@@ -103,7 +104,7 @@ const url=(v,built,x)=>`../v${v}/index.html?${built}&${x}`;
 const prev=v=>R.filter(r=>r.v<v).sort((a,b)=>b.v-a.v)[0];
 function paint(state){
   const n=shown[cur],p=prev(n.v);
-  strip.innerHTML=`<div class="t"><p><small>${state||(was?`Так было в v${V}`:hint?esc(hint):`Новое в v${n.v}`)}</small>${esc(n.t)}</p><button class="x" aria-label="Закрыть">×</button></div><div class="r"><button class="i" data-g="-1" aria-label="Предыдущее"${cur?'':' disabled'}>‹</button>${p?`<button data-s="0" class="${was?'on':''}">Было</button><button data-s="1" class="${was?'':'on'}">Стало</button>`:''}<button data-l>Список</button><button class="i" data-g="1" aria-label="Следующее"${cur<shown.length-1?'':' disabled'}>›</button></div>`;
+  strip.innerHTML=`<div class="t"><p><small>${state||(was?`Так было в v${nm(V)}`:hint?esc(hint):`Новое в v${nm(n.v)}`)}</small>${esc(n.t)}</p><button class="x" aria-label="Закрыть">×</button></div><div class="r"><button class="i" data-g="-1" aria-label="Предыдущее"${cur?'':' disabled'}>‹</button>${p?`<button data-s="0" class="${was?'on':''}">Было</button><button data-s="1" class="${was?'':'on'}">Стало</button>`:''}<button data-l>Список</button><button class="i" data-g="1" aria-label="Следующее"${cur<shown.length-1?'':' disabled'}>›</button></div>`;
   strip.querySelector('.x').onclick=()=>{job++;clean();strip.hidden=true;if(was)back('');};
   strip.querySelector('[data-l]').onclick=()=>{job++;clean();strip.hidden=true;was?back('list'):list();};
   strip.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const i=cur+ +b.dataset.g;was?back(shown[i].key):run(i);});
@@ -113,7 +114,7 @@ const back=k=>{const [v,b]=was.split('.');location.replace(url(+v,+b,'show='+k))
 function list(){
   const rows=v=>{let h='';return all.filter(n=>n.v===v).map(n=>`${n.h!==h&&(h=n.h)?`<h5>${esc(n.h)}</h5>`:''}<div class="n"><span>${esc(n.t)}</span>${n.only?`<small>на ${n.only==='phone'?'телефоне':'компьютере'}</small>`:n.do?`<button class="go" data-n="${shown.indexOf(n)}">Показать</button>`:''}</div>`).join('');};
   const vs=[...new Set(all.map(n=>n.v))];
-  box.innerHTML=`<header>Что нового в v${V}<button class="x" aria-label="Закрыть">×</button></header><div class="b">${rows(V)}${vs.filter(v=>v!==V).map(v=>`<details><summary>v${v}, тоже ещё не на сайте</summary>${rows(v)}</details>`).join('')}</div>`;
+  box.innerHTML=`<header>Что нового в v${nm(V)}<button class="x" aria-label="Закрыть">×</button></header><div class="b">${rows(V)}${vs.filter(v=>v!==V).map(v=>`<details><summary>v${nm(v)}, тоже ещё не на сайте</summary>${rows(v)}</details>`).join('')}</div>`;
   box.querySelector('.x').onclick=()=>box.hidden=true;box.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>run(+b.dataset.n));box.hidden=false;}
 
 const ready=(async()=>{

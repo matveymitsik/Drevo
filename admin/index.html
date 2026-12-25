@@ -29,6 +29,10 @@ a{color:inherit}.t{font-weight:700;color:var(--t)}.st{display:flex;align-items:c
 const API='https://api.github.com/repos/matveymitsik/drevo',BRANCH='main',$=s=>document.querySelector(s);
 const tok=()=>{try{return localStorage.getItem('admin:gh')||'';}catch(e){return '';}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const nm=v=>(R.find(r=>r.v===v)||{}).ver||v;
+/* builds of one version stand together: one row, the newest build is the one that is tried and rolled out */
+const groups=()=>{const g=[];for(const r of R){const k=r.ver||String(r.v),h=g[g.length-1];h&&h.k===k?h.all.push(r):g.push({k,top:r,all:[r]});}return g;};
+const gnotes=(g,w)=>g.all.map(r=>notes(r,w)).join(''),gcount=g=>g.all.reduce((a,r)=>a+count(r),0);
 let R=[],live=0,liveAt=0,busy=0,timer=0,sig='',ready=0,self='',okAt=0;
 const at=t=>{const d=new Date(t),n=new Date(),day=x=>+new Date(x.getFullYear(),x.getMonth(),x.getDate()),k=Math.round((day(n)-day(d))/864e5);return (k===0?'сегодня':k===1?'вчера':d.toLocaleDateString('ru-RU',{day:'numeric',month:'long'}))+' в '+d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'});};
 const ago=t=>{const m=Math.floor((Date.now()-t)/6e4);return m<1?'только что':m<60?m+' мин назад':'';};
@@ -51,10 +55,11 @@ document.addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.datase
 const again=r=>r.v===live&&!!r.built&&!!liveAt&&r.built>liveAt;
 const crosses=(a,b)=>R.some(r=>r.script&&r.v>Math.min(a,b)&&r.v<=Math.max(a,b));
 function paint(){
-  const top=R[0],cur=R.find(r=>r.v===live);
-  $('#latest').innerHTML=`<h2>Последняя версия</h2><div class="n">v${top.v}</div><div class="d">${when(top)}</div>${notes(top,'a')}<div class="acts"><button data-try="${top.v}">Попробовать</button><button class="go" data-roll="${top.v}"${(top.v===live&&!again(top))||busy?' disabled':''}>${again(top)?'Выкатить заново':top.v===live?'Уже на сервере':'Выкатить'}</button></div>`;
-  $('#server').innerHTML=`<h2>На сервере</h2><div class="n">v${live}</div><div class="d">${liveAt?`Выкачена <span class="t">${at(liveAt)}</span>`:cur?when(cur):''}</div>${cur?notes(cur,'b'):''}<div class="acts"><a href="../" target="_blank"><button>Открыть сайт</button></a></div>`;
-  $('#list').innerHTML=R.map(r=>`<div class="row"><div><b>v${r.v}</b>${r.v===live?' <span class="ok">на сервере</span>':''}<small>${r.built?at(r.built):esc(r.date)}</small></div><div class="acts"><button data-try="${r.v}">Попробовать</button>${r.v===live?'':`<button data-roll="${r.v}"${busy?' disabled':''}>${r.v<live?'Вернуть':'Выкатить'}</button>`}</div>${fold('c'+r.v,'Что нового',count(r),notes(r,'d'))}</div>`).join('');
+  const G=groups(),top=R[0],g0=G[0],cur=R.find(r=>r.v===live),gl=G.find(g=>g.all.some(r=>r.v===live)),title=g=>g&&g.top.vt?` · ${esc(g.top.vt)}`:'';
+  const older=gl&&live<gl.top.v;   // the server has an earlier build of this very version
+  $('#latest').innerHTML=`<h2>Последняя версия${title(g0)}</h2><div class="n">v${nm(top.v)}</div><div class="d">${when(top)}</div>${gnotes(g0,'a')}<div class="acts"><button data-try="${top.v}">Попробовать</button><button class="go" data-roll="${top.v}"${(top.v===live&&!again(top))||busy?' disabled':''}>${again(top)?'Выкатить заново':top.v===live?'Уже на сервере':'Выкатить'}</button></div>`;
+  $('#server').innerHTML=`<h2>На сервере${title(gl)}</h2><div class="n">v${nm(live)}</div><div class="d">${older?'Есть сборка новее. ':''}${liveAt?`Выкачена <span class="t">${at(liveAt)}</span>`:cur?when(cur):''}</div>${gl?gnotes({all:gl.all.filter(r=>r.v<=live)},'b'):''}<div class="acts"><a href="../" target="_blank"><button>Открыть сайт</button></a></div>`;
+  $('#list').innerHTML=G.map(g=>{const t=g.top,here=g===gl;return `<div class="row"><div><b>v${g.k}</b>${here?' <span class="ok">на сервере</span>':''}<small>${t.vt?esc(t.vt)+' · ':''}${t.built?at(t.built):esc(t.date)}</small></div><div class="acts"><button data-try="${t.v}">Попробовать</button>${t.v===live?'':`<button data-roll="${t.v}"${busy?' disabled':''}>${t.v<live?'Вернуть':'Выкатить'}</button>`}</div>${fold('c'+g.k,'Что нового',gcount(g),gnotes(g,'d'))}</div>`;}).join('');
   $('#scT').textContent=top.v>live&&crosses(live,top.v)?'Нужно обновить скрипт на Google Диске':'Скрипт на Google Диске';$('#key').hidden=!!tok();$('#forget').hidden=!tok();
   document.querySelectorAll('[data-roll]').forEach(b=>b.onclick=()=>roll(+b.dataset.roll));
   document.querySelectorAll('[data-show]').forEach(b=>b.onclick=e=>{e.preventDefault();preview(+b.dataset.show.split('-')[0],b.dataset.show);});
@@ -68,7 +73,7 @@ async function load(){
 async function poll(){
   const a=await site('releases/index.json'),b=JSON.parse(await site('version.json'));okAt=Date.now();
   if(a!==sig){const first=!sig,was=R[0];sig=a;R=JSON.parse(a).sort((x,y)=>y.v-x.v);if(!busy){live=b.v;liveAt=b.at||0;}paint();
-    if(!first&&(R[0].v!==was.v||R[0].built!==was.built)){const c=$('#latest');c.classList.remove('new');void c.offsetWidth;c.classList.add('new');document.title='● v'+R[0].v+' · Обновления';}}
+    if(!first&&(R[0].v!==was.v||R[0].built!==was.built)){const c=$('#latest');c.classList.remove('new');void c.offsetWidth;c.classList.add('new');document.title='● v'+nm(R[0].v)+' · Обновления';}}
   else if(!busy&&(b.v!==live||(b.at||0)!==liveAt)){live=b.v;liveAt=b.at||0;paint();}
   status();
 }
@@ -80,7 +85,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){document.
 /* one commit: the chosen version's files become the site's files */
 async function roll(v){
   if(!tok()){$('#key').hidden=false;$('#tok').focus();return;}
-  let q=v<live?`Вернуть всем v${v}?`:v===live?`Выкатить обновлённую v${v} всем родным?`:`Выкатить v${v} всем родным?`;
+  let q=v<live?`Вернуть всем v${nm(v)}?`:v===live?`Выкатить обновлённую v${nm(v)} всем родным?`:`Выкатить v${nm(v)} всем родным?`;
   /* from v164 guests without a link are seen on the example tree: the app needs the script's address for that (the address only, no invitation code) */
   const gs=v>=164&&links().find(c=>/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(c.url));
   if(v>=164)q+=gs?'\n\nЧтобы гости на «Романовых» были видны, адрес вашего скрипта (без кода приглашения) запишется в открытый код сайта.':'\n\nГостей без ссылки видно не будет: в этом браузере вы не вошли в древо. Войдите и выкатите ещё раз.';
@@ -94,7 +99,7 @@ async function roll(v){
     files.push({path:'version.json',mode:'100644',type:'blob',content:JSON.stringify({v,at:stamp,built:(R.find(x=>x.v===v)||{}).built})});
     if(gs)files.push({path:'room.json',mode:'100644',type:'blob',content:JSON.stringify({url:gs.url})});
     const tree=await gh('/git/trees',{method:'POST',body:{base_tree:c.tree.sha,tree:files}});
-    const commit=await gh('/git/commits',{method:'POST',body:{message:`Выкатить v${v}`,tree:tree.sha,parents:[head]}});
+    const commit=await gh('/git/commits',{method:'POST',body:{message:`Выкатить v${nm(v)}`,tree:tree.sha,parents:[head]}});
     await gh(`/git/refs/heads/${BRANCH}`,{method:'PATCH',body:{sha:commit.sha}});
     live=v;liveAt=stamp;say('Отправлено. GitHub обновляет сайт, это несколько минут…');paint();wait(v,0);
   }catch(e){busy=0;paint();
@@ -111,7 +116,7 @@ async function keyFault(t){
 }
 function askKey(t){say(t,'warn');$('#key').hidden=false;$('#msg').scrollIntoView({block:'nearest'});}
 function wait(v,n){clearTimeout(timer);timer=setTimeout(async()=>{let ok=false;try{const j=await(await fetch('../version.json?'+Date.now(),{cache:'no-store'})).json();ok=j.v===v&&(j.at||0)>=liveAt;}catch(e){}
-  if(ok){busy=0;say(`Готово: на сайте v${v}. Родные получат её при следующем открытии.`,'ok');paint();}
+  if(ok){busy=0;say(`Готово: на сайте v${nm(v)}. Родные получат её при следующем открытии.`,'ok');paint();}
   else if(n<90)wait(v,n+1);else{busy=0;say('Сайт всё ещё не обновился. Посмотрите вкладку Actions в репозитории.','warn');paint();}},8000);}
 /* trying a version: it gets its own storage, filled with a copy of this device's tree and no connection to Drive */
 const db=(name)=>new Promise((ok,no)=>{const r=indexedDB.open(name,1);r.onupgradeneeded=()=>{r.result.createObjectStore('m',{keyPath:'id'});r.result.createObjectStore('d',{keyPath:'id'});};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});
@@ -153,7 +158,7 @@ async function wPic(id,i){
   catch(e){d.firstChild.textContent='Снимок не открылся. Попробуйте ещё раз.';}}
 function wPaint(why){
   $('#wish').hidden=false;const h=(wChk?`<span class="d">${W_?'Проверяем новые пожелания…':'Загружаем с Google Диска…'}</span>`:'')+(wChk&&!W_?'':why&&!W_?`<span class="d">${esc(why)}</span>`:!W_||!W_.length?'<span class="d">Пока пусто. Родные пишут их кнопкой «Пожелания» в углу древа.</span>':
-    [...W_].sort((a,b)=>!!a.done-!!b.done||b.at-a.at).map(w=>`<div class="w${w.done?' done':''}" data-w="${esc(w.id)}"><span class="d">${w.fresh?'<span class="nw">Новое</span> ':''}<span class="t">${esc(w.name)}</span>${w.tree?` · ${esc(w.tree)}`:''} · ${at(w.at)}${w.on?` · ${esc(w.on)}`:''}${w.v?` · v${+w.v}`:''}</span>${w.t?`<p>${esc(w.t)}</p>`:''}${w.pics?`<div class="pcs">${Array.from({length:+w.pics},(_,i)=>`<button data-p="${i}">Снимок ${i+1}</button>`).join('')}</div>`:''}${w.re?`<div class="re d">Ваш ответ: ${esc(w.re)}</div>`:''}<div class="acts"><button data-d>${w.done?'Вернуть':'Сделано'}</button><button data-r>${w.re?'Изменить ответ':'Ответить'}</button><button data-x>Удалить</button></div></div>`).join(''));
+    [...W_].sort((a,b)=>!!a.done-!!b.done||b.at-a.at).map(w=>`<div class="w${w.done?' done':''}" data-w="${esc(w.id)}"><span class="d">${w.fresh?'<span class="nw">Новое</span> ':''}<span class="t">${esc(w.name)}</span>${w.tree?` · ${esc(w.tree)}`:''} · ${at(w.at)}${w.on?` · ${esc(w.on)}`:''}${w.v?` · v${nm(+w.v)}`:''}</span>${w.t?`<p>${esc(w.t)}</p>`:''}${w.pics?`<div class="pcs">${Array.from({length:+w.pics},(_,i)=>`<button data-p="${i}">Снимок ${i+1}</button>`).join('')}</div>`:''}${w.re?`<div class="re d">Ваш ответ: ${esc(w.re)}</div>`:''}<div class="acts"><button data-d>${w.done?'Вернуть':'Сделано'}</button><button data-r>${w.re?'Изменить ответ':'Ответить'}</button><button data-x>Удалить</button></div></div>`).join(''));
   if(h===wOld)return;wOld=h;$('#wl').innerHTML=h;
   document.querySelectorAll('[data-w]').forEach(e=>{const w=W_.find(x=>x.id===e.dataset.w),
     set=async b=>{e.querySelectorAll('button').forEach(x=>x.disabled=true);try{const r=await ask(wc,{act:'wishset',id:w.id,...b});if(r.wishes)W_=r.wishes;}catch(x){say('Нет связи с Google Диском. Попробуйте ещё раз.','warn');}wOld='';wPaint('');};
