@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_V=208;window.DRV_VER="2.0";window.DRV_BUILT=1798231056702;if(true)document.write('<script src="../testdrive.js?1798231056702"><\/script>');})();</script>
+window.DRV_V=208;window.DRV_VER="2.0";window.DRV_BUILT=1798231380256;if(true)document.write('<script src="../testdrive.js?1798231380256"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -6899,31 +6899,7 @@ const PV = {
       return l.length > 0 && l.every(famEx) && kf(i).every((f) => f.parents.every((j) => !v.has(j)));
     };
     for (const c of comps(v)) if (c.ids.length <= PV.TINY && c.tips.length && !c.tips.every(exOnly)) c.ids.forEach((i) => v.add(i));
-    /* a branch folded by hand: "id" drops whoever is reached only through that person, "id-u" what is above them, "id-d" what is below */
     const hand = new Set();
-    for (const key of PV.shut) {
-      const d = all.has(key) ? "" : key.slice(-2), s = d ? key.slice(0, -2) : key;
-      if (!v.has(s) || !d && s === me || d && d !== "-u" && d !== "-d") continue;
-      const own = d === "-d" ? pf(s) : null, w = new Set([me]), st = [me];
-      while (st.length) {
-        const i = st.pop();
-        if (!d && i === s) continue;
-        const go = (j) => v.has(j) && !w.has(j) && (w.add(j), st.push(j));
-        for (const f of kf(i)) {
-          if (d === "-u" && i === s) continue;
-          f.parents.forEach(go);
-          if (!own || !own.includes(f)) f.children.forEach(go);
-        }
-        for (const f of pf(i)) {
-          f.parents.forEach(go);
-          if (!own || !own.includes(f)) f.children.forEach(go);
-        }
-        if (twin.has(i)) go(twin.get(i));
-      }
-      if (!w.has(s) || w.size === v.size) continue;
-      hand.add(s);
-      for (const i of v) w.has(i) || v.delete(i);
-    }
     /* how far everybody is, so that a branch hangs on the nearest of those it touches */
     const far = new Map([[me, 0]]), q = [me];
     for (let n = 0; n < q.length; n++) for (const j of near(q[n])) if (v.has(j) && !far.has(j)) far.set(j, far.get(q[n]) + 1), q.push(j);
@@ -7025,7 +7001,7 @@ const PV = {
     PV.all = false;   // there is no button for the whole tree any more, so nobody may be left in it
     PV.t = o.t || 0;
     PV.open = new Map((o.open || []).map((i) => [i, 1]));
-    PV.shut = new Set(o.shut || []);
+    PV.shut = new Set();   // hiding by hand is gone, also what was hidden with it before
     PV.keep = new Set(o.keep || []);
   },
   save() {
@@ -7122,35 +7098,16 @@ const PV = {
     });
     homeView(500);
   },
-  /* how many would go if this were folded too */
-  would(key) {
-    const was = PV.shut, n = PV.see().ids.size;
-    PV.shut = new Set(was).add(key);
-    try {
-      return n - PV.find().ids.size;
-    } finally {
-      PV.shut = was;
-    }
-  },
-  hide(i, d) {
-    PV.turn(() => {
-      PV.shut.add(i + "-" + d);
-      PV.c = null;
-      PV.place(i);
-    }, i);
-  },
   unfold(i) {
     PV.turn(() => {
-      const u = PV.shut.delete(i + "-u"), dn = PV.shut.delete(i + "-d");
       PV.shut.delete(i);
+      PV.open.set(i, 1);   // what was opened by hand keeps its sign to fold it again
       PV.c = null;
-      if (!(u || dn) || PV.find().folds.some((o) => o.i === i)) PV.open.set(i, 1);   // what was opened by hand keeps its sign to fold it again
       PV.place(i);
     }, i);
   },
-  close(i) {   // without what was opened there; what is seen from the start is folded by hand
-    if (PV.open.delete(i) && PV.find().folds.some((o) => o.i === i)) return;
-    PV.shut.add(i);
+  close(i) {   // without what was opened there
+    PV.open.delete(i);
   },
   /* what the first pair was called: his surname, else that of the sons and their sons, a daughter's maiden name in brackets, hers at last */
   surname(i, m) {
@@ -23694,12 +23651,10 @@ PV.can = (i) => {
 };
 PV.row = (p) => {
   if (!PV.on || VM !== "scheme") return "";
-  const l = PV.see().folds.filter((q) => q.i === p.id), o = l.reduce((n2, q) => n2 + q.n, 0), h = !o && PV.shuts().find((q) => q.i === p.id), n = o ? 0 : h ? h.m : PV.can(p.id), k = h ? h.k : l.some((q) => !q.dn) || !o && (PV.see().used.has(p.id) || PV.elder(p.id)) ? PV.kin(p.id) : "", w = k ? "семью: " + esc(k.replace(/^Семья /, "")) + "," : "ветку,";
-  const chip = (a, t) => `<button class="chip pvf" type="button" data-pv="${a}">${FIC}<span>${t}</span></button>`;
-  const vert = [["u", "Скрыть выше"], ["d", "Скрыть ниже"]].map(([d, t]) => [d, t, PV.would(p.id + "-" + d)]).filter((x) => x[2] > 0);
-  const l1 = o ? chip(1, `Показать ${w} ещё ${o}`) : (n > 2 || h) && !vert.some((x) => x[2] === n) ? chip(0, `Скрыть ${w} ${n} чел.`) : "";
-  const all = l1 + vert.map(([d, t, m]) => chip(d, `${t}, ${m} чел.`)).join("");
-  return all ? `<div class="acts pvr">${all}</div>` : "";
+  const l = PV.see().folds.filter((q) => q.i === p.id), o = l.reduce((n2, q) => n2 + q.n, 0);
+  if (!o) return "";
+  const k = l.some((q) => !q.dn) ? PV.kin(p.id) : "", w = k ? "семью: " + esc(k.replace(/^Семья /, "")) + "," : "ветку,";
+  return `<div class="acts"><button class="chip pvf" type="button" data-pv="1">${FIC}<span>Показать ${w} ещё ${o}</span></button></div>`;
 };
 $("#pop").addEventListener("click", (e) => {
   if (!e.target.closest("[data-inv]") || !sel) return;
@@ -23711,8 +23666,7 @@ $("#pop").addEventListener("click", (e) => {
   if (!b || !sel) return;
   e.stopPropagation();
   buzz("tick");
-  const a = b.dataset.pv;
-  a === "1" ? PV.unfold(sel) : a === "0" ? PV.fold(sel) : PV.hide(sel, a);
+  PV.unfold(sel);
   const row = b.closest(".acts"), p = sel && P(sel);
   if (row && p) row.outerHTML = PV.row(p);   // the rest of the card stays as it is
   foldSync();
@@ -25334,7 +25288,7 @@ body.obon #tdtab{left:auto!important;right:0;top:6px!important;padding:8px 3px!i
 .linf{width:360px;flex:none;overflow:auto;padding:22px 22px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}.linf>*{flex:none}.linf h3{margin:0;font-size:22px;line-height:1.2;letter-spacing:-.02em;overflow-wrap:anywhere}.linf h5{margin:10px 0 0;font-size:13px;font-weight:600;color:var(--grey)}.linf p{margin:0;font-size:15.500px;line-height:1.45;overflow-wrap:anywhere}.linf a{color:inherit;font-weight:600}.linf .ldate{color:var(--grey);margin-top:-6px}.lnote{white-space:pre-wrap;user-select:text;-webkit-user-select:text}.lppl2{display:flex;flex-direction:column;gap:6px}.lppl2 .lplus{background:none;color:var(--grey);min-height:44px}.lplus svg{margin:0 6px}.linf .lby{font-size:13px;color:var(--grey);margin-top:8px}.linf .lnone{color:var(--grey)}.lacts{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}#lib .lacts .btn{flex:1 1 auto}#lib .lacts .chip{min-height:44px;border-radius:14px}
 #folds{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2;opacity:0;visibility:hidden}#folds.on{opacity:1;visibility:visible}.fold{position:absolute;left:0;top:0;width:0;height:0;padding:0;margin:0;border:0;background:none;font:inherit;transform-origin:0 0;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}.fold>span{position:absolute;left:0;top:0;transform:translate(-50%,-50%);display:flex;align-items:center;gap:4px;height:32px;box-sizing:border-box;padding:0 12px 0 8px;border-radius:16px;white-space:nowrap;font-size:14px;font-weight:600;background:#e3f3e6;color:#1d5a34;border:1px solid #bfe0c8}.fold>span::after{content:"";position:absolute;inset:-8px}.fold b{font-weight:600}#folds .fold u,#folds .fold s{text-decoration:none}#folds .fold s{opacity:.6}.fold s.f,#folds.far svg,#folds.far u{display:none}#folds.far s.f{display:inline}#folds.far .fold>span{padding:0 9px}.fold svg{width:18px;height:18px;flex:none}.fold:hover>span{filter:brightness(.96)}#folds .top>span{background:var(--panel);color:var(--text);border-color:var(--line);box-shadow:var(--sh1)}#folds.far .top svg{display:block}#folds .top.on>span{background:var(--text);color:var(--bg)}#folds.dk .fold:not(.top)>span{background:#1f3a29;color:#b9e6c6;border-color:#2f5a3f}
 #pvw{position:fixed;z-index:4;left:14px;top:72px;display:flex;gap:2px;padding:3px;border-radius:21px;background:var(--panel);box-shadow:var(--sh1);border:.5px solid var(--line);opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s,bottom .28s cubic-bezier(.22,.8,.3,1)}#pvw.on{opacity:1;visibility:visible;transition:opacity .2s,bottom .28s cubic-bezier(.22,.8,.3,1)}#pvw button{height:36px;padding:0 14px;border:0;border-radius:18px;background:none;color:var(--text);font:inherit;font-size:14px;font-weight:600;white-space:nowrap;cursor:pointer;position:relative}#pvw [hidden]{display:none}#pvw span{display:inline-block;max-width:150px;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}#pvw i{font-style:normal;font-weight:500;color:var(--grey);margin-left:2px}#pvw .on{background:var(--text);color:var(--bg)}#pvw .on i{color:inherit;opacity:.7}@media (max-width:720px),(max-height:500px){#pvw{left:max(12px,env(safe-area-inset-left));top:auto;bottom:calc(max(14px,var(--fold,0px) + 10px,env(safe-area-inset-bottom)) + 56px)}#pvw button{height:38px;padding:0 11px;font-size:13.500px}#pvw span{max-width:88px}}
-.acts.pvr{flex-wrap:wrap}.pvf{display:inline-flex;align-items:center;gap:7px}.pvf svg{width:18px;height:18px}
+.pvf{display:inline-flex;align-items:center;gap:7px}.pvf svg{width:18px;height:18px}
 @media (max-width:720px),(max-height:500px){html body #bCom{width:46px;height:46px;padding:0;border-radius:50%;justify-content:center;display:grid;place-items:center}html body #bCom span{display:none}}
 .cht{flex:none;display:flex;gap:6px;padding:10px 12px 8px;overflow-x:auto;scrollbar-width:none}.cht::-webkit-scrollbar{display:none}.cht:empty{display:none}.cht button{position:relative;flex:none;height:36px;padding:0 14px;border:0;border-radius:18px;background:var(--soft);color:var(--text);font:inherit;font-size:14px;font-weight:600;white-space:nowrap;cursor:pointer}.cht .on{background:var(--text);color:var(--bg)}.cht em,.rooms em{display:inline-block;min-width:18px;height:18px;margin-left:6px;padding:0 5px;box-sizing:border-box;border-radius:9px;background:#e02020;color:#fff;font:700 11.500px/18px Inter,sans-serif;text-align:center}
 .chs{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 14px 8px;font-size:13.500px;line-height:1.35;color:var(--grey)}.chs:empty{display:none}.chs button{flex:none;border:0;background:none;color:var(--text);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;padding:6px 0;cursor:pointer}.cho{display:flex;flex-direction:column;gap:2px;padding:2px 0 10px}.cho button{display:flex;justify-content:space-between;gap:12px;padding:11px 12px;border:0;border-radius:14px;background:none;color:var(--text);font:inherit;font-size:15px;text-align:left;cursor:pointer}.cho button:hover{background:var(--soft)}.cho small{color:var(--grey);font-size:13px;flex:none}.chro{flex:none;padding:14px 16px;text-align:center;font-size:14px;color:var(--grey);border-top:1px solid var(--line)}
@@ -25416,7 +25370,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   const tag = () => C2 ? nameTag(C2) : "";
   /* A newer version on the site. It is fetched first and only then offered, so that one press opens it at once */
   let newV = 0, looked = -1e9;
-  const ownV = 208, ownB = 1798231056702; const ownVer = "2.0";   // the name of the version, shown to people; ownV is the number of the build
+  const ownV = 208, ownB = 1798231380256; const ownVer = "2.0";   // the name of the version, shown to people; ownV is the number of the build
   let sameAt = LS.get("drevo:sameAt") || "";   // the last roll out found to be this very build
   async function lookNew() {
     if (framed || document.hidden || newV || !navigator.onLine || !/^http/.test(location.protocol) || performance.now() - looked < 5e4) return;
