@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_V=205;window.DRV_BUILT=1798228639119;if(true)document.write('<script src="../testdrive.js?1798228639119"><\/script>');})();</script>
+window.DRV_V=205;window.DRV_BUILT=1798228745482;if(true)document.write('<script src="../testdrive.js?1798228745482"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -11047,11 +11047,29 @@ function popClear(want, h, low) {
   }
   return best;
 }
+let AWAY = null;   // { id, was }: whose card waits because the person is off the screen
+/* true: the card was just drawn anew, there is nothing more to place */
+function popAway(p) {
+  const there = AWAY && p && AWAY.id === p.id;
+  if (AWAY && !there) AWAY = null;
+  if (!p || VM !== "scheme" || !L || L.rowTop[p.gen] == null || REV.cam || FLY) return false;
+  const g = glOff(p), k = view.k, x = view.x + (p.x + g[0]) * k, top = view.y + (L.rowTop[p.gen] + g[1]) * k, m = there ? 24 : 0;   // a small margin, so that the edge does not flicker
+  const off = x < m || x > VW - m || top + CH * k < 64 + m || top > VH - m;
+  if (off === !!there) return false;
+  const was = off ? POPS : AWAY.was;
+  AWAY = off ? { id: p.id, was: POPS } : null;
+  const to = off ? "peek" : was;
+  if (to === POPS) return false;
+  POPS = to;
+  renderPop();
+  return true;
+}
 function popLevel(el) {
   let top = "", max = "", left = "";
   const p = !el.classList.contains("ed") && sel !== "__title" && P(sel);
+  if (popAway(p)) return;
   if (p) {
-    const at = VM === "scheme" && L.rowTop[p.gen] != null ? view.y + (L.rowTop[p.gen] + glOff(p)[1]) * view.k : (cardBox(p.id) || {}).top;
+    const at = AWAY ? VH : VM === "scheme" && L.rowTop[p.gen] != null ? view.y + (L.rowTop[p.gen] + glOff(p)[1]) * view.k : (cardBox(p.id) || {}).top;
     /* a long card gives way at the bottom (it scrolls) so that its top can stay level with the tab; near the bottom it stops */
     const low = $("#tdbar") ? 52 : 12, held = el.style.maxHeight;
     el.style.maxHeight = "";
@@ -11059,7 +11077,7 @@ function popLevel(el) {
     el.style.maxHeight = held;
     let spot = { x: 12, y };
     /* it never lies on the lit path. While the view flies by itself the room for the card is left free; moved by hand, the card gives way */
-    if (!REV.cam && !REV.home && VM === "scheme") spot = popClear(spot, h, low);
+    if (!AWAY && !REV.cam && !REV.home && VM === "scheme") spot = popClear(spot, h, low);
     top = spot.y + "px";
     max = VH - spot.y - low + "px";
     left = spot.x + "px";
@@ -25364,7 +25382,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   const tag = () => C2 ? nameTag(C2) : "";
   /* A newer version on the site. It is fetched first and only then offered, so that one press opens it at once */
   let newV = 0, looked = -1e9;
-  const ownV = 205, ownB = 1798228639119;
+  const ownV = 205, ownB = 1798228745482;
   let sameAt = LS.get("drevo:sameAt") || "";   // the last roll out found to be this very build
   async function lookNew() {
     if (framed || document.hidden || newV || !navigator.onLine || !/^http/.test(location.protocol) || performance.now() - looked < 5e4) return;
