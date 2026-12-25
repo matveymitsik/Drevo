@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_V=206;window.DRV_BUILT=1798228810808;if(true)document.write('<script src="../testdrive.js?1798228810808"><\/script>');})();</script>
+window.DRV_V=207;window.DRV_VER="2.0";window.DRV_BUILT=1798229628624;if(true)document.write('<script src="../testdrive.js?1798229628624"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -11034,7 +11034,7 @@ const popAt = (el, l, t) => {
 function popClear(want, h, low) {
   const lit = popRects(), w = 360, last = Math.max(72, VH - h - low);
   let best = null;
-  for (const x of [12, Math.max(12, VW - railW() - w - 12)]) {
+  for (const x of [12]) {   // one side only, so the card never jumps across the screen
     const near = lit.filter((q) => q[2] > x && q[0] < x + w);
     const ys = [Math.max(72, Math.min(last, want.y)), last];
     for (let y = 72; y < last; y += 12) ys.push(y);
@@ -25382,7 +25382,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   const tag = () => C2 ? nameTag(C2) : "";
   /* A newer version on the site. It is fetched first and only then offered, so that one press opens it at once */
   let newV = 0, looked = -1e9;
-  const ownV = 206, ownB = 1798228810808;
+  const ownV = 207, ownB = 1798229628624; const ownVer = "2.0";   // the name of the version, shown to people; ownV is the number of the build
   let sameAt = LS.get("drevo:sameAt") || "";   // the last roll out found to be this very build
   async function lookNew() {
     if (framed || document.hidden || newV || !navigator.onLine || !/^http/.test(location.protocol) || performance.now() - looked < 5e4) return;
@@ -25412,7 +25412,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   document.addEventListener("visibilitychange", lookNew);
   setTimeout(() => {
     const was = LS.get("drevo:newV");
-    if (was && was !== ownV + ":" + ownB) LS.del("drevo:newV"), toast(parseInt(was, 10) < ownV ? "Древо обновлено до версии " + ownV : "Древо обновлено");
+    if (was && was !== ownV + ":" + ownB) LS.del("drevo:newV"), toast(parseInt(was, 10) < ownV ? "Древо обновлено до версии " + (ownVer) : "Древо обновлено");
   }, 5e3);
   const updEl = document.createElement("button");
   updEl.type = "button";
@@ -28052,7 +28052,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   function aboutDlg() {
     const net = !!(C2 && C2.url), row = (ic, h, t) => `<div class="abr"><i>${ic}</i><span><b>${h}</b><small>${t}</small></span></div>`;
     const day = new Date(+window.DRV_BUILT || Date.now()).toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" });
-    const w = dlg("О приложении", "", `<div class="abh"><img src="icon-192.png" alt="" width="76" height="76"><b>Древо</b><small>Версия ${ownV} · ${day}</small></div>
+    const w = dlg("О приложении", "", `<div class="abh"><img src="icon-192.png" alt="" width="76" height="76"><b>Древо</b><small>Версия ${ownVer} · ${day}</small></div>
       <p class="abp">Место, где вся семья собирает своё древо: люди, фотографии, даты, города и истории.</p>
       <div class="abl">${row(`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7c0-1.7 3.6-3 8-3s8 1.300 8 3-3.600 3-8 3-8-1.300-8-3zM4 7v10c0 1.700 3.600 3 8 3s8-1.300 8-3V7M4 12c0 1.700 3.600 3 8 3s8-1.300 8-3"/></svg>`, "Где хранится", net ? "На Google Диске администратора древа. Копия есть и на вашем устройстве" : "Только на этом устройстве, пока вы сами не поделитесь")}${row(`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2.500"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>`, "Кто видит", net ? "Те, кому дали ссылку на древо. Рекламы и счётчиков посещений нет" : "Только вы. Рекламы и счётчиков посещений нет")}${row(`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16zM13.500 6.500l4 4"/></svg>`, "Правки", net ? "Сохраняются сами. Если связь пропала, они дождутся её на устройстве" : "Сохраняются сами")}</div>
       <details class="abd"><summary>Чьи разработки внутри</summary><p>Области Казахстана и поиск мест: © участники OpenStreetMap. Карта мира: Natural Earth. Сведения о городах: Википедия. «Убрать фон»: BiRefNet и ONNX Runtime, лицензия MIT. Шрифт Inter: лицензия OFL.</p></details>`, `<footer class="abf">${net && C2.token && on() ? '<button class="chip" data-w>Пожелания</button>' : ""}${canApp() ? '<button class="chip" data-i>Установить</button>' : ""}<button class="btn go">Понятно</button></footer>`);
