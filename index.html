@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_V=190;window.DRV_BUILT=1798212583000;if(true)document.write('<script src="../testdrive.js?1798212583000"><\/script>');})();</script>
+window.DRV_V=194;window.DRV_BUILT=1798226983000;if(true)document.write('<script src="../testdrive.js?1798226983000"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -2733,6 +2733,27 @@ textarea.t {
   cursor: grab;
   touch-action: none;
   border-radius: 25% / 18.500%;
+}
+
+#pgd {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 7 6;
+}
+
+#pgd .a {
+  stroke: rgba(0,0,0,.45);
+  stroke-width: 4;
+}
+
+#pgd .b {
+  stroke: #fff;
 }
 
 #pdt {
@@ -8898,9 +8919,9 @@ function msrOn(el, p) {
 }
 /* "loc" draws it about the middle of its own upper edge: where it stands in the tree is then said by one pair of numbers */
 /* Names on the scheme grow as the tree is zoomed out, so that they stay readable. All of them by one rule: the same size, and at each
-   step the same parts. 0: everything, as laid out. Then surname and first name, in the end the first name alone. A word wider than the
+   step the same parts. 0: everything, as laid out. Then the same three lines in larger letters, then surname and first name, in the end the first name alone. A word wider than the
    person's own place is cut after at least three letters, never to one. */
-const NLVS = [44, 56, 70, 84, 104];
+const NLVS = [44, 56, 64, 80, 104];
 let NLV = 0, NLT = 0;
 function nameShow(p, lines) {
   if (!NLV) return lines;
@@ -8909,7 +8930,7 @@ function nameShow(p, lines) {
   let max = 420;
   for (const q of T.people) if (q.gen === p.gen && q.id !== p.id) max = Math.min(max, Math.abs(q.x - p.x) - 14);
   const main = (t) => String(t || "").replace(/\s*\(.*\)$/, "").trim(), real = (t) => t && t !== "--";
-  let a = [main(p.last), (p.first || "").trim()].filter(real);
+  let a = [main(p.last), (p.first || "").trim(), NLV < 3 ? (p.middle || "").trim() : ""].filter(real);   // the patronymic stays for the first two steps
   if (NLV > 2) a = a.length ? [a[a.length - 1]] : a;
   if (!a.length) a = ["--"];
   if (p.ghostOf) a[0] = "↗ " + a[0];
@@ -8972,7 +8993,7 @@ function cardSvg(p, ex, at, loc) {
   const y0 = at != null ? at : L.rowTop[p.gen];
   if (loc) p = Object.assign(Object.create(p), { x: 0 });
   const x = p.x - CW / 2, y = loc ? 0 : y0, fill = p.fill || cardFill(p), full = nameLines(p), lines = ex || at != null && !loc ? full : nameShow(who, full), sw = slotW(p);
-  const fs = lines === full ? NAME_FS : NLVS[NLV], lh = lines === full ? NAME_LH : fs * 1.18;
+  const fs = lines === full ? NAME_FS : NLVS[NLV], lh = lines === full ? NAME_LH : lines.length > 2 ? Math.min(64, fs * 1.18) : fs * 1.18;   // three lines must end above the point under them
   const hb = at != null ? CH + 2 * GAP + full.length * NAME_LH : nameBottom(p) - y0 + GAP;
   let s = `<g class="card${p.ghostOf ? " ghost" : ""}" data-id="${p.id}">`;
   if (!ex) {
@@ -12237,13 +12258,15 @@ async function shrink(file) {
   return seeThrough(c) ? c.toDataURL("image/png") : c.toDataURL("image/jpeg", 0.92);
 }
 const PH_R = 270 / 200;
+/* where the face and the shoulders look best on a card: a wish shown over the photo, never part of the saved picture */
+const PGD = "M100 66C124 66 138 85 138 112C138 141 121 166 100 166C79 166 62 141 62 112C62 85 76 66 100 66ZM22 240C28 218 44 207 66 200C77 196 83 190 84 179M178 240C172 218 156 207 134 200C123 196 117 190 116 179";
 let PE = null;
 (() => {
   const d = document.createElement("div");
   d.id = "ped";
-  d.innerHTML = `<div class="pcard"><div class="phd"><b>Фото</b><button class="x" data-pclose title="Закрыть">${xIcon}</button></div><div class="pst"><canvas id="pcv"></canvas><svg id="pdt" viewBox="0 0 200 270"></svg></div>
+  d.innerHTML = `<div class="pcard"><div class="phd"><b>Фото</b><button class="x" data-pclose title="Закрыть">${xIcon}</button></div><div class="pst"><canvas id="pcv"></canvas><svg id="pgd" viewBox="0 0 200 270" aria-hidden="true">${["a", "b"].map((c) => `<path class="${c}" d="${PGD}"/>`).join("")}</svg><svg id="pdt" viewBox="0 0 200 270"></svg></div>
 <div class="pz"><span>Масштаб</span><input type="range" id="pzoom" min="0" max="100" value="0"></div>
-<div class="hint">Перетащите фото и приблизьте, как нужно. Так оно и будет выглядеть на карточке.</div>
+<div class="hint">Перетащите фото и приблизьте. Лучше всего лицо и плечи, как в контуре, но это только пожелание.</div>
 <div class="acts"><button class="chip" data-pnew>Другое фото</button><button class="chip" data-pcut>Убрать фон</button><button class="chip del" data-prm>Убрать фото</button></div>
 <div class="acts"><button class="btn" data-pok>Готово</button></div></div>`;
   document.body.appendChild(d);
@@ -12334,7 +12357,7 @@ async function openPhotoEditor(p, srcUrl) {
   $("#pzoom").value = Math.round((PE.z - 1) / 3 * 100);
   pedEl.querySelector("[data-prm]").style.display = p.photo ? "" : "none";
   $("#pdt").innerHTML = datesSvg(p, 0, 0, true);
-  $("#pdt").style.cssText = `width:${d.w}px;height:${d.h}px`;
+  $("#pdt").style.cssText = $("#pgd").style.cssText = `width:${d.w}px;height:${d.h}px`;
   pedEl.classList.add("open");
   pedDraw();
   syncCutBtn();
@@ -12449,7 +12472,7 @@ function pedFit() {
   e.base *= k;
   e.x *= k;
   e.y *= k;
-  $("#pdt").style.cssText = `width:${d.w}px;height:${d.h}px`;
+  $("#pdt").style.cssText = $("#pgd").style.cssText = `width:${d.w}px;height:${d.h}px`;
   pedClamp();
   pedDraw();
 }
@@ -13753,7 +13776,7 @@ function act(a, p, o) {
   } else see();
 }
 function del(p) {
-  if (!DRV.canDel(p.id)) return toast("Удалить может тот, кто добавил, или администратор");
+  if (!DRV.canDel(p.id)) return toast(DRV.noDel());
   snapshot();
   setTimeout(() => toastAct("Удалено: " + kinName(p), "Вернуть", undo), 0);
   const row = rowOf(p.gen), at = row.indexOf(p), shut = at > 0 && at < row.length - 1 ? [[row[at - 1].id, row[at + 1].id, slotW(p) + 80]] : null;
@@ -23847,7 +23870,7 @@ const DRV = (() => {
       return;
     }
     if (res.denied) {
-      toast(ops.some((o) => /^net[A-Z]/.test(o.k || "")) ? "Контакты может добавить только сам человек" : "Удалить может тот, кто добавил, или администратор");
+      toast(ops.some((o) => /^net[A-Z]/.test(o.k || "")) ? "Контакты может добавить только сам человек" : noDel());
       C2.layRev = -1;
       layDirty = false;
     }
@@ -24178,7 +24201,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   const tag = () => C2 ? nameTag(C2) : "";
   /* A newer version on the site. It is fetched first and only then offered, so that one press opens it at once */
   let newV = 0, looked = -1e9;
-  const ownV = 190, ownB = 1798212583000;
+  const ownV = 194, ownB = 1798226983000;
   let sameAt = LS.get("drevo:sameAt") || "";   // the last roll out found to be this very build
   async function lookNew() {
     if (framed || document.hidden || newV || !navigator.onLine || !/^http/.test(location.protocol) || performance.now() - looked < 5e4) return;
@@ -24972,7 +24995,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     ["live", "Где вы живёте?", "Если переезжали, добавьте прежние города и год переезда.", "Город", ""],
     ["job", "Кем вы работаете?", "Или кем работали дольше всего.", "Профессия", "Я пока не работаю"],
     ["edu", "Где вы учились?", "Школа, институт или специальность.", "Образование", "Мне пока рано"],
-    ["photo", "Последнее: ваше фото", "Так вас быстрее найдут на древе.", "", "Добавлю позже"]
+    ["photo", "Последнее: ваше фото", "Так вас быстрее найдут на древе. Лучше всего лицо и плечи, но подойдёт любое.", "", "Добавлю позже"]
   ];
   const noneOf = () => {
     try {
@@ -25151,7 +25174,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     if (all("photo")) return one === "убрано" ? h("photo", "minus", "Фото убрано") : one === "заменено" ? h("photo", "", "Фото заменено") : h("photo", "plus", "Новое фото");
     if (all("geo")) return h("geo", "plus", "Место на карте");
     if (all("soc")) return one === "стёрто" ? h("soc", "minus", "Убраны контакты") : one === "дописано" ? h("soc", "plus", "Новые контакты") : h("soc", "", "Исправлены контакты");
-    if (all("kin")) return h("kin", "plus", "Новая связь");
+    if (all("kin")) return one === "убрана" ? h("kin", "minus", "Связь убрана") : h("kin", "plus", "Новая связь");
     const dt = all("date");
     if (all("text", "date")) {
       if (one === "дописано") return h(dt ? "date" : "text", "plus", dt ? n ? "Вписаны даты" : "Вписана дата" : "Дописан текст");
@@ -25224,14 +25247,21 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     newsOff();
     stop();
     let log = logOld(), wait = true, err = "", ask = "";
-    const gone = /* @__PURE__ */ new Set(), out = /* @__PURE__ */ new Set(), w = dlg("Все изменения", C2.admin ? "Отмена возвращает то, что было. Удаление убирает только запись из журнала" : "Отменить можно только своё", "", foot("Готово")), body = w.querySelector(".mb");
+    const gone = /* @__PURE__ */ new Set(), out = /* @__PURE__ */ new Set(), w = dlg("Все изменения", C2.admin ? "Отмена возвращает то, что было. Удаление убирает только запись из журнала" : free() ? "Отмена возвращает то, что было" : "Отменить можно только своё", "", foot("Готово")), body = w.querySelector(".mb");
     w.querySelector(".go").onclick = w.close;
+    /* what somebody removed through the second link can stay in this tree: the lines of that removal, with the links that went in the same moment.
+       Taken back here only, the second tree stays as it is. */
+    const cutOff = (e) => e.what.includes("-") || e.links.length && e.links.every((l) => !l[0]);
+    const takenAway = (g) => {
+      const own = (log || []).filter((e) => e.b && !e.undone && g.ids.includes(e.id) && cutOff(e)), at2 = new Set(own.map((e) => e.ts));
+      return own.concat((log || []).filter((e) => e.b && !e.undone && !own.includes(e) && at2.has(e.ts) && !e.what.includes("-") && cutOff(e))).map((e) => e.id);
+    };
     const draw = () => {
       const all = bundle(log || []), list = tab === "mine" ? all.filter((g) => g.uid === C2.uid) : tab === "all" ? all : all.filter((g) => g.uid === tab);
       const T_ = [["all", "Все"], ["mine", "Мои"], ...tab !== "all" && tab !== "mine" ? [[tab, (all.find((g) => g.uid === tab) || {}).who || "Участник"]] : []];
       body.innerHTML = `<div class="tabs">${T_.map(([k, t]) => `<button data-tab="${esc(k)}" class="${k === tab ? "on" : ""}">${esc(t)}</button>`).join("")}${wait ? SPIN : ""}</div>${err ? errLine(err, log) : ""}` + (list.slice(0, 120).map((g, i) => {
-        const p = P(g.pid), rows = rowsOf(g), can = !g.undone && !g.b && !g.what.has("restore") && (C2.admin || g.uid === C2.uid);
-        return `<div class="edt${g.undone ? " u" : ""}" data-i="${i}" data-k="${esc(rowKey(g))}"><button class="top" data-act="show"${p ? "" : " disabled"}><span class="ava s" style="background:${hue(g.uid || g.who)}">${esc(initials(g.who))}</span><span>${headHtml(rows)}<b>${esc(nameOf(g))}</b><small>${esc(g.who + bLabel(g))} · ${at(g.ts)}${g.undone ? " · отменено" : ""}</small></span></button>` + (rows.length ? rowsHtml(rows, 99) : "") + ownNote(g) + thxBtn(g, i) + (ask === rowKey(g) ? `<div class="edo ask"><span>Запись пропадёт из журнала. В самом древе ничего не изменится.</span><button data-act="no">Оставить</button><button data-act="yes" class="del">Удалить</button></div>` : can || C2.admin ? `<div class="edo">${can ? `<button data-act="undo">Отменить</button>` : ""}${C2.admin ? `<button data-act="ask" class="bin">${IC.trash}Удалить</button>` : ""}</div>` : "") + `</div>`;
+        const p = P(g.pid), loose = !g.d.size && g.links && (log || []).filter((e) => g.ids.includes(e.id)).every((e) => !e.what.includes("-") && cutOff(e)), rows = loose ? [["Связь", "", "kin", "убрана"]] : rowsOf(g), back = !g.undone && g.b && (C2.admin || free()) ? takenAway(g) : [], can = back.length || !g.undone && !g.b && !g.what.has("restore") && (C2.admin || g.uid === C2.uid || free() && !(g.pid !== C2.me && [...g.what].some((x) => /^net[A-Z]/.test(x))));
+        return `<div class="edt${g.undone ? " u" : ""}" data-i="${i}" data-k="${esc(rowKey(g))}"><button class="top" data-act="show"${p ? "" : " disabled"}><span class="ava s" style="background:${hue(g.uid || g.who)}">${esc(initials(g.who))}</span><span>${headHtml(rows)}<b>${esc(nameOf(g))}</b><small>${esc(g.who + bLabel(g))} · ${at(g.ts)}${g.undone ? " · отменено" : ""}</small></span></button>` + (rows.length && !loose ? rowsHtml(rows, 99) : "") + ownNote(g) + thxBtn(g, i) + (ask === rowKey(g) ? `<div class="edo ask"><span>Запись пропадёт из журнала. В самом древе ничего не изменится.</span><button data-act="no">Оставить</button><button data-act="yes" class="del">Удалить</button></div>` : can || C2.admin ? `<div class="edo">${can ? `<button data-act="undo">${back.length ? "Вернуть здесь" : "Отменить"}</button>` : ""}${C2.admin ? `<button data-act="ask" class="bin">${IC.trash}Удалить</button>` : ""}</div>` : "") + `</div>`;
       }).join("") || (wait && !log ? waitRows(5) : err && !log ? "" : `<div class="hi">Изменений пока нет</div>`));
       body.querySelectorAll("[data-tab]").forEach((b) => b.onclick = () => {
         tab = b.dataset.tab;
@@ -25260,14 +25290,15 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
           strike(g, b.closest(".edt"));
           return;
         }
-        if (g.what.has("+") && P(g.pid) && !confirm(`${fullName(P(g.pid))}: убрать с древа? Человека добавили этой правкой.`)) return;
-        undoQ.push(...g.ids);
+        const ids = g.b ? takenAway(g) : g.ids;
+        if (!g.b && g.what.has("+") && P(g.pid) && !confirm(`${fullName(P(g.pid))}: убрать с древа? Человека добавили этой правкой.`)) return;
+        undoQ.push(...ids);
         C2.uq = undoQ;
         keep();
-        g.ids.forEach((x) => gone.add(x));
+        ids.forEach((x) => gone.add(x));
         cross();
         draw();
-        toast("Возвращаю как было");
+        toast(g.b ? `Возвращаю здесь. В «${BRN ? BRN.label : "другом древе"}» останется удалённым` : "Возвращаю как было");
         soon(0);
       });
     }, cross = () => log = log && log.filter((e) => !out.has(e.id)).map((e) => gone.has(e.id) && !e.undone ? __spreadProps(__spreadValues({}, e), { undone: true }) : e);
@@ -26406,17 +26437,21 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     });
   }
   const mine = () => !!(C2 && C2.tid && T && T.id === C2.tid);
+  /* since script 194 everybody may remove and take back; only a card another person has claimed stays */
+  const free = () => +LS.get("drevo:sv") >= 194;
   const canDel = (id) => {
     if (!mine() || C2.admin) return true;
     const cl = META.claims[id];
     if (cl && cl.uid !== C2.uid) return false;
+    if (free()) return true;
     if (base && !base.people.some((p) => p.id === id)) return true;
     const e = ((META.meta || { p: {} }).p[id] || {})._;
     return !!(e && e[2] === C2.uid);
   };
+  const noDel = () => free() ? "Эту карточку занял другой человек. Удалить её может он сам или администратор" : "Удалить может тот, кто добавил, или администратор";
   /* a tie can be taken off by whoever made it, and by the administrator (the script checks the same) */
   const canCut = (f, side, id) => {
-    if (!mine() || C2.admin) return true;
+    if (!mine() || C2.admin || free()) return true;
     const g = base && base.families.find((x) => x.id === f);
     if (base && !(g && (g[side] || []).includes(id))) return true;
     const e = ((META.meta || {}).l || {})[f + "|" + side + "|" + id];
@@ -27168,7 +27203,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   }, want: () => {
     const s = stepNow();
     return s && s.want ? s.want() : null;
-  }, shared: () => mine() && !!C2.token, canDel, canCut, whoBtn, whoText, changed() {
+  }, shared: () => mine() && !!C2.token, canDel, canCut, free, noDel, whoBtn, whoText, changed() {
     if (C2 && !busy) soon(1200);
   } };
 })();
@@ -27589,7 +27624,7 @@ const LIBR = (() => {
     if (old) old.remove();
     w.className = "lv";
     let n = 0, zoom = 1, edit = false;
-    const ppl = () => it.people.map(P).filter(Boolean), may = () => !near() || !it.b && (DRV.me().admin || it.uid === DRV.me().uid);
+    const ppl = () => it.people.map(P).filter(Boolean), may = () => !near() || !it.b && (DRV.me().admin || DRV.free() || it.uid === DRV.me().uid);
     w.innerHTML = `<div class="lpic"><div class="lz"></div><button type="button" class="lb" data-x aria-label="Закрыть">${G.back}</button><div class="lnav"></div></div><div class="linf"></div>`;
     el.appendChild(w);
     const z = w.querySelector(".lz");
