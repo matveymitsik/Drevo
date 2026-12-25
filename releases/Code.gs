@@ -130,19 +130,11 @@ function ownContacts(u,ops,H){
   });
   return {ops:keep,denied:denied};
 }
-/* what a relative may do; the administrator may do everything else.
-   Refused: only removing people or links that someone else added. */
+/* Everybody with an account may change, add and remove. Only a card another person has claimed as their own is not theirs to remove: that takes the administrator.
+   A removal that is refused takes its links along: they go whole or not at all. */
 function permit(u,A,st,ops){
   if(u.admin)return {ops:ops,denied:0};
-  var meta=st.meta,cl=claims(A),mine=function(e){return !!(e&&e[2]===u.id);},other=function(id){return !!(cl[id]&&cl[id].uid!==u.id);};
-  var gone={};ops.forEach(function(o){if(o.t==='pdel'&&mine((meta.p[o.id]||{})._)&&!other(o.id))gone[o.id]=1;});
-  var bad=ops.map(function(o){
-    if(o.t==='pdel')return !gone[o.id];
-    if(o.t==='f-'){if(gone[o.p]||mine(meta.l[o.f+'|'+o.side+'|'+o.p]))return false;
-      var f=st.tree.families.filter(function(y){return y.id===o.f;})[0];return !(f&&f.parents.concat(f.children).some(function(i){return gone[i];}));}
-    return false;
-  });
-  var broken=ops.some(function(o,i){return bad[i]&&SYNCORE.STRUCT[o.t];});   // a change of links goes through whole or not at all
+  var cl=claims(A),bad=ops.map(function(o){return o.t==='pdel'&&!!cl[o.id]&&cl[o.id].uid!==u.id;}),broken=bad.indexOf(true)>=0;
   var keep=ops.filter(function(o,i){return !bad[i]&&!(broken&&(SYNCORE.STRUCT[o.t]||o.t==='lay'));});
   return {ops:keep,denied:ops.length-keep.length};
 }
@@ -249,7 +241,7 @@ function mirror(all,before,after,u){
   var file=DriveApp.getFileById(all.getProperty('TREE')),st=readTree(file.getBlob().getDataAsString('UTF-8')),S=st.tree;if(!S)return;
   var hf=DriveApp.getFileById(all.getProperty('HIST')),H=JSON.parse(hf.getBlob().getDataAsString('UTF-8')),meta=metaOf(st,function(){return H;});
   var al=st.alias||(st.alias={p:{},f:{}});
-  ops=SYNCORE.carry(S,before,after,ops,al);
+  ops=SYNCORE.carry(S,before,after,ops,al,claims(accounts(space(all,''))));
   if(ops.length){
     var by={id:u.id,name:u.name},n=H.length,old=H.slice();
     backup(all,file);record(H,S,ops,by,meta,1);stamp(meta,ops,by);SYNCORE.apply(S,ops);st.rev++;
@@ -419,7 +411,7 @@ function lib(q,all,props,u,st){
     }else if(!x)return {err:'nofile'};
     else if(q.act==='libpage'){if(x.files.length!==+q.n)return {ok:true,rev:L.rev};var b=x.files.length<60&&libFile(props,q.data,x.title+' '+(x.files.length+1));if(!b)return {err:'file'};x.files.push(b);x.r=++L.rev;L.save();}
     else if(q.act==='libset'){libText(q.item||{},x);x.ed=u.name;x.r=++L.rev;L.save();}
-    else{if(!u.admin&&x.uid!==u.id)return {err:'admin'};
+    else{
       x.files.forEach(function(p){try{DriveApp.getFileById(p.f).setTrashed(true);}catch(e){}});   // the Drive keeps it in the bin for 30 days
       L.items=L.items.filter(function(i){return i!==x;});L.rev++;L.save();}
   }
@@ -467,7 +459,7 @@ function run(q,all,as){
       if(String(q.pass||'').length<6)return {err:'short'};tp.ok();u.salt=uuid();u.hash=stretch(secret(props,'PEPPER',32),u.salt,String(q.pass));u.tok=[th];A.save();return {ok:true};}
     if(/^lib/.test(q.act||''))return lib(q,all,props,u,st);
     if(q.act==='logout'){u.tok=u.tok.filter(function(t){return t!==th;});A.save();return {ok:true};}
-    var res={ok:true,sv:181},meta=st.tree?metaOf(st,H):null;
+    var res={ok:true,sv:194},meta=st.tree?metaOf(st,H):null;
     if(meta&&!st.metaSaved){st.metaSaved=1;changed=true;}
     if(q.act==='slim'){   // the administrator's app sends the same photos made smaller: no history line, nobody's name changes
       if(!u.admin)return {err:'admin'};
@@ -542,7 +534,7 @@ function run(q,all,as){
       if(q.act==='members'||q.act==='block'||q.act==='reset'||q.act==='revert'){var hh=H();res.members=A.users.map(function(y){return {uid:y.id,name:y.name,me:y.me,admin:!!y.admin,blocked:!!y.blocked,open:!y.hash,seen:y.seen||0,changes:hh.filter(function(e){return e.uid===y.id&&!e.undone;}).length};});}
     }else if(st.tree){
       var ops=(q.ops||[]).slice(0,3000),undoing=false;
-      if(q.undo){var un=[].concat(q.undo).map(String),held=claims(A);H().filter(function(e){return un.indexOf(e.id)>=0&&!e.undone&&(u.admin||e.uid===u.id);}).reverse().forEach(function(en){   // newest first
+      if(q.undo){var un=[].concat(q.undo).map(String),held=claims(A);H().filter(function(e){return un.indexOf(e.id)>=0&&!e.undone&&(u.admin||e.uid===u.id||!(e.inv||[]).some(function(o){return o.t==='p'&&CONTACT.test(o.k)&&o.id!==u.me;}))&&!(e.what||[]).some(function(w){return w==='restore';});}).reverse().forEach(function(en){   // newest first
         if(!u.admin&&en.inv.some(function(o){return o.t==='pdel'&&held[o.id]&&held[o.id].uid!==u.id;})){res.denied=(res.denied||0)+1;return;}   // the card is somebody's own by now
         if(!undoing){backup(props,file);st.rev++;st.layRev=st.rev;}
         var ei=takeBack(meta,en);SYNCORE.apply(st.tree,ei);stamp(meta,ei,null);en.undone=true;changed=true;histDirty=true;undoing=true;undone.push(en);});if(undoing)mid=SYNCORE.copy(st.tree);}
@@ -620,6 +612,7 @@ function record(H,T,ops,u,meta,b){
   var say=function(x,w){if(x.what.indexOf(w)<0)x.what.push(w);};
   var first=Object.keys(added).filter(function(id){return !person(id);})[0];   // the links that come with a new person belong to their line
   var gone=(ops.filter(function(o){return o.t==='pdel'&&person(o.id);})[0]||{}).id;   // and the links that go with a removed one, to theirs
+  var off={};ops.forEach(function(o){if(o.t==='f-')off[o.f]=(off[o.f]||0)+1;});
   ops.forEach(function(o){
     var x,p;
     if(o.t==='p'){p=person(o.id);if(!p)return;x=g(o.id);say(x,o.k);became(x,o.k,o.gone?null:o.v);x.inv.push({t:'p',id:o.id,k:o.k,v:p[o.k]===undefined?null:p[o.k],gone:p[o.k]===undefined,m:(meta.p[o.id]||{})[o.k]||null});}
@@ -628,7 +621,8 @@ function record(H,T,ops,u,meta,b){
       T.families.forEach(function(f){if(f.parents.indexOf(o.id)>=0||f.children.indexOf(o.id)>=0)['parents','children'].forEach(function(s){f[s].forEach(function(m){x.inv.push({t:'f+',f:f.id,side:s,p:m});});});});}
     else if(o.t==='f+'||o.t==='f-'){x=g(first||gone||o.p);x.fields=false;say(x,'link');
       var f=T.families.filter(function(y){return y.id===o.f;})[0],has=!!f&&f[o.side].indexOf(o.p)>=0;
-      if(o.t==='f+'&&!has)x.inv.push({t:'f-',f:o.f,side:o.side,p:o.p});if(o.t==='f-'&&has)x.inv.push({t:'f+',f:o.f,side:o.side,p:o.p});}
+      if(o.t==='f+'&&!has)x.inv.push({t:'f-',f:o.f,side:o.side,p:o.p});if(o.t==='f-'&&has){x.inv.push({t:'f+',f:o.f,side:o.side,p:o.p});
+        if(f.parents.length+f.children.length-(off[o.f]||0)<2)['parents','children'].forEach(function(s){f[s].forEach(function(m){if(!x.inv.some(function(v){return v.t==='f+'&&v.f===o.f&&v.side===s&&v.p===m;}))x.inv.push({t:'f+',f:o.f,side:s,p:m});});});}}
     else if(o.t==='title'){x=g('__title');say(x,'title');became(x,'title',o.v);x.inv.push({t:'title',v:T.title});}
     else if(o.t==='geo'){x=g('__geo');x.name=o.k;say(x,'geo');x.inv.push({t:'geo',k:o.k,v:(T.geo||{})[o.k]===undefined?null:T.geo[o.k]});}
   });
@@ -810,7 +804,7 @@ var SYNCORE=(function(){
   }
   /* Changes of a part (A before, B after), said in the terms of the whole tree W.
      al remembers who and which family of the part is somebody the whole tree already had. */
-  function carry(W,A,B,ops,al){
+  function carry(W,A,B,ops,al,held){
     var a=byId(A.people),b=byId(B.people),fa=byId(A.families),fb=byId(B.families),w=byId(W.people),out=[];
     var P=function(i){return al.p[i]||i;},F=function(i){return al.f[i]||i;},taken={};
     b.forEach(function(_,i){taken[P(i)]=1;});a.forEach(function(_,i){taken[P(i)]=1;});
@@ -828,7 +822,7 @@ var SYNCORE=(function(){
       });
     }
     var rest=function(i){return W.families.some(function(f){return f.parents.concat(f.children).indexOf(i)>=0&&f.parents.concat(f.children).some(function(k){return !taken[k];});});},stay={};
-    ops.forEach(function(o){if(o.t==='pdel'&&w.has(P(o.id))&&(al.p[o.id]||rest(P(o.id))))stay[o.id]=1;});
+    ops.forEach(function(o){if(o.t==='pdel'&&w.has(P(o.id))&&(al.p[o.id]||held&&held[P(o.id)]||rest(P(o.id))))stay[o.id]=1;});
     ops.forEach(function(o){
       var p,k;
       if(o.t==='padd'){
