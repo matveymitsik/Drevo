@@ -99,7 +99,7 @@ addEventListener('DOMContentLoaded',()=>{
   const bar=document.createElement('div');bar.id='tdbar';
   bar.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;display:flex;gap:4px;align-items:center;background:#c2410c;color:#fff;font:700 12px sans-serif;padding:4px 4px 4px 10px;border-radius:99px;flex-wrap:wrap;max-width:calc(100vw - 16px);box-sizing:border-box;transform-origin:left bottom';
   const btn=(t,on,f)=>{const b=document.createElement('button');b.textContent=t;b.style.cssText=`font:inherit;border:0;border-radius:99px;padding:6px 10px;cursor:pointer;background:${on?'#fff':'rgba(255,255,255,.2)'};color:${on?'#c2410c':'#fff'}`;b.onclick=f;bar.appendChild(b);};
-  const V=+(location.pathname.match(/\/v(\d+)\//)||[])[1]||0,B=window.DRV_BUILT||0,hm=t=>new Date(t).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+  const V=+(location.pathname.match(/\/v(\d+)\//)||[])[1]||0,B=window.DRV_BUILT||0,hm=t=>new Date(t).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
   bar.append(`v${V}${B?' · '+hm(B):''}`);
   // a newer build: a button while you are here, by itself when you come back to the tab
   let newer=null,upd=null,tabEl=null;
