@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_V=205;window.DRV_BUILT=1798228745482;if(true)document.write('<script src="../testdrive.js?1798228745482"><\/script>');})();</script>
+window.DRV_V=205;window.DRV_BUILT=1798227583097;if(true)document.write('<script src="../testdrive.js?1798227583097"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -41,7 +41,6 @@ body.pgon:has(#lib .lv,#lib .la) :is(#bar,#who){z-index:4}
 .ielse{font-size:13.5px;line-height:1.45;opacity:.8;margin:12px 2px 0}.ielse button{font:inherit;font-weight:700;color:inherit;background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}
 .wps{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.wps:empty{display:none}.wps span{position:relative;display:block}.wps img{display:block;height:92px;width:auto;max-width:150px;object-fit:cover;border-radius:12px;box-shadow:inset 0 0 0 1px var(--line)}.wps span button{position:absolute;right:4px;top:4px;width:28px;height:28px;padding:5px;border:0;border-radius:50%;background:rgba(0,0,0,.62);color:#fff;cursor:pointer}.wps span button svg{width:18px;height:18px;display:block}.wpa{font:600 14.5px Inter,system-ui,sans-serif;color:inherit;border:0;border-radius:14px;background:var(--soft);padding:12px 16px;min-height:46px;display:flex;align-items:center;gap:9px;cursor:pointer}.wpa svg{width:21px;height:21px}.wi .wps{margin:4px 0 8px}.wi .wps img{height:64px}
 .cpy{width:100%;justify-content:center}.cpn{margin:10px 2px 12px!important}.pff{display:flex;gap:8px;margin-bottom:10px}#mg .pff .ub{padding:0 18px;font-size:14.5px}
-.mw .bar{display:flex;gap:3px;height:12px;border-radius:6px;overflow:hidden;margin-bottom:12px}.mw .r{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}.mw .r span{text-align:center;font-size:12.5px;line-height:1.25;color:var(--grey)}.mw .r b{font-size:15px;overflow-wrap:anywhere}.mw .r b:last-child{text-align:right}.mw .hd{border-top:0;padding-top:0}.mw .hd b{font-size:13px}.mw u{display:inline-block;width:9px;height:9px;border-radius:3px;margin:0 6px;text-decoration:none}.mw .hd b:first-child u{margin-left:0}.mw .hd b:last-child u{margin-right:0}
 #stats .sbody{columns:auto!important;overflow-x:hidden}.scol{column-gap:32px}@media (min-width:780px){.scol{columns:2}.scol .ss,.scol .sf{break-inside:avoid}.scol .s3{column-span:all}}
 #stats .bento{display:flex;flex-wrap:wrap;gap:12px!important;align-items:stretch;align-content:flex-start}#stats .sbody.bento{display:flex}#stats #sgeo{flex:1 1 100%;padding:0}#stats #sgeo:empty{display:none}
 .nums{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:4px 34px;padding:8px 6px 6px}.nums>div{display:flex;align-items:baseline;gap:9px}.nums b{font-size:46px;line-height:1.05;font-weight:800;letter-spacing:-.035em;font-variant-numeric:tabular-nums}.nums span{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--grey)}
@@ -5949,7 +5948,7 @@ void main(){
     vec2 hf=a0.zw*z,at=a0.xy;float f=a2.w*z;
     if((fl&1u)!=0u){   // a letter of a name: how far it stands from the middle, its line from the card, itself from its line
       float c=floor(a2.z)*.01,G=1.+(max(1.,min(L.x,c))-1.)*L.z,g=(fl&2u)!=0u?1.+(max(.8,min(L.x,fract(a2.z)*10.))-1.)*L.z*step(.5,c):G,s=smoothstep(0.,.5,L.y),v=mix(min(G,1.75),min(G,1.13),s),ly=float(a3.w>>16)/64.,y=(float(a3.w&65535u)-32768.)/256.;
-      at+=vec2(uintBitsToFloat(a3.z)*(g-1.),ly*(v-1.)+y*(g-1.)-((fl&4u)!=0u?54.*v*(1.-s):0.));hf*=g;f*=g;if(((fl&2u)!=0u&&c>=.5)||(c>.05&&c<.5))al*=smoothstep(.5,1.,L.y);c2=c3=vec4(0);
+      at+=vec2(uintBitsToFloat(a3.z)*(g-1.),ly*(v-1.)+y*(g-1.)-((fl&4u)!=0u?54.*v*(1.-s):0.));hf*=g;f*=g;if((fl&2u)!=0u||c<.5)al*=smoothstep(.5,1.,L.y);c2=c3=vec4(0);
     }
     vec2 l=cr*hf;w=org+at*z+vec2(a2.x*l.x-a2.y*l.y,a2.y*l.x+a2.x*l.y);p.xy=(a1.xy+cr*a1.zw);
     q=vec4(hf.x/max(a1.z,1e-6),(fl&1u)!=0u?0.:a2.z*z,0,0);
@@ -8983,7 +8982,7 @@ const AHEAD = {
       AHEAD.m.clear();
       const { d, D } = engIn(mergeDec(T.dec || {})), w = (q) => Math.max(NEWW, slotW(__spreadValues({ last: "", first: "", middle: "" }, q)));
       const man = { last: p.sex === "m" ? p.last : "" };
-      sortAsk({ ahead: 1, key, d, D, x: VP().map((q) => q.x), p: VP().indexOf(p), w: { child: [w({ last: man.last, middle: p.sex === "m" ? patro(p.first, "m") : "" })], partner: [w({})], sibling: [w({ last: p.last, middle: p.middle })], parents: (() => {
+      sortAsk({ ahead: 1, key, d, D, x: VP().map((q) => q.x), p: VP().indexOf(p), w: { child: [w(man)], partner: [w({})], sibling: [w({ last: p.last, middle: p.middle })], parents: (() => {
         const f = famsAsChild(id)[0], have = f ? f.parents.map(P).filter(Boolean) : [], a = [];
         if (!have.some((q) => q.sex === "m")) a.push(w({ last: p.last }));
         if (!have.some((q) => q.sex === "f")) a.push(w({}));
@@ -9555,18 +9554,12 @@ function nameRoom() {
     p.zo = Math.min(p.zo, z), q.zo = Math.min(q.zo, z);
   });
   rows.forEach((a) => a.forEach((p) => NMC.set(p.id, Math.round(p.z * 100) + Math.max(0.08, Math.min(p.z, p.zo) / 10))));
-  for (const p of VP()) {
-    const row = rows.get(p.gen);
-    if (!row || NMC.has(p.id) || fo.people.has(p.id) || L.rowTop[p.gen] == null) continue;
-    const w = wide(nameLines(p));
-    if (row.some((o) => Math.abs(o.x - p.x) - 36 < (o.w * o.z + w) / 2)) NMC.set(p.id, 10);   // 10: not one of the lit, and in the way
-  }
   NMD = /* @__PURE__ */ new Map();
   for (const o of L.solid) {
     const g = FG.get(o.f.id);
     if (g) o.kids.forEach((p, i) => {
       const e = g.E[i], c = Math.floor(NMC.get(p.id) || 0), k = e && Math.round(e.x * 4);
-      if (e && c >= 100) (NMD.get(k) || NMD.set(k, []).get(k)).push([e.y, c | nameLines(p).length << 10]);
+      if (e && c) (NMD.get(k) || NMD.set(k, []).get(k)).push([e.y, c | nameLines(p).length << 10]);
     });
   }
   if (GX.on) {
@@ -9614,7 +9607,7 @@ function nameSync() {
     QA("#world .card>.nm").forEach((e) => {
       const c = NMV[2] && NMC.get(e.parentNode.dataset.id) || 0;
       e.style.transform = c ? `scale(${Math.max(1, Math.min(NMV[0], Math.floor(c) / 100, NMV[1] < 0.5 ? 1.6 : 1.13)).toFixed(3)})` : "";
-      e.querySelectorAll('[nk="3"]').forEach((t) => t.style.opacity = c >= 100 && NMV[1] < 0.5 ? 0 : "");
+      e.querySelectorAll('[nk="3"]').forEach((t) => t.style.opacity = NMV[1] < 0.5 ? 0 : "");
     });
     cull();
   }, 90);
@@ -11047,29 +11040,11 @@ function popClear(want, h, low) {
   }
   return best;
 }
-let AWAY = null;   // { id, was }: whose card waits because the person is off the screen
-/* true: the card was just drawn anew, there is nothing more to place */
-function popAway(p) {
-  const there = AWAY && p && AWAY.id === p.id;
-  if (AWAY && !there) AWAY = null;
-  if (!p || VM !== "scheme" || !L || L.rowTop[p.gen] == null || REV.cam || FLY) return false;
-  const g = glOff(p), k = view.k, x = view.x + (p.x + g[0]) * k, top = view.y + (L.rowTop[p.gen] + g[1]) * k, m = there ? 24 : 0;   // a small margin, so that the edge does not flicker
-  const off = x < m || x > VW - m || top + CH * k < 64 + m || top > VH - m;
-  if (off === !!there) return false;
-  const was = off ? POPS : AWAY.was;
-  AWAY = off ? { id: p.id, was: POPS } : null;
-  const to = off ? "peek" : was;
-  if (to === POPS) return false;
-  POPS = to;
-  renderPop();
-  return true;
-}
 function popLevel(el) {
   let top = "", max = "", left = "";
   const p = !el.classList.contains("ed") && sel !== "__title" && P(sel);
-  if (popAway(p)) return;
   if (p) {
-    const at = AWAY ? VH : VM === "scheme" && L.rowTop[p.gen] != null ? view.y + (L.rowTop[p.gen] + glOff(p)[1]) * view.k : (cardBox(p.id) || {}).top;
+    const at = VM === "scheme" && L.rowTop[p.gen] != null ? view.y + (L.rowTop[p.gen] + glOff(p)[1]) * view.k : (cardBox(p.id) || {}).top;
     /* a long card gives way at the bottom (it scrolls) so that its top can stay level with the tab; near the bottom it stops */
     const low = $("#tdbar") ? 52 : 12, held = el.style.maxHeight;
     el.style.maxHeight = "";
@@ -11077,7 +11052,7 @@ function popLevel(el) {
     el.style.maxHeight = held;
     let spot = { x: 12, y };
     /* it never lies on the lit path. While the view flies by itself the room for the card is left free; moved by hand, the card gives way */
-    if (!AWAY && !REV.cam && !REV.home && VM === "scheme") spot = popClear(spot, h, low);
+    if (!REV.cam && !REV.home && VM === "scheme") spot = popClear(spot, h, low);
     top = spot.y + "px";
     max = VH - spot.y - low + "px";
     left = spot.x + "px";
@@ -12378,7 +12353,6 @@ function renderPop(focusName) {
           if (VM === "scheme") liveCard(me());
         }
         if (nt) settleTxt();
-        if (i._s && i.dataset.k === "first") fillKids(P(p.id));
         if (i._e && i.value.trim()) {
           i._e = false;
           gapFilled();
@@ -12412,8 +12386,7 @@ function renderPop(focusName) {
       p.sex = g;
       if (was) {   // what the app wrote there goes along
         if (p.last && p.last === was.last) p.last = was.last = lastFor(p.last, g);
-        if (p.middle && p.middle === was.middle) p.middle = was.middle = was.dad ? patro(was.dad, g) : "";
-        else if (!p.middle && was.dad) p.middle = was.middle = patro(was.dad, g);
+        if (p.middle && p.middle === was.middle) p.middle = was.middle = "";
       }
       render();
       renderPop();
@@ -13617,50 +13590,6 @@ function toastAct(m, label, fn) {
 /* empty: nothing in it but what the app itself wrote there */
 const blankCard = (p) => p && NEWP.has(p.id) && !Object.keys(p).some((k) => !/^(id|sex|gen|x|dx|gx|nl)$/.test(k) && p[k] && p[k] !== (NEWI.get(p.id) || {})[k]);
 /* a surname as a man or a woman of that family has it; of «Иванова (Петрова)» the first one */
-/* the patronymic that a father's first name gives; nothing where the name does not tell for sure */
-function patro(name, sex) {
-  const n = String(name || "").replace(/\(.*?\)/g, "").trim().split(/\s+/)[0] || "";
-  if (!/^[А-ЯЁа-яё]+(-[А-ЯЁа-яё]+)?$/.test(n) || n.length < 2) return "";
-  const f = sex === "f", low = n.toLowerCase().replace(/ё/g, "е");
-  const own = { павел: ["Павлов"], лев: ["Львов"], петр: ["Петров"], яков: ["Яковлев"], михаил: ["Михайлов"], даниил: ["Даниилов"], дмитрий: ["Дмитриев"], илья: ["Ильич", "Ильинична"], никита: ["Никитич", "Никитична"], лука: ["Лукич", "Лукинична"], фома: ["Фомич", "Фоминична"], кузьма: ["Кузьмич", "Кузьминична"], савва: ["Саввич", "Саввична"], данила: ["Данилов"], гаврила: ["Гаврилов"] };
-  if (Object.prototype.hasOwnProperty.call(own, low)) {
-    const o = own[low];
-    return o.length > 1 ? o[f ? 1 : 0] : o[0] + (f ? "на" : "ич");
-  }
-  const end = (stem, o) => stem + (o ? f ? "овна" : "ович" : f ? "евна" : "евич");
-  if (/ий$/.test(low)) return end(n.slice(0, -2) + (/(кс|нт|[кгх])ий$/.test(low) ? "и" : "ь"), false);
-  if (/[аеоуыэюя]й$/.test(low) || /ь$/.test(low)) return end(n.slice(0, -1), false);
-  if (/[жчшщц]$/.test(low)) return end(n, false);
-  if (/[бвгдзклмнпрстфх]$/.test(low)) return end(n, true);
-  return "";
-}
-const MNAMES = "Александр Алексей Анатолий Андрей Антон Аркадий Арсений Артём Борис Вадим Валентин Валерий Василий Виктор Виталий Владимир Владислав Всеволод Вячеслав Гавриил Геннадий Георгий Герасим Глеб Григорий Давид Даниил Денис Дмитрий Евгений Евдоким Егор Емельян Ефим Захар Иван Игнат Игорь Илья Иосиф Кирилл Климент Константин Кузьма Лев Леонид Максим Марк Матвей Михаил Назар Никита Николай Олег Павел Пётр Платон Прокофий Роман Ростислав Руслан Савва Савелий Святослав Семён Сергей Станислав Степан Тарас Тимофей Тихон Трофим Фёдор Филипп Фрол Эдуард Юрий Яков Ян Ярослав Данила Фома Лука".split(" ");
-/* the father's name a patronymic speaks of, only where there is no doubt */
-function fromPatro(mid, sex) {
-  const m = String(mid || "").trim().toLowerCase().replace(/ё/g, "е");
-  if (!m) return "";
-  const k = MNAMES.find((n) => patro(n, sex).toLowerCase().replace(/ё/g, "е") === m);
-  if (k) return k;
-  const x = String(mid).trim().match(sex === "f" ? /^(.+[бвгдзмнпрстфх])овна$/ : /^(.+[бвгдзмнпрстфх])ович$/);
-  return x ? x[1] : "";
-}
-/* his name is written: the children without a patronymic get it, and those the app had filled follow the correction */
-function fillKids(p) {
-  if (!p || p.sex !== "m") return;
-  let n = 0;
-  for (const f of famsAsParent(p.id)) for (const i of f.children) {
-    const q = P(i), was = NEWI.get(i), m = q && patro(p.first, q.sex);
-    if (!m || q.middle === m || q.middle && !(was && q.middle === was.middle) || !MAY(i)) continue;
-    q.middle = m;
-    NEWI.set(i, Object.assign(was || { last: null }, { middle: m, dad: p.first }));
-    if (VM === "scheme") liveCard(q);
-    n++;
-  }
-  if (!n) return;
-  persist();
-  render(false);
-  toast(n === 1 ? "Отчество вписано и ребёнку" : "Отчество вписано и детям: " + n);
-}
 function lastFor(v, sex) {
   const l = mainLast({ last: v }).trim();
   if (l === "--") return "";
@@ -13876,7 +13805,7 @@ function parApply(old, neu, sex) {
   snapshot();
   let n = null;
   if (neu === "new") {
-    n = newPerson({ gen: c.gen + 1, x: (old ? P(old).x : c.x) + (sex === "m" ? -0.5 : 0.5), sex, last: sex === "m" ? lastFor(c.last, "m") : "", first: sex === "m" ? fromPatro(c.middle, c.sex) : "" });
+    n = newPerson({ gen: c.gen + 1, x: (old ? P(old).x : c.x) + (sex === "m" ? -0.5 : 0.5), sex, last: sex === "m" ? lastFor(c.last, "m") : "" });
     neu = n.id;
     plan.F.forEach((f) => f.parents = f.parents.map((i) => i === "new" ? n.id : i));
   }
@@ -14544,8 +14473,7 @@ function act(a, p, o) {
     const dad = f.parents.map(P).find((q) => q && q.sex === "m");
     n = newPerson(__spreadValues({ gen: p.gen - 1, x: sibs.length ? Math.max(...sibs.map((s) => s.x)) + 0.5 : p.x, last: dad ? dad.last : p.sex === "m" ? p.last : "" }, o && o.sex ? { sex: o.sex } : {}));
     n.last = lastFor(n.last, n.sex);
-    n.middle = dad ? patro(dad.first, n.sex) : "";
-    Object.assign(NEWI.get(n.id), { last: n.last, middle: n.middle, dad: dad ? dad.first : "" });
+    NEWI.get(n.id).last = n.last;
     f.children.push(n.id);
   } else if (a === "parents") {
     let f = famsAsChild(p.id)[0];
@@ -14559,7 +14487,7 @@ function act(a, p, o) {
     if (!add.length) add.push("m");
     if (o && o.sex) add.splice(0, add.length, o.sex);
     add.forEach((sx, i) => {
-      const q = newPerson({ gen: p.gen + 1, x: (have.length ? have[0].x : p.x) + (i ? 0.6 : have.length ? 0.5 : -0.6), sex: sx, last: sx === "m" ? lastFor(p.last, "m") : "", first: sx === "m" ? fromPatro(p.middle, p.sex) : "" });
+      const q = newPerson({ gen: p.gen + 1, x: (have.length ? have[0].x : p.x) + (i ? 0.6 : have.length ? 0.5 : -0.6), sex: sx, last: sx === "m" ? lastFor(p.last, "m") : "" });
       f.parents.push(q.id);
       n = n || q;
     });
@@ -14579,8 +14507,6 @@ function act(a, p, o) {
     }
     const sx = o && o.sex || "m", dad = !(o && o.parents) || o.parents.some((i) => P(i) && P(i).sex === "m");   // only the mother in common: another father's name
     n = newPerson({ gen: p.gen, x: p.x - 0.5, sex: sx, last: dad ? lastFor(p.last, sx) : "", middle: !dad || sx !== p.sex || p.middle === "--" ? "" : p.middle });
-    const his = dad ? f.parents.map(P).find((q) => q && q.sex === "m") : null, mid = his ? patro(his.first, sx) : "";
-    if (mid) n.middle = mid, Object.assign(NEWI.get(n.id), { middle: mid, dad: his.first });
     f.children.push(n.id);
   } else if (a === "partner") {
     n = newPerson({ gen: p.gen, x: p.x + 0.5, sex: o && o.sex || (p.sex === "m" ? "f" : "m") });
@@ -17278,7 +17204,7 @@ async function treesMenu() {
     i < 0 ? seen.push(me) : seen[i] = me;
     setTimeout(libPut, 300);
   }
-  const list = seen.filter((x) => T && x.id === T.id || !DRV.second(x.id)).sort((a, b) => (a.ord == null ? 99 : a.ord) - (b.ord == null ? 99 : b.ord) || b.updated - a.updated), ids = new Set(list.map((x) => x.id));
+  const list = seen.sort((a, b) => (a.ord == null ? 99 : a.ord) - (b.ord == null ? 99 : b.ord) || b.updated - a.updated), ids = new Set(list.map((x) => x.id));
   const rows = list.map((t) => {
     const cur = t.id === T.id;
     return `<div class="mi row${cur ? " on" : ""}" role="button" tabindex="0" data-open="${t.id}"><span class="dot${cur ? "" : " o"}"></span><span><b>${esc(t.title)}</b><small>${DRV.label(t.id) ? `<em class="tgl">${esc(DRV.label(t.id))}</em> · ` : ""}${t.n} ${pl(t.n, "человек", "человека", "человек")} · ${cur ? "открыто сейчас" : t.updated ? ago(t.updated) : "готовое дерево"}</small></span>${DRV.holds(t.id) ? "" : `<button class="tr" data-del="${t.id}" title="Убрать из списка" aria-label="Убрать из списка">${IC.trash}</button>`}</div>`;
@@ -20088,18 +20014,6 @@ function statsData() {
   D.nFam = T.families.filter((f) => f.parents.length + f.children.length >= 2).length;
   D.m = ppl.filter((p) => p.sex === "m").length;
   D.f = ppl.filter((p) => p.sex === "f").length;
-  D.who = ["m", "f"].map((s) => {
-    const l = ppl.filter((p) => p.sex === s), mean = (a) => a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : 0;
-    const lived = l.map((p) => yearOf2(p.birth) && yearOf2(p.death) ? yearOf2(p.death) - yearOf2(p.birth) : -1).filter((v) => v >= 0 && v < 120);
-    const first = l.map((p) => {
-      const y = yearOf2(p.birth), k = famsAsParent(p.id).flatMap((f) => f.children).map(P).map((c) => c && yearOf2(c.birth)).filter(Boolean);
-      return y && k.length ? Math.min(...k) - y : 0;
-    }).filter((v) => v >= 14 && v <= 60);
-    const names = {};
-    l.forEach((p) => known(p.first) && (names[p.first.trim()] = (names[p.first.trim()] || 0) + 1));
-    const top = Object.entries(names).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "ru"))[0];
-    return { n: l.length, live: l.filter((p) => !known(p.death)).length, age: mean(lived), first: mean(first), name: top && top[1] > 1 ? top[0] + " · " + top[1] : "" };
-  });
   D.facts = [];
   const ego = T.ego && P(T.ego) && !P(T.ego).ghostOf ? T.ego : null;
   if (ego) {
@@ -20345,12 +20259,6 @@ function statsHtml(D) {
   if (D.gens.length > 1) {
     const mx = Math.max(...D.sexes.flatMap((x) => [x.m, x.f]), 1);
     h += stBox("pyr", "Поколения", "Сколько в каждом мужчин и женщин", `<div class="py">${D.gens.map((g, i) => `<div class="${g.me ? "me" : ""}"><span class="a"><b>${D.sexes[i].m || ""}</b><i style="width:${76 * D.sexes[i].m / mx}%"></i></span><em>${esc(g.label)}</em><span class="z"><i style="width:${76 * D.sexes[i].f / mx}%"></i><b>${D.sexes[i].f || ""}</b></span></div>`).join("")}</div>${stSex}`);
-  }
-  const [mn, wn] = D.who;
-  if (mn.n + wn.n > 1) {
-    const col = (s) => cardFill({ sex: s }), yrs = (v) => v ? v + " " + pl(v, "год", "года", "лет") : "";
-    const rows = [["Людей", mn.n, wn.n], ["Живут сейчас", mn.live, wn.live], ["Прожили в среднем", yrs(mn.age), yrs(wn.age)], ["Первый ребёнок в среднем в", yrs(mn.first), yrs(wn.first)], ["Частое имя", mn.name, wn.name]].filter((r) => r[1] !== "" || r[2] !== "");
-    h += stBox("fam", "Мужчины и женщины", "", `<div class="mw"><div class="bar"><i style="flex:${mn.n};background:${col("m")}"></i><i style="flex:${wn.n};background:${col("f")}"></i></div><div class="r hd"><b><u style="background:${col("m")}"></u>Мужчины</b><span></span><b>Женщины<u style="background:${col("f")}"></u></b></div>${rows.map((r) => `<div class="r"><b>${esc(String(r[1] === "" ? "—" : r[1]))}</b><span>${r[0]}</span><b>${esc(String(r[2] === "" ? "—" : r[2]))}</b></div>`).join("")}</div>`, "full");
   }
   if (D.mon) h += stBox("rose", "Дни рождения по месяцам", ((m) => "Чаще всего: " + m.join(", "))(D.mon.filter((x) => x.n === Math.max(...D.mon.map((q) => q.n))).map((x) => ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"][D.mon.indexOf(x)]).slice(0, 3)), stRose(D.mon));
   if (D.last.length > 1) h += stBox("tiles", "Фамилии", "Чем больше плитка, тем больше людей", stTiles(D.last.slice(0, 6)));
@@ -25372,17 +25280,17 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   const fresh = () => Object.entries(by).some(([u, t]) => u !== C2.uid && t > seenTs()) || CMT.fresh(seenTs());
   /* the portrait of someone who is online: the photo from their card, or their initials */
   const onP = (q) => q.me && P(q.me) && P(q.me).photo ? P(q.me) : null, pic = (q) => onP(q) ? `background:var(--soft) center/cover url(${photoHref(onP(q))})` : `background:${hue(q.u || q.c)}`, face = (q) => onP(q) ? "" : esc(initials(q.name));
-  const bLabel = (o, sep = " · ") => o && o.b && BRN && BRN.label ? sep + "вторая ссылка" : "";
+  const bLabel = (o, sep = " · ") => o && o.b && BRN && BRN.label ? sep + BRN.label : "";
   let lastWho = "";
   /* a newcomer meets the people who are online at their step of the introduction, not before */
   const met = () => IN && !IN.free ? !!IN.met : !!LS.get("drevo:intro");
   const near2 = () => inRoom() ? roomPeers : met() ? peers : [];
   /* the word that tells the two trees apart; whoever has only one of them never sees it */
-  const FULL = "Полное", nameTag = (c) => c.cp ? c.own ? "Моя копия" : "Копия" : "";
+  const FULL = "Полное", nameTag = (c) => c.cp ? c.own ? "Моя копия" : "Копия" : c.label || (c === C2 && C2.admin && BRN || [C2, ...parked()].some((x) => x && x !== c && x.label && x.url === c.url) ? FULL : "");
   const tag = () => C2 ? nameTag(C2) : "";
   /* A newer version on the site. It is fetched first and only then offered, so that one press opens it at once */
   let newV = 0, looked = -1e9;
-  const ownV = 205, ownB = 1798228745482;
+  const ownV = 205, ownB = 1798227583097;
   let sameAt = LS.get("drevo:sameAt") || "";   // the last roll out found to be this very build
   async function lookNew() {
     if (framed || document.hidden || newV || !navigator.onLine || !/^http/.test(location.protocol) || performance.now() - looked < 5e4) return;
@@ -26348,15 +26256,6 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   }
   const FN = (k) => k === "title" ? "Название" : LBL[k] || (WHAT[k] ? WHAT[k][0].toUpperCase() + WHAT[k].slice(1) : k);
   const val = (k, v) => k === "former" ? String(v).split(" ").map((i) => P(i) ? shortName(P(i)) : "").filter(Boolean).join(", ") : v === 1 && /^photo/.test(k) ? "есть" : k === "sex" ? v === "m" ? "мужской" : v === "f" ? "женский" : v : v;
-  /* partners parted or came together again: the field stands on one of them, but the change is about both */
-  const pairOf = (g) => {
-    const d = g.d.get("former"), p = P(g.pid);
-    if (!d || !p) return null;
-    const a = String(d[0] || "").split(" ").filter(Boolean), b = String(d[1] === void 0 ? p.former || "" : d[1]).split(" ").filter(Boolean);
-    const added = b.filter((i) => !a.includes(i) && P(i)), ids = added.length ? added : a.filter((i) => !b.includes(i) && P(i));
-    return ids.length ? { p, o: ids.map(P), ex: added.length > 0, only: g.d.size === 1 && !g.links && !g.com && !g.what.has("+") && !g.what.has("-") && !g.what.has("restore") } : null;
-  };
-  const both = (x, f) => [x.p, ...x.o].map(f).sort((a, b) => a.localeCompare(b, "ru")).join(" и ");
   /* each change: what it is about, the new value, its kind (for the icon) and what was done to it */
   function rowsOf(g) {
     const p = P(g.pid), out = [];
@@ -26367,12 +26266,6 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     for (const [k, [a, b0]] of g.d) {
       const pic = /^photo/.test(k), b = b0 === void 0 ? p ? pic ? p[k] ? 1 : "" : p[k] || "" : "" : b0;
       if (String(a) === String(b) && a !== 1) continue;
-      const pair = k === "former" && pairOf(g);
-      if (pair) {
-        const t = pair.ex ? "теперь бывшие" : "снова вместе";
-        out.push(["Пара", `<span class="add">${esc(pair.only ? t : both(pair, shortName) + ": " + t)}</span>`, "kin", "пара"]);
-        continue;
-      }
       const did = pic ? a && b ? "заменено" : b ? "добавлено" : "убрано" : a === "" ? "дописано" : b === "" ? "стёрто" : "исправлено";
       out.push([FN(k), pic ? "" : `${a !== "" ? `<del>${esc(val(k, a))}</del>` : ""}${b !== "" ? `<span class="add">${esc(val(k, b))}</span>` : ""}`, pic ? "photo" : k === "birth" || k === "death" ? "date" : /^net[A-Z]/.test(k) ? "soc" : "text", did]);
     }
@@ -26401,7 +26294,6 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     if (K.has("back")) return h("back", "plus", "Древо восстановлено");
     if (K.has("gone")) return h("gone", "minus", "Человек удалён с древа");
     if (K.has("new")) return h("new", "plus", "Новый человек на древе");
-    if (rows.length && rows.every((x) => x[3] === "пара")) return h("kin", "", "Изменена пара");
     if (all("photo")) return one === "убрано" ? h("photo", "minus", "Фото убрано") : one === "заменено" ? h("photo", "", "Фото заменено") : h("photo", "plus", "Новое фото");
     if (all("geo")) return h("geo", "plus", "Место на карте");
     if (all("soc")) return one === "стёрто" ? h("soc", "minus", "Убраны контакты") : one === "дописано" ? h("soc", "plus", "Новые контакты") : h("soc", "", "Исправлены контакты");
@@ -26428,8 +26320,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     return (k === 0 ? "сегодня" : k === 1 ? "вчера" : d.toLocaleDateString("ru-RU", __spreadValues({ day: "numeric", month: "long" }, d.getFullYear() !== n.getFullYear() ? { year: "numeric" } : {}))) + ", " + h;
   };
   const nameOf = (g) => {
-    const p = P(g.pid), pair = pairOf(g);
-    if (pair && pair.only) return both(pair, fullName);
+    const p = P(g.pid);
     return g.com && p ? "Рядом: " + shortName(p) : g.pid === "__title" ? g.what.has("restore") ? "Резервная копия" : "Название древа" : g.pid === "__geo" ? "Карта: " + g.name : (p ? fullName(p) : g.name) || "Без имени";
   };
   /* the edits as this device saw them last */
@@ -26530,7 +26421,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
         ids.forEach((x) => gone.add(x));
         cross();
         draw();
-        toast(g.b ? `Возвращаю здесь. По второй ссылке останется удалённым` : "Возвращаю как было");
+        toast(g.b ? `Возвращаю здесь. В «${BRN ? BRN.label : "другом древе"}» останется удалённым` : "Возвращаю как было");
         soon(0);
       });
     }, cross = () => log = log && log.filter((e) => !out.has(e.id)).map((e) => gone.has(e.id) && !e.undone ? __spreadProps(__spreadValues({}, e), { undone: true }) : e);
@@ -27075,7 +26966,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     const p = mePerson(), m = p ? missing(p) : [];
     const mgr = C2.admin && !C2.cp;   // in a copy its maker keeps the members and the backups, not the site
     if (C2.admin) wAhead();
-    sheet("acc", `<div class="me"><span class="ava" style="${avStyle()}">${avText()}</span><span><b>${esc(C2.name || "")}</b><small>${C2.cp ? C2.own ? "Это ваша копия древа" : "Копия древа" : C2.admin ? "Администратор" : "Участник"}</small></span></div>` + (p ? item("card", "card", "Моя карточка", m.length ? "не хватает: " + m.slice(0, 3).map((x) => x[1]).join(", ") + (m.length > 3 ? ` и ещё ${m.length - 3}` : "") : "всё заполнено") : "") + (web() ? item("share", "share", "Поделиться древом") : "") + item("mine", "clock", "Мои изменения") + item("intro", "help", "Как здесь всё устроено") + (canApp() || BR.bip ? item("app", "phone", canApp() ? "Установить на телефон" : "Установить как приложение") : "") + (C2.admin ? `<h4>${C2.cp ? "Ваша копия" : "Администратор"}</h4>` + (mgr ? item("panel", "shield", "Панель обновлений", "выкатить новую версию, пожелания") : "") + item("members", "people", "Участники") + (BRN && !C2.cp && !C2.label ? item("unite", "tree", "Объединить в одно древо", "сейчас их два, станет одно") : "") + item("backups", "box", "Резервные копии") + item("files", "file", "Файлы .drevo", "сохранить, открыть, объединить") + (C2.own ? item("cpdel", "bin", "Удалить копию", "общее древо не изменится") : "") : "") + `<div class="end">` + (C2.admin || C2.cp ? "" : item("admin", "shield", "Я администратор")) + item("pass", "key", "Сменить пароль") + item("out", "out", "Выйти") + `</div>`, {
+    sheet("acc", `<div class="me"><span class="ava" style="${avStyle()}">${avText()}</span><span><b>${esc(C2.name || "")}</b><small>${C2.cp ? C2.own ? "Это ваша копия древа" : "Копия древа" : C2.admin ? "Администратор" : "Участник"}</small></span></div>` + (p ? item("card", "card", "Моя карточка", m.length ? "не хватает: " + m.slice(0, 3).map((x) => x[1]).join(", ") + (m.length > 3 ? ` и ещё ${m.length - 3}` : "") : "всё заполнено") : "") + (web() ? item("share", "share", "Поделиться древом") : "") + item("mine", "clock", "Мои изменения") + item("intro", "help", "Как здесь всё устроено") + (canApp() || BR.bip ? item("app", "phone", canApp() ? "Установить на телефон" : "Установить как приложение") : "") + (C2.admin ? `<h4>${C2.cp ? "Ваша копия" : "Администратор"}</h4>` + (mgr ? item("panel", "shield", "Панель обновлений", "выкатить новую версию, пожелания") : "") + item("members", "people", "Участники") + (BRN && !C2.cp && !C2.label ? item("unite", "tree", "Объединить в одно древо", "сейчас их два: полное и «" + esc(BRN.label || "") + "»") : "") + item("backups", "box", "Резервные копии") + item("files", "file", "Файлы .drevo", "сохранить, открыть, объединить") + (C2.own ? item("cpdel", "bin", "Удалить копию", "общее древо не изменится") : "") : "") + `<div class="end">` + (C2.admin || C2.cp ? "" : item("admin", "shield", "Я администратор")) + item("pass", "key", "Сменить пароль") + item("out", "out", "Выйти") + `</div>`, {
       card() {
         select(C2.me, true);
         if (m.length) {
@@ -27132,7 +27023,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   function sentTell() {
     if (sentTold || trial() || !sentWhy()) return;
     sentTold = true;
-    setTimeout(() => toast(`Ваши правки не попадают во вторую ссылку. Почему: значок с вашим именем, «Второе древо»`), 4e3);
+    setTimeout(() => toast(`Ваши правки не попадают в «${BRN ? BRN.label : ""}». Почему: значок с вашим именем, «Второе древо»`), 4e3);
   }
   /* who from this tree may be seen in the second one: the maker of the second tree names them by their cards */
   function seenPart(w) {
@@ -27171,7 +27062,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   async function uniteDlg() {
     const lb = BRN.label || "", up = new URL(/\/releases\//.test(location.pathname) ? "../../admin/" : "admin/", location.href).href;
     const show = (text, go2) => {
-      const w = dlg("Объединить в одно древо", "Два древа станут одним", text, foot(go2, go2 ? "Отмена" : "Закрыть"));
+      const w = dlg("Объединить в одно древо", "Полное древо и «" + lb + "»", text, foot(go2, go2 ? "Отмена" : "Закрыть"));
       w.querySelector(".no").onclick = w.close;
       return w;
     };
@@ -27180,7 +27071,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     const r = await adm({ act: "unite" });
     if (!r) return void w.close();
     const l = (a) => a.map(esc).join(", ");
-    w = show(`<p><b>Все, кто вошёл по второй ссылке, смогут увидеть всё древо.</b> Дальние семьи у них свёрнуты, но открыть их может каждый. Вернуть это назад нельзя: увиденное не забудут.</p><div class="cnt"><span><b>${r.n}</b> ${pl(r.n, "участник перейдёт", "участника перейдут", "участников перейдут")} ${r.n % 10 === 1 && r.n % 100 !== 11 ? "со своим паролем" : "со своими паролями"}</span></div><p>Старая ссылка поведёт в общее древо. Чат, комментарии и библиотека тоже перейдут. Перед этим сохранится копия, файлы второго древа останутся на Диске.</p>${r.same.length ? `<p>Уже есть и в полном древе, войдут с тем паролем: ${l(r.same)}.</p>` : ""}${r.only.length ? `<p>Записаны только во втором древе и не перейдут: ${l(r.only)}. Если они нужны, сначала добавьте их в полное.</p>` : ""}`, "Объединить");
+    w = show(`<p><b>Все, кто вошёл по ссылке «${esc(lb)}», смогут увидеть всё древо.</b> Дальние семьи у них свёрнуты, но открыть их может каждый. Вернуть это назад нельзя: увиденное не забудут.</p><div class="cnt"><span><b>${r.n}</b> ${pl(r.n, "участник перейдёт", "участника перейдут", "участников перейдут")} ${r.n % 10 === 1 && r.n % 100 !== 11 ? "со своим паролем" : "со своими паролями"}</span></div><p>Старая ссылка поведёт в общее древо. Чат, комментарии и библиотека тоже перейдут. Перед этим сохранится копия, файлы второго древа останутся на Диске.</p>${r.same.length ? `<p>Уже есть и в полном древе, войдут с тем паролем: ${l(r.same)}.</p>` : ""}${r.only.length ? `<p>Записаны только во втором древе и не перейдут: ${l(r.only)}. Если они нужны, сначала добавьте их в полное.</p>` : ""}`, "Объединить");
     const b = w.querySelector(".go");
     b.onclick = async () => {
       b.disabled = true;
@@ -27197,7 +27088,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   function sentDlg() {
     const why = sentWhy(), s2 = BRN.sent, when = s2 && s2.at ? new Date(s2.at).toLocaleString("ru-RU", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) : "";
     const how = BRN.old ? `<p>На <a href="../../admin/" data-adm target="_blank" rel="noopener">странице обновлений</a> нажмите «Скопировать код», вставьте его в проект на script.google.com вместо старого и сохраните. Потом Deploy, Manage deployments, карандаш, Version: New version, Deploy.</p>` : (s2 || {}).why === "me" ? "<p>Откройте свою карточку и нажмите «Это я».</p>" : (s2 || {}).msg ? `<p>${esc(s2.msg)}</p>` : "";
-    const w = dlg(`Вторая ссылка`, "То, что вы сами меняете на этой стороне, появляется и там.", `<div class="cnt"><span>${why ? `<b>Правки не переносятся</b> ${esc(why)}` : `<b>Всё работает</b> ${when ? "Последний перенос: " + when : "Правки уйдут при следующем изменении"}`}</span></div>${how}`, foot(BRN.old ? "" : "Перенести сейчас", "Готово"));
+    const w = dlg(`Второе древо: ${esc(BRN.label || "")}`, "То, что вы сами меняете на этой стороне, появляется и там.", `<div class="cnt"><span>${why ? `<b>Правки не переносятся</b> ${esc(why)}` : `<b>Всё работает</b> ${when ? "Последний перенос: " + when : "Правки уйдут при следующем изменении"}`}</span></div>${how}`, foot(BRN.old ? "" : "Перенести сейчас", "Готово"));
     if (BRN.mine) seenPart(w);
     const ad = w.querySelector("[data-adm]");
     if (ad) ad.href = new URL(/\/releases\//.test(location.pathname) ? "../../admin/" : "admin/", location.href).href;
@@ -27241,7 +27132,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     const here = C2.tid && T.id === C2.tid, off = state === "off", peers = near2();
     sheet(
       "save",
-      `<div class="me"><span><b>${off ? "Нет связи" : "Всё сохраняется само"}</b><small>${off ? "Правки останутся на этом устройстве и отправятся, когда появится интернет." : "Каждая правка сразу уходит на Google Диск и видна всей семье."}</small></span></div>` + (peers.length ? `<h4>Сейчас здесь</h4>` + peers.map((q, i) => `<button class="mi2" data-a="p${i}"><span class="ava s" style="background:${hue(q.u || q.c)};flex:none">${esc(initials(q.name))}</span><span>${esc(q.name)}</span></button>`).join("") : "") + (here ? "" : `<div class="end">` + item("open", "tree", "Открыть общее древо") + `</div>`) + "" + (web() ? `<div class="end">` + item("share", "share", "Поделиться древом") + `</div>` : ""),
+      `<div class="me"><span><b>${off ? "Нет связи" : "Всё сохраняется само"}</b><small>${off ? "Правки останутся на этом устройстве и отправятся, когда появится интернет." : "Каждая правка сразу уходит на Google Диск и видна всей семье."}</small></span></div>` + (peers.length ? `<h4>Сейчас здесь</h4>` + peers.map((q, i) => `<button class="mi2" data-a="p${i}"><span class="ava s" style="background:${hue(q.u || q.c)};flex:none">${esc(initials(q.name))}</span><span>${esc(q.name)}</span></button>`).join("") : "") + (here ? "" : `<div class="end">` + item("open", "tree", "Открыть общее древо") + `</div>`) + (other() || BRN && BRN.invite ? `<div class="end">` + item("swap", "tree", "Открыть: " + esc(C2.label ? FULL : (BRN || {}).label || (other() || {}).label || FULL), C2.label ? "всё семейное древо" : "древо второй ссылки, как его видят там") + `</div>` : "") + (web() ? `<div class="end">` + item("share", "share", "Поделиться древом") + `</div>` : ""),
       Object.assign(
         { open() {
           openTree(C2.tid);
@@ -27324,7 +27215,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     accClose();
     who = typeof who === "string" && P(who) ? who : "";
     const INV = who ? "Наше семейное древо. Ссылка откроет его на вашей карточке, останется придумать пароль:" : INV0;
-    const two = !who && C2.admin && BRN && BRN.invite, L2 = [[who ? "" : tag(), C2.code, ""], ...two ? [["Вторая ссылка", BRN.invite, "b"]] : []];
+    const two = !who && C2.admin && BRN && BRN.invite, L2 = [[who ? "" : tag(), C2.code, ""], ...two ? [[BRN.label, BRN.invite, "b"]] : []];
     const w = dlg(who ? "Пригласить: " + shortName(P(who)) : "Поделиться древом", who ? "Ссылка откроет древо на этой карточке. Человек подтвердит, что это он, и придумает пароль." : C2.look ? "Это адрес древа, он открывает его на вашем месте. Родственник найдёт себя и придумает пароль, гость просто посмотрит." : "По ссылке человек найдёт себя на древе и придумает пароль.", L2.map(([t, code, sp], i) => {
       const l = encodeURIComponent(linkFor(code, who)), x = encodeURIComponent(INV);
       return `<div class="shl">${t ? `<b>${esc(t)}</b>${two ? `<small>${sp ? "видят только эту часть" : "видят всё, и эту часть, и ту"}</small>` : ""}` : ""}<div class="shb">${navigator.share && !trial() ? `<button class="btn" data-n="${i}">${IC2.share}Отправить</button>` : ""}<button class="${navigator.share && !trial() ? "chip" : "btn"}" data-c="${i}">${IC2.link}Скопировать ссылку</button></div>${mobile() && navigator.share && !trial() ? "" : `<div class="soc"><a href="https://t.me/share/url?url=${l}&text=${x}" target="_blank" rel="noopener noreferrer">${netIc(NETS.find((n) => n[0] === "netTg"))}Telegram</a><a href="https://wa.me/?text=${x}%20${l}" target="_blank" rel="noopener noreferrer">${netIc(NETS.find((n) => n[0] === "netWa"))}WhatsApp</a><a href="https://vk.com/share.php?url=${l}" target="_blank" rel="noopener noreferrer">${netIc(NETS.find((n) => n[0] === "netVk"))}ВКонтакте</a></div>`}${C2.admin ? `<button class="lnk" data-r="${i}">Заменить ссылку</button>` : ""}</div>`;
@@ -27757,7 +27648,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   }
   function membersShow(res, sp, wait) {
     const r = res || { members: [] };
-    const w = dlg("Участники", BRN ? sp ? "Кто вошёл по второй ссылке" : "Кто вошёл по ссылке полного древа" : "Все, кто создал аккаунт", (BRN ? `<div class="tabs"><button data-sp="" class="${sp ? "" : "on"}">Первая ссылка</button><button data-sp="b" class="${sp ? "on" : ""}">Вторая ссылка</button></div>` : "") + (wait ? chkLine(!!res) : "") + r.members.map((m) => `<div class="acc"><span>${esc(m.name)}<small>${[m.admin ? "администратор" : "", m.blocked ? "доступ закрыт" : m.open ? "ждёт нового пароля" : "", `изменений: ${m.changes}`, m.seen ? "был(а) " + ago(m.seen) : ""].filter(Boolean).map((x, i) => i ? x : cap1(x)).join(" · ")}</small></span>` + (m.uid === C2.uid ? "" : `<div><button data-u="${m.uid}" data-do="block">${m.blocked ? "Вернуть доступ" : "Закрыть доступ"}</button>${m.changes ? `<button data-see="${m.uid}">Что менял(а)</button><button data-u="${m.uid}" data-do="revert">Отменить всё</button>` : ""}<button data-u="${m.uid}" data-do="reset">Сбросить пароль</button></div>`) + `</div>`).join(""), foot("Готово"));
+    const w = dlg("Участники", BRN ? sp ? "Кто вошёл по второй ссылке" : "Кто вошёл по ссылке полного древа" : "Все, кто создал аккаунт", (BRN ? `<div class="tabs"><button data-sp="" class="${sp ? "" : "on"}">${FULL}</button><button data-sp="b" class="${sp ? "on" : ""}">${esc(BRN.label)}</button></div>` : "") + (wait ? chkLine(!!res) : "") + r.members.map((m) => `<div class="acc"><span>${esc(m.name)}<small>${[m.admin ? "администратор" : "", m.blocked ? "доступ закрыт" : m.open ? "ждёт нового пароля" : "", `изменений: ${m.changes}`, m.seen ? "был(а) " + ago(m.seen) : ""].filter(Boolean).map((x, i) => i ? x : cap1(x)).join(" · ")}</small></span>` + (m.uid === C2.uid ? "" : `<div><button data-u="${m.uid}" data-do="block">${m.blocked ? "Вернуть доступ" : "Закрыть доступ"}</button>${m.changes ? `<button data-see="${m.uid}">Что менял(а)</button><button data-u="${m.uid}" data-do="revert">Отменить всё</button>` : ""}<button data-u="${m.uid}" data-do="reset">Сбросить пароль</button></div>`) + `</div>`).join(""), foot("Готово"));
     w.querySelector(".go").onclick = w.close;
     w.querySelectorAll("[data-sp]").forEach((b) => b.onclick = () => {
       if (b.dataset.sp !== sp) members(null, b.dataset.sp);
@@ -29012,7 +28903,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
       pop2.className = "on" + (phone ? " low" : "") + (id ? "" : " neu");
       document.body.classList.toggle("pinlow", phone);
       pop2.style.transform = "";
-      pop2.innerHTML = `<div class="ph3"><b>${id ? "Комментарий" : "Новый комментарий"}</b><button type="button" class="fx" data-x aria-label="Закрыть">${IC2.x}</button></div><div class="cl"></div><div class="cin"><textarea rows="1" maxlength="2000" placeholder="${id ? "Ответить" : "Написать комментарий"}" aria-label="${id ? "Ответить" : "Написать комментарий"}"></textarea><button type="button" data-csend aria-label="Отправить" title="Отправить" disabled>${SEND}</button></div>${both && BRN && BRN.label ? `<small class="cz">Увидят и по второй ссылке</small>` : ""}`;
+      pop2.innerHTML = `<div class="ph3"><b>${id ? "Комментарий" : "Новый комментарий"}</b><button type="button" class="fx" data-x aria-label="Закрыть">${IC2.x}</button></div><div class="cl"></div><div class="cin"><textarea rows="1" maxlength="2000" placeholder="${id ? "Ответить" : "Написать комментарий"}" aria-label="${id ? "Ответить" : "Написать комментарий"}"></textarea><button type="button" data-csend aria-label="Отправить" title="Отправить" disabled>${SEND}</button></div>${both && BRN && BRN.label ? `<small class="cz">Увидят и в «${esc(BRN.label)}»</small>` : ""}`;
       const t = pop2.querySelector(".cin textarea"), s = pop2.querySelector("[data-csend]"), go2 = () => {
         const v = t.value.trim();
         if (!v || !cur) return;
@@ -29446,17 +29337,10 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     if (CHAT.on()) a.push([72, CHAT.close]);
     return a;
   };
-  setTimeout(() => {
-    const e = C2 && C2.label && other();
-    if (e && base && T && T.id === C2.tid && !SYNCORE.diff(base, T).length) swap(e);
-  }, 2500);
   return { layers, nudge: () => C2 && C2.token && mine() && soon(400), place: () => mine() && !C2.me && C2.place || "", named: () => mine() && !C2.cp, inviteRow: (p) => canInvite(p) ? `<div class="acts"><button class="chip pvf" type="button" data-inv>${IC2.share}<span>Пригласить по ссылке</span></button></div>` : "", share: shareDlg, canShare: () => on() && !!C2.token && web() && !!met(), com: CMT, gate, files, dlg, about: aboutDlg, wish: wishDlg, wishOn: () => !!(C2 && C2.token && on()), wishNew: wNews, linked: () => !!(C2 && C2.url), api: (b) => call(b), me: () => ({ uid: C2.uid, admin: C2.admin }), boot, panel, framed, label: (id) => {
     const c = [C2, ...parked()].find((x) => x && x.tid === id);
     return c ? nameTag(c) : "";
-  }, holds: (id) => [C2, ...parked()].some((x) => x && x.tid === id && x.token), owner: (id) => C2 && C2.tid !== id && parked().find((x) => x.tid === id && x.token), swap, second: (id) => {
-    const l = [C2, ...parked()].filter(Boolean), s = l.find((x) => x.tid === id);
-    return !!(s && s.label && l.some((x) => x !== s && !x.label && !x.cp && x.token && x.url === s.url));
-  }, copyOk, copyDlg, copiesFar, copyOpen, branch: () => BRN && BRN.invite && !parked().some((x) => x.code === BRN.invite && x.tid) && !(C2 && C2.token) ? BRN.label : "", toBranch, look: () => {
+  }, holds: (id) => [C2, ...parked()].some((x) => x && x.tid === id && x.token), owner: (id) => C2 && C2.tid !== id && parked().find((x) => x.tid === id && x.token), swap, copyOk, copyDlg, copiesFar, copyOpen, branch: () => BRN && BRN.invite && !parked().some((x) => x.code === BRN.invite && x.tid) ? BRN.label : "", toBranch, look: () => {
     const s = stepNow();
     return s && s.look && !(sel && sel !== "__title") ? s.look : null;
   }, want: () => {
