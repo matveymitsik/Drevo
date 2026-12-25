@@ -232,6 +232,8 @@ function handle(q){
   if(!main)return {err:'setup'};
   secret(all,'ADMIN',12);
   if(q.act==='room')return room(q,all,second);
+  if(q.act==='look')return look(q,all);
+  if(q.act==='lookjoin')return lookJoin(q,all);
   if(q.act==='libfile'){
     var lc=copyAt(copyMap(all),q),lt=q.token?sha(String(q.token)):'-';if(lc===null)return {err:'gone'};
     if(lc)return accounts(space(all,copyPre(lc))).users.some(function(x){return !x.blocked&&(x.tok||[]).indexOf(lt)>=0;})?libRead(q,all,copyPre(lc)):{err:'auth'};
@@ -605,7 +607,7 @@ function run(q,all,as){
     if(q.act==='cpopen'){var cm=copyMap(all)[String(q.id||'')];return !cm?{err:'gone'}:cm[1]!==SP+u.id?{err:'admin'}:copyIn(all,String(q.id),u);}
     if(q.act==='cpdel')return CP.test(SP)?copyDel(all,SP.slice(2,-1),(copyMap(all)[SP.slice(2,-1)]||[])[1]===(props.getProperty('SRC')||'')+u.id?(props.getProperty('SRC')||'')+u.id:'-'):copyDel(all,String(q.id||''),SP+u.id);
     if(q.act==='logout'){u.tok=u.tok.filter(function(t){return t!==th;});A.save();return {ok:true};}
-    var res={ok:true,sv:196},meta=st.tree?metaOf(st,H):null;
+    var res={ok:true,sv:202},meta=st.tree?metaOf(st,H):null;
     if(meta&&!st.metaSaved){st.metaSaved=1;changed=true;}
     if(q.act==='slim'){   // the administrator's app sends the same photos made smaller: no history line, nobody's name changes
       if(!u.admin)return {err:'admin'};
@@ -658,7 +660,7 @@ function run(q,all,as){
       var x=A.users.filter(function(y){return y.id===q.uid;})[0];
       if(q.act==='block'&&x&&x.id!==u.id){x.blocked=!!q.on;x.tok=[];A.save();}
       if(q.act==='reset'&&x&&x.id!==u.id){x.hash='';x.tok=[];A.save();}
-      if(q.act==='newcode'){code=uuid().slice(0,20);props.setProperty('CODE',code);res.invite=code;
+      if(q.act==='newcode'){code=uuid().slice(0,20);props.setProperty('CODE',code);res.invite=code;res.look=uuid().slice(0,10);props.setProperty('LOOK',res.look);
         if(CP.test(SP)){var nm=copyMap(all);nm[SP.slice(2,-1)][0]=code;all.setProperty('COPIES',JSON.stringify(nm));}}
       if(q.act==='revert'&&x&&st.tree){
         backup(props,file,'перед отменой');
@@ -707,6 +709,7 @@ function run(q,all,as){
     res.com=[+props.getProperty('COMREV')||0,!SP&&all.getProperty(BR+'CODE')?+all.getProperty(BR+'COMREV')||0:0];
     res.chat=[+props.getProperty('CHATREV')||0,0];
     res.people=presence({uid:u.id,client:q.client,name:u.name,me:u.me,sel:q.sel,bye:q.bye});
+    res.look=secret(props,'LOOK',10);   // the address of this tree
     res.invite=code;   // everyone may pass the link on to relatives
     if(CP.test(SP)){res.cp=SP.slice(2,-1);res.own=(copyMap(all)[res.cp]||[])[1]===(props.getProperty('SRC')||'')+u.id?1:0;}
     res.mycp=myCopies(all,SP,u);
@@ -718,7 +721,7 @@ function run(q,all,as){
     }
     if(!SP&&all.getProperty(BR+'CODE')){   // the main tree also shows who is in the second one
       var al=(st.alias||{}).p||{},to=function(i){return al[i]||i||'';},zc=claims(accounts(space(all,BR)));
-      res.branch={label:all.getProperty(BR+'LABEL')||''};if(u.admin)res.branch.invite=all.getProperty(BR+'CODE');
+      res.branch={label:all.getProperty(BR+'LABEL')||''};if(u.admin){res.branch.invite=all.getProperty(BR+'CODE');res.branch.look=secret(space(all,BR),'LOOK',10);}
       if(owner(all,u)){res.branch.mine=1;res.branch.show=shownIds(all);res.branch.sent=JSON.parse(all.getProperty(BR+'SENT')||'null');}
       Object.keys(zc).forEach(function(i){if(!res.claims[to(i)])res.claims[to(i)]={uid:zc[i].uid,name:zc[i].name,b:1};});
       presence({peek:1,key:BR}).forEach(function(v){res.people.push({c:'b-'+v.c,u:v.u,name:v.name,me:to(v.me),sel:to(v.sel),b:1});});
@@ -871,6 +874,42 @@ function room(q,all,second){
     log:q.log?guests(all):undefined};
 }
 function guests(all){try{return JSON.parse(all.getProperty('GUESTS')||'[]').slice().reverse();}catch(e){return [];}}
+/* The address of a tree is also its invitation (Matvey's decision): a relative finds themselves and signs in as with any invitation. A guest looks at what is
+   left once everything about the living but their names is taken out. An unknown address says nothing about which trees there are. */
+function lookAt(all,id){
+  if(!/^[a-z0-9]{8,20}$/.test(id))return null;
+  var a=[''].concat(all.getProperty(BR+'CODE')?[BR]:[],Object.keys(copyMap(all)).map(copyPre)).filter(function(p){return space(all,p).getProperty('LOOK')===id;});
+  return a.length?a[0]:null;
+}
+function look(q,all){
+  var c=CacheService.getScriptCache(),min='lookn:'+Math.floor(Date.now()/60000),n=+c.get(min)||0;if(n>120)return {err:'wait'};c.put(min,String(n+1),120);
+  var pre=lookAt(all,String(q.look||''));if(pre===null)return {err:'code'};
+  var toks=(q.toks||[]).slice(0,8).map(function(t){return sha(String(t));}),same=-1;   // this device is signed in here already
+  if(toks.length)accounts(space(all,pre)).users.forEach(function(u){if(!u.blocked)toks.forEach(function(t,i){if((u.tok||[]).indexOf(t)>=0)same=i;});});
+  if(same>=0)return {ok:true,same:same};
+  var T=readTree(DriveApp.getFileById(space(all,pre).getProperty('TREE')).getBlob().getDataAsString('UTF-8')).tree;
+  return T?{ok:true,tree:forGuests(T,q.look)}:{err:'empty'};
+}
+var DEADKEYS=['last','first','middle','nick','sex','gen','ghostOf','birth','death','bplace','dplace','grave','live','job','edu','serve','nat','faith','photo'],LIVEKEYS=['last','first','sex','gen','ghostOf'];
+/* Who is not known to have died counts as living, unless their own or their descendants' years say that it was more than 110 years ago */
+function forGuests(T,id){
+  var by={},kids={},est={},now=new Date().getFullYear();
+  T.people.forEach(function(p){by[p.id]=p;});T.families.forEach(function(f){f.parents.forEach(function(i){kids[i]=(kids[i]||[]).concat(f.children);});});
+  var year=function(p){var m=/(^|\D)(1[0-9]{3}|20[0-9]{2})(?!\d)/.exec(String(p.birth||''));return m?+m[2]:Infinity;};
+  var born=function(i){if(est[i]!==undefined)return est[i];est[i]=Infinity;var p=by[i];if(!p)return Infinity;var y=year(p);if(y===Infinity)(kids[i]||[]).forEach(function(k){y=Math.min(y,born(k)-15);});return est[i]=y;};
+  var gone=function(p){p=p.ghostOf&&by[p.ghostOf]||p;return !!String(p.death||'').trim()||born(p.id)<now-110;};
+  var R={app:'drevo',version:T.version,id:'look-'+id,title:T.title,arranged:T.arranged,people:T.people.map(function(p){
+    var o={id:p.id};(gone(p)?DEADKEYS:LIVEKEYS).forEach(function(k){if(p[k]!==undefined)o[k]=p[k];});if(typeof p.x==='number')o.x=p.x;return o;}),
+    families:T.families.map(function(f){return {id:f.id,parents:f.parents,children:f.children};})};
+  ['dec','splits','seps'].forEach(function(k){if(T[k]!==undefined)R[k]=T[k];});
+  if(T.geo){var low=function(v){return String(v||'').toLowerCase().replace(/ё/g,'е');},txt=low(R.people.map(function(p){return [p.live,p.bplace,p.dplace,p.grave].join(' ; ');}).join(' ; '));
+    R.geo={};Object.keys(T.geo).forEach(function(k){if(txt.indexOf(low(k))>=0)R.geo[k]=T.geo[k];});}
+  return R;
+}
+function lookJoin(q,all){
+  var c=CacheService.getScriptCache(),min='lookj:'+Math.floor(Date.now()/60000),n=+c.get(min)||0;if(n>120)return {err:'wait'};c.put(min,String(n+1),120);
+  var pre=lookAt(all,String(q.look||''));return pre===null?{err:'code'}:{ok:true,code:space(all,pre).getProperty('CODE')};
+}
 /* one line per guest and visit (six hours); the oldest go when the list is full */
 function guestIn(all,c,name){
   var key='guest:'+sha(name.toLowerCase()).slice(0,16);if(c.get(key))return;
