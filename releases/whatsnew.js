@@ -5,6 +5,7 @@
      view scheme|tree|fan|time       far (whole tree)       zoom 0.3
      tap X, mark X                   X = css selector (#id, .class, [attr]) or the words on a button; mark puts a ring round it
      wait MS                         say TEXT (a hint of what to try by hand)       only pc|phone
+     a step written pc:STEP or phone:STEP runs only there
    Steps must not add or delete people: «Было» and «Стало» run the same ones. */
 (()=>{
 const q=new URLSearchParams(location.search),V=window.DRV_V,B=window.DRV_BUILT,was=q.get('was'),wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -74,7 +75,7 @@ const act={
   wait:async a=>wait(+a),
   say:async a=>{hint=a;paint();},
   only:async a=>{if((a==='phone')!==phone())throw Error('only '+a);}};
-const parse=s=>s.split(';').map(x=>x.trim()).filter(Boolean).map(x=>{const i=x.indexOf(' '),c=i<0?x:x.slice(0,i);if(!act[c])throw Error('unknown step: '+c);return [c,i<0?'':x.slice(i+1).trim()];});
+const parse=s=>s.split(';').map(x=>x.trim()).filter(x=>x&&!x.startsWith(phone()?'pc:':'phone:')).map(x=>{x=x.replace(/^(pc|phone): */,'');const i=x.indexOf(' '),c=i<0?x:x.slice(0,i);if(!act[c])throw Error('unknown step: '+c);return [c,i<0?'':x.slice(i+1).trim()];});
 /* everything that is open is put away, and the tree stands as after opening */
 async function reset(){
   if(typeof BKN==='undefined'){   // before v182
