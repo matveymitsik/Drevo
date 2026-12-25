@@ -89,7 +89,7 @@ async function roll(v){
     const ref=await gh(`/git/ref/heads/${BRANCH}`),head=ref.object.sha,c=await gh(`/git/commits/${head}`),all=await gh(`/git/trees/${c.tree.sha}?recursive=1`);
     const pre=`releases/v${v}/`,files=all.tree.filter(e=>e.type==='blob'&&e.path.startsWith(pre)).map(e=>({path:e.path.slice(pre.length),mode:e.mode,type:'blob',sha:e.sha}));
     if(!files.some(f=>f.path==='index.html'))throw new Error('empty');
-    files.push({path:'version.json',mode:'100644',type:'blob',content:JSON.stringify({v,at:stamp})});
+    files.push({path:'version.json',mode:'100644',type:'blob',content:JSON.stringify({v,at:stamp,built:(R.find(x=>x.v===v)||{}).built})});
     if(gs)files.push({path:'room.json',mode:'100644',type:'blob',content:JSON.stringify({url:gs.url})});
     const tree=await gh('/git/trees',{method:'POST',body:{base_tree:c.tree.sha,tree:files}});
     const commit=await gh('/git/commits',{method:'POST',body:{message:`Выкатить v${v}`,tree:tree.sha,parents:[head]}});
@@ -117,7 +117,7 @@ const req=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no
 async function copyTree(){
   const a=await db('drevo-lib'),b=await db('pv-drevo-lib');
   for(const s of ['m','d']){const rows=await req(a.transaction(s).objectStore(s).getAll());const tx=b.transaction(s,'readwrite'),o=tx.objectStore(s);o.clear();
-    rows.filter(r=>!String(r.id).startsWith('share:')).forEach(r=>o.put(r));await new Promise((ok,no)=>{tx.oncomplete=ok;tx.onerror=no;});}
+    rows.filter(r=>!String(r.id).startsWith('share:')&&r.id!=='signin').forEach(r=>o.put(r));await new Promise((ok,no)=>{tx.oncomplete=ok;tx.onerror=no;});}
   a.close();b.close();
   Object.keys(localStorage).filter(k=>k.startsWith('pv:')).forEach(k=>localStorage.removeItem(k));
   Object.keys(localStorage).filter(k=>k.startsWith('drevo')&&!k.startsWith('drevo:share')).forEach(k=>localStorage.setItem('pv:'+k,localStorage.getItem(k)));

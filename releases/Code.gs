@@ -10,10 +10,38 @@ function setup(){
   Logger.log('КОД ДОСТУПА: '+secret(p,'CODE',20));
   Logger.log('КОД АДМИНИСТРАТОРА (никому не давайте): '+secret(p,'ADMIN',12));
 }
+/* Drive refuses to write a text above 10 MB at once. While the tree is small it lies whole in one file. Once its pictures would make it too big they move
+   into files of their own beside it («фото древа»), and the tree keeps a short mark for each. Those files only ever grow and are never deleted, so old copies stay complete. */
+var MARK='\u0001',PICS=null,ROOM_=8e6;
+function weigh(s){return s.length>ROOM_*1.15?1e9:s.length+s.replace(/[\x00-\x7f]/g,'').length;}
+function eachPic(o,f){if(o&&o.people)o.people.forEach(function(p){['photo','photoSrc'].forEach(function(k){if(typeof p[k]==='string'&&p[k])f(p,k);});});}
+function pics(){
+  if(PICS)return PICS;
+  var all=PropertiesService.getScriptProperties();PICS={at:{},ids:JSON.parse(all.getProperty('PICS')||'[]'),last:{}};
+  PICS.ids.forEach(function(id){PICS.last=JSON.parse(DriveApp.getFileById(id).getBlob().getDataAsString('UTF-8'));Object.keys(PICS.last).forEach(function(k){PICS.at[k]=PICS.last[k];});});
+  return PICS;
+}
+function readTree(text){
+  var st=JSON.parse(text);if(text.indexOf('\\u0001')>=0)eachPic(st.tree,function(p,k){if(p[k].charAt(0)===MARK){var v=pics().at[p[k].slice(1)];if(v)p[k]=v;}});
+  return st;
+}
+function writeTree(file,st){
+  var s=JSON.stringify(st);if(weigh(s)<=ROOM_){file.setContent(s);return;}
+  var all=PropertiesService.getScriptProperties(),B=pics(),add={},n=0,out=JSON.parse(s);
+  eachPic(out.tree,function(p,k){if(p[k].length<2000)return;var v=p[k],h=sha(v).slice(0,32);if(B.at[h]===undefined){B.at[h]=v;add[h]=v;n+=v.length;}p[k]=MARK+h;});
+  var keys=Object.keys(add);
+  while(keys.length){   // into the last file while there is room in it, then into a new one
+    var fresh=!B.ids.length||JSON.stringify(B.last).length+add[keys[0]].length>ROOM_;if(fresh)B.last={};
+    var size=JSON.stringify(B.last).length;while(keys.length&&(size+add[keys[0]].length<=ROOM_||!Object.keys(B.last).length)){size+=add[keys[0]].length+40;B.last[keys[0]]=add[keys[0]];keys.shift();}
+    if(fresh){B.ids.push(DriveApp.getFolderById(all.getProperty('FOLDER')).createFile('фото древа '+(B.ids.length+1)+'.json',JSON.stringify(B.last)).getId());all.setProperty('PICS',JSON.stringify(B.ids));}
+    else DriveApp.getFileById(B.ids[B.ids.length-1]).setContent(JSON.stringify(B.last));
+  }
+  file.setContent(JSON.stringify(out));   // last: the pictures are safe by now
+}
 function secret(p,k,n){var v=p.getProperty(k);if(!v){v=Utilities.getUuid().replace(/-/g,'').slice(0,n);p.setProperty(k,v);}return v;}
 function doGet(){return ContentService.createTextOutput('Семейное древо: работает');}
 function doPost(e){
-  var out;
+  var out;PICS=null;
   try{out=handle(JSON.parse(e.postData.contents));}catch(err){out={err:'server',msg:String(err&&err.message||err)};}
   return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
 }
@@ -119,8 +147,38 @@ function permit(u,A,st,ops){
   return {ops:keep,denied:ops.length-keep.length};
 }
 
+/* what taking a line back does: a field that somebody else has changed since stays as they left it */
+function takeBack(meta,e){return e.inv.filter(function(o){if(o.t!=='p')return true;var m=(meta.p[o.id]||{})[o.k];return !m||m[2]===undefined||m[2]===e.uid;});}
+/* On a weak signal an answer may be lost and the app sends the same changes once more. Whatever is so already is left out: no second line in the log,
+   no new number for everybody to fetch. A person who has been added by the first try gets what their author has typed since. */
+function newOnly(T,ops,meta,u){
+  var js=function(v){return v===undefined||v===null||v===''?'':JSON.stringify(v);},who={},fam={},hit={},out=[];
+  T.people.forEach(function(p){who[p.id]=p;});T.families.forEach(function(f){fam[f.id]=f;});
+  ops.forEach(function(o){
+    var p,k;
+    if(o.t==='padd'){
+      if(!o.p)return;p=who[o.p.id];if(!p){if(!hit['i|'+o.p.id])out.push(o);hit['i|'+o.p.id]=1;return;}
+      var m=meta.p[p.id]||{};if(!m._||m._[2]!==u.id)return;
+      Object.keys(o.p).forEach(function(k){if(k==='id'||k==='x'||k==='dx'||k==='gx'||js(o.p[k])===js(p[k])||m[k]&&m[k][2]!==u.id)return;hit['p|'+p.id+'|'+k]=1;out.push({t:'p',id:p.id,k:k,v:o.p[k],gone:false});});
+      return;}
+    if(o.t==='lay'){out.push(o);return;}
+    k=o.t==='title'?'title':keyOf(o);
+    if(!hit[k]){
+      if(o.t==='p'){p=who[o.id];if(!p&&!hit['i|'+o.id]||p&&js(p[o.k])===js(o.gone?undefined:o.v))return;}
+      else if(o.t==='pdel'){if(!who[o.id])return;}
+      else if(o.t==='f+'||o.t==='f-'){var on=!!fam[o.f]&&(fam[o.f][o.side]||[]).indexOf(o.p)>=0;if(on===(o.t==='f+')||o.t==='f+'&&!who[o.p]&&!hit['i|'+o.p])return;}
+      else if(o.t==='title'){if(String(o.v)===T.title)return;}
+      else if(o.t==='geo'){if(js((T.geo||{})[o.k])===js(o.v))return;}
+    }
+    hit[k]=1;out.push(o);
+  });
+  return out;
+}
+/* the tree without its pictures: the app has nearly all of them already and asks for the rest */
+function thin(T){var R=JSON.parse(JSON.stringify(T,function(k,v){return (k==='photo'||k==='photoSrc')&&typeof v==='string'&&v.length>2000?'='+v.length+':'+v.slice(-60):v;}));return R;}
+
 /* ---- the administrator's tools ---- */
-function copies(props){var a=[],it=DriveApp.getFolderById(props.getProperty('FOLDER')).getFiles();while(it.hasNext()){var f=it.next();if(f.getName().indexOf('копия ')===0)a.push(f);}return a.sort(function(x,y){return x.getName()<y.getName()?1:-1;});}
+function copies(props){var a=[],it=DriveApp.getFolderById(props.getProperty('FOLDER')).getFiles();while(it.hasNext()){var f=it.next();if(f.getName().indexOf('копия ')===0)a.push(f);}var at=function(f){return f.getName().replace(/^(копия \d{4}-\d\d-\d\d)\.drevo$/,'$1 00-00-00');};return a.sort(function(x,y){return at(x)<at(y)?1:-1;});}
 
 function handle(q){
   var all=PropertiesService.getScriptProperties(),main=all.getProperty('CODE'),second=all.getProperty(BR+'CODE');
@@ -164,7 +222,7 @@ function handle(q){
 }
 /* the second tree is cut out of the main one: above the chosen people nothing is taken, and only those still connected to them stay */
 function branch(q,all,u){
-  var S=JSON.parse(DriveApp.getFileById(all.getProperty('TREE')).getBlob().getDataAsString('UTF-8')).tree,cuts=(q.cuts||[]).map(String),label=String(q.label||'').trim().slice(0,40);
+  var S=readTree(DriveApp.getFileById(all.getProperty('TREE')).getBlob().getDataAsString('UTF-8')).tree,cuts=(q.cuts||[]).map(String),label=String(q.label||'').trim().slice(0,40);
   if(q.show){   // who from this tree may be seen in the second one: only its maker says
     if(!owner(all,u))return {err:'admin'};
     var ids=[].concat(q.show).map(String).filter(function(i){return S&&S.people.some(function(p){return p.id===i;});}).slice(0,50);
@@ -176,7 +234,7 @@ function branch(q,all,u){
   var p=space(all,BR),d=DriveApp.createFolder(FOLDER+' ('+label+')'),st={rev:1,layRev:1,tree:T,born:Date.now(),meta:{p:{},l:{}},metaSaved:1,relay:1},code=uuid().slice(0,20);
   var tw=u.me&&T.people.some(function(x){return x.id===u.me;})?u.me:'';
   p.setProperty('FOLDER',d.getId());
-  p.setProperty('TREE',d.createFile('family.drevo',JSON.stringify(st)).getId());
+  var zf=d.createFile('family.drevo','{}');writeTree(zf,st);p.setProperty('TREE',zf.getId());
   p.setProperty('HIST',d.createFile('history.json','[]').getId());
   p.setProperty('ACC',d.createFile('accounts.json',JSON.stringify({users:[{id:u.id,me:tw,name:u.name,created:Date.now(),admin:true,hash:u.hash,salt:u.salt,tok:[]}]})).getId());
   p.setProperty('PEPPER',secret(all,'PEPPER',32));p.setProperty('ADMIN',uuid().slice(0,12));p.setProperty('DAY','');p.setProperty('LIB','');p.setProperty('LIBREV','0');p.setProperty('LABEL',label);
@@ -188,7 +246,7 @@ function branch(q,all,u){
    What only the main tree holds is never lost: a person with relatives there stays, and somebody added again there is recognised instead of doubled. */
 function mirror(all,before,after,u){
   var ops=SYNCORE.diff(before,after).filter(function(o){return o.t!=='title';});if(!ops.length)return;
-  var file=DriveApp.getFileById(all.getProperty('TREE')),st=JSON.parse(file.getBlob().getDataAsString('UTF-8')),S=st.tree;if(!S)return;
+  var file=DriveApp.getFileById(all.getProperty('TREE')),st=readTree(file.getBlob().getDataAsString('UTF-8')),S=st.tree;if(!S)return;
   var hf=DriveApp.getFileById(all.getProperty('HIST')),H=JSON.parse(hf.getBlob().getDataAsString('UTF-8')),meta=metaOf(st,function(){return H;});
   var al=st.alias||(st.alias={p:{},f:{}});
   ops=SYNCORE.carry(S,before,after,ops,al);
@@ -199,7 +257,7 @@ function mirror(all,before,after,u){
     st.by=st.by||{};st.by[u.id]=Date.now();
     hf.setContent(JSON.stringify(slim(H.slice(-3000))));
   }
-  file.setContent(JSON.stringify(st));
+  writeTree(file,st);
 }
 /* The other way round: what the maker of the second tree does himself in the main one also goes into the second,
    as far as it lies on his own side of it. «His side» starts at his card and does not go through the parent behind whom the tree was cut.
@@ -213,7 +271,7 @@ function owner(all,u){
 function keyOf(o){return o.t==='p'?'p|'+o.id+'|'+o.k:o.t==='padd'?'i|'+o.p.id:o.t==='pdel'?'i|'+o.id:o.t==='geo'?'g|'+o.k:o.f+'|'+o.side+'|'+o.p;}
 /* was: the main tree before his own changes; made: their lines in its history; undone: lines he has just taken back */
 function share(all,was,st,u,made,undone,mainH){
-  var p=space(all,BR),file=DriveApp.getFileById(p.getProperty('TREE')),zt=JSON.parse(file.getBlob().getDataAsString('UTF-8')),Z=zt.tree,W=st.tree;if(!Z||!W)return;
+  var p=space(all,BR),file=DriveApp.getFileById(p.getProperty('TREE')),zt=readTree(file.getBlob().getDataAsString('UTF-8')),Z=zt.tree,W=st.tree;if(!Z||!W)return;
   var hf=DriveApp.getFileById(p.getProperty('HIST')),H=JSON.parse(hf.getBlob().getDataAsString('UTF-8')),meta=metaOf(zt,function(){return H;}),al=st.alias||{p:{},f:{}},born=zt.born||0,by={id:u.id,name:u.name},touched=false;
   var first=!st.sent||st.sent.at!==born||!!st.sent.again;if(!st.sent||st.sent.at!==born)st.sent={at:born,p:{}};delete st.sent.again;
   var sent=st.sent.p,his=function(b,i){return !!(b&&b[2]===u.id&&b[1]>born);};
@@ -227,7 +285,7 @@ function share(all,was,st,u,made,undone,mainH){
   }
   var twins=function(e){return H.filter(function(x){return (e.z||[]).indexOf(x.id)>=0;});},copied=false,safe=function(){if(!copied)backup(p,file);copied=true;touched=true;};
   undone.slice().reverse().forEach(function(e){twins(e).reverse().forEach(function(x){   // taken back here: the same line is taken back there
-    if(x.undone)return;safe();SYNCORE.apply(Z,x.inv);stamp(meta,x.inv,null);x.undone=true;if(x.inv.some(function(o){return SYNCORE.STRUCT[o.t];}))zt.relay=1;});});
+    if(x.undone)return;safe();var xi=takeBack(meta,x);SYNCORE.apply(Z,xi);stamp(meta,xi,null);x.undone=true;if(x.inv.some(function(o){return SYNCORE.STRUCT[o.t];}))zt.relay=1;});});
   var ops=SYNCORE.diff(was,W),now={};ops.forEach(function(o){if(o.t==='padd')now[o.p.id]=1;});
   if(first){var old=[];   // the first time: also what he has done since the second tree was made
     Object.keys(st.meta.l).forEach(function(k){var q=k.split('|'),f=his(st.meta.l[k])&&W.families.filter(function(x){return x.id===q[0];})[0];if(f&&f[q[1]].indexOf(q[2])>=0)old.push({t:'f+',f:q[0],side:q[1],p:q[2]});});
@@ -257,7 +315,7 @@ function share(all,was,st,u,made,undone,mainH){
   }
   if(!touched)return;
   zt.rev++;zt.by={};H.forEach(function(e){if(!e.undone)zt.by[e.uid||e.who]=e.ts;});
-  hf.setContent(JSON.stringify(slim(H.slice(-3000))));file.setContent(JSON.stringify(zt));
+  hf.setContent(JSON.stringify(slim(H.slice(-3000))));writeTree(file,zt);
 }
 /* his changes of the whole tree W (it was B before), said in the terms of the part Z */
 function give(B,W,Z,ops,al,me,cuts,tool){
@@ -389,15 +447,15 @@ function shareAs(all,was,st,u,A,made,undone,mainH){
 function run(q,all,as){
   var props=space(all,SP),code=props.getProperty('CODE');
     var file=DriveApp.getFileById(props.getProperty('TREE'));
-    var raw=file.getBlob().getDataAsString('UTF-8'),st=JSON.parse(raw);
+    var raw=file.getBlob().getDataAsString('UTF-8'),st=readTree(raw),rev0=st.rev;
     var A=accounts(props);
     if(q.act==='people'||q.act==='login'||q.act==='signup')return enter(q,props,A,st);
-    var changed=false,hist=null,hf=null,histDirty=false,made=[],undone=[],mid=null;
+    var changed=false,hist=null,hf=null,histDirty=false,made=[],undone=[],mid=null,alone=false;
     var H=function(){if(!hist){hf=DriveApp.getFileById(props.getProperty('HIST'));hist=JSON.parse(hf.getBlob().getDataAsString('UTF-8'));}return hist;};
-    var save=function(){if(SP&&changed&&q.act!=='slim'){var was=JSON.parse(raw).tree;if(was&&st.tree)mirror(all,was,st.tree,u);}
-      if(!SP&&!q.act&&!q.init&&st.tree&&(changed||!st.sent||q.share)&&owner(all,u)){var hh=H();if(q.share&&st.sent)st.sent.again=1;try{share(all,mid||JSON.parse(raw).tree,st,u,made,undone,hh);changed=true;if(made.length)histDirty=true;}catch(e){if(st.sent)st.sent.again=1;all.setProperty(BR+'SENT',JSON.stringify({at:Date.now(),why:'err',msg:String(e&&e.message||e).slice(0,200)}));}}   // the main tree is saved in any case, and next time the rest is caught up with
-      else if(!SP&&!q.act&&!q.init&&st.tree&&shown(all,u)&&(changed||!(st.sentBy||{})[u.id])){var hs=H();shareAs(all,mid||JSON.parse(raw).tree,st,u,A,made,undone,hs);changed=true;if(made.length)histDirty=true;}
-      if(changed)file.setContent(JSON.stringify(st));if(hist&&histDirty)hf.setContent(JSON.stringify(slim(hist.slice(-3000))));};
+    var save=function(){if(SP&&changed&&q.act!=='slim'){var was=readTree(raw).tree;if(was&&st.tree)mirror(all,was,st.tree,u);}
+      if(!SP&&!q.act&&!q.init&&st.tree&&(changed||!st.sent||q.share)&&owner(all,u)){var hh=H();if(q.share&&st.sent)st.sent.again=1;try{share(all,mid||readTree(raw).tree,st,u,made,undone,hh);changed=true;if(made.length)histDirty=true;}catch(e){if(st.sent)st.sent.again=1;all.setProperty(BR+'SENT',JSON.stringify({at:Date.now(),why:'err',msg:String(e&&e.message||e).slice(0,200)}));}}   // the main tree is saved in any case, and next time the rest is caught up with
+      else if(!SP&&!q.act&&!q.init&&st.tree&&shown(all,u)&&(changed||!(st.sentBy||{})[u.id])){var hs=H();shareAs(all,mid||readTree(raw).tree,st,u,A,made,undone,hs);changed=true;if(made.length)histDirty=true;}
+      if(changed)writeTree(file,st);if(hist&&histDirty)hf.setContent(JSON.stringify(slim(hist.slice(-3000))));};
     if(q.init){   // the very first upload: only into an empty store, and only with the invitation code
       if(!st.tree&&q.init.people&&q.init.families){st.tree=q.init;st.rev=1;st.layRev=1;st.born=Date.now();st.meta={p:{},l:{}};changed=true;save();}
       return {ok:true,rev:st.rev,layRev:st.layRev,empty:!st.tree};
@@ -409,7 +467,7 @@ function run(q,all,as){
       if(String(q.pass||'').length<6)return {err:'short'};tp.ok();u.salt=uuid();u.hash=stretch(secret(props,'PEPPER',32),u.salt,String(q.pass));u.tok=[th];A.save();return {ok:true};}
     if(/^lib/.test(q.act||''))return lib(q,all,props,u,st);
     if(q.act==='logout'){u.tok=u.tok.filter(function(t){return t!==th;});A.save();return {ok:true};}
-    var res={ok:true,sv:164},meta=st.tree?metaOf(st,H):null;
+    var res={ok:true,sv:181},meta=st.tree?metaOf(st,H):null;
     if(meta&&!st.metaSaved){st.metaSaved=1;changed=true;}
     if(q.act==='slim'){   // the administrator's app sends the same photos made smaller: no history line, nobody's name changes
       if(!u.admin)return {err:'admin'};
@@ -424,6 +482,11 @@ function run(q,all,as){
         if(sp.photoEd)sp.photoEd.s=1;small++;});
       if(small){st.rev++;changed=true;save();}
       return {ok:true,slimmed:small,rev:st.rev};
+    }
+    if(q.act==='pics'){   // the pictures of these people, as many as one answer carries well
+      var want=(q.ids||[]).slice(0,400).map(String),load=0;res.rev=st.rev;res.pics=[];
+      if(st.tree)st.tree.people.forEach(function(p){if(want.indexOf(p.id)<0||load>5e6)return;['photo','photoSrc'].forEach(function(k){if(p[k]){res.pics.push(p[k]);load+=p[k].length;}});});
+      save();return res;
     }
     if(q.act==='thank'){   // a quiet thank-you under somebody's change; only its author is told
       var told={};
@@ -462,33 +525,35 @@ function run(q,all,as){
         backup(props,file,'перед отменой');
         var n=0,h=H();
         for(var i=h.length-1;i>=0;i--){var e=h[i];if(e.uid!==x.id||e.undone)continue;
-          var inv=e.inv.filter(function(o){if(o.t!=='p')return true;var m=(meta.p[o.id]||{})[o.k];return !m||m[2]===x.id||m[2]===undefined;});   // someone else changed it since: theirs stays
+          var inv=takeBack(meta,e);
           SYNCORE.apply(st.tree,inv);stamp(meta,inv,null);e.undone=true;n++;}
         if(n){st.rev++;st.layRev=st.rev;changed=true;histDirty=true;}res.reverted=n;
       }
       if(q.act==='restore'&&st.tree){
         var src=copies(props).filter(function(f){return f.getName()===q.copy;})[0];
-        if(src){var old=JSON.parse(src.getBlob().getDataAsString('UTF-8'));
+        if(src){var old=readTree(src.getBlob().getDataAsString('UTF-8'));
           if(old.tree){backup(props,file,'перед восстановлением');st.tree=old.tree;st.meta=meta=old.meta||{p:{},l:{}};st.born=old.born||st.born;st.rev++;st.layRev=st.rev;changed=true;
             H().push({id:uuid().slice(0,8),pid:'__title',ts:Date.now(),who:u.name,uid:u.id,name:src.getName().replace('.drevo',''),what:['restore'],inv:[],fields:false});histDirty=true;res.restored=1;
             if(!SP&&/ своя\.drevo$/.test(q.copy)&&all.getProperty(BR+'CODE')&&twin(space(all,BR),q.copy,u)){st.sent=old.sent;st.alias=old.alias||st.alias;res.restored=2;}}}
       }
-      if(q.act==='copy'&&st.tree){var tm=new Date();if(changed)file.setContent(JSON.stringify(st));backup(props,file,'своя',tm);res.copied=1;   // the second tree's administrator is told of his own tree only
+      if(q.act==='copy'&&st.tree){var tm=new Date();if(changed)writeTree(file,st);backup(props,file,'своя',tm);res.copied=1;   // the second tree's administrator is told of his own tree only
         if(!SP&&all.getProperty(BR+'CODE')){var zp=space(all,BR);backup(zp,DriveApp.getFileById(zp.getProperty('TREE')),'своя',tm);res.copied=2;}}
       if(q.act==='backups'||q.act==='copy')res.copies=copies(props).map(function(f){return f.getName();});
       if(q.act==='members'||q.act==='block'||q.act==='reset'||q.act==='revert'){var hh=H();res.members=A.users.map(function(y){return {uid:y.id,name:y.name,me:y.me,admin:!!y.admin,blocked:!!y.blocked,open:!y.hash,seen:y.seen||0,changes:hh.filter(function(e){return e.uid===y.id&&!e.undone;}).length};});}
     }else if(st.tree){
       var ops=(q.ops||[]).slice(0,3000),undoing=false;
-      if(q.undo){var un=[].concat(q.undo).map(String);H().filter(function(e){return un.indexOf(e.id)>=0&&!e.undone&&(u.admin||e.uid===u.id);}).reverse().forEach(function(en){   // newest first
+      if(q.undo){var un=[].concat(q.undo).map(String),held=claims(A);H().filter(function(e){return un.indexOf(e.id)>=0&&!e.undone&&(u.admin||e.uid===u.id);}).reverse().forEach(function(en){   // newest first
+        if(!u.admin&&en.inv.some(function(o){return o.t==='pdel'&&held[o.id]&&held[o.id].uid!==u.id;})){res.denied=(res.denied||0)+1;return;}   // the card is somebody's own by now
         if(!undoing){backup(props,file);st.rev++;st.layRev=st.rev;}
-        SYNCORE.apply(st.tree,en.inv);stamp(meta,en.inv,null);en.undone=true;changed=true;histDirty=true;undoing=true;undone.push(en);});if(undoing)mid=SYNCORE.copy(st.tree);}
+        var ei=takeBack(meta,en);SYNCORE.apply(st.tree,ei);stamp(meta,ei,null);en.undone=true;changed=true;histDirty=true;undoing=true;undone.push(en);});if(undoing)mid=SYNCORE.copy(st.tree);}
       if(ops.length){
-        var own=ownContacts(u,ops,H),ok=permit(u,A,st,own.ops);if(ok.denied||own.denied)res.denied=ok.denied+own.denied;ops=ok.ops;
+        var own=ownContacts(u,ops,H),ok=permit(u,A,st,newOnly(st.tree,own.ops,meta,u));if(ok.denied||own.denied)res.denied=(res.denied||0)+ok.denied+own.denied;ops=ok.ops;
         if(ops.length){
           backup(props,file);
           made=record(H(),st.tree,ops,u,meta);histDirty=true;
           stamp(meta,ops,u);
           SYNCORE.apply(st.tree,ops);st.rev++;changed=true;
+          alone=!undoing&&ops.every(function(o){if(o.t!=='p')return o.t!=='title'||st.tree.title===o.v;var y=st.tree.people.filter(function(z){return z.id===o.id;})[0];return !!y&&JSON.stringify(y[o.k]===undefined?null:y[o.k])===JSON.stringify(o.gone||o.v===undefined?null:o.v);});
           if(ops.some(function(o){return o.t==='lay';})){st.layRev=st.rev;st.tree.arranged=true;delete st.relay;}
         }
       }
@@ -515,7 +580,8 @@ function run(q,all,as){
       Object.keys(zc).forEach(function(i){if(!res.claims[to(i)])res.claims[to(i)]={uid:zc[i].uid,name:zc[i].name,b:1};});
       presence({peek:1,key:BR}).forEach(function(v){res.people.push({c:'b-'+v.c,u:v.u,name:v.name,me:to(v.me),sel:to(v.sel),b:1});});
     }
-    if(st.tree&&(q.rev!==st.rev||res.denied)){res.tree=st.tree;res.meta=st.meta;res.born=st.born;}
+    if(st.tree&&(q.rev!==st.rev||res.denied)){res.meta=st.meta;res.born=st.born;
+      if(!(q.lean&&alone&&q.rev===rev0&&!res.denied)){if(q.lean){res.tree=thin(st.tree);res.thin=1;}else res.tree=st.tree;}}   // his own changes only: his device knows the tree already
     if(q.history)res.history=H().slice(-100).reverse().map(line);
     return res;
 }
@@ -582,14 +648,14 @@ function backup(props,file,why,when){
   var d=DriveApp.getFolderById(props.getProperty('FOLDER'));
   file.makeCopy('копия '+(why?day+' '+when.toISOString().slice(11,19).replace(/:/g,'-')+' '+why:day)+'.drevo',d);
   if(!why)props.setProperty('DAY',day);
-  var mine=0,own=0;copies(props).forEach(function(f){var hand=/ своя\.drevo$/.test(f.getName());if(hand?++mine>3:++own>1)f.setTrashed(true);});   // the Drive keeps them in the bin for 30 days
+  var n={};copies(props).forEach(function(f){var nm=f.getName(),k=/ своя\.drevo$/.test(nm)?'own':/^копия \d{4}-\d\d-\d\d\.drevo$/.test(nm)?'day':'safe';n[k]=(n[k]||0)+1;if(n[k]>(k==='own'?3:1))f.setTrashed(true);});   // the Drive keeps them in the bin for 30 days
 }
 /* the second tree goes back to the copy made in the same moment */
 function twin(p,name,u){
   var src=copies(p).filter(function(f){return f.getName()===name;})[0];if(!src)return false;
-  var old=JSON.parse(src.getBlob().getDataAsString('UTF-8')),file=DriveApp.getFileById(p.getProperty('TREE')),st=JSON.parse(file.getBlob().getDataAsString('UTF-8'));if(!old.tree)return false;
+  var old=readTree(src.getBlob().getDataAsString('UTF-8')),file=DriveApp.getFileById(p.getProperty('TREE')),st=readTree(file.getBlob().getDataAsString('UTF-8'));if(!old.tree)return false;
   backup(p,file,'перед восстановлением');
-  st.tree=old.tree;st.meta=old.meta||{p:{},l:{}};st.born=old.born||st.born;st.rev++;st.layRev=st.rev;file.setContent(JSON.stringify(st));
+  st.tree=old.tree;st.meta=old.meta||{p:{},l:{}};st.born=old.born||st.born;st.rev++;st.layRev=st.rev;writeTree(file,st);
   var hf=DriveApp.getFileById(p.getProperty('HIST')),H=JSON.parse(hf.getBlob().getDataAsString('UTF-8'));
   H.push({id:uuid().slice(0,8),pid:'__title',ts:Date.now(),who:u.name,uid:u.id,name:name.replace('.drevo',''),what:['restore'],inv:[],fields:false});hf.setContent(JSON.stringify(slim(H.slice(-3000))));
   return true;
