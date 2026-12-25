@@ -15,7 +15,7 @@ const hex=s=>sha(s).map(x=>(x&255).toString(16).padStart(2,'0')).join('');
 let S={files:{},props:{},cache:{},n:0};
 const api=id=>({getId:()=>id,getName:()=>S.files[id].name,setContent:s=>{S.files[id].body=s;},getBlob:()=>({getDataAsString:()=>S.files[id].body,getBytes:()=>({b64:S.files[id].body})}),makeCopy:(nm,d)=>mk(nm,S.files[id].body,d&&d.getId()),setTrashed:()=>{delete S.files[id];}});
 const mk=(name,body,dir)=>{const id='f'+(++S.n);S.files[id]={name,body,dir:dir||'dir'};return api(id);};
-const folder=(dir='dir')=>({getId:()=>dir,createFile:(n,b)=>b===undefined?mk(n.n,n.b.b64,dir):mk(n,b,dir),getFiles:()=>{const a=Object.keys(S.files).filter(k=>(S.files[k].dir||'dir')===dir).map(api);let i=0;return{hasNext:()=>i<a.length,next:()=>a[i++]};}});
+const folder=(dir='dir')=>({getId:()=>dir,setTrashed:()=>{Object.keys(S.files).forEach(k=>{if((S.files[k].dir||'dir')===dir)delete S.files[k];});},createFile:(n,b)=>b===undefined?mk(n.n,n.b.b64,dir):mk(n,b,dir),getFiles:()=>{const a=Object.keys(S.files).filter(k=>(S.files[k].dir||'dir')===dir).map(api);let i=0;return{hasNext:()=>i<a.length,next:()=>a[i++]};}});
 const env={PropertiesService:{getScriptProperties:()=>({getProperty:k=>S.props[k]||null,setProperty:(k,v)=>{S.props[k]=v;}})},
   DriveApp:{createFolder:()=>folder(S.n?'dir'+(++S.n):'dir'),getFolderById:folder,getFileById:api},
   CacheService:{getScriptCache:()=>({get:k=>S.cache[k]||null,put:(k,v)=>{S.cache[k]=v;}})},
@@ -65,7 +65,7 @@ const ready=(async()=>{
    and take them back when you return to their role. Pressing «Новичок» is a first visit again: earlier newcomers step off too. */
 function seats(){
   const f=S.files[S.props.ACC];if(!f)return;
-  if(two())return;const A=JSON.parse(f.body),r=role(),again=r==='new'&&ls.getItem('drevo:tdnew'),test=u=>['admin','rel','rel2'].includes(u.id);
+  if(two()||slot())return;const A=JSON.parse(f.body),r=role(),again=r==='new'&&ls.getItem('drevo:tdnew'),test=u=>['admin','rel','rel2'].includes(u.id);
   const off=u=>{u.seat=u.me;u.me='';};
   if(r==='new'){
     const go=A.users.filter(u=>u.me&&u.hash&&(test(u)||again));   // an empty hash: the admin has reset it, so the card is open already

@@ -135,7 +135,7 @@ $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(await file(
 let W_=null,wc=null,wOld='',wChk=true;
 try{W_=JSON.parse(localStorage.getItem('admin:wishes')||'null');}catch(e){}
 const ask=async(c,b)=>(await fetch(c.url,{method:'POST',body:JSON.stringify({token:c.token,code:c.code,...b})})).json();
-function links(){const a=[];try{a.push(JSON.parse(localStorage.getItem('drevo:share')||'null'));a.push(...JSON.parse(localStorage.getItem('drevo:shares')||'[]'));}catch(e){}return a.filter(c=>c&&c.token&&/^https:\/\/script\.google\.com\//.test(c.url||''));}
+function links(){const a=[];try{a.push(JSON.parse(localStorage.getItem('drevo:share')||'null'));a.push(...JSON.parse(localStorage.getItem('drevo:shares')||'[]'));}catch(e){}return a.filter(c=>c&&!c.cp&&c.token&&/^https:\/\/script\.google\.com\//.test(c.url||''));}
 async function wishes(){
   if(document.hidden||$('#wl input'))return;
   const L=wc?[wc]:links();let why=L.length?'':'Чтобы видеть пожелания здесь, откройте древо в этом же браузере и войдите. Потом вернитесь на эту страницу.';
