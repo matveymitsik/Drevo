@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_V=205;window.DRV_BUILT=1798228298997;if(true)document.write('<script src="../testdrive.js?1798228298997"><\/script>');})();</script>
+window.DRV_V=205;window.DRV_BUILT=1798228639119;if(true)document.write('<script src="../testdrive.js?1798228639119"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -41,6 +41,7 @@ body.pgon:has(#lib .lv,#lib .la) :is(#bar,#who){z-index:4}
 .ielse{font-size:13.5px;line-height:1.45;opacity:.8;margin:12px 2px 0}.ielse button{font:inherit;font-weight:700;color:inherit;background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}
 .wps{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.wps:empty{display:none}.wps span{position:relative;display:block}.wps img{display:block;height:92px;width:auto;max-width:150px;object-fit:cover;border-radius:12px;box-shadow:inset 0 0 0 1px var(--line)}.wps span button{position:absolute;right:4px;top:4px;width:28px;height:28px;padding:5px;border:0;border-radius:50%;background:rgba(0,0,0,.62);color:#fff;cursor:pointer}.wps span button svg{width:18px;height:18px;display:block}.wpa{font:600 14.5px Inter,system-ui,sans-serif;color:inherit;border:0;border-radius:14px;background:var(--soft);padding:12px 16px;min-height:46px;display:flex;align-items:center;gap:9px;cursor:pointer}.wpa svg{width:21px;height:21px}.wi .wps{margin:4px 0 8px}.wi .wps img{height:64px}
 .cpy{width:100%;justify-content:center}.cpn{margin:10px 2px 12px!important}.pff{display:flex;gap:8px;margin-bottom:10px}#mg .pff .ub{padding:0 18px;font-size:14.5px}
+.mw .bar{display:flex;gap:3px;height:12px;border-radius:6px;overflow:hidden;margin-bottom:12px}.mw .r{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}.mw .r span{text-align:center;font-size:12.5px;line-height:1.25;color:var(--grey)}.mw .r b{font-size:15px;overflow-wrap:anywhere}.mw .r b:last-child{text-align:right}.mw .hd{border-top:0;padding-top:0}.mw .hd b{font-size:13px}.mw u{display:inline-block;width:9px;height:9px;border-radius:3px;margin:0 6px;text-decoration:none}.mw .hd b:first-child u{margin-left:0}.mw .hd b:last-child u{margin-right:0}
 #stats .sbody{columns:auto!important;overflow-x:hidden}.scol{column-gap:32px}@media (min-width:780px){.scol{columns:2}.scol .ss,.scol .sf{break-inside:avoid}.scol .s3{column-span:all}}
 #stats .bento{display:flex;flex-wrap:wrap;gap:12px!important;align-items:stretch;align-content:flex-start}#stats .sbody.bento{display:flex}#stats #sgeo{flex:1 1 100%;padding:0}#stats #sgeo:empty{display:none}
 .nums{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:4px 34px;padding:8px 6px 6px}.nums>div{display:flex;align-items:baseline;gap:9px}.nums b{font-size:46px;line-height:1.05;font-weight:800;letter-spacing:-.035em;font-variant-numeric:tabular-nums}.nums span{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--grey)}
@@ -5948,7 +5949,7 @@ void main(){
     vec2 hf=a0.zw*z,at=a0.xy;float f=a2.w*z;
     if((fl&1u)!=0u){   // a letter of a name: how far it stands from the middle, its line from the card, itself from its line
       float c=floor(a2.z)*.01,G=1.+(max(1.,min(L.x,c))-1.)*L.z,g=(fl&2u)!=0u?1.+(max(.8,min(L.x,fract(a2.z)*10.))-1.)*L.z*step(.5,c):G,s=smoothstep(0.,.5,L.y),v=mix(min(G,1.75),min(G,1.13),s),ly=float(a3.w>>16)/64.,y=(float(a3.w&65535u)-32768.)/256.;
-      at+=vec2(uintBitsToFloat(a3.z)*(g-1.),ly*(v-1.)+y*(g-1.)-((fl&4u)!=0u?54.*v*(1.-s):0.));hf*=g;f*=g;if((fl&2u)!=0u||c<.5)al*=smoothstep(.5,1.,L.y);c2=c3=vec4(0);
+      at+=vec2(uintBitsToFloat(a3.z)*(g-1.),ly*(v-1.)+y*(g-1.)-((fl&4u)!=0u?54.*v*(1.-s):0.));hf*=g;f*=g;if(((fl&2u)!=0u&&c>=.5)||(c>.05&&c<.5))al*=smoothstep(.5,1.,L.y);c2=c3=vec4(0);
     }
     vec2 l=cr*hf;w=org+at*z+vec2(a2.x*l.x-a2.y*l.y,a2.y*l.x+a2.x*l.y);p.xy=(a1.xy+cr*a1.zw);
     q=vec4(hf.x/max(a1.z,1e-6),(fl&1u)!=0u?0.:a2.z*z,0,0);
@@ -9554,12 +9555,18 @@ function nameRoom() {
     p.zo = Math.min(p.zo, z), q.zo = Math.min(q.zo, z);
   });
   rows.forEach((a) => a.forEach((p) => NMC.set(p.id, Math.round(p.z * 100) + Math.max(0.08, Math.min(p.z, p.zo) / 10))));
+  for (const p of VP()) {
+    const row = rows.get(p.gen);
+    if (!row || NMC.has(p.id) || fo.people.has(p.id) || L.rowTop[p.gen] == null) continue;
+    const w = wide(nameLines(p));
+    if (row.some((o) => Math.abs(o.x - p.x) - 36 < (o.w * o.z + w) / 2)) NMC.set(p.id, 10);   // 10: not one of the lit, and in the way
+  }
   NMD = /* @__PURE__ */ new Map();
   for (const o of L.solid) {
     const g = FG.get(o.f.id);
     if (g) o.kids.forEach((p, i) => {
       const e = g.E[i], c = Math.floor(NMC.get(p.id) || 0), k = e && Math.round(e.x * 4);
-      if (e && c) (NMD.get(k) || NMD.set(k, []).get(k)).push([e.y, c | nameLines(p).length << 10]);
+      if (e && c >= 100) (NMD.get(k) || NMD.set(k, []).get(k)).push([e.y, c | nameLines(p).length << 10]);
     });
   }
   if (GX.on) {
@@ -9607,7 +9614,7 @@ function nameSync() {
     QA("#world .card>.nm").forEach((e) => {
       const c = NMV[2] && NMC.get(e.parentNode.dataset.id) || 0;
       e.style.transform = c ? `scale(${Math.max(1, Math.min(NMV[0], Math.floor(c) / 100, NMV[1] < 0.5 ? 1.6 : 1.13)).toFixed(3)})` : "";
-      e.querySelectorAll('[nk="3"]').forEach((t) => t.style.opacity = NMV[1] < 0.5 ? 0 : "");
+      e.querySelectorAll('[nk="3"]').forEach((t) => t.style.opacity = c >= 100 && NMV[1] < 0.5 ? 0 : "");
     });
     cull();
   }, 90);
@@ -12353,6 +12360,7 @@ function renderPop(focusName) {
           if (VM === "scheme") liveCard(me());
         }
         if (nt) settleTxt();
+        if (i._s && i.dataset.k === "first") fillKids(P(p.id));
         if (i._e && i.value.trim()) {
           i._e = false;
           gapFilled();
@@ -13608,6 +13616,33 @@ function patro(name, sex) {
   if (/[бвгдзклмнпрстфх]$/.test(low)) return end(n, true);
   return "";
 }
+const MNAMES = "Александр Алексей Анатолий Андрей Антон Аркадий Арсений Артём Борис Вадим Валентин Валерий Василий Виктор Виталий Владимир Владислав Всеволод Вячеслав Гавриил Геннадий Георгий Герасим Глеб Григорий Давид Даниил Денис Дмитрий Евгений Евдоким Егор Емельян Ефим Захар Иван Игнат Игорь Илья Иосиф Кирилл Климент Константин Кузьма Лев Леонид Максим Марк Матвей Михаил Назар Никита Николай Олег Павел Пётр Платон Прокофий Роман Ростислав Руслан Савва Савелий Святослав Семён Сергей Станислав Степан Тарас Тимофей Тихон Трофим Фёдор Филипп Фрол Эдуард Юрий Яков Ян Ярослав Данила Фома Лука".split(" ");
+/* the father's name a patronymic speaks of, only where there is no doubt */
+function fromPatro(mid, sex) {
+  const m = String(mid || "").trim().toLowerCase().replace(/ё/g, "е");
+  if (!m) return "";
+  const k = MNAMES.find((n) => patro(n, sex).toLowerCase().replace(/ё/g, "е") === m);
+  if (k) return k;
+  const x = String(mid).trim().match(sex === "f" ? /^(.+[бвгдзмнпрстфх])овна$/ : /^(.+[бвгдзмнпрстфх])ович$/);
+  return x ? x[1] : "";
+}
+/* his name is written: the children without a patronymic get it, and those the app had filled follow the correction */
+function fillKids(p) {
+  if (!p || p.sex !== "m") return;
+  let n = 0;
+  for (const f of famsAsParent(p.id)) for (const i of f.children) {
+    const q = P(i), was = NEWI.get(i), m = q && patro(p.first, q.sex);
+    if (!m || q.middle === m || q.middle && !(was && q.middle === was.middle) || !MAY(i)) continue;
+    q.middle = m;
+    NEWI.set(i, Object.assign(was || { last: null }, { middle: m, dad: p.first }));
+    if (VM === "scheme") liveCard(q);
+    n++;
+  }
+  if (!n) return;
+  persist();
+  render(false);
+  toast(n === 1 ? "Отчество вписано и ребёнку" : "Отчество вписано и детям: " + n);
+}
 function lastFor(v, sex) {
   const l = mainLast({ last: v }).trim();
   if (l === "--") return "";
@@ -13823,7 +13858,7 @@ function parApply(old, neu, sex) {
   snapshot();
   let n = null;
   if (neu === "new") {
-    n = newPerson({ gen: c.gen + 1, x: (old ? P(old).x : c.x) + (sex === "m" ? -0.5 : 0.5), sex, last: sex === "m" ? lastFor(c.last, "m") : "" });
+    n = newPerson({ gen: c.gen + 1, x: (old ? P(old).x : c.x) + (sex === "m" ? -0.5 : 0.5), sex, last: sex === "m" ? lastFor(c.last, "m") : "", first: sex === "m" ? fromPatro(c.middle, c.sex) : "" });
     neu = n.id;
     plan.F.forEach((f) => f.parents = f.parents.map((i) => i === "new" ? n.id : i));
   }
@@ -14506,7 +14541,7 @@ function act(a, p, o) {
     if (!add.length) add.push("m");
     if (o && o.sex) add.splice(0, add.length, o.sex);
     add.forEach((sx, i) => {
-      const q = newPerson({ gen: p.gen + 1, x: (have.length ? have[0].x : p.x) + (i ? 0.6 : have.length ? 0.5 : -0.6), sex: sx, last: sx === "m" ? lastFor(p.last, "m") : "" });
+      const q = newPerson({ gen: p.gen + 1, x: (have.length ? have[0].x : p.x) + (i ? 0.6 : have.length ? 0.5 : -0.6), sex: sx, last: sx === "m" ? lastFor(p.last, "m") : "", first: sx === "m" ? fromPatro(p.middle, p.sex) : "" });
       f.parents.push(q.id);
       n = n || q;
     });
@@ -20035,6 +20070,18 @@ function statsData() {
   D.nFam = T.families.filter((f) => f.parents.length + f.children.length >= 2).length;
   D.m = ppl.filter((p) => p.sex === "m").length;
   D.f = ppl.filter((p) => p.sex === "f").length;
+  D.who = ["m", "f"].map((s) => {
+    const l = ppl.filter((p) => p.sex === s), mean = (a) => a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : 0;
+    const lived = l.map((p) => yearOf2(p.birth) && yearOf2(p.death) ? yearOf2(p.death) - yearOf2(p.birth) : -1).filter((v) => v >= 0 && v < 120);
+    const first = l.map((p) => {
+      const y = yearOf2(p.birth), k = famsAsParent(p.id).flatMap((f) => f.children).map(P).map((c) => c && yearOf2(c.birth)).filter(Boolean);
+      return y && k.length ? Math.min(...k) - y : 0;
+    }).filter((v) => v >= 14 && v <= 60);
+    const names = {};
+    l.forEach((p) => known(p.first) && (names[p.first.trim()] = (names[p.first.trim()] || 0) + 1));
+    const top = Object.entries(names).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "ru"))[0];
+    return { n: l.length, live: l.filter((p) => !known(p.death)).length, age: mean(lived), first: mean(first), name: top && top[1] > 1 ? top[0] + " · " + top[1] : "" };
+  });
   D.facts = [];
   const ego = T.ego && P(T.ego) && !P(T.ego).ghostOf ? T.ego : null;
   if (ego) {
@@ -20280,6 +20327,12 @@ function statsHtml(D) {
   if (D.gens.length > 1) {
     const mx = Math.max(...D.sexes.flatMap((x) => [x.m, x.f]), 1);
     h += stBox("pyr", "Поколения", "Сколько в каждом мужчин и женщин", `<div class="py">${D.gens.map((g, i) => `<div class="${g.me ? "me" : ""}"><span class="a"><b>${D.sexes[i].m || ""}</b><i style="width:${76 * D.sexes[i].m / mx}%"></i></span><em>${esc(g.label)}</em><span class="z"><i style="width:${76 * D.sexes[i].f / mx}%"></i><b>${D.sexes[i].f || ""}</b></span></div>`).join("")}</div>${stSex}`);
+  }
+  const [mn, wn] = D.who;
+  if (mn.n + wn.n > 1) {
+    const col = (s) => cardFill({ sex: s }), yrs = (v) => v ? v + " " + pl(v, "год", "года", "лет") : "";
+    const rows = [["Людей", mn.n, wn.n], ["Живут сейчас", mn.live, wn.live], ["Прожили в среднем", yrs(mn.age), yrs(wn.age)], ["Первый ребёнок в среднем в", yrs(mn.first), yrs(wn.first)], ["Частое имя", mn.name, wn.name]].filter((r) => r[1] !== "" || r[2] !== "");
+    h += stBox("fam", "Мужчины и женщины", "", `<div class="mw"><div class="bar"><i style="flex:${mn.n};background:${col("m")}"></i><i style="flex:${wn.n};background:${col("f")}"></i></div><div class="r hd"><b><u style="background:${col("m")}"></u>Мужчины</b><span></span><b>Женщины<u style="background:${col("f")}"></u></b></div>${rows.map((r) => `<div class="r"><b>${esc(String(r[1] === "" ? "—" : r[1]))}</b><span>${r[0]}</span><b>${esc(String(r[2] === "" ? "—" : r[2]))}</b></div>`).join("")}</div>`, "full");
   }
   if (D.mon) h += stBox("rose", "Дни рождения по месяцам", ((m) => "Чаще всего: " + m.join(", "))(D.mon.filter((x) => x.n === Math.max(...D.mon.map((q) => q.n))).map((x) => ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"][D.mon.indexOf(x)]).slice(0, 3)), stRose(D.mon));
   if (D.last.length > 1) h += stBox("tiles", "Фамилии", "Чем больше плитка, тем больше людей", stTiles(D.last.slice(0, 6)));
@@ -25311,7 +25364,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   const tag = () => C2 ? nameTag(C2) : "";
   /* A newer version on the site. It is fetched first and only then offered, so that one press opens it at once */
   let newV = 0, looked = -1e9;
-  const ownV = 205, ownB = 1798228298997;
+  const ownV = 205, ownB = 1798228639119;
   let sameAt = LS.get("drevo:sameAt") || "";   // the last roll out found to be this very build
   async function lookNew() {
     if (framed || document.hidden || newV || !navigator.onLine || !/^http/.test(location.protocol) || performance.now() - looked < 5e4) return;
