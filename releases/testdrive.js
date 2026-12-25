@@ -35,7 +35,12 @@ async function localTree(){
   try{const d=await open_('drevo-lib',d=>{d.createObjectStore('m',{keyPath:'id'});d.createObjectStore('d',{keyPath:'id'});});
     const all=await req(d.transaction('d').objectStore('d').getAll());d.close();
     const trees=all.map(r=>{try{return JSON.parse(r.data);}catch(e){return null;}}).filter(t=>t&&t.people&&t.families);
-    return trees.find(t=>t.id===ls.getItem('drevo:cur'))||trees.sort((a,b)=>b.people.length-a.people.length)[0];}catch(e){return null;}
+    trees.sort((a,b)=>b.people.length-a.people.length);
+    const cur=trees.find(t=>t.id===ls.getItem('drevo:cur'));if(!cur)return trees[0];
+    /* the open tree may be a part of a larger one kept on this device: the larger one is tried, as after the two are united */
+    const has=t=>{const s=new Set(t.people.map(p=>p.id));return cur.people.filter(p=>s.has(p.id)).length>=cur.people.length*.6;},big=trees.find(has)||cur;
+    if(big!==cur&&!big.ego&&big.people.some(p=>p.id===cur.ego))big.ego=cur.ego;
+    return big;}catch(e){return null;}
 }
 let server,TWO=()=>{};
 const ready=(async()=>{
