@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_V=205;window.DRV_BUILT=1798228240079;if(true)document.write('<script src="../testdrive.js?1798228240079"><\/script>');})();</script>
+window.DRV_V=205;window.DRV_BUILT=1798228298997;if(true)document.write('<script src="../testdrive.js?1798228298997"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -8982,7 +8982,7 @@ const AHEAD = {
       AHEAD.m.clear();
       const { d, D } = engIn(mergeDec(T.dec || {})), w = (q) => Math.max(NEWW, slotW(__spreadValues({ last: "", first: "", middle: "" }, q)));
       const man = { last: p.sex === "m" ? p.last : "" };
-      sortAsk({ ahead: 1, key, d, D, x: VP().map((q) => q.x), p: VP().indexOf(p), w: { child: [w(man)], partner: [w({})], sibling: [w({ last: p.last, middle: p.middle })], parents: (() => {
+      sortAsk({ ahead: 1, key, d, D, x: VP().map((q) => q.x), p: VP().indexOf(p), w: { child: [w({ last: man.last, middle: p.sex === "m" ? patro(p.first, "m") : "" })], partner: [w({})], sibling: [w({ last: p.last, middle: p.middle })], parents: (() => {
         const f = famsAsChild(id)[0], have = f ? f.parents.map(P).filter(Boolean) : [], a = [];
         if (!have.some((q) => q.sex === "m")) a.push(w({ last: p.last }));
         if (!have.some((q) => q.sex === "f")) a.push(w({}));
@@ -12386,7 +12386,8 @@ function renderPop(focusName) {
       p.sex = g;
       if (was) {   // what the app wrote there goes along
         if (p.last && p.last === was.last) p.last = was.last = lastFor(p.last, g);
-        if (p.middle && p.middle === was.middle) p.middle = was.middle = "";
+        if (p.middle && p.middle === was.middle) p.middle = was.middle = was.dad ? patro(was.dad, g) : "";
+        else if (!p.middle && was.dad) p.middle = was.middle = patro(was.dad, g);
       }
       render();
       renderPop();
@@ -13590,6 +13591,23 @@ function toastAct(m, label, fn) {
 /* empty: nothing in it but what the app itself wrote there */
 const blankCard = (p) => p && NEWP.has(p.id) && !Object.keys(p).some((k) => !/^(id|sex|gen|x|dx|gx|nl)$/.test(k) && p[k] && p[k] !== (NEWI.get(p.id) || {})[k]);
 /* a surname as a man or a woman of that family has it; of «Иванова (Петрова)» the first one */
+/* the patronymic that a father's first name gives; nothing where the name does not tell for sure */
+function patro(name, sex) {
+  const n = String(name || "").replace(/\(.*?\)/g, "").trim().split(/\s+/)[0] || "";
+  if (!/^[А-ЯЁа-яё]+(-[А-ЯЁа-яё]+)?$/.test(n) || n.length < 2) return "";
+  const f = sex === "f", low = n.toLowerCase().replace(/ё/g, "е");
+  const own = { павел: ["Павлов"], лев: ["Львов"], петр: ["Петров"], яков: ["Яковлев"], михаил: ["Михайлов"], даниил: ["Даниилов"], дмитрий: ["Дмитриев"], илья: ["Ильич", "Ильинична"], никита: ["Никитич", "Никитична"], лука: ["Лукич", "Лукинична"], фома: ["Фомич", "Фоминична"], кузьма: ["Кузьмич", "Кузьминична"], савва: ["Саввич", "Саввична"], данила: ["Данилов"], гаврила: ["Гаврилов"] };
+  if (Object.prototype.hasOwnProperty.call(own, low)) {
+    const o = own[low];
+    return o.length > 1 ? o[f ? 1 : 0] : o[0] + (f ? "на" : "ич");
+  }
+  const end = (stem, o) => stem + (o ? f ? "овна" : "ович" : f ? "евна" : "евич");
+  if (/ий$/.test(low)) return end(n.slice(0, -2) + (/(кс|нт|[кгх])ий$/.test(low) ? "и" : "ь"), false);
+  if (/[аеоуыэюя]й$/.test(low) || /ь$/.test(low)) return end(n.slice(0, -1), false);
+  if (/[жчшщц]$/.test(low)) return end(n, false);
+  if (/[бвгдзклмнпрстфх]$/.test(low)) return end(n, true);
+  return "";
+}
 function lastFor(v, sex) {
   const l = mainLast({ last: v }).trim();
   if (l === "--") return "";
@@ -14473,7 +14491,8 @@ function act(a, p, o) {
     const dad = f.parents.map(P).find((q) => q && q.sex === "m");
     n = newPerson(__spreadValues({ gen: p.gen - 1, x: sibs.length ? Math.max(...sibs.map((s) => s.x)) + 0.5 : p.x, last: dad ? dad.last : p.sex === "m" ? p.last : "" }, o && o.sex ? { sex: o.sex } : {}));
     n.last = lastFor(n.last, n.sex);
-    NEWI.get(n.id).last = n.last;
+    n.middle = dad ? patro(dad.first, n.sex) : "";
+    Object.assign(NEWI.get(n.id), { last: n.last, middle: n.middle, dad: dad ? dad.first : "" });
     f.children.push(n.id);
   } else if (a === "parents") {
     let f = famsAsChild(p.id)[0];
@@ -14507,6 +14526,8 @@ function act(a, p, o) {
     }
     const sx = o && o.sex || "m", dad = !(o && o.parents) || o.parents.some((i) => P(i) && P(i).sex === "m");   // only the mother in common: another father's name
     n = newPerson({ gen: p.gen, x: p.x - 0.5, sex: sx, last: dad ? lastFor(p.last, sx) : "", middle: !dad || sx !== p.sex || p.middle === "--" ? "" : p.middle });
+    const his = dad ? f.parents.map(P).find((q) => q && q.sex === "m") : null, mid = his ? patro(his.first, sx) : "";
+    if (mid) n.middle = mid, Object.assign(NEWI.get(n.id), { middle: mid, dad: his.first });
     f.children.push(n.id);
   } else if (a === "partner") {
     n = newPerson({ gen: p.gen, x: p.x + 0.5, sex: o && o.sex || (p.sex === "m" ? "f" : "m") });
@@ -25290,7 +25311,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   const tag = () => C2 ? nameTag(C2) : "";
   /* A newer version on the site. It is fetched first and only then offered, so that one press opens it at once */
   let newV = 0, looked = -1e9;
-  const ownV = 205, ownB = 1798228240079;
+  const ownV = 205, ownB = 1798228298997;
   let sameAt = LS.get("drevo:sameAt") || "";   // the last roll out found to be this very build
   async function lookNew() {
     if (framed || document.hidden || newV || !navigator.onLine || !/^http/.test(location.protocol) || performance.now() - looked < 5e4) return;
