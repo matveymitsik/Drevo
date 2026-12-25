@@ -966,7 +966,7 @@ function FAMS(T){
     return o;};
   /* a beginning that has got parents since: the family goes on from them */
   var top=function(h){return !P[h]?'':pars(h).length?best(h):h;};
-  /* «Белова (Серова)» counts as Белов */
+  /* a maiden name in brackets does not count */
   var stem=function(l){l=String(l||'').replace(/\(.*?\)/g,'').trim().split(/\s+/)[0]||'';return l.replace(/(ов|ев|ёв|ин|ын)а$/,'$1').replace(/ая$/,'ий');};
   var name=function(h){
     if(N[h])return N[h];var c={},b='',n=0;Object.keys(kids(h)).forEach(function(i){var l=stem(P[i].last);if(/[а-яёa-z]/i.test(l))c[l]=(c[l]||0)+1;});
