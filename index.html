@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_V=207;window.DRV_VER="2.0";window.DRV_BUILT=1798229628624;if(true)document.write('<script src="../testdrive.js?1798229628624"><\/script>');})();</script>
+window.DRV_V=208;window.DRV_VER="2.0";window.DRV_BUILT=1798231380256;if(true)document.write('<script src="../testdrive.js?1798231380256"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -6899,20 +6899,7 @@ const PV = {
       return l.length > 0 && l.every(famEx) && kf(i).every((f) => f.parents.every((j) => !v.has(j)));
     };
     for (const c of comps(v)) if (c.ids.length <= PV.TINY && c.tips.length && !c.tips.every(exOnly)) c.ids.forEach((i) => v.add(i));
-    /* a branch folded by hand: whoever is reached only through that person goes */
     const hand = new Set();
-    for (const s of PV.shut) {
-      if (!v.has(s) || s === me) continue;
-      const w = new Set([me]), st = [me];
-      while (st.length) {
-        const i = st.pop();
-        if (i === s) continue;
-        for (const j of near(i)) if (v.has(j) && !w.has(j)) w.add(j), st.push(j);
-      }
-      if (!w.has(s) || w.size === v.size) continue;
-      hand.add(s);
-      for (const i of v) w.has(i) || v.delete(i);
-    }
     /* how far everybody is, so that a branch hangs on the nearest of those it touches */
     const far = new Map([[me, 0]]), q = [me];
     for (let n = 0; n < q.length; n++) for (const j of near(q[n])) if (v.has(j) && !far.has(j)) far.set(j, far.get(q[n]) + 1), q.push(j);
@@ -7014,7 +7001,7 @@ const PV = {
     PV.all = false;   // there is no button for the whole tree any more, so nobody may be left in it
     PV.t = o.t || 0;
     PV.open = new Map((o.open || []).map((i) => [i, 1]));
-    PV.shut = new Set(o.shut || []);
+    PV.shut = new Set();   // hiding by hand is gone, also what was hidden with it before
     PV.keep = new Set(o.keep || []);
   },
   save() {
@@ -7119,9 +7106,8 @@ const PV = {
       PV.place(i);
     }, i);
   },
-  close(i) {   // without what was opened there; what is seen from the start is folded by hand
-    if (PV.open.delete(i) && PV.find().folds.some((o) => o.i === i)) return;
-    PV.shut.add(i);
+  close(i) {   // without what was opened there
+    PV.open.delete(i);
   },
   /* what the first pair was called: his surname, else that of the sons and their sons, a daughter's maiden name in brackets, hers at last */
   surname(i, m) {
@@ -23665,8 +23651,10 @@ PV.can = (i) => {
 };
 PV.row = (p) => {
   if (!PV.on || VM !== "scheme") return "";
-  const l = PV.see().folds.filter((q) => q.i === p.id), o = l.reduce((n2, q) => n2 + q.n, 0), h = !o && PV.shuts().find((q) => q.i === p.id), n = o ? 0 : h ? h.m : PV.can(p.id), k = h ? h.k : l.some((q) => !q.dn) || !o && (PV.see().used.has(p.id) || PV.elder(p.id)) ? PV.kin(p.id) : "", w = k ? "семью: " + esc(k.replace(/^Семья /, "")) + "," : "ветку,";
-  return o ? `<div class="acts"><button class="chip pvf" type="button" data-pv="1">${FIC}<span>Показать ${w} ещё ${o}</span></button></div>` : n > 2 || h ? `<div class="acts"><button class="chip pvf" type="button" data-pv="0">${FIC}<span>Скрыть ${w} ${n} чел.</span></button></div>` : "";
+  const l = PV.see().folds.filter((q) => q.i === p.id), o = l.reduce((n2, q) => n2 + q.n, 0);
+  if (!o) return "";
+  const k = l.some((q) => !q.dn) ? PV.kin(p.id) : "", w = k ? "семью: " + esc(k.replace(/^Семья /, "")) + "," : "ветку,";
+  return `<div class="acts"><button class="chip pvf" type="button" data-pv="1">${FIC}<span>Показать ${w} ещё ${o}</span></button></div>`;
 };
 $("#pop").addEventListener("click", (e) => {
   if (!e.target.closest("[data-inv]") || !sel) return;
@@ -23678,7 +23666,7 @@ $("#pop").addEventListener("click", (e) => {
   if (!b || !sel) return;
   e.stopPropagation();
   buzz("tick");
-  b.dataset.pv === "1" ? PV.unfold(sel) : PV.fold(sel);
+  PV.unfold(sel);
   const row = b.closest(".acts"), p = sel && P(sel);
   if (row && p) row.outerHTML = PV.row(p);   // the rest of the card stays as it is
   foldSync();
@@ -25382,7 +25370,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   const tag = () => C2 ? nameTag(C2) : "";
   /* A newer version on the site. It is fetched first and only then offered, so that one press opens it at once */
   let newV = 0, looked = -1e9;
-  const ownV = 207, ownB = 1798229628624; const ownVer = "2.0";   // the name of the version, shown to people; ownV is the number of the build
+  const ownV = 208, ownB = 1798231380256; const ownVer = "2.0";   // the name of the version, shown to people; ownV is the number of the build
   let sameAt = LS.get("drevo:sameAt") || "";   // the last roll out found to be this very build
   async function lookNew() {
     if (framed || document.hidden || newV || !navigator.onLine || !/^http/.test(location.protocol) || performance.now() - looked < 5e4) return;
