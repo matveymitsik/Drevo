@@ -185,11 +185,20 @@ function ownContacts(u,ops,H){
   });
   return {ops:keep,denied:denied};
 }
-/* Everybody with an account may change, add and remove. Only a card another person has claimed as their own is not theirs to remove: that takes the administrator.
-   A removal that is refused takes its links along: they go whole or not at all. */
-function permit(u,A,st,ops){
+/* Everybody with an account may change, add and remove among their own relatives: all by blood, their partners, and the partner's family. Whom one has added oneself
+   is always one's own, and a tie may be made to anybody. Other families are only looked at; the administrator may do everything.
+   A card another person has claimed is not theirs to remove. A removal that is refused takes its links along: they go whole or not at all. */
+function outside(u,st,ops,meta){
+  if(u.admin||!u.me||!st.tree||!st.tree.people.some(function(p){return p.id===u.me;}))return ops.map(function(){return false;});
+  var V=FAMS(st.tree).circle(u.me),fam={},mine=function(id){return !!V[id]||!!(meta&&meta.p[id]&&meta.p[id]._&&meta.p[id]._[2]===u.id);};
+  st.tree.families.forEach(function(f){fam[f.id]=f.parents.concat(f.children);});
+  ops.forEach(function(o){if(o.t==='padd'&&o.p&&!st.tree.people.some(function(p){return p.id===o.p.id;}))V[o.p.id]=1;});
+  ops.forEach(function(o){if(o.t==='f+')(fam[o.f]=fam[o.f]||[]).push(o.p);});
+  return ops.map(function(o){return o.t==='p'||o.t==='pdel'?!mine(o.id):o.t==='f+'||o.t==='f-'?!mine(o.p)&&!(fam[o.f]||[]).some(mine):false;});
+}
+function permit(u,A,st,ops,meta){
   if(u.admin)return {ops:ops,denied:0};
-  var cl=claims(A),bad=ops.map(function(o){return o.t==='pdel'&&!!cl[o.id]&&cl[o.id].uid!==u.id;}),broken=bad.indexOf(true)>=0;
+  var cl=claims(A),out=outside(u,st,ops,meta),bad=ops.map(function(o,i){return out[i]||o.t==='pdel'&&!!cl[o.id]&&cl[o.id].uid!==u.id;}),broken=ops.some(function(o,i){return bad[i]&&SYNCORE.STRUCT[o.t];});
   var keep=ops.filter(function(o,i){return !bad[i]&&!(broken&&(SYNCORE.STRUCT[o.t]||o.t==='lay'));});
   return {ops:keep,denied:ops.length-keep.length};
 }
@@ -521,6 +530,7 @@ function comment(q,all,props,u,st){
       if(!x){   // sent twice on a weak signal it counts once
         var pid=String(q.pid||'');if(!text)return {err:'empty'};
         if(!st.tree||!st.tree.people.some(function(p){return p.id===pid;}))return {err:'gone'};
+        if(outside(u,st,[{t:'p',id:pid}],st.meta)[0])return {err:'other'};
         var to=String(q.to||''),root=null,far=false,n={};
         if(to){id=to;root=find(L);if(!root&&zp){root=find(talk(zp));far=!!root;}id=String(q.id);if(!root||root.x||root.to)return {err:'gone'};}   // an answer lies where the comment itself does
         if(q.z&&both&&both[pid]&&(!to||far)){L=talk(zp,true);pid=both[pid];}
@@ -543,14 +553,17 @@ function comment(q,all,props,u,st){
   A.items.forEach(function(c){show(c,0);});if(B)B.items.forEach(function(c){show(c,1);});
   return {ok:true,coms:out,rev:[A.rev,B?B.rev:0],both:both?Object.keys(both):[]};
 }
-/* The chat: every tree has its own, and neither of two trees learns anything of the other's. A long one keeps its oldest part in a file beside it. */
-function chat(q,props,u){
+/* The chat: every family in a tree has its own (h: the person at its beginning, see FAMS), what has none is the common one. Everybody may read all of them, one writes in one's own two.
+   Every tree keeps its chats apart, and neither of two trees learns anything of the other's. A long one keeps its oldest part in a file beside it. */
+function chat(q,props,u,st){
   var L=talk(props,q.act!=='chat','CHAT'),id=String(q.id||''),text=String(q.t||'').trim().slice(0,2000),x=L.items.filter(function(c){return c.id===id;})[0];
   if(q.act!=='chat'&&!/^[\w-]{1,40}$/.test(id))return {err:'id'};
   if(q.act==='chatadd'){
     if(!x){
       if(!text)return {err:'empty'};
-      L.items.push({id:id,t:text,by:u.name,uid:u.id,ts:Date.now(),r:++L.rev});
+      var n={id:id,t:text,by:u.name,uid:u.id,ts:Date.now(),r:++L.rev};
+      if(q.h){var K=st.tree&&FAMS(st.tree),h=K?K.top(String(q.h)):'';if(!h)return {err:'gone'};if(!u.admin&&!K.homes(u.me).some(function(x){return x.h===h;}))return {err:'other'};n.h=h;}
+      L.items.push(n);
       if(L.items.length>6000)DriveApp.getFolderById(props.getProperty('FOLDER')).createFile('чат, начало до '+new Date(L.items[2999].ts).toISOString().slice(0,10)+'.json',JSON.stringify(L.items.splice(0,3000)));
       L.save();
     }
@@ -561,7 +574,7 @@ function chat(q,props,u){
     if(!x)return {err:'gone'};if(!u.admin&&(x.uid!==u.id||q.back&&x.x&&x.x!==u.id))return {err:'admin'};
     if(!x.x!==!!q.back){if(q.back)delete x.x;else x.x=u.id;x.r=++L.rev;L.save();}
   }else if(q.act!=='chat')return {err:'act'};
-  var since=+(q.since||[0])[0]||0,live=L.items.filter(function(c){return !c.x;}),out,res={ok:true,rev:[L.rev,0]},say=function(c){var y={id:c.id,t:c.t,by:c.by,uid:c.uid,ts:c.ts};if(c.ed)y.ed=1;return y;};
+  var since=+(q.since||[0])[0]||0,live=L.items.filter(function(c){return !c.x;}),out,res={ok:true,rev:[L.rev,0]},say=function(c){var y={id:c.id,t:c.t,by:c.by,uid:c.uid,ts:c.ts};if(c.ed)y.ed=1;if(c.h)y.h=c.h;return y;};
   if(q.before){out=live.filter(function(c){return c.ts<+q.before;});res.more=out.length>100;res.coms=out.slice(-100).map(say);res.older=1;res.rev=q.since||[0,0];return res;}
   if(!since){res.more=live.length>100;res.coms=live.slice(-100).map(say);return res;}
   res.coms=L.items.filter(function(c){return c.r>since;}).map(function(c){return c.x?{id:c.id,x:1}:say(c);});return res;
@@ -602,12 +615,12 @@ function run(q,all,as){
       if(String(q.pass||'').length<6)return {err:'short'};tp.ok();u.salt=uuid();u.hash=stretch(secret(props,'PEPPER',32),u.salt,String(q.pass));u.tok=[th];A.save();return {ok:true};}
     if(/^lib/.test(q.act||''))return lib(q,all,props,u,st);
     if(/^com/.test(q.act||''))return comment(q,all,props,u,st);
-    if(/^chat/.test(q.act||''))return chat(q,props,u);
+    if(/^chat/.test(q.act||''))return chat(q,props,u,st);
     if(q.act==='cpnew')return copyNew(q,all,props,u,A);
     if(q.act==='cpopen'){var cm=copyMap(all)[String(q.id||'')];return !cm?{err:'gone'}:cm[1]!==SP+u.id?{err:'admin'}:copyIn(all,String(q.id),u);}
     if(q.act==='cpdel')return CP.test(SP)?copyDel(all,SP.slice(2,-1),(copyMap(all)[SP.slice(2,-1)]||[])[1]===(props.getProperty('SRC')||'')+u.id?(props.getProperty('SRC')||'')+u.id:'-'):copyDel(all,String(q.id||''),SP+u.id);
     if(q.act==='logout'){u.tok=u.tok.filter(function(t){return t!==th;});A.save();return {ok:true};}
-    var res={ok:true,sv:202},meta=st.tree?metaOf(st,H):null;
+    var res={ok:true,sv:203},meta=st.tree?metaOf(st,H):null;
     if(meta&&!st.metaSaved){st.metaSaved=1;changed=true;}
     if(q.act==='slim'){   // the administrator's app sends the same photos made smaller: no history line, nobody's name changes
       if(!u.admin)return {err:'admin'};
@@ -684,11 +697,11 @@ function run(q,all,as){
     }else if(st.tree){
       var ops=(q.ops||[]).slice(0,3000),undoing=false;
       if(q.undo){var un=[].concat(q.undo).map(String),held=claims(A);H().filter(function(e){return un.indexOf(e.id)>=0&&!e.undone&&(u.admin||e.uid===u.id||!(e.inv||[]).some(function(o){return o.t==='p'&&CONTACT.test(o.k)&&o.id!==u.me;}))&&!(e.what||[]).some(function(w){return w==='restore';});}).reverse().forEach(function(en){   // newest first
-        if(!u.admin&&en.inv.some(function(o){return o.t==='pdel'&&held[o.id]&&held[o.id].uid!==u.id;})){res.denied=(res.denied||0)+1;return;}   // the card is somebody's own by now
+        if(!u.admin&&en.inv.some(function(o){return o.t==='pdel'&&held[o.id]&&held[o.id].uid!==u.id;})||en.uid!==u.id&&outside(u,st,en.inv,meta).indexOf(true)>=0){res.denied=(res.denied||0)+1;return;}   // the card is somebody's own by now
         if(!undoing){backup(props,file);st.rev++;st.layRev=st.rev;}
         var ei=takeBack(meta,en);SYNCORE.apply(st.tree,ei);stamp(meta,ei,null);en.undone=true;changed=true;histDirty=true;undoing=true;undone.push(en);});if(undoing)mid=SYNCORE.copy(st.tree);}
       if(ops.length){
-        var own=ownContacts(u,ops,H),ok=permit(u,A,st,newOnly(st.tree,own.ops,meta,u));if(ok.denied||own.denied)res.denied=(res.denied||0)+ok.denied+own.denied;ops=ok.ops;
+        var own=ownContacts(u,ops,H),ok=permit(u,A,st,newOnly(st.tree,own.ops,meta,u),meta);if(ok.denied||own.denied)res.denied=(res.denied||0)+ok.denied+own.denied;ops=ok.ops;
         if(ops.length){
           backup(props,file);
           made=record(H(),st.tree,ops,u,meta);histDirty=true;
@@ -929,6 +942,44 @@ function presence(q){
   return Object.keys(all).filter(function(k){return k!==q.client;}).map(function(k){var v=all[k];return {c:k,u:v.u||'',name:v.name,me:v.me,sel:v.sel};});
 }
 /* shared by the app and the Drive script: what changed between two trees, and how to apply it */
+/* Who belongs where in a tree that everybody shares. The script and the app use the same function.
+   homes(id): the two families of a person, father's side and mother's side. A family is everybody who descends from one person at the very beginning of the tree;
+   of all the beginnings on a side it is the one with the most descendants, so that relatives meet in the same one. Who has no parents in the tree joins their own descendants, then the partner's families.
+   circle(id): whose cards a person may change: all blood relatives, their partners, and the same on the partner's side */
+function FAMS(T){
+  var P={},C={},R={},S={},D={},N={},twin={},own=Object.prototype.hasOwnProperty,add=function(m,i,f){(own.call(m,i)?m[i]:m[i]=[]).push(f);},g=function(m,i){return own.call(m,i)?m[i]:[];};
+  T.people.forEach(function(p){P[p.id]=p;});
+  T.people.forEach(function(p){if(p.ghostOf&&P[p.ghostOf]){twin[p.id]=p.ghostOf;twin[p.ghostOf]=p.id;}});
+  T.families.forEach(function(f){f.children.forEach(function(i){if(P[i])add(C,i,f);});f.parents.forEach(function(i){if(P[i])add(R,i,f);});});
+  var pars=function(i){var o=[];g(C,i).forEach(function(f){f.parents.forEach(function(j){if(P[j]&&o.indexOf(j)<0)o.push(j);});});return o;};
+  var mates=function(i){var o=[];g(R,i).forEach(function(f){f.parents.forEach(function(j){if(P[j]&&j!==i&&o.indexOf(j)<0)o.push(j);});});return o;};
+  var down=function(i,s){var st=[i];while(st.length){var q=st.pop();if(s[q]||!P[q])continue;s[q]=1;g(R,q).forEach(function(f){f.children.forEach(function(c){st.push(c);});});if(twin[q])st.push(twin[q]);}return s;};
+  var kids=function(h){return D[h]||(D[h]=down(h,{}));},size=function(h){return own.call(S,h)?S[h]:S[h]=Object.keys(kids(h)).length;};
+  var tops=function(i){var s={},o=[],st=[i];while(st.length){var q=st.pop();if(s[q])continue;s[q]=1;var p=pars(q);if(!p.length&&twin[q])p=pars(twin[q]);if(p.length)st=st.concat(p);else o.push(q);}return o;};
+  var rank=function(a,b){return size(b)-size(a)||(P[a].sex==='m'?0:1)-(P[b].sex==='m'?0:1)||(a<b?-1:1);};
+  var best=function(i){return tops(i).sort(rank)[0];};
+  var side=function(i){var o=[],p=pars(i);if(!p.length&&twin[i])p=pars(twin[i]);p.sort(function(a,b){return (P[a].sex==='m'?0:1)-(P[b].sex==='m'?0:1);}).forEach(function(j){var h=best(j);if(!o.some(function(x){return x.h===h;}))o.push({h:h,side:P[j].sex==='m'?'f':'m'});});return o;};
+  var homes=function(i){
+    if(!P[i])return [];
+    var o=side(i).slice(0,2);if(!o.length&&size(i)>1)o.push({h:best(i),side:'o'});
+    mates(i).forEach(function(j){side(j).forEach(function(x){if(o.length<2&&!o.some(function(y){return y.h===x.h;}))o.push({h:x.h,side:'p'});});});
+    return o;};
+  /* a beginning that has got parents since: the family goes on from them */
+  var top=function(h){return !P[h]?'':pars(h).length?best(h):h;};
+  /* «Белова (Серова)» counts as Белов */
+  var stem=function(l){l=String(l||'').replace(/\(.*?\)/g,'').trim().split(/\s+/)[0]||'';return l.replace(/(ов|ев|ёв|ин|ын)а$/,'$1').replace(/ая$/,'ий');};
+  var name=function(h){
+    if(N[h])return N[h];var c={},b='',n=0;Object.keys(kids(h)).forEach(function(i){var l=stem(P[i].last);if(/[а-яёa-z]/i.test(l))c[l]=(c[l]||0)+1;});
+    if(P[h]&&c[stem(P[h].last)])c[stem(P[h].last)]+=.5;
+    Object.keys(c).forEach(function(l){if(c[l]>n)n=c[l],b=l;});
+    return N[h]=!b?'Без фамилии':/(ов|ев|ёв|ин|ын)$/i.test(b)?b+'ы':/(ск|цк)(ий|ой)$/i.test(b)?b.replace(/(ий|ой)$/,'ие'):'Семья '+b;};
+  var all=function(){var n={};T.people.forEach(function(p){if(p.ghostOf)return;homes(p.id).forEach(function(x){n[x.h]=(n[x.h]||0)+1;});});return n;};
+  var circle=function(me){
+    var v={},st=[me].concat(mates(me)),s={},b={};if(!P[me])return v;
+    while(st.length){var q=st.pop();if(s[q])continue;s[q]=1;if(twin[q])st.push(twin[q]);var p=pars(q);if(p.length)st=st.concat(p);else down(q,b);}
+    Object.keys(b).forEach(function(i){v[i]=1;mates(i).forEach(function(j){v[j]=1;if(twin[j])v[twin[j]]=1;});});return v;};
+  return {homes:homes,top:top,name:name,size:size,kids:kids,all:all,circle:circle};
+}
 var SYNCORE=(function(){
   var SKIP={id:1,x:1,dx:1,gx:1,__proto__:null};
   var STRUCT={padd:1,pdel:1,'f+':1,'f-':1};
