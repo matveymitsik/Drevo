@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_V=214;window.DRV_VER="2.5";window.DRV_BUILT=1798303411812;if(true)document.write('<script src="../testdrive.js?1798303411812"><\/script>');})();</script>
+window.DRV_V=215;window.DRV_VER="2.6";window.DRV_BUILT=1798304184604;if(true)document.write('<script src="../testdrive.js?1798304184604"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -7407,7 +7407,7 @@ const rowOf = (g) => VP().filter((p) => p.gen === g).sort((a, b) => a.x - b.x);
 /* The sorting engine: finds the order of the cards in every row and the exact place of each card.
    It knows nothing of the page, so the same text runs here and in a worker. People and families are numbers in it. */
 function sortEngine() {
-  const DS = 48, RGAP = 80, FGAP = 200, FLK = 100, FLW = 180, WQ = 5e3, WREL = 0.3, WFAR = 0.03, EPS = 0.1, KEEP = 0.02, HOLD = 0.2, SOFT = 600, PAIR = 40, NEAR = 1000, LX = 47.5, R2 = 80;
+  const DS = 48, RGAP = 80, FGAP = 200, FLK = 100, FLW = 180, WQ = 5e3, WREL = 0.3, WFAR = 0.03, EPS = 0.1, KEEP = 0.02, HOLD = 0.2, SOFT = 600, PAIR = 40, SIB = 4, NEAR = 1000, LX = 47.5, R2 = 80;
   /* d: gen, w (width with the name), yr (year of birth or null), gx, side, fam: [{par, kids}], root, seps */
   function prep(d) {
     const n = d.gen.length, S = { n, gen: Int32Array.from(d.gen), w: Float64Array.from(d.w), yr: d.yr, gx: d.gx, side: d.side, seps: d.seps || [], pin: d.pin, root: d.root, F: [], fo: [], ids: d.ids, fids: d.fids };
@@ -7690,20 +7690,24 @@ function sortEngine() {
       if (!nk || !np) continue;
       const ks = nk > 1 ? f.kids.slice().sort(by) : f.kids, ps = np > 1 ? f.par.slice().sort(by) : f.par, k0 = ks[0], k1 = ks[nk - 1], p0 = ps[0], p1 = ps[np - 1];
       const ok0 = O[n + k0].get(f.i), ok1 = O[n + k1].get(f.i), op0 = O[p0].get(f.i), op1 = O[p1].get(f.i);
-      /* two parents side by side in their row, several children: each parent stands just outside the left and right border of the children's
-         group, their partners (and the partners' partners) included, so the line spans the group */
-      if (np === 2 && nk > 1 && S.gen[p0] === S.gen[p1] && pos[p1] - pos[p0] === 1) {
-        const row = rows[S.gens.indexOf(S.gen[k0])];
-        let lo = pos[k0], hi = pos[k1];   // grows over the partners standing right beside the group
-        const tied = (q) => { for (let i = lo; i <= hi; i++) if (S.mate[q * n + row[i]] && Math.abs(x[q] - x[row[i]]) < NEAR) return true; return false; };   // a partner far away is another family's place
-        while (lo > 0 && tied(row[lo - 1])) lo--;
-        while (hi < row.length - 1 && tied(row[hi + 1])) hi++;
-        const gl = row[lo], gr = row[hi];
-        cons.push({ ti: [p0, gl], tw: [1, -1], c: FLW, wq: PAIR, soft: true }, { ti: [p1, gr], tw: [1, -1], c: -FLW, wq: PAIR, soft: true });
-        continue;
-      }
+      /* brothers and sisters who stand side by side come together */
+      for (let i = 1; i < nk; i++) if (pos[ks[i]] - pos[ks[i - 1]] === 1 && S.gen[ks[i]] === S.gen[ks[i - 1]]) cons.push({ ti: [ks[i], ks[i - 1]], tw: [1, -1], c: -needs[S.gens.indexOf(S.gen[ks[i]])][pos[ks[i - 1]]], wq: SIB, soft: true });
+      /* a couple: no centring. Each parent stands just outside the left and right border of the children's group: several children with their
+         partners, a single child alone */
       if (np === 2) {
-        ca.push(p0, k1), cb.push(k0, p1), cm.push((nk > 1 ? FLW : FLK) - ok0 + op0, (nk > 1 ? FLW : FLK) - op1 + ok1), ck.push(K0 + f.i * 4, K0 + f.i * 4 + 1);
+        const off = nk > 1 ? FLW : FLK;
+        ca.push(p0, k1), cb.push(k0, p1), cm.push(off - ok0 + op0, off - op1 + ok1), ck.push(K0 + f.i * 4, K0 + f.i * 4 + 1);
+        let gl = k0, gr = k1;
+        if (nk > 1 && S.gen[k0] === S.gen[k1]) {
+          const row = rows[S.gens.indexOf(S.gen[k0])];
+          let lo = pos[k0], hi = pos[k1];   // grows over the partners standing right beside the group
+          const tied = (q) => { for (let i = lo; i <= hi; i++) if (S.mate[q * n + row[i]] && Math.abs(x[q] - x[row[i]]) < NEAR) return true; return false; };
+          while (lo > 0 && tied(row[lo - 1])) lo--;
+          while (hi < row.length - 1 && tied(row[hi + 1])) hi++;
+          gl = row[lo], gr = row[hi];
+        }
+        cons.push({ ti: [p0, gl], tw: [1, -1], c: off, wq: PAIR, soft: true }, { ti: [p1, gr], tw: [1, -1], c: -off, wq: PAIR, soft: true });
+        continue;
       } else if (np === 1 && nk === 1) lone.push([p0, k0, op0 - ok0, -1 - f.i]);   // straight under one another
       else if (np > 2 && pos[p1] - pos[p0] !== np - 1) {
         if (nk === 1) lone.push([p0, k0, 48, K0 + f.i * 4 + 2], [k0, p1, 48, K0 + f.i * 4 + 3]);
@@ -25847,7 +25851,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   const tag = () => C2 ? nameTag(C2) : "";
   /* A newer version on the site. It is fetched first and only then offered, so that one press opens it at once */
   let newV = 0, looked = -1e9;
-  const ownV = 214, ownB = 1798303411812; const ownVer = "2.5";   // the name of the version, shown to people; ownV is the number of the build
+  const ownV = 215, ownB = 1798304184604; const ownVer = "2.6";   // the name of the version, shown to people; ownV is the number of the build
   let sameAt = LS.get("drevo:sameAt") || "";   // the last roll out found to be this very build
   async function lookNew() {
     if (framed || document.hidden || newV || !navigator.onLine || !/^http/.test(location.protocol) || performance.now() - looked < 5e4) return;
