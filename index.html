@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_V=212;window.DRV_VER="2.3";window.DRV_BUILT=1798261238247;if(true)document.write('<script src="../testdrive.js?1798261238247"><\/script>');})();</script>
+window.DRV_V=213;window.DRV_VER="2.4";window.DRV_BUILT=1798263766903;if(true)document.write('<script src="../testdrive.js?1798263766903"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -23984,6 +23984,24 @@ document.body.appendChild(WORKB);
 const HEATIC = dIc('<rect x="6" y="2.800" width="12" height="18.400" rx="3.500"/><path d="M6 15h12v2.700a3.500 3.500 0 0 1-3.500 3.500h-5A3.500 3.500 0 0 1 6 17.700z" fill="currentColor"/>');
 $(".grp.gsee").insertAdjacentHTML("beforeend", '<button class="tb" id="bHeat" title="Что заполнено в карточках" aria-label="Что заполнено в карточках">' + HEATIC + "</button>");
 $("#bHeat").onclick = () => heatSet(!HEAT.on);
+const FEEDIC = dIc('<path d="M7 4.500h10a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3h-6l-5 4v-4a3 3 0 0 1-2-3v-5a3 3 0 0 1 3-3zM8 8.500h8M8 11.800h5"/>');
+$(".grp.gsee").insertAdjacentHTML("beforeend", '<button class="tb" id="bFeed" title="Лента чата на экране: показать / скрыть" aria-label="Лента чата на экране">' + FEEDIC + "</button>");
+const feedOn = () => !LS.get("drevo:nofeed");
+function feedPaint() {
+  document.body.classList.toggle("nofeed", !feedOn());
+  $("#bFeed").classList.toggle("on", feedOn());
+  $("#bFeed").setAttribute("aria-pressed", feedOn());
+}
+function feedSet(on) {
+  on ? LS.del("drevo:nofeed") : LS.set("drevo:nofeed", "1");
+  feedPaint();
+}
+$("#bFeed").onclick = () => feedSet(!feedOn());
+feedPaint();
+every(() => {
+  const d = typeof CHB === "object" && CHB.can ? "" : "none";
+  if ($("#bFeed").style.display !== d) $("#bFeed").style.display = d;
+}, 600);
 const SEEROW = document.createElement("div");
 SEEROW.id = "seeRow";
 SEEROW.setAttribute("role", "group");
@@ -24002,6 +24020,7 @@ function seeFill() {
   if (VM === "scheme") rows.push([off(NMB.innerHTML), "Имя у середины", !namesOff(), () => NMB.onclick()]);
   if (VM === "scheme") rows.push([BDB.innerHTML, "Дни рождения", void 0, () => (seeShut(), BDB.onclick())]);
   rows.push([HEATIC, "Что заполнено", HEAT.on, () => (seeShut(), heatSet(!HEAT.on))]);
+  if (CHB.can) rows.push([FEEDIC, "Лента чата", feedOn(), () => feedSet(!feedOn())]);
   SEEROW.innerHTML = "";
   for (const [ic, t, on, go] of rows) {
     const b = document.createElement("button");
@@ -25692,6 +25711,8 @@ body.heating>:not(#stage):not(#heatKey):not(#toast),body.heating #stage>:is(#pop
 @media (max-width:720px){#who{gap:6px}#who .pill:has(.st.open,.st.off,.st.code) .pe{margin-left:-24px}}@media (max-width:400px){#who button.rb,#bWork{width:42px;height:42px;min-width:42px}}@media (max-width:370px){#who{gap:4px}#who button.rb,#bWork{width:37px;height:37px;min-width:37px}#who .pill:has(.st.open,.st.off,.st.code) .pe{display:none}#who .st.open .sn,#who .st.off .sn,#who .st.code .sn{max-width:84px}}
 body.seeing #toast:not(.act){display:none}
 #bTheme,#bMore{display:none!important}
+#chatbar .feed{align-items:flex-end!important}
+body.nofeed #chatbar:not(:focus-within) .feed button[data-id]{display:none!important}
 .fold.hist>span{outline:3px solid var(--lc);outline-offset:3px;animation:fhist .75s ease-in-out 2}
 @keyframes fhist{50%{scale:1.22}}
 @media (max-width:720px){#bFit{display:none!important}}
@@ -25813,7 +25834,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   const tag = () => C2 ? nameTag(C2) : "";
   /* A newer version on the site. It is fetched first and only then offered, so that one press opens it at once */
   let newV = 0, looked = -1e9;
-  const ownV = 212, ownB = 1798261238247; const ownVer = "2.3";   // the name of the version, shown to people; ownV is the number of the build
+  const ownV = 213, ownB = 1798263766903; const ownVer = "2.4";   // the name of the version, shown to people; ownV is the number of the build
   let sameAt = LS.get("drevo:sameAt") || "";   // the last roll out found to be this very build
   async function lookNew() {
     if (framed || document.hidden || newV || !navigator.onLine || !/^http/.test(location.protocol) || performance.now() - looked < 5e4) return;
@@ -28683,7 +28704,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
       { id: "view", ring: () => shownEl("bView"), h: () => nm("bView"), p: "Меняет вид: то же древо схемой, деревом, веером или по годам. Рядом «О семье»: карта, статистика и библиотека." },
       { id: "find", ring: () => shownEl("bFind"), h: () => "Найти", p: "Откроет любого родного по имени, городу или профессии." },
       { id: "rel", mh: () => IN.ok ? "Вот кем они приходятся" : "Выберите двоих", mp: () => IN.ok ? "Так можно сравнить любых двоих родных." : REL.a ? "Нажмите на второго человека на древе." : "Нажмите на первого человека на древе.", done: () => !!(REL.on && REL.a && REL.b && REL.res), ring: () => shownEl("bRel"), h: () => "Родство", p: "Выберите двоих, и увидите, кем они приходятся друг другу." },
-      { id: "seem", ring: () => mobile() ? shownEl(SEEB) : null, h: () => "Глаз: как смотреть", p: "Нажмите: вверх выйдут кнопки: линейка поколений, только живые, имя у середины, дни рождения и «Что заполнено». Ещё раз, и они спрячутся." },
+      { id: "seem", ring: () => mobile() ? shownEl(SEEB) : null, h: () => "Глаз: как смотреть", p: "Нажмите: вверх выйдут кнопки: линейка поколений, только живые, имя у середины, дни рождения, «Что заполнено» и лента чата. Ещё раз, и они спрячутся." },
       { id: "workm", ring: () => shownEl(WORKB), h: () => "Карандаш: дополнить древо", p: "Нажмите: комментарий на древе и пожелания к приложению." },
       { id: "log", ring: () => shownEl(who.querySelector("[data-h]")), h: () => "Часы: что нового", p: "Кто из родных что дописал. Можно посмотреть прямо на древе." },
       { id: "acc", ring: () => shownEl("bAcc"), h: () => "Кружок: это вы", p: "Ваша карточка, ваши правки, пароль и это знакомство, если захочется повторить." }
