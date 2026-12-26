@@ -5,6 +5,7 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "background_color": "#16181c",
   "icons": [
     {
       "src": "icon-192.png?5",
