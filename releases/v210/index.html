@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_V=210;window.DRV_VER="2.1";window.DRV_BUILT=1798258861429;if(true)document.write('<script src="../testdrive.js?1798258861429"><\/script>');})();</script>
+window.DRV_V=210;window.DRV_VER="2.1";window.DRV_BUILT=1798259039431;if(true)document.write('<script src="../testdrive.js?1798259039431"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -23862,6 +23862,9 @@ function foldPut() {
   if (!on) return;
   const far = view.k < 0.17;
   if (FBOX.far !== far) FBOX.far = far, FBOX.classList.toggle("far", far);
+  /* 0 a sign with words or a number, 1 a dot, 2 a very small dot; a little slack so that it does not flicker on the edge */
+  const was = FBOX.lv || 0, lv = view.k < (was === 2 ? 0.027 : 0.024) ? 2 : view.k < (was ? 0.08 : 0.072) ? 1 : 0;
+  if (FBOX.lv !== lv) FBOX.lv = lv, FBOX.classList.toggle("dot", lv > 0), FBOX.classList.toggle("speck", lv > 1);
   const k = view.k, z = Math.max(0.74, Math.min(1, k * 2.4)), put = [];
   if (!FOFF) foldUI();
   let tag = null;   // the black name box by a person
@@ -23889,7 +23892,7 @@ function foldPut() {
   for (const o of FIT) {
     const p = P(o.i);
     if (!p || !o.el || L.rowTop[p.gen] == null) continue;
-    const g = glOff(p), m = o.fam && P(o.fam), mid = m && SEE(m.id) && m.gen === p.gen && !L.solid.some((s) => s.kids.includes(m)) ? (m.x + glOff(m)[0] - p.x - g[0]) / 2 : 0, x = view.x + (p.x + g[0] + mid) * k, y = view.y + (nameBottom(p) + g[1]) * k + 20 * z + 10 * k, w = (far && !o.fam ? 25 : o.w || 46) * z, h = 17 * z;
+    const g = glOff(p), small = far && !o.fam, q = small ? lv ? 1 : 0.62 : z, half = small && lv ? lv > 1 ? 4 : 7 : 0, m = o.fam && P(o.fam), mid = m && SEE(m.id) && m.gen === p.gen && !L.solid.some((s) => s.kids.includes(m)) ? (m.x + glOff(m)[0] - p.x - g[0]) / 2 : 0, x = view.x + (p.x + g[0] + mid) * k, y = view.y + (nameBottom(p) + g[1]) * k + (half ? half + 3 : 20 * q) + 10 * k, w = half || (small ? 25 : o.w || 46) * q, h = half || 17 * q;
     const on2 = (r, y2) => x + w > r[0] && x - w < r[2] && y2 + h > r[1] && y2 - h < r[3];
     let ys = y + (o.lift || 0);
     if (tag && on2(tag, ys)) ys = tag[3] + h + 3;   // under the name box
@@ -23902,7 +23905,7 @@ function foldPut() {
     put.push([x, y, w, h]);
     o.at = [x, y, w, h];
     if (o.fam) o.el.classList.toggle("on", pathOn() && FLIP && sel === o.i && !!MATE);
-    o.el.style.transform = `translate(${x.toFixed(1)}px,${ys.toFixed(1)}px) scale(${z.toFixed(3)})`;
+    o.el.style.transform = `translate(${x.toFixed(1)}px,${ys.toFixed(1)}px) scale(${q.toFixed(3)})`;
   }
 }
 every(foldSync, 300);
@@ -25697,7 +25700,15 @@ body.undoing :is(#pop,.pbar) .acts{padding-left:108px}
 .lpic{position:relative;flex:1;min-width:0;background:var(--soft);display:flex}.lpic>.lb{position:absolute!important;left:14px;top:14px;background:var(--panel)!important;box-shadow:var(--sh1);z-index:1}.lz{flex:1;min-width:0;overflow:auto;display:flex;align-items:center;justify-content:center;position:relative}.lz img{max-width:100%;max-height:100%;display:block;cursor:zoom-in;user-select:none;-webkit-user-drag:none}.lz img.soft{width:100%;height:100%;object-fit:contain;filter:blur(8px);opacity:.7}.lz.big{display:block}.lz.big img{max-width:none;max-height:none;cursor:grab}.lspin{position:absolute;left:50%;top:50%;width:36px;height:36px;margin:-18px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--text);animation:lsp .8s linear infinite}@keyframes lsp{to{transform:rotate(1turn)}}
 .lfile{display:flex;flex-direction:column;align-items:center;gap:14px;color:var(--text)}#lib .lfile>svg{width:74px;height:74px;stroke-width:1.200;color:var(--grey)}.lnav{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:var(--panel);border-radius:99px;box-shadow:var(--sh2);padding:4px;font-size:14px;font-weight:600;white-space:nowrap}.lnav:empty{display:none}.lnav button{width:40px;height:40px;border:0;border-radius:50%;background:var(--soft);color:inherit;display:grid;place-items:center;cursor:pointer}.lnav button:disabled{opacity:.3}.lnav .fw svg{transform:scaleX(-1)}
 .linf{width:360px;flex:none;overflow:auto;padding:22px 22px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}.linf>*{flex:none}.linf h3{margin:0;font-size:22px;line-height:1.2;letter-spacing:-.02em;overflow-wrap:anywhere}.linf h5{margin:10px 0 0;font-size:13px;font-weight:600;color:var(--grey)}.linf p{margin:0;font-size:15.500px;line-height:1.45;overflow-wrap:anywhere}.linf a{color:inherit;font-weight:600}.linf .ldate{color:var(--grey);margin-top:-6px}.lnote{white-space:pre-wrap;user-select:text;-webkit-user-select:text}.lppl2{display:flex;flex-direction:column;gap:6px}.lppl2 .lplus{background:none;color:var(--grey);min-height:44px}.lplus svg{margin:0 6px}.linf .lby{font-size:13px;color:var(--grey);margin-top:8px}.linf .lnone{color:var(--grey)}.lacts{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}#lib .lacts .btn{flex:1 1 auto}#lib .lacts .chip{min-height:44px;border-radius:14px}
-#folds{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2;opacity:0;visibility:hidden}#folds.on{opacity:1;visibility:visible}.fold{position:absolute;left:0;top:0;width:0;height:0;padding:0;margin:0;border:0;background:none;font:inherit;transform-origin:0 0;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}.fold>span{position:absolute;left:0;top:0;transform:translate(-50%,-50%);display:flex;align-items:center;gap:4px;height:32px;box-sizing:border-box;padding:0 12px 0 8px;border-radius:16px;white-space:nowrap;font-size:14px;font-weight:600;background:#e3f3e6;color:#1d5a34;border:1px solid #bfe0c8}.fold>span::after{content:"";position:absolute;inset:-8px}.fold b{font-weight:600}#folds .fold u,#folds .fold s{text-decoration:none}#folds .fold s{opacity:.6}.fold s.f,#folds.far svg,#folds.far u{display:none}#folds.far s.f{display:inline}#folds.far .fold>span{padding:0 9px}.fold svg{width:18px;height:18px;flex:none}.fold:hover>span{filter:brightness(.96)}#folds .top>span{background:var(--panel);color:var(--text);border-color:var(--line);box-shadow:var(--sh1)}#folds.far .top svg{display:block}#folds .top.on>span{background:var(--text);color:var(--bg)}#folds.dk .fold:not(.top)>span{background:#1f3a29;color:#b9e6c6;border-color:#2f5a3f}
+#folds{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2;opacity:0;visibility:hidden}#folds.on{opacity:1;visibility:visible}.fold{position:absolute;left:0;top:0;width:0;height:0;padding:0;margin:0;border:0;background:none;font:inherit;transform-origin:0 0;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}.fold>span{position:absolute;left:0;top:0;transform:translate(-50%,-50%);display:flex;align-items:center;gap:4px;height:32px;box-sizing:border-box;padding:0 12px 0 8px;border-radius:16px;white-space:nowrap;font-size:14px;font-weight:600;background:#e3f3e6;color:#1d5a34;border:1px solid #bfe0c8}.fold>span::after{content:"";position:absolute;inset:-8px}.fold b{font-weight:600}#folds .fold u,#folds .fold s{text-decoration:none}#folds .fold s{opacity:.6}.fold s.f,#folds.far svg,#folds.far u{display:none}#folds.far s.f{display:inline}#folds.far .fold>span{padding:0 9px}
+#folds .fold:not(.top)>span{justify-content:center;overflow:hidden;max-width:220px;transition:max-width .28s,min-width .28s,height .28s,padding .28s,font-size .2s,background-color .28s,gap .28s}
+#folds.dot .fold:not(.top)>span{max-width:13px;min-width:13px;height:13px;padding:0;gap:0;font-size:0;border:0;background:#3f9b5c}
+#folds.speck .fold:not(.top)>span{max-width:7px;min-width:7px;height:7px}
+#folds.dk.dot .fold:not(.top)>span{background:#63bd80}
+#folds.dot .fold:not(.top)>span svg{display:none}
+#folds.dot .fold:not(.top)>span::after{inset:-10px}
+#folds.dot .fold:not(.top)>span{overflow:visible}
+#folds.dot .fold:not(.top) b{display:none}.fold svg{width:18px;height:18px;flex:none}.fold:hover>span{filter:brightness(.96)}#folds .top>span{background:var(--panel);color:var(--text);border-color:var(--line);box-shadow:var(--sh1)}#folds.far .top svg{display:block}#folds .top.on>span{background:var(--text);color:var(--bg)}#folds.dk .fold:not(.top)>span{background:#1f3a29;color:#b9e6c6;border-color:#2f5a3f}
 #pvw{position:fixed;z-index:4;left:14px;top:72px;display:flex;gap:2px;padding:3px;border-radius:21px;background:var(--panel);box-shadow:var(--sh1);border:.5px solid var(--line);opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s,bottom .28s cubic-bezier(.22,.8,.3,1)}#pvw.on{opacity:1;visibility:visible;transition:opacity .2s,bottom .28s cubic-bezier(.22,.8,.3,1)}#pvw button{height:36px;padding:0 14px;border:0;border-radius:18px;background:none;color:var(--text);font:inherit;font-size:14px;font-weight:600;white-space:nowrap;cursor:pointer;position:relative}#pvw [hidden]{display:none}#pvw span{display:inline-block;max-width:150px;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}#pvw i{font-style:normal;font-weight:500;color:var(--grey);margin-left:2px}#pvw .on{background:var(--text);color:var(--bg)}#pvw .on i{color:inherit;opacity:.7}@media (max-width:720px),(max-height:500px){#pvw{left:max(12px,env(safe-area-inset-left));top:auto;bottom:calc(max(14px,var(--fold,0px) + 10px,env(safe-area-inset-bottom)) + 56px)}#pvw button{height:38px;padding:0 11px;font-size:13.500px}#pvw span{max-width:88px}}
 .pvf{display:inline-flex;align-items:center;gap:7px}.pvf svg{width:18px;height:18px}
 @media (max-width:720px),(max-height:500px){html body #bCom{width:46px;height:46px;padding:0;border-radius:50%;justify-content:center;display:grid;place-items:center}html body #bCom span{display:none}}
@@ -25781,7 +25792,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   const tag = () => C2 ? nameTag(C2) : "";
   /* A newer version on the site. It is fetched first and only then offered, so that one press opens it at once */
   let newV = 0, looked = -1e9;
-  const ownV = 210, ownB = 1798258861429; const ownVer = "2.1";   // the name of the version, shown to people; ownV is the number of the build
+  const ownV = 210, ownB = 1798259039431; const ownVer = "2.1";   // the name of the version, shown to people; ownV is the number of the build
   let sameAt = LS.get("drevo:sameAt") || "";   // the last roll out found to be this very build
   async function lookNew() {
     if (framed || document.hidden || newV || !navigator.onLine || !/^http/.test(location.protocol) || performance.now() - looked < 5e4) return;
