@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_V=209;window.DRV_VER="2.0";window.DRV_BUILT=1798254918087;if(true)document.write('<script src="../testdrive.js?1798254918087"><\/script>');})();</script>
+window.DRV_V=209;window.DRV_VER="2.0";window.DRV_BUILT=1798255277090;if(true)document.write('<script src="../testdrive.js?1798255277090"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -16977,6 +16977,7 @@ function grow(id) {
   fit();
 }
 function closeMenus() {
+  if (typeof WORKROW === "object") workShut();
   document.querySelectorAll(".menu.open").forEach((m) => m.classList.remove("open"));
   ["bView", "bTheme", "bTrees", "bSave", "bShare", "bMore", "bFam"].forEach((i) => $("#" + i).classList.remove("on"));
 }
@@ -18835,7 +18836,7 @@ function farView(b, zoomIn) {
   const A = area(), side = mobile() ? 8 : 48;
   A.l += side, A.r -= side;
   if (VM === "scheme" && RAILS.scheme) A.r -= Math.max(0, Math.min(mobile() ? 84 : 120, RAILX) - side);
-  if (mobile() && document.querySelector("#bRuler.on,#bNames.on,#bLive.on,#bBday.on")) A.b -= 60;   // the round buttons stand above the folded card
+  if (mobile() && document.querySelector("#bRuler.on,#bNames.on,#bLive.on,#bBday.on,#bSee.on")) A.b -= 60;   // the round buttons stand above the folded card
   const n = Math.min(noteH(zoomIn ? mobile() ? 0.24 : 0.32 : 0.03), (A.b - A.t) * 0.3), nb = 96, t = A.t + 4 + (b.down ? n : nb), bt = Math.max(t + 100, A.b - 8 - (b.down ? nb : n) - (zoomIn && mobile() && !b.down && n ? 56 : 0)), M = 60, p = P(sel);   // nb: the name box and the button by the card
   const fitK = Math.min((A.r - A.l) / (b.x1 - b.x0 + 2 * M), (bt - t) / (b.y1 - b.y0 + 2 * M)), k = Math.min(zoomIn ? mobile() ? 0.24 : 0.32 : view.k, Math.max(mobile() && document.querySelector("#intro.on") ? 0.09 : PHK, fitK));
   let x = (A.l + A.r) / 2 - (b.x0 + b.x1) / 2 * k, y = t + Math.max(0, bt - t - (b.y1 - b.y0) * k) * 0.45 - b.y0 * k;
@@ -19794,6 +19795,7 @@ const TOUR = [
   { t: ["bTheme"], h: "Стиль", p: "Светлый или тёмный вид, или как настроено на устройстве. Выберите то, что приятнее глазу." },
   { t: ["bFind"], h: "Найти", p: "Поиск человека по имени." },
   { t: ["bRel"], h: "Родство", p: "Выберите двоих, и увидите, кем они приходятся друг другу." },
+  { t: ["bWork"], h: "Дополнить древо", p: "Комментарии, «Что заполнено» (где в карточках ещё пусто) и пожелания к приложению." },
   { t: ["bUndo", "bRedo"], h: "Назад и вперёд", p: "Отменить правку или вернуть её." },
   { t: ["bOut", "bIn", "bFit"], h: "Масштаб", p: "Приблизить, отдалить или показать всё древо сразу." },
   { t: [], h: "Нажмите на человека", p: "Откроются его данные: даты, фото, родные. " + (COARSE.matches ? "Двигайте и масштабируйте древо пальцами." : "Древо двигается мышью, а колесо приближает.") }
@@ -23836,7 +23838,7 @@ function foldSync() {
 let FUI = [], FOFF = null, FLIT = null;   // where the buttons and panels stand, in the signs' own coordinates
 function foldUI() {
   const q = FOFF = FBOX.getBoundingClientRect();
-  FUI = [...document.querySelectorAll("#bar,#who,#pvw.on,#bNames.on,#bRuler.on,#bLive.on,#bBday.on,#bCom.on,#pop.open,#chatbar.on .cin,#chatbar.on .feed button")].filter((e) => getComputedStyle(e).visibility !== "hidden").map((e) => e.getBoundingClientRect()).filter((r) => r.width).map((r) => [r.left - q.left, r.top - q.top, r.right - q.left, r.bottom - q.top]);
+  FUI = [...document.querySelectorAll("#bar,#who,#pvw.on,#bNames.on,#bRuler.on,#bLive.on,#bBday.on,#bSee.on,#bCom.on,#bWork.on,#heatKey.on,#pop.open,#chatbar.on .cin,#chatbar.on .feed button")].filter((e) => getComputedStyle(e).visibility !== "hidden").map((e) => e.getBoundingClientRect()).filter((r) => r.width).map((r) => [r.left - q.left, r.top - q.top, r.right - q.left, r.bottom - q.top]);
 }
 function foldPut() {
   const on = !!L && VM === "scheme" && FIT.length > 0;
@@ -23916,6 +23918,138 @@ NMB.onclick = () => {
   hovMid();
   nmbSync();
 };
+/* The eye at the bottom: how the tree is looked at; a press lays its round buttons out in a row beside it, a second press puts them away.
+   The pencil at the top, beside the profile: for those who work on the tree */
+const dIc = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const D_EYE = dIc('<path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/>');
+const D_PEN = dIc('<path d="M4 20h4L18 10l-4-4L4 16zM12.500 7.500l4 4M18 15v6M15 18h6"/>');
+const SEEB = document.createElement("button");
+SEEB.id = "bSee";
+SEEB.type = "button";
+SEEB.title = "Как смотреть древо";
+SEEB.setAttribute("aria-label", "Как смотреть древо");
+SEEB.innerHTML = D_EYE;
+document.body.appendChild(SEEB);
+let SEEOPEN = false;
+SEEB.setAttribute("aria-expanded", "false");
+const WORKB = document.createElement("button");
+WORKB.id = "bWork";
+WORKB.type = "button";
+WORKB.title = "Дополнить древо";
+WORKB.setAttribute("aria-label", "Дополнить древо");
+WORKB.innerHTML = D_PEN;
+document.body.appendChild(WORKB);
+/* to the left of the pill with those online; where that is too narrow the saving words give up room */
+function workSync() {
+  const who = document.querySelector("#who .pill") || $("#who"), on = !!L && CMB.can && !!who && getComputedStyle(who).visibility !== "hidden" && !document.querySelector("#play.on,#find.open,#acc.on,#mapv.on,#stats.on,#lib.on,#ped.open,#mg,.menu.open") && !document.body.matches(".obon,.pgon,.pinning,.pfull,.lnkc,.looking") && !REL.on && !PICKV && !PAR && !BD.lit;
+  WORKB.classList.toggle("on", on);
+  if (!on) return workShut();
+  let r = who.getBoundingClientRect();
+  if (!r.width) return WORKB.classList.remove("on");
+  if (r.left < 62 && !document.body.classList.contains("tight")) document.body.classList.add("tight"), r = who.getBoundingClientRect();
+  const x = Math.round(innerWidth - r.left + 8), y = Math.round(r.top + r.height / 2 - 23);
+  if (WORKB.x !== x) WORKB.x = x, WORKB.style.right = x + "px";
+  if (WORKB.y !== y) WORKB.y = y, WORKB.style.top = y + "px";
+}
+every(workSync, 300);
+/* not a window: a few small labelled buttons drop out under the pencil */
+const WORKROW = document.createElement("div");
+WORKROW.id = "workRow";
+WORKROW.setAttribute("role", "group");
+WORKROW.setAttribute("aria-label", "Дополнить древо");
+document.body.appendChild(WORKROW);
+const workShut = () => {
+  WORKROW.classList.remove("open");
+  WORKB.setAttribute("aria-expanded", "false");
+};
+for (const [ic, t, go] of [
+  [dIc('<path d="M12 3.500a8.500 8.500 0 1 1 0 17H5a1.500 1.500 0 0 1-1.500-1.500v-7A8.500 8.500 0 0 1 12 3.500zM12 8.500v7M8.500 12h7"/>'), "Комментарий", () => CMB.put && CMB.put()],
+  [dIc('<rect x="3.500" y="3.500" width="7" height="7" rx="1.500"/><rect x="13.500" y="3.500" width="7" height="7" rx="1.500"/><rect x="3.500" y="13.500" width="7" height="7" rx="1.500"/><rect x="13.500" y="13.500" width="7" height="7" rx="1.500"/>'), "Что заполнено", () => heatSet(!HEAT.on)],
+  [dIc('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 10.900c.6.5 1 1.200 1 2.100h5c0-.9.4-1.600 1-2.100A6 6 0 0 0 12 3z"/>'), "Пожелания", () => DRV.wish()]
+]) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.innerHTML = ic + `<span>${t}</span>`;
+  if (t === "Что заполнено") b.dataset.heat = "";
+  b.onclick = () => {
+    workShut();
+    go();
+    nmbSync();
+  };
+  WORKROW.appendChild(b);
+}
+WORKB.setAttribute("aria-expanded", "false");
+function workMenu() {
+  if (WORKROW.classList.contains("open")) return workShut();
+  closeMenus();
+  closeFind();
+  workSync();
+  const q = WORKB.getBoundingClientRect(), h = WORKROW.querySelector("[data-heat]");
+  WORKROW.style.left = Math.max(10, q.left) + "px";
+  WORKROW.style.top = q.bottom + 8 + "px";
+  h.classList.toggle("on", HEAT.on);
+  h.setAttribute("aria-pressed", HEAT.on);
+  WORKROW.classList.add("open");
+  WORKB.setAttribute("aria-expanded", "true");
+}
+/* «Что заполнено»: every card is tinted from red (empty) to green (full), with the share of its lines that are filled */
+const HEAT = { on: false, hooked: false, cv: null, key: null };
+const HEATF = ["first", "last", "middle", "birth", "bplace", "live", "job", "edu", "photo"];
+function heatSet(on) {
+  if (!HEAT.cv) {
+    HEAT.cv = document.createElement("canvas");
+    HEAT.cv.id = "heat";
+    $("#stage").append(HEAT.cv);
+    HEAT.key = document.createElement("div");
+    HEAT.key.id = "heatKey";
+    HEAT.key.innerHTML = '<b>Заполнено</b><span>0%</span><i></i><span>100%</span><button type="button" aria-label="Закрыть">✕</button>';
+    HEAT.key.querySelector("button").onclick = () => heatSet(false);
+    document.body.appendChild(HEAT.key);
+  }
+  if (!HEAT.hooked) {
+    HEAT.hooked = true;
+    const was = GX.pins;
+    GX.pins = () => (was && was(), heatDraw());
+    every(heatDraw, 300);
+  }
+  HEAT.on = on;
+  if (on && VM !== "scheme") setView("scheme");
+  HEAT.key.classList.toggle("on", on);
+  heatDraw();
+  GX.dirty && GX.dirty();
+}
+function heatDraw() {
+  const cv = HEAT.cv;
+  if (!cv) return;
+  const show = HEAT.on && !!L && VM === "scheme" && !REL.on && !PAR;
+  cv.style.display = show ? "" : "none";
+  if (!show) return;
+  const d = Math.min(1.5, devicePixelRatio || 1), W = cv.clientWidth, H = cv.clientHeight;
+  if (cv.width !== Math.round(W * d) || cv.height !== Math.round(H * d)) cv.width = Math.round(W * d), cv.height = Math.round(H * d);
+  const c = cv.getContext("2d"), k = view.k, w = CW * k, h = CH * k;
+  c.setTransform(d, 0, 0, d, 0, 0);
+  c.clearRect(0, 0, W, H);
+  let none = [];
+  try {
+    none = JSON.parse(LS.get("drevo:none") || "[]");
+  } catch (e) {
+  }
+  none = new Set(none);
+  c.font = `800 ${Math.max(9, Math.min(28, w * 0.24))}px Inter,sans-serif`;
+  c.textAlign = "center";
+  c.textBaseline = "middle";
+  for (const q of VP()) {
+    if (L.rowTop[q.gen] == null) continue;
+    const g = glOff(q), x = view.x + (q.x + g[0]) * k - w / 2, y = view.y + (L.rowTop[q.gen] + g[1]) * k;
+    if (x + w < 0 || y + h < 0 || x > W || y > H) continue;
+    const p = q.ghostOf && P(q.ghostOf) || q, got = HEATF.filter((f) => none.has(p.id + ":" + f) || (f === "photo" ? p.photo || p.photoSrc : String(p[f] || "").replace(/--/g, "").trim())).length, n = Math.round(got / HEATF.length * 100);
+    c.fillStyle = `hsl(${Math.round(n * 1.25)} 70% 40% / .86)`;
+    c.beginPath();
+    c.roundRect ? c.roundRect(x, y, w, h, w * 0.22) : c.rect(x, y, w, h);
+    c.fill();
+    if (w >= 24) c.fillStyle = "#fff", c.fillText(n + "%", x + w / 2, y + h / 2);
+  }
+}
 /* Birthdays: the cards light up one after another in the order of the calendar, from today on; a bar tells whose day it is and opens into the list */
 const BDB = document.createElement("button");
 BDB.id = "bBday";
@@ -23934,6 +24068,7 @@ CMB.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
 document.body.appendChild(CMB);
 $("#bComTop").innerHTML = CMB.innerHTML;
 CMB.innerHTML += "<span>Комментарий</span>";
+WORKB.onclick = workMenu;
 const BDT = $("#bBdayTop");
 BDT.innerHTML = BDB.innerHTML;
 const BDP = document.createElement("div");
@@ -24377,23 +24512,27 @@ function chatSync(free, quiet, fold, nb) {
 function nmbSync() {
   if ((BD.lit || BDP.classList.contains("on")) && (sel || selFam || REL.on || VM !== "scheme" || document.body.matches(".pgon") || document.querySelector("#mapv.on,#stats.on,#ped.open,#mg"))) bdayEnd();
   const pop = $("#pop"), fold = mobile() && pop.classList.contains("open") && !document.body.matches(".pfull") && mode !== "edit" && POPS === "peek", free = mobile() && !!L && !CLOSE && (fold || !sel && !selFam) && !REL.on && !msel.size && !PICKV && !document.querySelector("#play.on,#intro.on,.menu.open,#find.open,#acc.on,#mapv.on,#stats.on,#ped.open,#mg,.toast.on") && !document.body.matches(".obon");
-  NMB.classList.toggle("on", free && VM === "scheme" && view.k < MIDHI);
-  RLB.classList.toggle("on", free && (VM === "scheme" || VM === "time"));
-  ALB.classList.toggle("on", free && VM !== "family");
+  const see = mobile() && !!L && !CLOSE && (fold || !sel && !selFam) && !REL.on && !msel.size && !PICKV && !PAR && !BD.lit && !BDP.classList.contains("on") && !document.querySelector("#play.on,.menu.open,#find.open,#acc.on,#mapv.on,#stats.on,#ped.open,#mg,.toast.on") && !document.body.matches(".obon,.pinning,.lnkc");
+  NMB.classList.toggle("on", SEEOPEN && see && VM === "scheme");
+  RLB.classList.toggle("on", SEEOPEN && see && (VM === "scheme" || VM === "time"));
+  ALB.classList.toggle("on", SEEOPEN && see && VM !== "family");
   ALB.classList.toggle("off", !ALIVE);
   const quiet = !document.querySelector("#intro.on,.menu.open,#find.open,#acc.on,#mapv.on,#stats.on,#ped.open,#mg,.toast.on") && !document.body.matches(".obon,.pgon");
-  BDB.classList.toggle("on", !BD.lit && !BDP.classList.contains("on") && VM === "scheme" && !!L && !REL.on && !msel.size && !PICKV && mobile() && free);
+  BDB.classList.toggle("on", SEEOPEN && see && VM === "scheme");
+  SEEB.classList.toggle("on", see);
   BDT.style.display = !mobile() && VM === "scheme" ? "" : "none";
   BDT.classList.toggle("on", !!BD.lit || BDP.classList.contains("on"));
   const lt = ALIVE ? "Показать всех" : "Показать только живых";
   if (ALB.title !== lt) ALB.title = lt, ALB.setAttribute("aria-label", lt);
   /* side by side from the left, without holes; above the folded card when there is one */
   let nb = 0;
-  for (const b of [RLB, NMB, ALB, BDB]) if (b.classList.contains("on")) b.style.setProperty("--i", nb++);
+  for (const b of [SEEB, RLB, NMB, ALB, BDB]) if (b.classList.contains("on")) b.style.setProperty("--i", nb++);
   if (BD.lit || BDP.classList.contains("on")) nb = 0;
   for (const b of [RLB, NMB, ALB]) if (BDP.classList.contains("on")) b.classList.remove("on");
   if (free) document.body.style.setProperty("--fold", fold ? Math.round(innerHeight - pop.offsetTop) + "px" : "0px");
-  chatSync(free, quiet, fold, nb);
+  chatSync(see || free, quiet, fold, nb);
+  CMB.classList.remove("on", "low");
+  workSync();
   RLB.classList.toggle("off", !RAILS[VM]);
   const q = RAILS[VM] ? "Скрыть линейку поколений" : "Показать линейку поколений";
   if (RLB.title !== q) RLB.title = q, RLB.setAttribute("aria-label", q);
@@ -25364,6 +25503,11 @@ body.obon #tdtab{left:auto!important;right:0;top:6px!important;padding:8px 3px!i
 /* iPhone: the panels stand on the keyboard */
 #pop{margin-bottom:var(--kb,0px)}#relp{margin-bottom:var(--kb,0px)}@media (max-width:720px){#pop{max-height:calc(100dvh - 96px - var(--kb,0px))}.menu{max-height:calc(100dvh - 90px - var(--kb,0px))}
 #intro{padding:12px 16px 14px;border-radius:22px;gap:6px}#intro h3{font-size:18px;margin-top:2px}#intro p{font-size:14.500px;line-height:1.38}#intro footer .btn{height:44px;font-size:15.500px}#intro .ibk{width:44px;height:44px}#intro .ick{width:22px;height:22px;vertical-align:-4px}#intro .li{padding:8px 13px}#intro .li b{font-size:15px}}
+#bSee{position:fixed;left:max(12px,env(safe-area-inset-left));margin-left:calc(var(--i,0)*54px);bottom:max(14px,calc(var(--fold,0px) + 10px),env(safe-area-inset-bottom));z-index:4;width:46px;height:46px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--panel);color:var(--text);border:.5px solid var(--line);box-shadow:var(--sh1);opacity:0;visibility:hidden;transform:scale(.8);transition:opacity .2s,transform .2s,bottom .28s cubic-bezier(.22,.8,.3,1),visibility 0s .2s}#bSee.on{opacity:1;visibility:visible;transform:none;transition:opacity .2s,transform .2s,bottom .28s cubic-bezier(.22,.8,.3,1)}#bSee svg{width:22px;height:22px}@media (min-width:721px) and (min-height:501px){#bSee{display:none}}
+#workRow{position:fixed;z-index:32;display:flex;flex-direction:column;align-items:flex-start;gap:8px;visibility:hidden;pointer-events:none;transition:visibility 0s .18s}#workRow.open{visibility:visible;transition:none}#workRow button{display:flex;align-items:center;gap:9px;height:44px;padding:0 16px 0 12px;border-radius:22px;background:var(--panel);color:var(--text);border:.5px solid var(--line);box-shadow:var(--sh2);font:inherit;font-size:14px;font-weight:600;white-space:nowrap;cursor:pointer;pointer-events:auto;opacity:0;transform:translateY(-8px);transition:opacity .15s,transform .18s cubic-bezier(.22,.8,.3,1)}#workRow.open button{opacity:1;transform:none}#workRow button.on{background:var(--text);color:var(--bg)}#workRow svg{width:21px;height:21px;flex:none}
+#bWork{position:fixed;z-index:4;width:46px;height:46px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--panel);color:var(--text);border:.5px solid var(--line);box-shadow:var(--sh1);opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s}#bWork.on{opacity:1;visibility:visible;transition:opacity .2s}#bWork svg{width:22px;height:22px}body.tight #who .st{max-width:18vw;overflow:hidden;text-overflow:ellipsis}
+#heat{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:1}
+#heatKey{position:fixed;left:12px;bottom:calc(max(14px,env(safe-area-inset-bottom)) + var(--fold,0px) + 58px);z-index:4;display:none;align-items:center;gap:8px;padding:4px 4px 4px 14px;border-radius:22px;background:var(--panel);color:var(--text);border:.5px solid var(--line);box-shadow:var(--sh1);font-size:13px}#heatKey.on{display:flex}#heatKey i{width:64px;height:8px;border-radius:4px;background:linear-gradient(90deg,hsl(0 70% 40%),hsl(62 70% 40%),hsl(125 70% 40%))}#heatKey button{width:34px;height:34px;border:0;border-radius:50%;background:var(--soft);color:inherit;cursor:pointer}
 #hv.nob>span{box-sizing:border-box}#bNames,#bRuler,#bLive,#bBday{position:fixed;left:max(12px,env(safe-area-inset-left));margin-left:calc(var(--i,0)*54px);bottom:max(14px,calc(var(--fold,0px) + 10px),env(safe-area-inset-bottom));z-index:4;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--panel);color:var(--text);border:.5px solid var(--line);box-shadow:var(--sh1);opacity:0;visibility:hidden;transform:scale(.8);transition:opacity .2s,transform .2s,visibility 0s .2s}#bNames.on,#bRuler.on,#bLive.on,#bBday.on{opacity:1;visibility:visible;transform:none;transition:opacity .2s,transform .2s}#bNames svg,#bRuler svg,#bLive svg,#bBday svg{width:22px;height:22px;display:block}#bNames .no,#bRuler .no,#bLive .no{opacity:0;transition:opacity .15s}#bNames.off,#bRuler.off,#bLive.off{color:var(--grey)}#bNames.off .no,#bRuler.off .no,#bLive.off .no{opacity:1}@media (max-width:720px){#find{border-radius:16px}#find>svg{width:22px;height:22px;margin:0 12px 0 16px}#find input{font-size:17px}#find .fx{width:52px;height:52px}body.h-hits #who{opacity:0;pointer-events:none}#who{transition:opacity .15s}}#find.part{clip-path:inset(-60px 0 -100vh -60px)}#find.part #hits{clip-path:none}.lv>span{display:block;margin:0 0 6px;font-size:13px;font-weight:500;color:var(--grey)}.rpill.rph{visibility:hidden!important;animation:none!important}.lv>span i{font-style:normal;color:var(--grey);font-weight:500}.lrs{display:grid;gap:8px}.lr{display:grid;grid-template-columns:1fr 82px;gap:0 8px;align-items:start}.lr .gh{grid-column:1/-1}.lr .ly{text-align:center;padding-left:8px!important;padding-right:8px!important}.lr .ly.bad{box-shadow:inset 0 0 0 2px #d9480f}.ladd{display:inline-flex;align-items:center;gap:7px;margin-top:8px;min-height:40px;padding:0 14px 0 11px;border-radius:999px;background:var(--soft);font-size:14px;font-weight:600;color:var(--text)}.ladd svg{width:16px;height:16px}#ob .lv{text-align:left}#ob .lv>span,#ob .lv .fi{display:none}
 .tgl{font-style:normal;font-weight:700;color:var(--text)}#mg .shl{display:flex;flex-direction:column;gap:8px;border-radius:16px;background:rgba(128,128,128,.12);padding:14px}#mg .shl>b{font-size:16px}#mg .shl>small{opacity:.6;font-size:13px;margin-top:-6px}#mg .shb{display:flex;gap:8px;flex-wrap:wrap}#mg .shb button{display:flex;align-items:center;justify-content:center;gap:8px;flex:1 1 auto;min-height:48px;border-radius:14px;font-size:15.500px;white-space:nowrap}#mg .shb svg{width:19px;height:19px;flex:none}#mg .shb .chip{background:var(--panel);color:var(--text);border:0;font-weight:700}#mg .lnk{align-self:center;font:inherit;font-size:13px;background:none;border:0;color:inherit;opacity:.6;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px 10px}#mg .shl .soc{margin:0;display:flex;flex-wrap:wrap;gap:8px}#mg .shl .soc a{flex:1 1 auto;justify-content:center;background:var(--panel)}
 #mg .fl2{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600}#mg .hint2{opacity:.6;font-size:12.5px;line-height:1.35;margin-top:-2px}#bc{display:flex;flex-wrap:wrap;gap:6px}#bc:empty,#br:empty,#bn:empty{display:none}#br{display:flex;flex-direction:column;gap:6px}#mg .cnt{display:grid;grid-template-columns:1fr 1fr;gap:8px}#mg .cnt span{background:rgba(128,128,128,.12);border-radius:14px;padding:12px;font-size:13px;line-height:1.3}#mg .cnt b{display:block;font-size:24px}#bn details{margin-top:8px;font-size:14px}#bn summary{cursor:pointer;padding:6px 0}#bn details p{max-height:160px;overflow:auto}#mg .go:disabled{opacity:.3}
@@ -25467,7 +25611,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   const tag = () => C2 ? nameTag(C2) : "";
   /* A newer version on the site. It is fetched first and only then offered, so that one press opens it at once */
   let newV = 0, looked = -1e9;
-  const ownV = 209, ownB = 1798254918087; const ownVer = "2.0";   // the name of the version, shown to people; ownV is the number of the build
+  const ownV = 209, ownB = 1798255277090; const ownVer = "2.0";   // the name of the version, shown to people; ownV is the number of the build
   let sameAt = LS.get("drevo:sameAt") || "";   // the last roll out found to be this very build
   async function lookNew() {
     if (framed || document.hidden || newV || !navigator.onLine || !/^http/.test(location.protocol) || performance.now() - looked < 5e4) return;
@@ -28287,6 +28431,8 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
       { id: "view", ring: () => shownEl("bView"), h: () => nm("bView"), p: "Меняет вид: то же древо схемой, деревом, веером или по годам. Рядом «О семье»: карта, статистика и библиотека." },
       { id: "find", ring: () => shownEl("bFind"), h: () => "Найти", p: "Откроет любого родного по имени, городу или профессии." },
       { id: "rel", mh: () => IN.ok ? "Вот кем они приходятся" : "Выберите двоих", mp: () => IN.ok ? "Так можно сравнить любых двоих родных." : REL.a ? "Нажмите на второго человека на древе." : "Нажмите на первого человека на древе.", done: () => !!(REL.on && REL.a && REL.b && REL.res), ring: () => shownEl("bRel"), h: () => "Родство", p: "Выберите двоих, и увидите, кем они приходятся друг другу." },
+      { id: "seem", ring: () => mobile() ? shownEl(SEEB) : null, h: () => "Глаз: как смотреть", p: "Нажмите: рядом появятся кнопки линейки поколений, только живых, имени у середины и дней рождения. Ещё раз, и они спрячутся." },
+      { id: "workm", ring: () => shownEl(WORKB), h: () => "Карандаш: дополнить древо", p: "Нажмите: комментарий на древе, «Что заполнено» (где в карточках ещё пусто) и пожелания к приложению." },
       { id: "more", ring: () => shownEl("bMore"), h: () => "Ещё", p: "Сохранить файл, отправить картинку, светлый или тёмный вид и остальные настройки." },
       { id: "log", ring: () => shownEl(who.querySelector("[data-h]")), h: () => "Часы: что нового", p: "Кто из родных что дописал. Можно посмотреть прямо на древе." },
       { id: "acc", ring: () => shownEl("bAcc"), h: () => "Кружок: это вы", p: "Ваша карточка, ваши правки, пароль и это знакомство, если захочется повторить." }
@@ -28413,6 +28559,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     document.body.style.setProperty("--ih", h + b + 10 + "px");
     if (!$("#relp.open")) document.body.classList.remove("inside", "squeeze");
     const relp = quiet("#relp.open"), pop = boxOf("#pop.open");
+    if (boxOf("#workRow.open")) return home;
     /* a panel that hangs from the top: right under it, or at its side */
     for (const s of [".menu.open", "#find.open", "#acc.on"]) {
       const q = quiet(s);
@@ -28436,6 +28583,8 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     const l = Math.min(...R.map((r) => r.left)), r = Math.max(...R.map((q) => q.right));
     let x = ph ? bx : inX((l + r) / 2 - w / 2), y = Math.max(...R.map((q) => q.bottom)) + G + 2;
     if (pop && !ph) x = Math.min(VW - w - m, Math.max(x, pop.right + G));
+    const up = Math.min(...R.map((q) => q.top));
+    if (up > VH / 2 && y + h > up - 8) return [x, Math.max(m, up - h - G), "bottom"];
     return [x, clear(x, y), "top"];
   }
   function introPlace(now) {
@@ -29225,7 +29374,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
       const r = new Set(S.items.filter((c) => !c.to).map((c) => c.id));
       return S.items.filter((c) => P(c.pid) && r.has(c.to || c.id)).map((c) => ({ id: "com:" + c.id, com: c.t, pin: c.to || c.id, pid: c.pid, ts: c.ts, who: c.by, uid: c.uid, b: c.b, name: "", what: ["com"], d: [], links: [], undone: false }));
     };
-    CMB.onclick = $("#bComTop").onclick = putOn;
+    CMB.put = $("#bComTop").onclick = putOn;
     return { pull: S.pull, open: open2, fly: fly2, layers: (a) => {
       if (put2) a.push([34, putOff]);
       if (cur) a.push([36, () => close2()]);
@@ -29535,7 +29684,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     const e = C2 && C2.label && other();
     if (e && base && T && T.id === C2.tid && !SYNCORE.diff(base, T).length) swap(e);
   }, 2500);
-  return { layers, nudge: () => C2 && C2.token && mine() && soon(400), place: () => mine() && !C2.me && C2.place || "", named: () => mine() && !C2.cp, inviteRow: (p) => canInvite(p) ? `<div class="acts"><button class="chip pvf" type="button" data-inv>${IC2.share}<span>Пригласить по ссылке</span></button></div>` : "", share: shareDlg, canShare: () => on() && !!C2.token && web() && !!met(), com: CMT, gate, files, dlg, about: aboutDlg, wish: wishDlg, wishOn: () => !!(C2 && C2.token && on()), wishNew: wNews, linked: () => !!(C2 && C2.url), api: (b) => call(b), me: () => ({ uid: C2.uid, admin: C2.admin }), boot, panel, framed, label: (id) => {
+  return { layers, wish: () => wishDlg(), nudge: () => C2 && C2.token && mine() && soon(400), place: () => mine() && !C2.me && C2.place || "", named: () => mine() && !C2.cp, inviteRow: (p) => canInvite(p) ? `<div class="acts"><button class="chip pvf" type="button" data-inv>${IC2.share}<span>Пригласить по ссылке</span></button></div>` : "", share: shareDlg, canShare: () => on() && !!C2.token && web() && !!met(), com: CMT, gate, files, dlg, about: aboutDlg, wish: wishDlg, wishOn: () => !!(C2 && C2.token && on()), wishNew: wNews, linked: () => !!(C2 && C2.url), api: (b) => call(b), me: () => ({ uid: C2.uid, admin: C2.admin }), boot, panel, framed, label: (id) => {
     const c = [C2, ...parked()].find((x) => x && x.tid === id);
     return c ? nameTag(c) : "";
   }, holds: (id) => [C2, ...parked()].some((x) => x && x.tid === id && x.token), owner: (id) => C2 && C2.tid !== id && parked().find((x) => x.tid === id && x.token), swap, second: (id) => {
@@ -30211,6 +30360,8 @@ const BKN = (() => {
     add(MV && MV.pin, 41, tap("#mapv [data-unpin]"));
     add(q("#lib.on .lv,#lib.on .la"), 45, tap("#lib .lv [data-x],#lib .la [data-x]"));
     add(q(".menu.open"), 60, closeMenus);
+    add(HEAT.on, 15, () => heatSet(false));
+    add(WORKROW.classList.contains("open"), 60, workShut);
     add(q("#find.open"), 60, closeFind);
     add(TR, 75, tap("#tour .tskip"));
     add(KSH, 80, kshClose);
