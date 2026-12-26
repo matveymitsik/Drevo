@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_V=209;window.DRV_VER="2.0";window.DRV_BUILT=1798254513636;if(true)document.write('<script src="../testdrive.js?1798254513636"><\/script>');})();</script>
+window.DRV_V=209;window.DRV_VER="2.0";window.DRV_BUILT=1798254558239;if(true)document.write('<script src="../testdrive.js?1798254558239"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -2241,6 +2241,12 @@ label.f > span {
   height: 7px;
   margin: 0 6px 1px 0;
   display: inline-block;
+}
+
+#mapv .mfix{font:inherit;font-size:12.5px;font-weight:600;color:var(--grey);background:none;border:0;padding:4px 0;text-decoration:underline;cursor:pointer;display:block}
+.gh .gfix {
+  color: var(--grey);
+  font-weight: 600;
 }
 
 .gh button {
@@ -10679,13 +10685,13 @@ async function placeAsk(name) {
   return FOUND.get(key);
 }
 /* key: how the family wrote it; p: whose note it comes from, then the place is also written down in that card */
-function placeFind(key, p, done) {
+function placeFind(key, p, done, also) {
   const w = DRV.dlg("Где это: " + key, p ? "Выбранное место запишется в «Места жизни»: " + fullName(p) : "Выберите место, и оно появится на карте", `<form class="pff"><input type="text" value="${esc(key)}" aria-label="Название" autocomplete="off"><button class="ub">Искать</button></form><div class="pfl"></div><p class="cpn">Ищем в OpenStreetMap и Википедии. Туда уходит только название.<br>© Участники OpenStreetMap</p>`, `<footer style="display:flex;gap:8px;justify-content:flex-end;padding:10px 20px 18px"><button class="chip man">Отметить на карте</button><button class="btn go">Закрыть</button></footer>`), box = w.querySelector(".pfl"), inp = w.querySelector("input");
   let turn = 0;
   const put = (o) => {
     snapshot();
     T.geo = T.geo || {};
-    T.geo[gN(key)] = [+o.lat.toFixed(3), +o.lon.toFixed(3)];
+    for (const k of [key, ...also || []]) T.geo[gN(k)] = [+o.lat.toFixed(3), +o.lon.toFixed(3)];
     if (p && P(p.id)) P(p.id).live = [String(p.live || "").replace(/^--$/, "").trim(), key].filter(Boolean).join("; ");
     persist();
     w.close();
@@ -20891,7 +20897,8 @@ async function gazBuild(z) {
   const old = /* @__PURE__ */ new Map(), was = [], byN = /* @__PURE__ */ new Map();
   await bitwise(Pl, (e) => put(byN, gN(e.ru), e));
   for (const o of OLDT) {
-    const e = (byN.get(gN(o.n)) || []).filter((x) => C2[x.c].a3 === o.c && (!o.r || x.r < 0 || R2[x.r].ru === o.r)).sort((a, b) => b.pop - a.pop)[0];
+    const here = (byN.get(gN(o.n)) || []).filter((x) => C2[x.c].a3 === o.c).sort((a, b) => b.pop - a.pop);
+    const e = here.find((x) => !o.r || x.r < 0 || R2[x.r].ru === o.r) || (here.length === 1 && here[0].pop > 2e4 ? here[0] : void 0);   // regions get renamed and split
     if (!e) continue;
     e.ru = o.n;   // with its ё
     e.prev = o.main;
@@ -20926,7 +20933,32 @@ async function gazBuild(z) {
   return { C: C2, R: R2, Pl, idx, rIdx, cIdx, old, names: [...idx.keys()].sort() };
 }
 const gCountry = (e) => GZ.C[e.c], gRegion = (e) => e.r >= 0 ? GZ.R[e.r] : null;
-function geoOne(raw) {
+/* however it was typed: "г.Кемерово", "город Кемерово", "Кемерово г.", "Каменно- Ангарск", "Черняховский р-он", "обл Кемеровская г Кемерово".
+   Only for reading: what the family wrote stays as it is, and pins are still found by it */
+const geoTidy = (s) => gN(s)
+  .replace(/[‐‑‒–—―−]/g, "-").replace(/\s+-\s+/g, ", ").replace(/(\S)-\s+/g, "$1-").replace(/\s+-(?=\S)/g, "-")
+  .replace(/(^|[\s,])(с\.?\s*-?\s*петербург|с-пб)(?=$|[\s,.])/g, "$1санкт-петербург")
+  .replace(/(^|[\s,.])р\s*[-\/]?\s*(он|н|на|не)(?=$|[\s,.])/g, "$1р-н")
+  .replace(/\s+\./g, ".").replace(/\.(?=[а-яa-z])/g, ". ")
+  .replace(/(\s(?:обл|область|край|р-н|район|губ|губерния|уезд|волость)\.?)\s+(?=[а-я])/g, "$1, ")
+  .replace(/([а-я])\s+(?=(?:г|гор|город|с|село|д|дер|деревня|пос|поселок|пгт|ст|станица|х|хутор|аул)\.?\s+[а-я])/g, "$1, ")
+  .split(/\s*[,\/;]+\s*/).map((t) => t.replace(/^[\s.\-:]+|[\s.\-:]+$/g, "").replace(G_PRE, "").replace(/\s+(г|гор|город|село|деревня|поселок|пгт|станица)$/, "")).filter(Boolean).join(", ");
+/* one letter wrong, missed, doubled or swapped */
+const oneOff = (a, b) => {
+  let i = 0;
+  while (i < a.length && a[i] === b[i]) i++;
+  return a.slice(i + 1) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i) || a.slice(i) === b.slice(i + 1) || a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2);
+};
+const NEAR = /* @__PURE__ */ new Map();
+function geoNear(t) {
+  let v = NEAR.get(t);
+  if (v) return v;
+  v = [t.replace(/-/g, " "), t.replace(/ /g, "-")].find((k) => k !== t && GZ.idx.has(k));
+  v = v ? [v] : t.length < 6 ? [] : GZ.names.filter((n) => n[0] === t[0] && Math.abs(n.length - t.length) < 2 && oneOff(n, t));
+  NEAR.set(t, v);
+  return v;
+}
+function geoOne(raw, unpinned) {
   raw = liveYear(raw).v;
   if (/\([^)]*\)/.test(raw) && !(T.geo && T.geo[gN(raw)])) {   // "Астана (Целиноград)", as we show it ourselves
     const g = geoOne(raw.replace(/\s*\([^)]*\)/g, ""));
@@ -20934,9 +20966,14 @@ function geoOne(raw) {
   }
   const key = gN(raw);
   if (!key) return null;
-  const pin = T.geo && T.geo[key];
-  if (pin) return { lat: pin[0], lon: pin[1], name: raw.split(",")[0].trim(), label: raw.trim(), level: "pin", c: null, key };
-  const parts = key.split(/\s*,\s*/).map((t) => t.replace(G_PRE, "").trim()).filter(Boolean);
+  const pin = !unpinned && T.geo && T.geo[key];
+  if (pin) {
+    const auto = geoOne(raw, true);
+    if (auto && auto.level === "city" && Math.abs(auto.lat - pin[0]) < .15 && Math.abs(auto.lon - pin[1]) < .25) return auto;
+    const e = GZ.Pl.find((q) => Math.abs(q.lat - pin[0]) < 2e-3 && Math.abs(q.lon - pin[1]) < 2e-3);
+    return e ? { lat: e.lat, lon: e.lon, name: e.ru, was: "", prev: e.prev || "", olds: e.olds || [], label: gLabel(e), level: "city", c: e.c, key } : { lat: pin[0], lon: pin[1], name: raw.split(",")[0].trim(), label: raw.trim(), level: "pin", c: null, key };
+  }
+  const parts = geoTidy(raw).split(", ").filter(Boolean);
   let C2 = null, R2 = null;
   const towns = [];
   for (const t of parts) {
@@ -20953,8 +20990,14 @@ function geoOne(raw) {
     }
     towns.push(t);
   }
-  for (const t of towns) {
+  /* first as written; only then the closest spelling, and then it is marked as a guess */
+  for (const [t, guess] of [...towns.map((t) => [t, false]), ...towns.filter((t) => !G_REGW.test(t)).map((t) => [t, true])]) {
     let a = GZ.idx.get(t) || [];
+    if (guess) {
+      a = geoNear(t).flatMap((n) => GZ.idx.get(n));
+      if (R2) a = a.filter((e2) => R2.some((r) => r.i === e2.r));
+      if (C2) a = a.filter((e2) => e2.c === C2.i);
+    }
     if (!a.length) continue;
     if (R2) a = a.filter((e2) => R2.some((r) => r.i === e2.r)).length ? a.filter((e2) => R2.some((r) => r.i === e2.r)) : a;
     if (C2) a = a.filter((e2) => e2.c === C2.i).length ? a.filter((e2) => e2.c === C2.i) : a;
@@ -20962,11 +21005,20 @@ function geoOne(raw) {
     const e = a.reduce((m, x) => wt(x) > wt(m) ? x : m, a[0]);
     const o = od.find((x) => x.e === e);
     const w = o && !o.alt ? o.n : "";
-    return { lat: e.lat, lon: e.lon, name: e.ru, was: w, prev: w || e.prev || "", olds: e.olds || [], label: gLabel(e), level: "city", c: e.c, key };
+    return { lat: e.lat, lon: e.lon, name: e.ru, was: w, prev: w || e.prev || "", olds: e.olds || [], label: gLabel(e), level: "city", c: e.c, key, guess };
   }
-  if (R2 && !towns.length) {
+  if (R2) {
     const r = C2 ? R2.find((x) => x.c === C2.i) || R2[0] : R2[0];
-    return { lat: r.lat, lon: r.lon, name: r.ru, label: r.ru + ", " + GZ.C[r.c].ru, level: "region", c: r.c, key };
+    return { lat: r.lat, lon: r.lon, name: r.ru, label: r.ru + ", " + GZ.C[r.c].ru, level: "region", c: r.c, key, guess: !!towns.length };
+  }
+  for (const t of towns) {
+    if (G_REGW.test(t)) continue;
+    for (const p of T.people) for (const [k] of PLACE_KEYS) for (const seg of String(p[k] || "").split(/[;\n]/)) {
+      const l = geoTidy(liveYear(seg).v).split(", ");
+      if (!l.includes(t)) continue;
+      const r = l.filter((x) => G_REGW.test(x)).map((x) => GZ.rIdx.get(gReg(x))).find(Boolean);
+      if (r) return { lat: r[0].lat, lon: r[0].lon, name: r[0].ru, label: r[0].ru + ", " + GZ.C[r[0].c].ru, level: "region", c: r[0].c, key, guess: true };
+    }
   }
   if (C2 && !towns.length) return { lat: C2.lat, lon: C2.lon, name: C2.ru, label: C2.ru, level: "country", c: C2.i, key };
   return null;
@@ -20987,7 +21039,7 @@ function geoSplit(raw) {
   if (/[;\n]/.test(s)) return s.split(/[;\n]/).map((x) => x.trim()).filter(Boolean);
   const parts = s.split(",").map((x) => x.trim()).filter(Boolean);
   if (parts.length > 1 && parts.every((x) => {
-    const t = gN(x).replace(G_PRE, "");
+    const t = geoTidy(x);
     return GZ.idx.has(t) && !GZ.cIdx.has(t) && !G_REGW.test(t);
   })) return parts;
   return [s];
@@ -21040,6 +21092,17 @@ function geoWire(el, p) {
     const r = ps.map((x) => [x, geoOne(x)]), ok = r.filter((x) => x[1]), miss = r.filter((x) => !x[1]);
     h.className = "gh" + (ok.length ? " ok" : "");
     h.innerHTML = (ok.length ? esc(ok.map((x) => x[1].label.replace(x[1].name, () => x[1].was ? placeT(x[1]) : x[1].name)).join(" · ")) : "") + (miss.length ? `${ok.length ? " · " : ""}Не нашлось: ${esc(miss.map((x) => x[0]).join(", "))} — <button type="button" data-pinmap>Найти</button>` : "");
+    if (ok.length) {
+      const f = document.createElement("button"), x = ok.find((q) => q[1].guess) || ok[0];
+      f.type = "button";
+      f.className = "gfix";
+      f.textContent = "не то?";
+      f.onclick = (e) => {
+        e.preventDefault();
+        placeFind(liveYear(x[0]).v, null, () => hint(i));
+      };
+      h.append(" ", f);
+    }
     const b = h.querySelector("[data-pinmap]");
     if (b) b.onclick = (e) => {
       e.preventDefault();
@@ -21142,7 +21205,7 @@ function geoGather() {
         if (g.prev && g.was && neverAt(p, g.prev)) g = __spreadProps(__spreadValues({}, g), { prev: "" });
         let sp = spots.get(sk);
         if (!sp) spots.set(sk, sp = __spreadProps(__spreadValues({}, g), { prev: "", items: [] }));
-        sp.items.push({ p, k });
+        sp.items.push({ p, k, raw: liveYear(raw).v });
         if (g.prev && !(sp.old || (sp.old = [])).includes(g.prev)) sp.old.push(g.prev);
         if (k === "bplace" && !first) first = g;
         if (k !== "grave") {
@@ -22259,7 +22322,7 @@ function mapTownHtml(sp, f) {
   const fact = [["Родились", cnt("bplace")], ["Жили", cnt("live")], ["Умерли", cnt("dplace")], ["Похоронены", cnt("grave")]].filter((x) => x[1]);
   return `<div class="mh"><b>${esc(spotT(sp))}</b><small>${esc(sp.label)}${e && e.pop ? " · " + popT(e.pop) + " жителей" : ""}</small>${olds.length ? `<small>Прежние названия: ${esc(olds.join(", "))}</small>` : ""}</div>
 <div class="mst">${fact.map(([t, n]) => `<div><b>${n}</b>${t}</div>`).join("")}${ys.length ? `<div><b>${Math.min(...ys) === Math.max(...ys) ? ys[0] : Math.min(...ys) + "–" + Math.max(...ys)}</b>годы в записях</div>` : ""}${gens > 1 ? `<div><b>${gens}</b>${pl(gens, "поколение", "поколения", "поколений")}</div>` : ""}</div>
-<div class="mwk"></div><button type="button" class="mb" data-pl>Показать пути отсюда и сюда</button>
+<button type="button" class="mfix" data-fix>Не то место?</button><div class="mwk"></div><button type="button" class="mb" data-pl>Показать пути отсюда и сюда</button>
 <h4>${by.size} ${pl(by.size, "человек", "человека", "человек")}</h4><div class="ml">${[...by].sort((a, b) => ((S.get(a[0].id) || {}).b || 9e3) - ((S.get(b[0].id) || {}).b || 9e3)).map(([p, v]) => `<button type="button" class="mr" data-go="${p.id}"><i class="${p.sex}"></i><span><b>${esc(fullName(p))}</b><small>${esc(cap1(v.join(", ")))}</small></span></button>`).join("")}</div>${go(inn, "Приехали сюда из", false)}${go(out, "Уехали отсюда в", true)}`;
 }
 function mapLegHtml(g) {
@@ -23014,6 +23077,10 @@ function mapPanel() {
   pn.querySelectorAll("[data-go]").forEach((b) => b.onclick = () => {
     const keep = mapKept(), down = pn.scrollTop;
     pageLeave(b.dataset.go, { word: "Назад к карте", page: () => mapOpen({ keep }).then(() => MV && (pn.scrollTop = down)) });
+  });
+  pn.querySelectorAll("[data-fix]").forEach((b) => b.onclick = () => {
+    const l = [...new Set(MV.sel.items.map((i) => i.raw))];
+    placeFind(l[0], null, () => MV && mapOpen({ keep: mapKept() }), l.slice(1));
   });
   pn.querySelectorAll("[data-find]").forEach((b) => b.onclick = () => placeFind(b.dataset.find, b.dataset.np && P(b.dataset.np), () => MV && mapOpen({ keep: mapKept() })));
   pn.querySelectorAll("[data-pin]").forEach((b) => b.onclick = () => {
@@ -25380,7 +25447,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   const tag = () => C2 ? nameTag(C2) : "";
   /* A newer version on the site. It is fetched first and only then offered, so that one press opens it at once */
   let newV = 0, looked = -1e9;
-  const ownV = 209, ownB = 1798254513636; const ownVer = "2.0";   // the name of the version, shown to people; ownV is the number of the build
+  const ownV = 209, ownB = 1798254558239; const ownVer = "2.0";   // the name of the version, shown to people; ownV is the number of the build
   let sameAt = LS.get("drevo:sameAt") || "";   // the last roll out found to be this very build
   async function lookNew() {
     if (framed || document.hidden || newV || !navigator.onLine || !/^http/.test(location.protocol) || performance.now() - looked < 5e4) return;
