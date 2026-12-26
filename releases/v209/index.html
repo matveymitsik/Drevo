@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_V=209;window.DRV_VER="2.0";window.DRV_BUILT=1798254558239;if(true)document.write('<script src="../testdrive.js?1798254558239"><\/script>');})();</script>
+window.DRV_V=209;window.DRV_VER="2.0";window.DRV_BUILT=1798254918087;if(true)document.write('<script src="../testdrive.js?1798254918087"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -18804,6 +18804,8 @@ function kinPaint() {
   n.ext = [n.tw / 2, top ? -66 - (N - 1) * LH - FS2 : -20, top ? 20 : 104 + (N - 1) * LH + 20];
   kinTitle(n, ls);
   relScale();
+  FLIT = pathOn() && (focusSets() || {}).people || null;
+  foldPut();
   requestAnimationFrame(() => g.classList.add("on"));
 }
 /* room for the note under (or over) the path, in screen pixels */
@@ -23827,10 +23829,11 @@ function foldSync() {
     }
   }
   foldUI();
+  FLIT = pathOn() && (focusSets() || {}).people || null;
   foldPut();
 }
 /* always right below the name, so that a sign never covers a card, a photo or a date */
-let FUI = [], FOFF = null;   // where the buttons and panels stand, in the signs' own coordinates
+let FUI = [], FOFF = null, FLIT = null;   // where the buttons and panels stand, in the signs' own coordinates
 function foldUI() {
   const q = FOFF = FBOX.getBoundingClientRect();
   FUI = [...document.querySelectorAll("#bar,#who,#pvw.on,#bNames.on,#bRuler.on,#bLive.on,#bBday.on,#bCom.on,#pop.open,#chatbar.on .cin,#chatbar.on .feed button")].filter((e) => getComputedStyle(e).visibility !== "hidden").map((e) => e.getBoundingClientRect()).filter((r) => r.width).map((r) => [r.left - q.left, r.top - q.top, r.right - q.left, r.bottom - q.top]);
@@ -23848,6 +23851,23 @@ function foldPut() {
     const r = HV.firstChild.getBoundingClientRect();
     tag = [r.left - FOFF.left, r.top - FOFF.top, r.right - FOFF.left, r.bottom - FOFF.top];
   }
+  const clear = [];   // the buttons by a card, and the note under or over a lit path
+  for (const e of [...HV.classList.contains("on") ? HV.querySelectorAll("button") : [], ...document.querySelectorAll("#hud .handle")]) {
+    const r = e.getBoundingClientRect();
+    if (r.width && getComputedStyle(e).visibility !== "hidden") clear.push([r.left - FOFF.left - 3, r.top - FOFF.top - 3, r.right - FOFF.left + 3, r.bottom - FOFF.top + 3]);
+  }
+  if (KIN && KIN.on && KIN.ext && KIN.cx != null) {
+    const e = KIN.ext, u = Math.max(1, Math.min(12, 17 / (72 * k))) * k, y0 = view.y + KIN.y0 * k;
+    clear.push([KIN.cx - e[0] * u - 4, y0 + e[1] * u - 4, KIN.cx + e[0] * u + 4, y0 + e[2] * u + 4]);
+  }
+  /* a lit path: no sign stands on its people, and a folded branch beside it waits until the path goes out */
+  const LP = pathOn() && FLIT ? FLIT : null, lit = [];
+  if (LP) for (const i of LP) {
+    const p = P(i);
+    if (!p || L.rowTop[p.gen] == null) continue;
+    const g = glOff(p), x = view.x + (p.x + g[0]) * k, y = view.y + g[1] * k, w = CW / 2 * k + 2;
+    lit.push([x - w, y + L.rowTop[p.gen] * k - 2, x + w, y + nameBottom(p) * k, i]);
+  }
   for (const o of FIT) {
     const p = P(o.i);
     if (!p || !o.el || L.rowTop[p.gen] == null) continue;
@@ -23855,7 +23875,7 @@ function foldPut() {
     const on2 = (r, y2) => x + w > r[0] && x - w < r[2] && y2 + h > r[1] && y2 - h < r[3];
     let ys = y + (o.lift || 0);
     if (tag && on2(tag, ys)) ys = tag[3] + h + 3;   // under the name box
-    const off = FUI.some((r) => on2(r, ys)) || x < -60 || y < -40 || x > VW + 60 || y > VH + 40 || o.fam && (o.i === sel || o.fam === sel) && !MATE || o.i === sel && !o.fam && (ADDOF || mode === "edit") || LNK && lnkOn() && lnkFam().children.includes(o.i) || put.some((q) => Math.abs(q[0] - x) < q[2] + w && Math.abs(q[1] - y) < q[3] + h);
+    const off = FUI.some((r) => on2(r, ys)) || clear.some((r) => on2(r, ys)) || LP && (!o.fam && !LP.has(o.i) || lit.some((r) => r[4] !== o.i && r[4] !== o.fam && on2(r, ys))) || x < -60 || y < -40 || x > VW + 60 || y > VH + 40 || o.fam && (o.i === sel || o.fam === sel) && !MATE || o.i === sel && !o.fam && (ADDOF || mode === "edit") || LNK && lnkOn() && lnkFam().children.includes(o.i) || put.some((q) => Math.abs(q[0] - x) < q[2] + w && Math.abs(q[1] - y) < q[3] + h);
     if (o.off !== off) o.off = off, o.el.style.visibility = off ? "hidden" : "";
     if (off) continue;
     put.push([x, y, w, h]);
@@ -25447,7 +25467,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   const tag = () => C2 ? nameTag(C2) : "";
   /* A newer version on the site. It is fetched first and only then offered, so that one press opens it at once */
   let newV = 0, looked = -1e9;
-  const ownV = 209, ownB = 1798254558239; const ownVer = "2.0";   // the name of the version, shown to people; ownV is the number of the build
+  const ownV = 209, ownB = 1798254918087; const ownVer = "2.0";   // the name of the version, shown to people; ownV is the number of the build
   let sameAt = LS.get("drevo:sameAt") || "";   // the last roll out found to be this very build
   async function lookNew() {
     if (framed || document.hidden || newV || !navigator.onLine || !/^http/.test(location.protocol) || performance.now() - looked < 5e4) return;
