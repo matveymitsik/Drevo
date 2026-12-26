@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_V=210;window.DRV_VER="2.1";window.DRV_BUILT=1798258482732;if(true)document.write('<script src="../testdrive.js?1798258482732"><\/script>');})();</script>
+window.DRV_V=210;window.DRV_VER="2.1";window.DRV_BUILT=1798258861429;if(true)document.write('<script src="../testdrive.js?1798258861429"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -17271,7 +17271,12 @@ async function treesMenu() {
     i < 0 ? seen.push(me) : seen[i] = me;
     setTimeout(libPut, 300);
   }
-  const list = seen.filter((x) => T && x.id === T.id || !DRV.second(x.id)).sort((a, b) => (a.ord == null ? 99 : a.ord) - (b.ord == null ? 99 : b.ord) || b.updated - a.updated), ids = new Set(list.map((x) => x.id));
+  const now = new Set(T.people.map((p) => p.id)), old = /* @__PURE__ */ new Set();
+  for (const x of seen) if (x.id !== T.id && DRV.holds(x.id) && !DRV.label(x.id) && x.n < T.people.length) {
+    const d = await libGet(x.id);
+    if (d && d.people.filter((p) => now.has(p.id)).length >= d.people.length * 0.6) old.add(x.id);
+  }
+  const list = seen.filter((x) => T && x.id === T.id || !DRV.second(x.id) && !old.has(x.id)).sort((a, b) => (a.ord == null ? 99 : a.ord) - (b.ord == null ? 99 : b.ord) || b.updated - a.updated), ids = new Set(list.map((x) => x.id));
   const rows = list.map((t) => {
     const cur = t.id === T.id;
     return `<div class="mi row${cur ? " on" : ""}" role="button" tabindex="0" data-open="${t.id}"><span class="dot${cur ? "" : " o"}"></span><span><b>${esc(t.title)}</b><small>${DRV.label(t.id) ? `<em class="tgl">${esc(DRV.label(t.id))}</em> · ` : ""}${t.n} ${pl(t.n, "человек", "человека", "человек")} · ${cur ? "открыто сейчас" : t.updated ? ago(t.updated) : "готовое дерево"}</small></span>${DRV.holds(t.id) ? "" : `<button class="tr" data-del="${t.id}" title="Убрать из списка" aria-label="Убрать из списка">${IC.trash}</button>`}</div>`;
@@ -25776,7 +25781,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   const tag = () => C2 ? nameTag(C2) : "";
   /* A newer version on the site. It is fetched first and only then offered, so that one press opens it at once */
   let newV = 0, looked = -1e9;
-  const ownV = 210, ownB = 1798258482732; const ownVer = "2.1";   // the name of the version, shown to people; ownV is the number of the build
+  const ownV = 210, ownB = 1798258861429; const ownVer = "2.1";   // the name of the version, shown to people; ownV is the number of the build
   let sameAt = LS.get("drevo:sameAt") || "";   // the last roll out found to be this very build
   async function lookNew() {
     if (framed || document.hidden || newV || !navigator.onLine || !/^http/.test(location.protocol) || performance.now() - looked < 5e4) return;
