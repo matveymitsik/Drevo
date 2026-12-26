@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_V=209;window.DRV_VER="2.0";window.DRV_BUILT=1798255277090;if(true)document.write('<script src="../testdrive.js?1798255277090"><\/script>');})();</script>
+window.DRV_V=209;window.DRV_VER="2.0";window.DRV_BUILT=1798256613952;if(true)document.write('<script src="../testdrive.js?1798256613952"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -16977,7 +16977,7 @@ function grow(id) {
   fit();
 }
 function closeMenus() {
-  if (typeof WORKROW === "object") workShut();
+  if (typeof WORKROW === "object") workShut(), seeShut();
   document.querySelectorAll(".menu.open").forEach((m) => m.classList.remove("open"));
   ["bView", "bTheme", "bTrees", "bSave", "bShare", "bMore", "bFam"].forEach((i) => $("#" + i).classList.remove("on"));
 }
@@ -23930,7 +23930,6 @@ SEEB.title = "Как смотреть древо";
 SEEB.setAttribute("aria-label", "Как смотреть древо");
 SEEB.innerHTML = D_EYE;
 document.body.appendChild(SEEB);
-let SEEOPEN = false;
 SEEB.setAttribute("aria-expanded", "false");
 const WORKB = document.createElement("button");
 WORKB.id = "bWork";
@@ -23939,15 +23938,61 @@ WORKB.title = "Дополнить древо";
 WORKB.setAttribute("aria-label", "Дополнить древо");
 WORKB.innerHTML = D_PEN;
 document.body.appendChild(WORKB);
+const SEEROW = document.createElement("div");
+SEEROW.id = "seeRow";
+SEEROW.setAttribute("role", "group");
+SEEROW.setAttribute("aria-label", "Как смотреть древо");
+document.body.appendChild(SEEROW);
+const seeShut = () => {
+  SEEROW.classList.remove("open");
+  document.body.classList.remove("seeing");
+  SEEB.setAttribute("aria-expanded", "false");
+};
+function seeFill() {
+  const off = (h) => h.replace(/<path class="no"[^>]*>(<\/path>)?/, "");
+  const rows = [];
+  if (RAILS[VM] !== void 0) rows.push([off(RLB.innerHTML), "Линейка поколений", !!RAILS[VM], () => RLB.onclick()]);
+  if (VM !== "family") rows.push([$("#bAlive svg").outerHTML, "Только живые", !!ALIVE, () => ALB.onclick()]);
+  if (VM === "scheme") rows.push([off(NMB.innerHTML), "Имя у середины", !namesOff(), () => NMB.onclick()]);
+  if (VM === "scheme") rows.push([BDB.innerHTML, "Дни рождения", void 0, () => (seeShut(), BDB.onclick())]);
+  SEEROW.innerHTML = "";
+  for (const [ic, t, on, go] of rows) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.innerHTML = ic + `<span>${t}</span>`;
+    if (on !== void 0) b.classList.toggle("on", on), b.setAttribute("aria-pressed", on);
+    b.onclick = () => {
+      go();
+      if (SEEROW.classList.contains("open")) seeFill();
+      nmbSync();
+    };
+    SEEROW.appendChild(b);
+  }
+}
+function seePlace() {
+  const q = SEEB.getBoundingClientRect();
+  SEEROW.style.left = Math.max(10, q.left) + "px";
+  SEEROW.style.bottom = innerHeight - q.top + 8 + "px";
+}
+SEEB.onclick = () => {
+  if (SEEROW.classList.contains("open")) return seeShut();
+  closeMenus();
+  closeFind();
+  seeFill();
+  seePlace();
+  SEEROW.classList.add("open");
+  document.body.classList.add("seeing");
+  SEEB.setAttribute("aria-expanded", "true");
+};
 /* to the left of the pill with those online; where that is too narrow the saving words give up room */
 function workSync() {
-  const who = document.querySelector("#who .pill") || $("#who"), on = !!L && CMB.can && !!who && getComputedStyle(who).visibility !== "hidden" && !document.querySelector("#play.on,#find.open,#acc.on,#mapv.on,#stats.on,#lib.on,#ped.open,#mg,.menu.open") && !document.body.matches(".obon,.pgon,.pinning,.pfull,.lnkc,.looking") && !REL.on && !PICKV && !PAR && !BD.lit;
+  const who = $("#who"), on = !!L && CMB.can && !!who && getComputedStyle(who).visibility !== "hidden" && !document.querySelector("#play.on,#find.open,#acc.on,#mapv.on,#stats.on,#lib.on,#ped.open,#mg,.menu.open") && !document.body.matches(".obon,.pgon,.pinning,.pfull,.lnkc,.looking") && !REL.on && !PICKV && !PAR && !BD.lit;
   WORKB.classList.toggle("on", on);
   if (!on) return workShut();
   let r = who.getBoundingClientRect();
   if (!r.width) return WORKB.classList.remove("on");
-  if (r.left < 62 && !document.body.classList.contains("tight")) document.body.classList.add("tight"), r = who.getBoundingClientRect();
-  const x = Math.round(innerWidth - r.left + 8), y = Math.round(r.top + r.height / 2 - 23);
+  
+  const x = Math.round(innerWidth - r.left + (innerWidth <= 370 ? 4 : 6)), y = Math.round(r.top + r.height / 2 - 22);
   if (WORKB.x !== x) WORKB.x = x, WORKB.style.right = x + "px";
   if (WORKB.y !== y) WORKB.y = y, WORKB.style.top = y + "px";
 }
@@ -23964,7 +24009,7 @@ const workShut = () => {
 };
 for (const [ic, t, go] of [
   [dIc('<path d="M12 3.500a8.500 8.500 0 1 1 0 17H5a1.500 1.500 0 0 1-1.500-1.500v-7A8.500 8.500 0 0 1 12 3.500zM12 8.500v7M8.500 12h7"/>'), "Комментарий", () => CMB.put && CMB.put()],
-  [dIc('<rect x="3.500" y="3.500" width="7" height="7" rx="1.500"/><rect x="13.500" y="3.500" width="7" height="7" rx="1.500"/><rect x="3.500" y="13.500" width="7" height="7" rx="1.500"/><rect x="13.500" y="13.500" width="7" height="7" rx="1.500"/>'), "Что заполнено", () => heatSet(!HEAT.on)],
+  [dIc('<rect x="6" y="2.800" width="12" height="18.400" rx="3.500"/><path d="M6 15h12v2.700a3.500 3.500 0 0 1-3.500 3.500h-5A3.500 3.500 0 0 1 6 17.700z" fill="currentColor"/>'), "Что заполнено", () => heatSet(!HEAT.on)],
   [dIc('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 10.900c.6.5 1 1.200 1 2.100h5c0-.9.4-1.600 1-2.100A6 6 0 0 0 12 3z"/>'), "Пожелания", () => DRV.wish()]
 ]) {
   const b = document.createElement("button");
@@ -23980,6 +24025,7 @@ for (const [ic, t, go] of [
 }
 WORKB.setAttribute("aria-expanded", "false");
 function workMenu() {
+  seeShut();
   if (WORKROW.classList.contains("open")) return workShut();
   closeMenus();
   closeFind();
@@ -23995,14 +24041,31 @@ function workMenu() {
 /* «Что заполнено»: every card is tinted from red (empty) to green (full), with the share of its lines that are filled */
 const HEAT = { on: false, hooked: false, cv: null, key: null };
 const HEATF = ["first", "last", "middle", "birth", "bplace", "live", "job", "edu", "photo"];
-function heatSet(on) {
+const HEATNONE = () => {
+  try {
+    return new Set(JSON.parse(LS.get("drevo:none") || "[]"));
+  } catch (e) {
+    return /* @__PURE__ */ new Set();
+  }
+};
+const heatOf = (p, none) => HEATF.filter((f) => none.has(p.id + ":" + f) || (f === "photo" ? p.photo || p.photoSrc : String(p[f] || "").replace(/--/g, "").trim())).length / HEATF.length;
+/* the number counts everybody in the tree, also the families that are folded */
+function heatSum() {
+  const none = HEATNONE(), l = T.people.filter((p) => !p.ghostOf), v = l.map((p) => heatOf(p, none));
+  const all = Math.round(v.reduce((a, b) => a + b, 0) / (l.length || 1) * 100), low = v.filter((x) => x < 0.5).length;
+  HEAT.key.querySelector("strong").textContent = all + "%";
+  HEAT.key.querySelector("small").textContent = `У ${low} из ${l.length} человек заполнено меньше половины`;
+  HEAT.key.querySelector("i>u").style.width = all + "%";
+}
+function heatSet(on, stay) {
   if (!HEAT.cv) {
     HEAT.cv = document.createElement("canvas");
     HEAT.cv.id = "heat";
     $("#stage").append(HEAT.cv);
     HEAT.key = document.createElement("div");
     HEAT.key.id = "heatKey";
-    HEAT.key.innerHTML = '<b>Заполнено</b><span>0%</span><i></i><span>100%</span><button type="button" aria-label="Закрыть">✕</button>';
+    HEAT.key.setAttribute("role", "status");
+    HEAT.key.innerHTML = '<div><strong></strong><b>древа заполнено</b><button type="button" aria-label="Закрыть">✕</button></div><i><u></u></i><small></small>';
     HEAT.key.querySelector("button").onclick = () => heatSet(false);
     document.body.appendChild(HEAT.key);
   }
@@ -24012,42 +24075,67 @@ function heatSet(on) {
     GX.pins = () => (was && was(), heatDraw());
     every(heatDraw, 300);
   }
+  if (on === HEAT.on) return;
   HEAT.on = on;
-  if (on && VM !== "scheme") setView("scheme");
+  if (on) {
+    if (VM !== "scheme") setView("scheme");
+    if (sel || selFam) select(null);
+    closeMenus();
+    hovOff();
+    HEAT.was = { k: view.k, x: view.x, y: view.y };
+    heatSum();
+  }
+  document.body.classList.toggle("heating", on);
   HEAT.key.classList.toggle("on", on);
+  if (on) {
+    const b = SC.view || SC.box, t = HEAT.key.getBoundingClientRect().bottom + 12, k = Math.min((VW - 24) / b.w, (VH - t - 16) / b.h) * 0.98;
+    camTo(k, (VW - b.w * k) / 2 - b.x * k, t + (VH - t - 16 - b.h * k) / 2 - b.y * k, 450);
+  }
+  else if (HEAT.was && !stay) camBack(HEAT.was);
+  nmbSync();
   heatDraw();
   GX.dirty && GX.dirty();
 }
 function heatDraw() {
   const cv = HEAT.cv;
   if (!cv) return;
-  const show = HEAT.on && !!L && VM === "scheme" && !REL.on && !PAR;
+  if (HEAT.on && (sel || selFam || VM !== "scheme" || REL.on || PAR)) return heatSet(false, true);   // a card was opened: to fill it in
+  const show = HEAT.on && !!L;
   cv.style.display = show ? "" : "none";
   if (!show) return;
   const d = Math.min(1.5, devicePixelRatio || 1), W = cv.clientWidth, H = cv.clientHeight;
   if (cv.width !== Math.round(W * d) || cv.height !== Math.round(H * d)) cv.width = Math.round(W * d), cv.height = Math.round(H * d);
-  const c = cv.getContext("2d"), k = view.k, w = CW * k, h = CH * k;
+  const c = cv.getContext("2d"), k = view.k, w = CW * k, h = CH * k, none = HEATNONE();
   c.setTransform(d, 0, 0, d, 0, 0);
   c.clearRect(0, 0, W, H);
-  let none = [];
-  try {
-    none = JSON.parse(LS.get("drevo:none") || "[]");
-  } catch (e) {
-  }
-  none = new Set(none);
   c.font = `800 ${Math.max(9, Math.min(28, w * 0.24))}px Inter,sans-serif`;
   c.textAlign = "center";
   c.textBaseline = "middle";
+  const round = (x, y) => {
+    c.beginPath();
+    c.roundRect ? c.roundRect(x, y, w, h, w * 0.22) : c.rect(x, y, w, h);
+  };
   for (const q of VP()) {
     if (L.rowTop[q.gen] == null) continue;
     const g = glOff(q), x = view.x + (q.x + g[0]) * k - w / 2, y = view.y + (L.rowTop[q.gen] + g[1]) * k;
     if (x + w < 0 || y + h < 0 || x > W || y > H) continue;
-    const p = q.ghostOf && P(q.ghostOf) || q, got = HEATF.filter((f) => none.has(p.id + ":" + f) || (f === "photo" ? p.photo || p.photoSrc : String(p[f] || "").replace(/--/g, "").trim())).length, n = Math.round(got / HEATF.length * 100);
-    c.fillStyle = `hsl(${Math.round(n * 1.25)} 70% 40% / .86)`;
-    c.beginPath();
-    c.roundRect ? c.roundRect(x, y, w, h, w * 0.22) : c.rect(x, y, w, h);
+    const part = heatOf(q.ghostOf && P(q.ghostOf) || q, none);
+    /* an empty card is pale red with a broken edge; what is filled stands in it as green, from the bottom */
+    c.save();
+    round(x, y);
+    c.fillStyle = TH.dark ? "#4a2626" : "#fbdada";
     c.fill();
-    if (w >= 24) c.fillStyle = "#fff", c.fillText(n + "%", x + w / 2, y + h / 2);
+    c.clip();
+    c.fillStyle = "#1f9d55";
+    c.fillRect(x, y + h * (1 - part), w, h * part);
+    c.restore();
+    round(x, y);
+    c.strokeStyle = part < 0.5 ? "#d9403a" : "#1f9d55";
+    c.lineWidth = Math.max(1, Math.min(3, w * 0.03));
+    c.setLineDash(part < 0.5 && w >= 16 ? [w * 0.11, w * 0.08] : []);
+    c.stroke();
+    c.setLineDash([]);
+    if (w >= 24) c.fillStyle = part > 0.6 ? "#fff" : TH.dark ? "#fff" : "#8f1f1b", c.fillText(Math.round(part * 100) + "%", x + w / 2, y + h / 2);
   }
 }
 /* Birthdays: the cards light up one after another in the order of the calendar, from today on; a bar tells whose day it is and opens into the list */
@@ -24499,7 +24587,7 @@ function chatSync(free, quiet, fold, nb) {
   const cm = CMB.classList.contains("on"), fo = parseFloat(document.body.style.getPropertyValue("--fold")) || 0;
   if (ph) {
     /* the field takes what the round buttons leave; while one writes, the whole width */
-    const w = typ ? VW - 28 : Math.min(300, VW - 32 - nb * 54);
+    const w = Math.min(300, VW - 86);
     if (CHB.w !== w) CHB.w = w, CHB.style.setProperty("--cw", w + "px");
     CHB.classList.toggle("tiny", w < 150 || !stream);
     CHB.classList.toggle("bare", !stream);
@@ -24512,14 +24600,15 @@ function chatSync(free, quiet, fold, nb) {
 function nmbSync() {
   if ((BD.lit || BDP.classList.contains("on")) && (sel || selFam || REL.on || VM !== "scheme" || document.body.matches(".pgon") || document.querySelector("#mapv.on,#stats.on,#ped.open,#mg"))) bdayEnd();
   const pop = $("#pop"), fold = mobile() && pop.classList.contains("open") && !document.body.matches(".pfull") && mode !== "edit" && POPS === "peek", free = mobile() && !!L && !CLOSE && (fold || !sel && !selFam) && !REL.on && !msel.size && !PICKV && !document.querySelector("#play.on,#intro.on,.menu.open,#find.open,#acc.on,#mapv.on,#stats.on,#ped.open,#mg,.toast.on") && !document.body.matches(".obon");
-  const see = mobile() && !!L && !CLOSE && (fold || !sel && !selFam) && !REL.on && !msel.size && !PICKV && !PAR && !BD.lit && !BDP.classList.contains("on") && !document.querySelector("#play.on,.menu.open,#find.open,#acc.on,#mapv.on,#stats.on,#ped.open,#mg,.toast.on") && !document.body.matches(".obon,.pinning,.lnkc");
-  NMB.classList.toggle("on", SEEOPEN && see && VM === "scheme");
-  RLB.classList.toggle("on", SEEOPEN && see && (VM === "scheme" || VM === "time"));
-  ALB.classList.toggle("on", SEEOPEN && see && VM !== "family");
+  const see = mobile() && !!L && !CLOSE && (fold || !sel && !selFam) && !REL.on && !msel.size && !PICKV && !PAR && !BD.lit && !BDP.classList.contains("on") && !document.querySelector("#play.on,.menu.open,#find.open,#acc.on,#mapv.on,#stats.on,#ped.open,#mg") && !document.body.matches(".obon,.pinning,.lnkc");
+  NMB.classList.remove("on");
+  RLB.classList.remove("on");
+  ALB.classList.remove("on");
   ALB.classList.toggle("off", !ALIVE);
   const quiet = !document.querySelector("#intro.on,.menu.open,#find.open,#acc.on,#mapv.on,#stats.on,#ped.open,#mg,.toast.on") && !document.body.matches(".obon,.pgon");
-  BDB.classList.toggle("on", SEEOPEN && see && VM === "scheme");
+  BDB.classList.remove("on");
   SEEB.classList.toggle("on", see);
+  see ? SEEROW.classList.contains("open") && seePlace() : seeShut();
   BDT.style.display = !mobile() && VM === "scheme" ? "" : "none";
   BDT.classList.toggle("on", !!BD.lit || BDP.classList.contains("on"));
   const lt = ALIVE ? "Показать всех" : "Показать только живых";
@@ -25507,7 +25596,12 @@ body.obon #tdtab{left:auto!important;right:0;top:6px!important;padding:8px 3px!i
 #workRow{position:fixed;z-index:32;display:flex;flex-direction:column;align-items:flex-start;gap:8px;visibility:hidden;pointer-events:none;transition:visibility 0s .18s}#workRow.open{visibility:visible;transition:none}#workRow button{display:flex;align-items:center;gap:9px;height:44px;padding:0 16px 0 12px;border-radius:22px;background:var(--panel);color:var(--text);border:.5px solid var(--line);box-shadow:var(--sh2);font:inherit;font-size:14px;font-weight:600;white-space:nowrap;cursor:pointer;pointer-events:auto;opacity:0;transform:translateY(-8px);transition:opacity .15s,transform .18s cubic-bezier(.22,.8,.3,1)}#workRow.open button{opacity:1;transform:none}#workRow button.on{background:var(--text);color:var(--bg)}#workRow svg{width:21px;height:21px;flex:none}
 #bWork{position:fixed;z-index:4;width:46px;height:46px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--panel);color:var(--text);border:.5px solid var(--line);box-shadow:var(--sh1);opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s}#bWork.on{opacity:1;visibility:visible;transition:opacity .2s}#bWork svg{width:22px;height:22px}body.tight #who .st{max-width:18vw;overflow:hidden;text-overflow:ellipsis}
 #heat{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:1}
-#heatKey{position:fixed;left:12px;bottom:calc(max(14px,env(safe-area-inset-bottom)) + var(--fold,0px) + 58px);z-index:4;display:none;align-items:center;gap:8px;padding:4px 4px 4px 14px;border-radius:22px;background:var(--panel);color:var(--text);border:.5px solid var(--line);box-shadow:var(--sh1);font-size:13px}#heatKey.on{display:flex}#heatKey i{width:64px;height:8px;border-radius:4px;background:linear-gradient(90deg,hsl(0 70% 40%),hsl(62 70% 40%),hsl(125 70% 40%))}#heatKey button{width:34px;height:34px;border:0;border-radius:50%;background:var(--soft);color:inherit;cursor:pointer}
+#heatKey{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 12px);z-index:40;display:none;width:min(360px,calc(100vw - 24px));box-sizing:border-box;padding:10px 10px 14px 18px;border-radius:22px;background:var(--panel);color:var(--text);border:.5px solid var(--line);box-shadow:var(--sh2)}#heatKey.on{display:block}#heatKey>div{display:flex;align-items:center;gap:10px}#heatKey strong{font-size:40px;line-height:1;font-weight:800;letter-spacing:-.03em;color:#d9403a}#heatKey b{flex:1;font-size:15px;line-height:1.2}#heatKey button{width:40px;height:40px;border:0;border-radius:50%;background:var(--soft);color:inherit;cursor:pointer;flex:none}#heatKey i{display:block;height:8px;margin:8px 8px 7px 0;border-radius:4px;background:rgba(217,64,58,.25);overflow:hidden}#heatKey u{display:block;height:100%;background:#1f9d55}#heatKey small{display:block;font-size:13px;color:var(--grey)}
+body.heating>:not(#stage):not(#heatKey):not(#toast),body.heating #stage>:is(#pop,#rail,#peers,#hudsvg,#pins,#hv,#folds,#bdpl,#marks){visibility:hidden!important}body.heating>:not(#stage):not(#heatKey):not(#toast) *{visibility:hidden!important}
+#who button.rb{position:relative;width:44px;height:44px;min-width:44px;flex:none;background:var(--panel);color:var(--text);border:.5px solid var(--line);box-shadow:var(--sh1)}#who button.rb svg{width:21px;height:21px}#who .rb .dt{position:absolute;right:2px;top:2px;box-shadow:0 0 0 2px var(--panel)}#who .st:has(.sn){padding:0 12px;gap:0;align-items:center;justify-content:center;min-width:32px}#who .st .sn{display:block;max-width:0;opacity:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;transition:max-width .3s cubic-bezier(.22,.8,.3,1),opacity .2s,margin-left .3s}#who .st.open .sn,#who .st.off .sn,#who .st.code .sn{max-width:min(34vw,190px);opacity:1;margin-left:7px}#bWork{width:44px;height:44px}
+@media (max-width:720px){#who{gap:6px}#who .pill:has(.st.open,.st.off,.st.code) .pe{margin-left:-24px}}@media (max-width:400px){#who button.rb,#bWork{width:42px;height:42px;min-width:42px}}@media (max-width:370px){#who{gap:4px}#who button.rb,#bWork{width:37px;height:37px;min-width:37px}#who .pill:has(.st.open,.st.off,.st.code) .pe{display:none}#who .st.open .sn,#who .st.off .sn,#who .st.code .sn{max-width:84px}}
+body.seeing #toast:not(.act){display:none}
+#seeRow{position:fixed;z-index:32;display:flex;flex-direction:column;align-items:flex-start;gap:8px;visibility:hidden;pointer-events:none}#seeRow.open{visibility:visible}#seeRow button{display:flex;align-items:center;gap:9px;height:44px;padding:0 16px 0 12px;border-radius:22px;background:var(--panel);color:var(--text);border:.5px solid var(--line);box-shadow:var(--sh2);font:inherit;font-size:14px;font-weight:600;white-space:nowrap;cursor:pointer;pointer-events:auto;opacity:0;transform:translateY(8px);transition:opacity .15s,transform .18s cubic-bezier(.22,.8,.3,1)}#seeRow.open button{opacity:1;transform:none}#seeRow button.on{background:var(--text);color:var(--bg)}#seeRow svg{width:21px;height:21px;flex:none}
 #hv.nob>span{box-sizing:border-box}#bNames,#bRuler,#bLive,#bBday{position:fixed;left:max(12px,env(safe-area-inset-left));margin-left:calc(var(--i,0)*54px);bottom:max(14px,calc(var(--fold,0px) + 10px),env(safe-area-inset-bottom));z-index:4;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--panel);color:var(--text);border:.5px solid var(--line);box-shadow:var(--sh1);opacity:0;visibility:hidden;transform:scale(.8);transition:opacity .2s,transform .2s,visibility 0s .2s}#bNames.on,#bRuler.on,#bLive.on,#bBday.on{opacity:1;visibility:visible;transform:none;transition:opacity .2s,transform .2s}#bNames svg,#bRuler svg,#bLive svg,#bBday svg{width:22px;height:22px;display:block}#bNames .no,#bRuler .no,#bLive .no{opacity:0;transition:opacity .15s}#bNames.off,#bRuler.off,#bLive.off{color:var(--grey)}#bNames.off .no,#bRuler.off .no,#bLive.off .no{opacity:1}@media (max-width:720px){#find{border-radius:16px}#find>svg{width:22px;height:22px;margin:0 12px 0 16px}#find input{font-size:17px}#find .fx{width:52px;height:52px}body.h-hits #who{opacity:0;pointer-events:none}#who{transition:opacity .15s}}#find.part{clip-path:inset(-60px 0 -100vh -60px)}#find.part #hits{clip-path:none}.lv>span{display:block;margin:0 0 6px;font-size:13px;font-weight:500;color:var(--grey)}.rpill.rph{visibility:hidden!important;animation:none!important}.lv>span i{font-style:normal;color:var(--grey);font-weight:500}.lrs{display:grid;gap:8px}.lr{display:grid;grid-template-columns:1fr 82px;gap:0 8px;align-items:start}.lr .gh{grid-column:1/-1}.lr .ly{text-align:center;padding-left:8px!important;padding-right:8px!important}.lr .ly.bad{box-shadow:inset 0 0 0 2px #d9480f}.ladd{display:inline-flex;align-items:center;gap:7px;margin-top:8px;min-height:40px;padding:0 14px 0 11px;border-radius:999px;background:var(--soft);font-size:14px;font-weight:600;color:var(--text)}.ladd svg{width:16px;height:16px}#ob .lv{text-align:left}#ob .lv>span,#ob .lv .fi{display:none}
 .tgl{font-style:normal;font-weight:700;color:var(--text)}#mg .shl{display:flex;flex-direction:column;gap:8px;border-radius:16px;background:rgba(128,128,128,.12);padding:14px}#mg .shl>b{font-size:16px}#mg .shl>small{opacity:.6;font-size:13px;margin-top:-6px}#mg .shb{display:flex;gap:8px;flex-wrap:wrap}#mg .shb button{display:flex;align-items:center;justify-content:center;gap:8px;flex:1 1 auto;min-height:48px;border-radius:14px;font-size:15.500px;white-space:nowrap}#mg .shb svg{width:19px;height:19px;flex:none}#mg .shb .chip{background:var(--panel);color:var(--text);border:0;font-weight:700}#mg .lnk{align-self:center;font:inherit;font-size:13px;background:none;border:0;color:inherit;opacity:.6;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px 10px}#mg .shl .soc{margin:0;display:flex;flex-wrap:wrap;gap:8px}#mg .shl .soc a{flex:1 1 auto;justify-content:center;background:var(--panel)}
 #mg .fl2{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600}#mg .hint2{opacity:.6;font-size:12.5px;line-height:1.35;margin-top:-2px}#bc{display:flex;flex-wrap:wrap;gap:6px}#bc:empty,#br:empty,#bn:empty{display:none}#br{display:flex;flex-direction:column;gap:6px}#mg .cnt{display:grid;grid-template-columns:1fr 1fr;gap:8px}#mg .cnt span{background:rgba(128,128,128,.12);border-radius:14px;padding:12px;font-size:13px;line-height:1.3}#mg .cnt b{display:block;font-size:24px}#bn details{margin-top:8px;font-size:14px}#bn summary{cursor:pointer;padding:6px 0}#bn details p{max-height:160px;overflow:auto}#mg .go:disabled{opacity:.3}
@@ -25611,7 +25705,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   const tag = () => C2 ? nameTag(C2) : "";
   /* A newer version on the site. It is fetched first and only then offered, so that one press opens it at once */
   let newV = 0, looked = -1e9;
-  const ownV = 209, ownB = 1798255277090; const ownVer = "2.0";   // the name of the version, shown to people; ownV is the number of the build
+  const ownV = 209, ownB = 1798256613952; const ownVer = "2.0";   // the name of the version, shown to people; ownV is the number of the build
   let sameAt = LS.get("drevo:sameAt") || "";   // the last roll out found to be this very build
   async function lookNew() {
     if (framed || document.hidden || newV || !navigator.onLine || !/^http/.test(location.protocol) || performance.now() - looked < 5e4) return;
@@ -25811,6 +25905,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     }
     layer.innerHTML = lastL = "";
   }
+  let STOPEN = 0;
   function paint() {
     waitOff();
     updPut();
@@ -25820,7 +25915,8 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     const show = on(), peers = near2();
     who.classList.toggle("on", show);
     const txt = state === "login" ? "Войти" : state === "blocked" ? "Доступ закрыт" : state === "code" ? "Нет доступа" : state === "off" ? "Нет связи" : state === "save" ? "Сохраняю…" : esc(tag() || "Сохранено");
-    const h = show ? `<div class="pill">${newV && mobile() && state === "ok" ? `<button class="st upd" data-up title="Вышла новая версия">${updEl.innerHTML}</button>` : ""}<button class="st ${state === "ok" ? "" : state === "off" || state === "login" ? "off" : state === "save" ? "save" : "code"}" data-s title="Сохранение"><i></i>${txt}</button>` + (peers.length ? `<span class="pg">` : "") + peers.slice(0, 6).map((p, i) => `<button class="${i ? "pe" : ""}" data-p="${i}" style="${pic(p)}" title="${esc(p.name + bLabel(p))}: в сети" aria-label="${esc(p.name)}: в сети">${face(p)}<i class="on1"></i></button>`).join("") + (peers.length > 6 ? `<b>+${peers.length - 6}</b>` : "") + (peers.length ? "</span>" : "") + `<button class="h shp" data-sh${C2.token && web() && met() ? "" : " hidden"} title="Поделиться ссылкой на древо" aria-label="Поделиться ссылкой на древо">${IC2.share}</button><button class="h" data-h${C2.token ? "" : " hidden"} title="Последние изменения" aria-label="Последние изменения">${IC2.clock}${fresh() ? '<i class="dt"></i>' : ""}</button></div>` + (C2.token ? `<button id="bAcc" style="${avStyle()}" title="Ваш аккаунт" aria-label="Ваш аккаунт">${avText()}</button>` : "") : "";
+    const rb = show ? `<button class="rb" data-h${C2.token ? "" : " hidden"} title="Последние изменения" aria-label="Последние изменения">${IC2.clock}${fresh() ? '<i class="dt"></i>' : ""}</button><button class="rb shp" data-sh${C2.token && web() && met() ? "" : " hidden"} title="Поделиться ссылкой на древо" aria-label="Поделиться ссылкой на древо">${IC2.share}</button>` : "";
+    const h = show ? rb + `<div class="pill">${newV && mobile() && state === "ok" ? `<button class="st upd" data-up title="Вышла новая версия">${updEl.innerHTML}</button>` : ""}<button class="st ${Date.now() < STOPEN ? "open " : ""}${state === "ok" ? "" : state === "off" || state === "login" ? "off" : state === "save" ? "save" : "code"}" data-s title="Сохранение" aria-label="Состояние: ${txt}"><i></i><span class="sn">${txt}</span></button>` + (peers.length ? `<span class="pg">` : "") + peers.slice(0, mobile() ? 2 : 6).map((p, i) => `<button class="${i ? "pe" : ""}" data-p="${i}" style="${pic(p)}" title="${esc(p.name + bLabel(p))}: в сети" aria-label="${esc(p.name)}: в сети">${face(p)}<i class="on1"></i></button>`).join("") + (peers.length > (mobile() ? 2 : 6) ? `<b>+${peers.length - (mobile() ? 2 : 6)}</b>` : "") + (peers.length ? "</span>" : "") + `</div>` + (C2.token ? `<button id="bAcc" style="${avStyle()}" title="Ваш аккаунт" aria-label="Ваш аккаунт">${avText()}</button>` : "") : "";
     if (h !== lastWho) {
       lastWho = h;
       who.innerHTML = h;
@@ -25831,7 +25927,18 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
         const e = who.querySelector(q);
         if (e) e.onclick = fn;
       };
-      f("[data-s]", () => C2.token ? panel() : signIn());
+      f("[data-s]", () => {
+        const b = who.querySelector("[data-s]"), say = () => C2.token ? panel() : signIn();
+        if (b.classList.contains("open") || /\b(off|code)\b/.test(b.className)) return say();
+        b.classList.add("open");
+        STOPEN = Date.now() + 4e3;
+        workSync();
+        setTimeout(workSync, 320);
+        setTimeout(() => {
+          const q = who.querySelector("[data-s]");
+          if (q && Date.now() >= STOPEN) q.classList.remove("open"), setTimeout(workSync, 320);
+        }, 4050);
+      });
       f("[data-up]", () => updEl.onclick());
       f("[data-h]", feed);
       f("[data-sh]", shareDlg);
@@ -28073,7 +28180,8 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   const whoBtn = (k) => mine() && META.meta ? `<button type="button" class="wb" data-wf="${k}" title="Кто и когда заполнил" aria-label="Кто и когда заполнил">${IC2.clock}</button>` : "";
   function whoText(p, k) {
     const mp = META.meta.p[p.id] || {}, one = (f) => {
-      const e = mp[f] || mp._;
+      const e = mp[f] || mp._, q = f !== "_" && base && base.people.find((x) => x.id === p.id);
+      if (q && String(q[f] || "") !== String(p[f] || "")) return "<b>Вы</b> · только что";
       return e ? `<b>${esc(e[0])}</b> · ${at(e[1])}` : `Было в самом первом файле${META.born ? ", " + new Date(META.born).toLocaleDateString("ru-RU") : ""}`;
     };
     if (k !== "_") return one(k);
@@ -28431,7 +28539,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
       { id: "view", ring: () => shownEl("bView"), h: () => nm("bView"), p: "Меняет вид: то же древо схемой, деревом, веером или по годам. Рядом «О семье»: карта, статистика и библиотека." },
       { id: "find", ring: () => shownEl("bFind"), h: () => "Найти", p: "Откроет любого родного по имени, городу или профессии." },
       { id: "rel", mh: () => IN.ok ? "Вот кем они приходятся" : "Выберите двоих", mp: () => IN.ok ? "Так можно сравнить любых двоих родных." : REL.a ? "Нажмите на второго человека на древе." : "Нажмите на первого человека на древе.", done: () => !!(REL.on && REL.a && REL.b && REL.res), ring: () => shownEl("bRel"), h: () => "Родство", p: "Выберите двоих, и увидите, кем они приходятся друг другу." },
-      { id: "seem", ring: () => mobile() ? shownEl(SEEB) : null, h: () => "Глаз: как смотреть", p: "Нажмите: рядом появятся кнопки линейки поколений, только живых, имени у середины и дней рождения. Ещё раз, и они спрячутся." },
+      { id: "seem", ring: () => mobile() ? shownEl(SEEB) : null, h: () => "Глаз: как смотреть", p: "Нажмите: вверх выйдут кнопки: линейка поколений, только живые, имя у середины и дни рождения. Ещё раз, и они спрячутся." },
       { id: "workm", ring: () => shownEl(WORKB), h: () => "Карандаш: дополнить древо", p: "Нажмите: комментарий на древе, «Что заполнено» (где в карточках ещё пусто) и пожелания к приложению." },
       { id: "more", ring: () => shownEl("bMore"), h: () => "Ещё", p: "Сохранить файл, отправить картинку, светлый или тёмный вид и остальные настройки." },
       { id: "log", ring: () => shownEl(who.querySelector("[data-h]")), h: () => "Часы: что нового", p: "Кто из родных что дописал. Можно посмотреть прямо на древе." },
@@ -28559,7 +28667,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     document.body.style.setProperty("--ih", h + b + 10 + "px");
     if (!$("#relp.open")) document.body.classList.remove("inside", "squeeze");
     const relp = quiet("#relp.open"), pop = boxOf("#pop.open");
-    if (boxOf("#workRow.open")) return home;
+    if (boxOf("#workRow.open") || boxOf("#seeRow.open")) return home;
     /* a panel that hangs from the top: right under it, or at its side */
     for (const s of [".menu.open", "#find.open", "#acc.on"]) {
       const q = quiet(s);
@@ -30362,6 +30470,7 @@ const BKN = (() => {
     add(q(".menu.open"), 60, closeMenus);
     add(HEAT.on, 15, () => heatSet(false));
     add(WORKROW.classList.contains("open"), 60, workShut);
+    add(SEEROW.classList.contains("open"), 60, seeShut);
     add(q("#find.open"), 60, closeFind);
     add(TR, 75, tap("#tour .tskip"));
     add(KSH, 80, kshClose);
