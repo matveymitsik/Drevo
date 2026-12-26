@@ -1,4 +1,4 @@
-const V='drevo-v208',PAGE='./',FILES=['manifest.webmanifest','manifest-dark.webmanifest','manifest-auto.webmanifest','icon-192.png','icon-512.png','icon-apple.png','favicon.png'];
+const V='drevo-v209',PAGE='./',FILES=['manifest.webmanifest','manifest-dark.webmanifest','manifest-auto.webmanifest','icon-192.png','icon-512.png','icon-apple.png','favicon.png'];
 /* straight from the site, past the browser's own ten-minute memory: otherwise the page of the version before could be kept under the new name */
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll([PAGE,...FILES].map(f=>new Request(f,{cache:'no-cache'})))));self.skipWaiting();});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&k.startsWith('drevo-v')).map(k=>caches.delete(k)))));self.clients.claim();});

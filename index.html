@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_V=208;window.DRV_VER="2.0";window.DRV_BUILT=1798231380256;if(true)document.write('<script src="../testdrive.js?1798231380256"><\/script>');})();</script>
+window.DRV_V=209;window.DRV_VER="2.0";window.DRV_BUILT=1798257416634;if(true)document.write('<script src="../testdrive.js?1798257416634"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -2241,6 +2241,12 @@ label.f > span {
   height: 7px;
   margin: 0 6px 1px 0;
   display: inline-block;
+}
+
+#mapv .mfix{font:inherit;font-size:12.5px;font-weight:600;color:var(--grey);background:none;border:0;padding:4px 0;text-decoration:underline;cursor:pointer;display:block}
+.gh .gfix {
+  color: var(--grey);
+  font-weight: 600;
 }
 
 .gh button {
@@ -10679,13 +10685,13 @@ async function placeAsk(name) {
   return FOUND.get(key);
 }
 /* key: how the family wrote it; p: whose note it comes from, then the place is also written down in that card */
-function placeFind(key, p, done) {
+function placeFind(key, p, done, also) {
   const w = DRV.dlg("Где это: " + key, p ? "Выбранное место запишется в «Места жизни»: " + fullName(p) : "Выберите место, и оно появится на карте", `<form class="pff"><input type="text" value="${esc(key)}" aria-label="Название" autocomplete="off"><button class="ub">Искать</button></form><div class="pfl"></div><p class="cpn">Ищем в OpenStreetMap и Википедии. Туда уходит только название.<br>© Участники OpenStreetMap</p>`, `<footer style="display:flex;gap:8px;justify-content:flex-end;padding:10px 20px 18px"><button class="chip man">Отметить на карте</button><button class="btn go">Закрыть</button></footer>`), box = w.querySelector(".pfl"), inp = w.querySelector("input");
   let turn = 0;
   const put = (o) => {
     snapshot();
     T.geo = T.geo || {};
-    T.geo[gN(key)] = [+o.lat.toFixed(3), +o.lon.toFixed(3)];
+    for (const k of [key, ...also || []]) T.geo[gN(k)] = [+o.lat.toFixed(3), +o.lon.toFixed(3)];
     if (p && P(p.id)) P(p.id).live = [String(p.live || "").replace(/^--$/, "").trim(), key].filter(Boolean).join("; ");
     persist();
     w.close();
@@ -16971,12 +16977,13 @@ function grow(id) {
   fit();
 }
 function closeMenus() {
+  if (typeof WORKROW === "object") workShut(), seeShut();
   document.querySelectorAll(".menu.open").forEach((m) => m.classList.remove("open"));
   ["bView", "bTheme", "bTrees", "bSave", "bShare", "bMore", "bFam"].forEach((i) => $("#" + i).classList.remove("on"));
 }
 function openMenu(which) {
   if (which === "theme") PG.leave();
-  const m = $(which === "view" ? "#viewMenu" : "#themeMenu"), b = $(which === "view" ? "#bView" : "#bTheme"), was = m.classList.contains("open");
+  const m = $(which === "view" ? "#viewMenu" : "#themeMenu"), b = $(which === "view" ? "#bView" : "#bTrees"), was = m.classList.contains("open");
   closeMenus();
   closeFind();
   if (was) return;
@@ -17270,7 +17277,7 @@ async function treesMenu() {
     return `<div class="mi row${cur ? " on" : ""}" role="button" tabindex="0" data-open="${t.id}"><span class="dot${cur ? "" : " o"}"></span><span><b>${esc(t.title)}</b><small>${DRV.label(t.id) ? `<em class="tgl">${esc(DRV.label(t.id))}</em> · ` : ""}${t.n} ${pl(t.n, "человек", "человека", "человек")} · ${cur ? "открыто сейчас" : t.updated ? ago(t.updated) : "готовое дерево"}</small></span>${DRV.holds(t.id) ? "" : `<button class="tr" data-del="${t.id}" title="Убрать из списка" aria-label="Убрать из списка">${IC.trash}</button>`}</div>`;
   }).join("") + (DRV.branch() ? `<div class="mi row" role="button" tabindex="0" data-br><span class="dot o"></span><span><b>Семейное древо</b><small><em class="tgl">${esc(DRV.branch())}</em> · открыть</small></span></div>` : "") + DRV.copiesFar().map((c) => `<div class="mi row" role="button" tabindex="0" data-cp="${esc(c.id)}"><span class="dot o"></span><span><b>${esc(c.title || "Семейное древо")}</b><small><em class="tgl">Моя копия</em> · открыть</small></span></div>`).join("");
   const back = BUILTIN.filter((b) => !ids.has(b.id)).map((b) => `<button class="mi" data-ex="${b.id}"><span class="ic">${IC.drevo}</span><span><b>${esc(b.title)}</b><small>${esc(b.note)}</small></span></button>`).join("");
-  toolMenu("bTrees", `<h4>Мои деревья</h4>${rows || '<div class="empty">Пока только это дерево</div>'}<div class="sep"></div><button class="mi mini" data-a="new"><span class="ic">${IC.plus}</span><span><b>Новое дерево</b></span></button>${false ? `<button class="mi mini" data-a="copy"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2.500"/><path d="M16 8V6.500A2.500 2.500 0 0 0 13.500 4h-7A2.500 2.500 0 0 0 4 6.500v7A2.500 2.500 0 0 0 6.500 16H8"/></svg></span><span><b>Своя копия этого древа</b></span></button>` : ""}<button class="mi mini mobonly" data-a="save"><span class="ic">${IC.pdf}</span><span><b>Сохранить и отправить</b></span></button><button class="mi mini" data-a="tour"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/></svg></span><span><b>Подсказки по кнопкам</b></span></button>${DRV.linked() ? "" : `<button class="mi mini" data-a="files"><span class="ic">${IC.folder}</span><span><b>Файлы<span class="fmt">drevo</span></b></span></button>`}${back ? '<div class="sep"></div><h4>Вернуть готовое дерево</h4>' + back : ""}<div class="sep"></div>${DRV.wishOn() ? `<button class="mi mini" data-a="wish"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 21h5M9 17.500h6M8.700 14.500a6.500 6.500 0 1 1 6.600 0c-.300.400-.300 1.200-.300 2.500H9c0-1.300 0-2.100-.300-2.500z"/></svg></span><span><b>Пожелания${DRV.wishNew() ? " · есть ответ" : ""}</b></span></button>` : ""}<button class="mi mini" data-a="about"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5h.01"/></svg></span><span><b>О приложении</b></span></button>`, (m2) => {
+  toolMenu("bTrees", `<h4>Мои деревья</h4>${rows || '<div class="empty">Пока только это дерево</div>'}<div class="sep"></div><button class="mi mini" data-a="new"><span class="ic">${IC.plus}</span><span><b>Новое дерево</b></span></button>${false ? `<button class="mi mini" data-a="copy"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2.500"/><path d="M16 8V6.500A2.500 2.500 0 0 0 13.500 4h-7A2.500 2.500 0 0 0 4 6.500v7A2.500 2.500 0 0 0 6.500 16H8"/></svg></span><span><b>Своя копия этого древа</b></span></button>` : ""}<button class="mi mini mobonly" data-a="save"><span class="ic">${IC.pdf}</span><span><b>Сохранить и отправить</b></span></button><button class="mi mini" data-a="theme"><span class="ic">${$("#bTheme svg").outerHTML}</span><span><b>Стиль</b></span></button><button class="mi mini" data-a="tour"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/></svg></span><span><b>Подсказки по кнопкам</b></span></button>${DRV.linked() ? "" : `<button class="mi mini" data-a="files"><span class="ic">${IC.folder}</span><span><b>Файлы<span class="fmt">drevo</span></b></span></button>`}${back ? '<div class="sep"></div><h4>Вернуть готовое дерево</h4>' + back : ""}<div class="sep"></div>${DRV.wishOn() ? `<button class="mi mini" data-a="wish"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 21h5M9 17.500h6M8.700 14.500a6.500 6.500 0 1 1 6.600 0c-.300.400-.300 1.200-.300 2.500H9c0-1.300 0-2.100-.300-2.500z"/></svg></span><span><b>Пожелания${DRV.wishNew() ? " · есть ответ" : ""}</b></span></button>` : ""}<button class="mi mini" data-a="about"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5h.01"/></svg></span><span><b>О приложении</b></span></button>`, (m2) => {
     if (m2.querySelector("[data-a=wish]")) m2.querySelector("[data-a=wish]").onclick = () => {
       closeMenus();
       DRV.wish();
@@ -17278,6 +17285,10 @@ async function treesMenu() {
     m2.querySelector("[data-a=about]").onclick = () => {
       closeMenus();
       DRV.about();
+    };
+    m2.querySelector("[data-a=theme]").onclick = () => {
+      closeMenus();
+      setTimeout(() => openMenu("theme"), 30);
     };
     m2.querySelector("[data-a=tour]").onclick = () => {
       closeMenus();
@@ -17939,7 +17950,8 @@ function relTry(ws, k, fp, { HARD, SEG, B0, ONE, wd, ht, E }, base) {
         const yt = t - 16 - M - h / 2 - d;
         for (const oa of bare(a) ? [0] : [-62, 62]) for (const ob of bare(b) ? [0] : [-62, 62]) for (const up of [0, 0.5 * CH, CH, 1.5 * CH]) c.push([mid, yt - up - (h - RLH * ls) / 2, 0, [[[a.x + oa, t - 16], [a.x + oa, yt - up], [b.x + ob, yt - up], [b.x + ob, t - 16]]], 0.8 + up / CH]);
       }
-      for (const [p, s] of [[a, -1], [b, 1]]) c.push([p.x + s * (E + d), y, s, [[[p.x + s * E, y], [p.x + s * (E + d), y]], ...link], 1.2]);
+      /* a word never hangs beside a pair whose own line has room for it, even if only from nearer */
+      if (q.kind === "main" || !(Math.max(0, ...link.map(([[p0], [p1]]) => p1 - p0)) >= Math.min(...relForms(q.t).map((z) => z[1])) * Math.max(1, 15 / (RLF * 0.68)) + 40)) for (const [p, s] of [[a, -1], [b, 1]]) c.push([p.x + s * (E + d), y, s, [[[p.x + s * E, y], [p.x + s * (E + d), y]], ...link], 1.2]);
       return c;
     }, box);
   };
@@ -18091,7 +18103,7 @@ function relSlide(w, s, A) {
     if (two[1] < f[1] && r - l > 0 && r - l < f[1] * s * (w.fd === two ? 1.06 : 1)) f = two;
     const hw = f[1] * s / 2;
     if (r - l >= hw * 2) x = Math.max(l + hw, Math.min(r - hw, x));
-    else if (r > o[0] + hw && l < o[1] - hw) x = Math.max(o[0] + hw, Math.min(o[1] - hw, (l + r) / 2));
+    else if (r > o[0] + hw && l < o[1] - hw) x = Math.max(o[0] + 8 / k + hw, Math.min(o[1] - 8 / k - hw, (l + r) / 2));
   }
   if (f !== w.fd) w.fd = f, w.el.innerHTML = relPc(w, f);
   return x;
@@ -18102,7 +18114,7 @@ function relPlace() {
   if (!REL.on || !y || !y.items.length || !y.items[0].el || !y.items[0].el.isConnected) return;
   const s = relSize(y, view.k), now = performance.now();
   let more = false;
-  if (y.s === s && y.vk === view.k && y.vx === view.x && !y.items.some((w) => w.off || w.from && w.vis !== w.want)) return;
+  if (y.s === s && y.vk === view.k && y.vx === view.x && !y.items.some((w) => w.off || w.ed !== w.ew || w.from && w.vis !== w.want)) return;
   y.vk = view.k;
   y.vx = view.x;
   if (!(now - y.At < 400)) y.A = area(), y.At = now;
@@ -18117,13 +18129,20 @@ function relPlace() {
       w.want = view.k > w.from * (w.want ? 0.94 : 1) ? 1 : 0;
       if (w.vis !== w.want) w.vis = w.want ? Math.min(1, w.vis + dt / 180) : Math.max(0, w.vis - dt / 180), more = true;
     }
+    /* a word that the edge of the screen would cut fades out; its dotted line stays */
+    const hw0 = w.fd[1] * s / 2, cx = (x + (w.an < 0 ? -hw0 : w.an > 0 ? hw0 : 0)) * view.k + view.x, hp = hw0 * view.k, pad = w.ew === 0 ? 4 : -1, dt2 = Math.min(34, now - (w.et || now));
+    w.et = now;
+    w.ew = cx - hp >= pad && cx + hp <= VW - pad ? 1 : 0;
+    if (w.ed === void 0) w.ed = w.ew;
+    if (w.ed !== w.ew) w.ed = w.ew ? Math.min(1, w.ed + dt2 / 160) : Math.max(0, w.ed - dt2 / 160), more = true;
     const g = w.el.parentNode, al = w.from ? w.vis : 1;
     if (w.el.isVN) {
-      w.el.mv = [x, y2, s, al], GX.stir(w.el);
+      w.el.mv = [x, y2, s, al * w.ed], GX.stir(w.el);
       if (w.from) for (const c of g.children) if (c !== w.el) c.keep = true, c.mv = [0, 0, 1, al], GX.stir(c);
     } else {
       w.el.style.transform = `translate(${x}px,${y2}px) scale(${s})`;
       if (w.from) for (const c of g.children) c.style.opacity = al;
+      w.el.style.opacity = al * w.ed;
     }
   }
   const g = EID("relt");
@@ -18790,6 +18809,8 @@ function kinPaint() {
   n.ext = [n.tw / 2, top ? -66 - (N - 1) * LH - FS2 : -20, top ? 20 : 104 + (N - 1) * LH + 20];
   kinTitle(n, ls);
   relScale();
+  FLIT = pathOn() && (focusSets() || {}).people || null;
+  foldPut();
   requestAnimationFrame(() => g.classList.add("on"));
 }
 /* room for the note under (or over) the path, in screen pixels */
@@ -18819,7 +18840,7 @@ function farView(b, zoomIn) {
   const A = area(), side = mobile() ? 8 : 48;
   A.l += side, A.r -= side;
   if (VM === "scheme" && RAILS.scheme) A.r -= Math.max(0, Math.min(mobile() ? 84 : 120, RAILX) - side);
-  if (mobile() && document.querySelector("#bRuler.on,#bNames.on,#bLive.on,#bBday.on")) A.b -= 60;   // the round buttons stand above the folded card
+  if (mobile() && document.querySelector("#bRuler.on,#bNames.on,#bLive.on,#bBday.on,#bSee.on")) A.b -= 60;   // the round buttons stand above the folded card
   const n = Math.min(noteH(zoomIn ? mobile() ? 0.24 : 0.32 : 0.03), (A.b - A.t) * 0.3), nb = 96, t = A.t + 4 + (b.down ? n : nb), bt = Math.max(t + 100, A.b - 8 - (b.down ? nb : n) - (zoomIn && mobile() && !b.down && n ? 56 : 0)), M = 60, p = P(sel);   // nb: the name box and the button by the card
   const fitK = Math.min((A.r - A.l) / (b.x1 - b.x0 + 2 * M), (bt - t) / (b.y1 - b.y0 + 2 * M)), k = Math.min(zoomIn ? mobile() ? 0.24 : 0.32 : view.k, Math.max(mobile() && document.querySelector("#intro.on") ? 0.09 : PHK, fitK));
   let x = (A.l + A.r) / 2 - (b.x0 + b.x1) / 2 * k, y = t + Math.max(0, bt - t - (b.y1 - b.y0) * k) * 0.45 - b.y0 * k;
@@ -19188,6 +19209,7 @@ const PG = (() => {
   function head(k, o = {}) {
     const was = cur;
     cur = k;
+    if (REL.on) REL.back = null, relClose();   // as with any other view: one lit button at the top
     if (was && was !== k) shut[was]();
     if (VISIT.to && VISIT.to.page) VISIT.to = null, syncModeUI();
     closeMenus();
@@ -19771,12 +19793,12 @@ let TILT = null;
   } };
 })();
 const TOUR = [
-  { t: ["bTrees"], h: "Деревья", p: "Ваши деревья и готовое для примера: Романовы. Здесь же начинают новое." },
+  { t: ["bTrees"], h: "Деревья", p: "Ваши деревья и готовое для примера: Романовы. Здесь же начинают новое и меняют стиль: светлый или тёмный." },
   { t: ["bSave", "bShare"], h: "Сохранить и поделиться", p: "Картинкой или PDF. Здесь же ссылка, по которой родные откроют древо." },
   { t: ["bView"], h: "Вид", p: "Схема, Дерево, Время, Веер: одно древо четырьмя способами. Рядом, в «О семье»: карта, статистика и библиотека." },
-  { t: ["bTheme"], h: "Стиль", p: "Светлый или тёмный вид, или как настроено на устройстве. Выберите то, что приятнее глазу." },
   { t: ["bFind"], h: "Найти", p: "Поиск человека по имени." },
   { t: ["bRel"], h: "Родство", p: "Выберите двоих, и увидите, кем они приходятся друг другу." },
+  { t: ["bWork"], h: "Дополнить древо", p: "Комментарий на древе и пожелания к приложению." },
   { t: ["bUndo", "bRedo"], h: "Назад и вперёд", p: "Отменить правку или вернуть её." },
   { t: ["bOut", "bIn", "bFit"], h: "Масштаб", p: "Приблизить, отдалить или показать всё древо сразу." },
   { t: [], h: "Нажмите на человека", p: "Откроются его данные: даты, фото, родные. " + (COARSE.matches ? "Двигайте и масштабируйте древо пальцами." : "Древо двигается мышью, а колесо приближает.") }
@@ -20882,7 +20904,8 @@ async function gazBuild(z) {
   const old = /* @__PURE__ */ new Map(), was = [], byN = /* @__PURE__ */ new Map();
   await bitwise(Pl, (e) => put(byN, gN(e.ru), e));
   for (const o of OLDT) {
-    const e = (byN.get(gN(o.n)) || []).filter((x) => C2[x.c].a3 === o.c && (!o.r || x.r < 0 || R2[x.r].ru === o.r)).sort((a, b) => b.pop - a.pop)[0];
+    const here = (byN.get(gN(o.n)) || []).filter((x) => C2[x.c].a3 === o.c).sort((a, b) => b.pop - a.pop);
+    const e = here.find((x) => !o.r || x.r < 0 || R2[x.r].ru === o.r) || (here.length === 1 && here[0].pop > 2e4 ? here[0] : void 0);   // regions get renamed and split
     if (!e) continue;
     e.ru = o.n;   // with its ё
     e.prev = o.main;
@@ -20917,7 +20940,32 @@ async function gazBuild(z) {
   return { C: C2, R: R2, Pl, idx, rIdx, cIdx, old, names: [...idx.keys()].sort() };
 }
 const gCountry = (e) => GZ.C[e.c], gRegion = (e) => e.r >= 0 ? GZ.R[e.r] : null;
-function geoOne(raw) {
+/* however it was typed: "г.Кемерово", "город Кемерово", "Кемерово г.", "Каменно- Ангарск", "Черняховский р-он", "обл Кемеровская г Кемерово".
+   Only for reading: what the family wrote stays as it is, and pins are still found by it */
+const geoTidy = (s) => gN(s)
+  .replace(/[‐‑‒–—―−]/g, "-").replace(/\s+-\s+/g, ", ").replace(/(\S)-\s+/g, "$1-").replace(/\s+-(?=\S)/g, "-")
+  .replace(/(^|[\s,])(с\.?\s*-?\s*петербург|с-пб)(?=$|[\s,.])/g, "$1санкт-петербург")
+  .replace(/(^|[\s,.])р\s*[-\/]?\s*(он|н|на|не)(?=$|[\s,.])/g, "$1р-н")
+  .replace(/\s+\./g, ".").replace(/\.(?=[а-яa-z])/g, ". ")
+  .replace(/(\s(?:обл|область|край|р-н|район|губ|губерния|уезд|волость)\.?)\s+(?=[а-я])/g, "$1, ")
+  .replace(/([а-я])\s+(?=(?:г|гор|город|с|село|д|дер|деревня|пос|поселок|пгт|ст|станица|х|хутор|аул)\.?\s+[а-я])/g, "$1, ")
+  .split(/\s*[,\/;]+\s*/).map((t) => t.replace(/^[\s.\-:]+|[\s.\-:]+$/g, "").replace(G_PRE, "").replace(/\s+(г|гор|город|село|деревня|поселок|пгт|станица)$/, "")).filter(Boolean).join(", ");
+/* one letter wrong, missed, doubled or swapped */
+const oneOff = (a, b) => {
+  let i = 0;
+  while (i < a.length && a[i] === b[i]) i++;
+  return a.slice(i + 1) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i) || a.slice(i) === b.slice(i + 1) || a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2);
+};
+const NEAR = /* @__PURE__ */ new Map();
+function geoNear(t) {
+  let v = NEAR.get(t);
+  if (v) return v;
+  v = [t.replace(/-/g, " "), t.replace(/ /g, "-")].find((k) => k !== t && GZ.idx.has(k));
+  v = v ? [v] : t.length < 6 ? [] : GZ.names.filter((n) => n[0] === t[0] && Math.abs(n.length - t.length) < 2 && oneOff(n, t));
+  NEAR.set(t, v);
+  return v;
+}
+function geoOne(raw, unpinned) {
   raw = liveYear(raw).v;
   if (/\([^)]*\)/.test(raw) && !(T.geo && T.geo[gN(raw)])) {   // "Астана (Целиноград)", as we show it ourselves
     const g = geoOne(raw.replace(/\s*\([^)]*\)/g, ""));
@@ -20925,9 +20973,14 @@ function geoOne(raw) {
   }
   const key = gN(raw);
   if (!key) return null;
-  const pin = T.geo && T.geo[key];
-  if (pin) return { lat: pin[0], lon: pin[1], name: raw.split(",")[0].trim(), label: raw.trim(), level: "pin", c: null, key };
-  const parts = key.split(/\s*,\s*/).map((t) => t.replace(G_PRE, "").trim()).filter(Boolean);
+  const pin = !unpinned && T.geo && T.geo[key];
+  if (pin) {
+    const auto = geoOne(raw, true);
+    if (auto && auto.level === "city" && Math.abs(auto.lat - pin[0]) < .15 && Math.abs(auto.lon - pin[1]) < .25) return auto;
+    const e = GZ.Pl.find((q) => Math.abs(q.lat - pin[0]) < 2e-3 && Math.abs(q.lon - pin[1]) < 2e-3);
+    return e ? { lat: e.lat, lon: e.lon, name: e.ru, was: "", prev: e.prev || "", olds: e.olds || [], label: gLabel(e), level: "city", c: e.c, key } : { lat: pin[0], lon: pin[1], name: raw.split(",")[0].trim(), label: raw.trim(), level: "pin", c: null, key };
+  }
+  const parts = geoTidy(raw).split(", ").filter(Boolean);
   let C2 = null, R2 = null;
   const towns = [];
   for (const t of parts) {
@@ -20944,8 +20997,14 @@ function geoOne(raw) {
     }
     towns.push(t);
   }
-  for (const t of towns) {
+  /* first as written; only then the closest spelling, and then it is marked as a guess */
+  for (const [t, guess] of [...towns.map((t) => [t, false]), ...towns.filter((t) => !G_REGW.test(t)).map((t) => [t, true])]) {
     let a = GZ.idx.get(t) || [];
+    if (guess) {
+      a = geoNear(t).flatMap((n) => GZ.idx.get(n));
+      if (R2) a = a.filter((e2) => R2.some((r) => r.i === e2.r));
+      if (C2) a = a.filter((e2) => e2.c === C2.i);
+    }
     if (!a.length) continue;
     if (R2) a = a.filter((e2) => R2.some((r) => r.i === e2.r)).length ? a.filter((e2) => R2.some((r) => r.i === e2.r)) : a;
     if (C2) a = a.filter((e2) => e2.c === C2.i).length ? a.filter((e2) => e2.c === C2.i) : a;
@@ -20953,11 +21012,20 @@ function geoOne(raw) {
     const e = a.reduce((m, x) => wt(x) > wt(m) ? x : m, a[0]);
     const o = od.find((x) => x.e === e);
     const w = o && !o.alt ? o.n : "";
-    return { lat: e.lat, lon: e.lon, name: e.ru, was: w, prev: w || e.prev || "", olds: e.olds || [], label: gLabel(e), level: "city", c: e.c, key };
+    return { lat: e.lat, lon: e.lon, name: e.ru, was: w, prev: w || e.prev || "", olds: e.olds || [], label: gLabel(e), level: "city", c: e.c, key, guess };
   }
-  if (R2 && !towns.length) {
+  if (R2) {
     const r = C2 ? R2.find((x) => x.c === C2.i) || R2[0] : R2[0];
-    return { lat: r.lat, lon: r.lon, name: r.ru, label: r.ru + ", " + GZ.C[r.c].ru, level: "region", c: r.c, key };
+    return { lat: r.lat, lon: r.lon, name: r.ru, label: r.ru + ", " + GZ.C[r.c].ru, level: "region", c: r.c, key, guess: !!towns.length };
+  }
+  for (const t of towns) {
+    if (G_REGW.test(t)) continue;
+    for (const p of T.people) for (const [k] of PLACE_KEYS) for (const seg of String(p[k] || "").split(/[;\n]/)) {
+      const l = geoTidy(liveYear(seg).v).split(", ");
+      if (!l.includes(t)) continue;
+      const r = l.filter((x) => G_REGW.test(x)).map((x) => GZ.rIdx.get(gReg(x))).find(Boolean);
+      if (r) return { lat: r[0].lat, lon: r[0].lon, name: r[0].ru, label: r[0].ru + ", " + GZ.C[r[0].c].ru, level: "region", c: r[0].c, key, guess: true };
+    }
   }
   if (C2 && !towns.length) return { lat: C2.lat, lon: C2.lon, name: C2.ru, label: C2.ru, level: "country", c: C2.i, key };
   return null;
@@ -20978,7 +21046,7 @@ function geoSplit(raw) {
   if (/[;\n]/.test(s)) return s.split(/[;\n]/).map((x) => x.trim()).filter(Boolean);
   const parts = s.split(",").map((x) => x.trim()).filter(Boolean);
   if (parts.length > 1 && parts.every((x) => {
-    const t = gN(x).replace(G_PRE, "");
+    const t = geoTidy(x);
     return GZ.idx.has(t) && !GZ.cIdx.has(t) && !G_REGW.test(t);
   })) return parts;
   return [s];
@@ -21031,6 +21099,17 @@ function geoWire(el, p) {
     const r = ps.map((x) => [x, geoOne(x)]), ok = r.filter((x) => x[1]), miss = r.filter((x) => !x[1]);
     h.className = "gh" + (ok.length ? " ok" : "");
     h.innerHTML = (ok.length ? esc(ok.map((x) => x[1].label.replace(x[1].name, () => x[1].was ? placeT(x[1]) : x[1].name)).join(" · ")) : "") + (miss.length ? `${ok.length ? " · " : ""}Не нашлось: ${esc(miss.map((x) => x[0]).join(", "))} — <button type="button" data-pinmap>Найти</button>` : "");
+    if (ok.length) {
+      const f = document.createElement("button"), x = ok.find((q) => q[1].guess) || ok[0];
+      f.type = "button";
+      f.className = "gfix";
+      f.textContent = "не то?";
+      f.onclick = (e) => {
+        e.preventDefault();
+        placeFind(liveYear(x[0]).v, null, () => hint(i));
+      };
+      h.append(" ", f);
+    }
     const b = h.querySelector("[data-pinmap]");
     if (b) b.onclick = (e) => {
       e.preventDefault();
@@ -21133,7 +21212,7 @@ function geoGather() {
         if (g.prev && g.was && neverAt(p, g.prev)) g = __spreadProps(__spreadValues({}, g), { prev: "" });
         let sp = spots.get(sk);
         if (!sp) spots.set(sk, sp = __spreadProps(__spreadValues({}, g), { prev: "", items: [] }));
-        sp.items.push({ p, k });
+        sp.items.push({ p, k, raw: liveYear(raw).v });
         if (g.prev && !(sp.old || (sp.old = [])).includes(g.prev)) sp.old.push(g.prev);
         if (k === "bplace" && !first) first = g;
         if (k !== "grave") {
@@ -22250,7 +22329,7 @@ function mapTownHtml(sp, f) {
   const fact = [["Родились", cnt("bplace")], ["Жили", cnt("live")], ["Умерли", cnt("dplace")], ["Похоронены", cnt("grave")]].filter((x) => x[1]);
   return `<div class="mh"><b>${esc(spotT(sp))}</b><small>${esc(sp.label)}${e && e.pop ? " · " + popT(e.pop) + " жителей" : ""}</small>${olds.length ? `<small>Прежние названия: ${esc(olds.join(", "))}</small>` : ""}</div>
 <div class="mst">${fact.map(([t, n]) => `<div><b>${n}</b>${t}</div>`).join("")}${ys.length ? `<div><b>${Math.min(...ys) === Math.max(...ys) ? ys[0] : Math.min(...ys) + "–" + Math.max(...ys)}</b>годы в записях</div>` : ""}${gens > 1 ? `<div><b>${gens}</b>${pl(gens, "поколение", "поколения", "поколений")}</div>` : ""}</div>
-<div class="mwk"></div><button type="button" class="mb" data-pl>Показать пути отсюда и сюда</button>
+<button type="button" class="mfix" data-fix>Не то место?</button><div class="mwk"></div><button type="button" class="mb" data-pl>Показать пути отсюда и сюда</button>
 <h4>${by.size} ${pl(by.size, "человек", "человека", "человек")}</h4><div class="ml">${[...by].sort((a, b) => ((S.get(a[0].id) || {}).b || 9e3) - ((S.get(b[0].id) || {}).b || 9e3)).map(([p, v]) => `<button type="button" class="mr" data-go="${p.id}"><i class="${p.sex}"></i><span><b>${esc(fullName(p))}</b><small>${esc(cap1(v.join(", ")))}</small></span></button>`).join("")}</div>${go(inn, "Приехали сюда из", false)}${go(out, "Уехали отсюда в", true)}`;
 }
 function mapLegHtml(g) {
@@ -23006,6 +23085,10 @@ function mapPanel() {
     const keep = mapKept(), down = pn.scrollTop;
     pageLeave(b.dataset.go, { word: "Назад к карте", page: () => mapOpen({ keep }).then(() => MV && (pn.scrollTop = down)) });
   });
+  pn.querySelectorAll("[data-fix]").forEach((b) => b.onclick = () => {
+    const l = [...new Set(MV.sel.items.map((i) => i.raw))];
+    placeFind(l[0], null, () => MV && mapOpen({ keep: mapKept() }), l.slice(1));
+  });
   pn.querySelectorAll("[data-find]").forEach((b) => b.onclick = () => placeFind(b.dataset.find, b.dataset.np && P(b.dataset.np), () => MV && mapOpen({ keep: mapKept() })));
   pn.querySelectorAll("[data-pin]").forEach((b) => b.onclick = () => {
     MV.pin = b.dataset.pin;
@@ -23258,6 +23341,7 @@ function mapPanel() {
   if (window.ResizeObserver) new ResizeObserver(() => {
     const h = root2.querySelector(".mp").offsetHeight;
     if (h) root2.style.setProperty("--mph", h + "px");
+    if (h && MV && MV.ui && !MV.anim) MV.ui = null, mapPaint();   // the buttons above the box have moved: the names go around them again
   }).observe(root2.querySelector(".mp"));
   root2.querySelector(".mz").onclick = (e) => {
     const b = e.target.closest("button");
@@ -23750,13 +23834,14 @@ function foldSync() {
     }
   }
   foldUI();
+  FLIT = pathOn() && (focusSets() || {}).people || null;
   foldPut();
 }
 /* always right below the name, so that a sign never covers a card, a photo or a date */
-let FUI = [], FOFF = null;   // where the buttons and panels stand, in the signs' own coordinates
+let FUI = [], FOFF = null, FLIT = null;   // where the buttons and panels stand, in the signs' own coordinates
 function foldUI() {
   const q = FOFF = FBOX.getBoundingClientRect();
-  FUI = [...document.querySelectorAll("#bar,#who,#pvw.on,#bNames.on,#bRuler.on,#bLive.on,#bBday.on,#bCom.on,#pop.open,#chatbar.on .cin,#chatbar.on .feed button")].filter((e) => getComputedStyle(e).visibility !== "hidden").map((e) => e.getBoundingClientRect()).filter((r) => r.width).map((r) => [r.left - q.left, r.top - q.top, r.right - q.left, r.bottom - q.top]);
+  FUI = [...document.querySelectorAll("#bar,#who,#pvw.on,#bNames.on,#bRuler.on,#bLive.on,#bBday.on,#bSee.on,#bCom.on,#bWork.on,#heatKey.on,#pop.open,#chatbar.on .cin,#chatbar.on .feed button")].filter((e) => getComputedStyle(e).visibility !== "hidden").map((e) => e.getBoundingClientRect()).filter((r) => r.width).map((r) => [r.left - q.left, r.top - q.top, r.right - q.left, r.bottom - q.top]);
 }
 function foldPut() {
   const on = !!L && VM === "scheme" && FIT.length > 0;
@@ -23771,6 +23856,23 @@ function foldPut() {
     const r = HV.firstChild.getBoundingClientRect();
     tag = [r.left - FOFF.left, r.top - FOFF.top, r.right - FOFF.left, r.bottom - FOFF.top];
   }
+  const clear = [];   // the buttons by a card, and the note under or over a lit path
+  for (const e of [...HV.classList.contains("on") ? HV.querySelectorAll("button") : [], ...document.querySelectorAll("#hud .handle")]) {
+    const r = e.getBoundingClientRect();
+    if (r.width && getComputedStyle(e).visibility !== "hidden") clear.push([r.left - FOFF.left - 3, r.top - FOFF.top - 3, r.right - FOFF.left + 3, r.bottom - FOFF.top + 3]);
+  }
+  if (KIN && KIN.on && KIN.ext && KIN.cx != null) {
+    const e = KIN.ext, u = Math.max(1, Math.min(12, 17 / (72 * k))) * k, y0 = view.y + KIN.y0 * k;
+    clear.push([KIN.cx - e[0] * u - 4, y0 + e[1] * u - 4, KIN.cx + e[0] * u + 4, y0 + e[2] * u + 4]);
+  }
+  /* a lit path: no sign stands on its people, and a folded branch beside it waits until the path goes out */
+  const LP = pathOn() && FLIT ? FLIT : null, lit = [];
+  if (LP) for (const i of LP) {
+    const p = P(i);
+    if (!p || L.rowTop[p.gen] == null) continue;
+    const g = glOff(p), x = view.x + (p.x + g[0]) * k, y = view.y + g[1] * k, w = CW / 2 * k + 2;
+    lit.push([x - w, y + L.rowTop[p.gen] * k - 2, x + w, y + nameBottom(p) * k, i]);
+  }
   for (const o of FIT) {
     const p = P(o.i);
     if (!p || !o.el || L.rowTop[p.gen] == null) continue;
@@ -23778,7 +23880,7 @@ function foldPut() {
     const on2 = (r, y2) => x + w > r[0] && x - w < r[2] && y2 + h > r[1] && y2 - h < r[3];
     let ys = y + (o.lift || 0);
     if (tag && on2(tag, ys)) ys = tag[3] + h + 3;   // under the name box
-    const off = FUI.some((r) => on2(r, ys)) || x < -60 || y < -40 || x > VW + 60 || y > VH + 40 || o.fam && (o.i === sel || o.fam === sel) && !MATE || o.i === sel && !o.fam && (ADDOF || mode === "edit") || LNK && lnkOn() && lnkFam().children.includes(o.i) || put.some((q) => Math.abs(q[0] - x) < q[2] + w && Math.abs(q[1] - y) < q[3] + h);
+    const off = FUI.some((r) => on2(r, ys)) || clear.some((r) => on2(r, ys)) || LP && (!o.fam && !LP.has(o.i) || lit.some((r) => r[4] !== o.i && r[4] !== o.fam && on2(r, ys))) || x < -60 || y < -40 || x > VW + 60 || y > VH + 40 || o.fam && (o.i === sel || o.fam === sel) && !MATE || o.i === sel && !o.fam && (ADDOF || mode === "edit") || LNK && lnkOn() && lnkFam().children.includes(o.i) || put.some((q) => Math.abs(q[0] - x) < q[2] + w && Math.abs(q[1] - y) < q[3] + h);
     if (o.off !== off) o.off = off, o.el.style.visibility = off ? "hidden" : "";
     if (off) continue;
     put.push([x, y, w, h]);
@@ -23819,6 +23921,256 @@ NMB.onclick = () => {
   hovMid();
   nmbSync();
 };
+/* The eye at the bottom: how the tree is looked at; a press lays its round buttons out in a row beside it, a second press puts them away.
+   The pencil at the top, beside the profile: for those who work on the tree */
+const dIc = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const D_EYE = dIc('<path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/>');
+const D_PEN = dIc('<path d="M4 20h4L18 10l-4-4L4 16zM12.500 7.500l4 4M18 15v6M15 18h6"/>');
+const SEEB = document.createElement("button");
+SEEB.id = "bSee";
+SEEB.type = "button";
+SEEB.title = "Как смотреть древо";
+SEEB.setAttribute("aria-label", "Как смотреть древо");
+SEEB.innerHTML = D_EYE;
+document.body.appendChild(SEEB);
+SEEB.setAttribute("aria-expanded", "false");
+const WORKB = document.createElement("button");
+WORKB.id = "bWork";
+WORKB.type = "button";
+WORKB.title = "Дополнить древо";
+WORKB.setAttribute("aria-label", "Дополнить древо");
+WORKB.innerHTML = D_PEN;
+document.body.appendChild(WORKB);
+const HEATIC = dIc('<rect x="6" y="2.800" width="12" height="18.400" rx="3.500"/><path d="M6 15h12v2.700a3.500 3.500 0 0 1-3.500 3.500h-5A3.500 3.500 0 0 1 6 17.700z" fill="currentColor"/>');
+$(".grp.gsee").insertAdjacentHTML("beforeend", '<button class="tb" id="bHeat" title="Что заполнено в карточках" aria-label="Что заполнено в карточках">' + HEATIC + "</button>");
+$("#bHeat").onclick = () => heatSet(!HEAT.on);
+const SEEROW = document.createElement("div");
+SEEROW.id = "seeRow";
+SEEROW.setAttribute("role", "group");
+SEEROW.setAttribute("aria-label", "Как смотреть древо");
+document.body.appendChild(SEEROW);
+const seeShut = () => {
+  SEEROW.classList.remove("open");
+  document.body.classList.remove("seeing");
+  SEEB.setAttribute("aria-expanded", "false");
+};
+function seeFill() {
+  const off = (h) => h.replace(/<path class="no"[^>]*>(<\/path>)?/, "");
+  const rows = [];
+  if (RAILS[VM] !== void 0) rows.push([off(RLB.innerHTML), "Линейка поколений", !!RAILS[VM], () => RLB.onclick()]);
+  rows.push([$("#bAlive svg").outerHTML, "Только живые", !!ALIVE, () => VM === "family" ? $("#bAlive").onclick() : ALB.onclick()]);
+  if (VM === "scheme") rows.push([off(NMB.innerHTML), "Имя у середины", !namesOff(), () => NMB.onclick()]);
+  if (VM === "scheme") rows.push([BDB.innerHTML, "Дни рождения", void 0, () => (seeShut(), BDB.onclick())]);
+  rows.push([HEATIC, "Что заполнено", HEAT.on, () => (seeShut(), heatSet(!HEAT.on))]);
+  SEEROW.innerHTML = "";
+  for (const [ic, t, on, go] of rows) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.innerHTML = ic + `<span>${t}</span>`;
+    if (on !== void 0) b.classList.toggle("on", on), b.setAttribute("aria-pressed", on);
+    b.onclick = () => {
+      go();
+      if (SEEROW.classList.contains("open")) seeFill();
+      nmbSync();
+    };
+    SEEROW.appendChild(b);
+  }
+}
+function seePlace() {
+  const q = SEEB.getBoundingClientRect();
+  SEEROW.style.left = Math.max(10, q.left) + "px";
+  SEEROW.style.bottom = innerHeight - q.top + 8 + "px";
+}
+SEEB.onclick = () => {
+  if (SEEROW.classList.contains("open")) return seeShut();
+  closeMenus();
+  closeFind();
+  seeFill();
+  seePlace();
+  SEEROW.classList.add("open");
+  document.body.classList.add("seeing");
+  SEEB.setAttribute("aria-expanded", "true");
+};
+/* to the left of the pill with those online; where that is too narrow the saving words give up room */
+function workSync() {
+  const who = $("#who"), on = !!L && CMB.ok && !!who && getComputedStyle(who).visibility !== "hidden" && !document.querySelector("#play.on,#mapv.on,#stats.on,#lib.on,#ped.open,#mg") && !document.body.matches(".obon,.pgon,.pinning,.pfull,.looking");
+  WORKB.classList.toggle("on", on);
+  if (!on) return workShut();
+  let r = who.getBoundingClientRect();
+  if (!r.width) return WORKB.classList.remove("on");
+  
+  const x = Math.round(innerWidth - r.left + (innerWidth <= 370 ? 4 : 6)), y = Math.round(r.top + r.height / 2 - 22);
+  if (WORKB.x !== x) WORKB.x = x, WORKB.style.right = x + "px";
+  if (WORKB.y !== y) WORKB.y = y, WORKB.style.top = y + "px";
+}
+every(workSync, 300);
+const UNB = document.createElement("div");
+UNB.id = "unFl";
+for (const [id, t] of [["bUndo", "Отменить"], ["bRedo", "Повторить"]]) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.title = t;
+  b.setAttribute("aria-label", t);
+  b.innerHTML = $("#" + id + " svg").outerHTML;
+  b.onclick = (e) => (e.stopPropagation(), $("#" + id).click(), undoSync());
+  UNB.append(b);
+}
+document.body.appendChild(UNB);
+function undoSync() {
+  const u = $("#bUndo"), r = $("#bRedo"), n = hist.length;
+  if (UNB.n !== void 0 && n > UNB.n) UNB.until = Date.now() + 2e4;
+  UNB.n = n;
+  const editing = mode === "edit" && !!sel || !!PAR;
+  const on = mobile() && !!L && !(u.disabled && r.disabled) && (editing || Date.now() < UNB.until) && !document.querySelector("#play.on,#find.open,#acc.on,#mapv.on,#stats.on,#lib.on,#ped.open,#mg,.menu.open,#seeRow.open") && !document.body.matches(".obon,.pgon,.pinning,.looking,.chaton,.chattype,.heating,.seeing");
+  const done = on && editing && document.querySelector("#pop.open [data-done],[data-pok]"), k = done && done.getBoundingClientRect();
+  document.body.classList.toggle("undoing", !!(k && k.width));
+  UNB.classList.toggle("on", on);
+  if (!on) return;
+  UNB.children[0].disabled = u.disabled;
+  UNB.children[1].disabled = r.disabled;
+  const pop = $("#pop"), under = pop.classList.contains("open") ? innerHeight - pop.getBoundingClientRect().top : 0;
+  const x = k && k.width ? Math.round(k.left - 104) : 14;
+  const y = k && k.width ? Math.round(innerHeight - k.bottom + (k.height - 46) / 2) : Math.round(Math.max(68, under + 10));
+  if (UNB.x !== x || UNB.y !== y) UNB.x = x, UNB.y = y, UNB.style.left = x + "px", UNB.style.bottom = y + "px";
+}
+every(undoSync, 250);
+/* not a window: a few small labelled buttons drop out under the pencil */
+const WORKROW = document.createElement("div");
+WORKROW.id = "workRow";
+WORKROW.setAttribute("role", "group");
+WORKROW.setAttribute("aria-label", "Дополнить древо");
+document.body.appendChild(WORKROW);
+const workShut = () => {
+  WORKROW.classList.remove("open");
+  WORKB.setAttribute("aria-expanded", "false");
+};
+for (const [ic, t, go] of [
+  [dIc('<path d="M12 3.500a8.500 8.500 0 1 1 0 17H5a1.500 1.500 0 0 1-1.500-1.500v-7A8.500 8.500 0 0 1 12 3.500zM12 8.500v7M8.500 12h7"/>'), "Комментарий", () => (REL.on && relClose(), VM !== "scheme" && setView("scheme"), setTimeout(() => CMB.put && CMB.put(), 60))],
+  [dIc('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 10.900c.6.5 1 1.200 1 2.100h5c0-.9.4-1.600 1-2.100A6 6 0 0 0 12 3z"/>'), "Пожелания", () => DRV.wish()]
+]) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.innerHTML = ic + `<span>${t}</span>`;
+  b.onclick = () => {
+    workShut();
+    go();
+    nmbSync();
+  };
+  WORKROW.appendChild(b);
+}
+WORKB.setAttribute("aria-expanded", "false");
+function workMenu() {
+  seeShut();
+  if (WORKROW.classList.contains("open")) return workShut();
+  closeMenus();
+  closeFind();
+  workSync();
+  const q = WORKB.getBoundingClientRect();
+  WORKROW.style.left = Math.max(10, q.left) + "px";
+  WORKROW.style.top = q.bottom + 8 + "px";
+  WORKROW.classList.add("open");
+  WORKB.setAttribute("aria-expanded", "true");
+}
+/* «Что заполнено»: every card is tinted from red (empty) to green (full), with the share of its lines that are filled */
+const HEAT = { on: false, hooked: false, cv: null, key: null };
+const HEATF = ["first", "last", "middle", "birth", "bplace", "live", "job", "edu", "photo"];
+const HEATNONE = () => {
+  try {
+    return new Set(JSON.parse(LS.get("drevo:none") || "[]"));
+  } catch (e) {
+    return /* @__PURE__ */ new Set();
+  }
+};
+const heatOf = (p, none) => HEATF.filter((f) => none.has(p.id + ":" + f) || (f === "photo" ? p.photo || p.photoSrc : String(p[f] || "").replace(/--/g, "").trim())).length / HEATF.length;
+/* the number counts everybody in the tree, also the families that are folded */
+function heatSum() {
+  const none = HEATNONE(), l = T.people.filter((p) => !p.ghostOf), v = l.map((p) => heatOf(p, none));
+  const all = Math.round(v.reduce((a, b) => a + b, 0) / (l.length || 1) * 100), low = v.filter((x) => x < 0.5).length;
+  HEAT.key.querySelector("strong").textContent = all + "%";
+  HEAT.key.querySelector("small").textContent = `У ${low} из ${l.length} человек заполнено меньше половины`;
+  HEAT.key.querySelector("i>u").style.width = all + "%";
+}
+function heatSet(on, stay) {
+  if (!HEAT.cv) {
+    HEAT.cv = document.createElement("canvas");
+    HEAT.cv.id = "heat";
+    $("#stage").append(HEAT.cv);
+    HEAT.key = document.createElement("div");
+    HEAT.key.id = "heatKey";
+    HEAT.key.setAttribute("role", "status");
+    HEAT.key.innerHTML = '<div><strong></strong><b>древа заполнено</b><button type="button" aria-label="Закрыть">✕</button></div><i><u></u></i><small></small>';
+    HEAT.key.querySelector("button").onclick = () => heatSet(false);
+    document.body.appendChild(HEAT.key);
+  }
+  if (!HEAT.hooked) {
+    HEAT.hooked = true;
+    const was = GX.pins;
+    GX.pins = () => (was && was(), heatDraw());
+    every(heatDraw, 300);
+  }
+  if (on === HEAT.on) return;
+  HEAT.on = on;
+  if (on) {
+    if (VM !== "scheme") setView("scheme");
+    if (sel || selFam) select(null);
+    closeMenus();
+    hovOff();
+    HEAT.was = { k: view.k, x: view.x, y: view.y };
+    heatSum();
+  }
+  document.body.classList.toggle("heating", on);
+  HEAT.key.classList.toggle("on", on);
+  if (on) {
+    const b = SC.view || SC.box, t = HEAT.key.getBoundingClientRect().bottom + 12, k = Math.min((VW - 24) / b.w, (VH - t - 16) / b.h) * 0.98;
+    camTo(k, (VW - b.w * k) / 2 - b.x * k, t + (VH - t - 16 - b.h * k) / 2 - b.y * k, 450);
+  }
+  else if (HEAT.was && !stay) camBack(HEAT.was);
+  nmbSync();
+  heatDraw();
+  GX.dirty && GX.dirty();
+}
+function heatDraw() {
+  const cv = HEAT.cv;
+  if (!cv) return;
+  if (HEAT.on && (sel || selFam || VM !== "scheme" || REL.on || PAR)) return heatSet(false, true);   // a card was opened: to fill it in
+  const show = HEAT.on && !!L;
+  cv.style.display = show ? "" : "none";
+  if (!show) return;
+  const d = Math.min(1.5, devicePixelRatio || 1), W = cv.clientWidth, H = cv.clientHeight;
+  if (cv.width !== Math.round(W * d) || cv.height !== Math.round(H * d)) cv.width = Math.round(W * d), cv.height = Math.round(H * d);
+  const c = cv.getContext("2d"), k = view.k, w = CW * k, h = CH * k, none = HEATNONE();
+  c.setTransform(d, 0, 0, d, 0, 0);
+  c.clearRect(0, 0, W, H);
+  c.font = `800 ${Math.max(9, Math.min(28, w * 0.24))}px Inter,sans-serif`;
+  c.textAlign = "center";
+  c.textBaseline = "middle";
+  const round = (x, y) => {
+    c.beginPath();
+    c.roundRect ? c.roundRect(x, y, w, h, w * 0.22) : c.rect(x, y, w, h);
+  };
+  for (const q of VP()) {
+    if (L.rowTop[q.gen] == null) continue;
+    const g = glOff(q), x = view.x + (q.x + g[0]) * k - w / 2, y = view.y + (L.rowTop[q.gen] + g[1]) * k;
+    if (x + w < 0 || y + h < 0 || x > W || y > H) continue;
+    const part = heatOf(q.ghostOf && P(q.ghostOf) || q, none);
+    /* an empty card is pale red with a broken edge; what is filled stands in it as green, from the bottom */
+    c.save();
+    round(x, y);
+    c.fillStyle = TH.dark ? "#4a2626" : "#fbdada";
+    c.fill();
+    c.clip();
+    c.fillStyle = "#1f9d55";
+    c.fillRect(x, y + h * (1 - part), w, h * part);
+    c.restore();
+    round(x, y);
+    c.strokeStyle = part < 0.5 ? "#d9403a" : "#1f9d55";
+    c.lineWidth = Math.max(1, Math.min(3, w * 0.03));
+    c.setLineDash(part < 0.5 && w >= 16 ? [w * 0.11, w * 0.08] : []);
+    c.stroke();
+    c.setLineDash([]);
+    if (w >= 24) c.fillStyle = part > 0.6 ? "#fff" : TH.dark ? "#fff" : "#8f1f1b", c.fillText(Math.round(part * 100) + "%", x + w / 2, y + h / 2);
+  }
+}
 /* Birthdays: the cards light up one after another in the order of the calendar, from today on; a bar tells whose day it is and opens into the list */
 const BDB = document.createElement("button");
 BDB.id = "bBday";
@@ -23837,6 +24189,7 @@ CMB.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
 document.body.appendChild(CMB);
 $("#bComTop").innerHTML = CMB.innerHTML;
 CMB.innerHTML += "<span>Комментарий</span>";
+WORKB.onclick = workMenu;
 const BDT = $("#bBdayTop");
 BDT.innerHTML = BDB.innerHTML;
 const BDP = document.createElement("div");
@@ -23849,10 +24202,27 @@ const BD_M = ["Январь", "Февраль", "Март", "Апрель", "М�
 const bdName = (p) => [p.first, mainLast(p)].filter((x) => x && x !== "--").join(" ") || "Без имени";
 const bdWhen = (n) => n === 0 ? "сегодня" : n === 1 ? "завтра" : "через " + n + " " + pl(n, "день", "дня", "дней");
 /* the living whose day and month are written, the nearest day first */
+function bdMine() {
+  const me = PV.on && (PV.house || PV.me);
+  if (!me) return null;
+  const up = new Set([me]), add = (set, from, way) => {
+    for (let go = true; go; ) {
+      go = false;
+      for (const f of T.families) if (f[from].some((i) => set.has(i))) for (const i of f[way]) set.has(i) || (set.add(i), go = true);
+    }
+  };
+  add(up, "children", "parents");
+  const blood = new Set(up);
+  add(blood, "parents", "children");
+  const out = new Set(blood);
+  for (const f of T.families) if (f.parents.some((i) => blood.has(i)) && f.children.length + f.parents.length > 1) f.parents.forEach((i) => out.add(i));
+  return out;
+}
 function bdList() {
   const now = /* @__PURE__ */ new Date(), t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()), out = [];
+  const mine = bdMine();
   for (const p of VP()) {
-    if (p.ghostOf || p.death && String(p.death).trim() && String(p.death).trim() !== "--") continue;
+    if (mine && !mine.has(p.id) || p.ghostOf || p.death && String(p.death).trim() && String(p.death).trim() !== "--") continue;
     const m = /^\s*(\d{1,2})(?:\(\d+\))?\.(\d{1,2})\.(\d{4})?/.exec(p.birth || "");
     if (!m || !+m[1] || +m[1] > 31 || !+m[2] || +m[2] > 12) continue;
     let y = now.getFullYear(), d = new Date(y, +m[2] - 1, +m[1]);
@@ -24267,7 +24637,7 @@ function chatSync(free, quiet, fold, nb) {
   const cm = CMB.classList.contains("on"), fo = parseFloat(document.body.style.getPropertyValue("--fold")) || 0;
   if (ph) {
     /* the field takes what the round buttons leave; while one writes, the whole width */
-    const w = typ ? VW - 28 : Math.min(300, VW - 32 - nb * 54);
+    const w = typ ? Math.min(300, VW - 86) : Math.round(VW / 2);
     if (CHB.w !== w) CHB.w = w, CHB.style.setProperty("--cw", w + "px");
     CHB.classList.toggle("tiny", w < 150 || !stream);
     CHB.classList.toggle("bare", !stream);
@@ -24280,23 +24650,28 @@ function chatSync(free, quiet, fold, nb) {
 function nmbSync() {
   if ((BD.lit || BDP.classList.contains("on")) && (sel || selFam || REL.on || VM !== "scheme" || document.body.matches(".pgon") || document.querySelector("#mapv.on,#stats.on,#ped.open,#mg"))) bdayEnd();
   const pop = $("#pop"), fold = mobile() && pop.classList.contains("open") && !document.body.matches(".pfull") && mode !== "edit" && POPS === "peek", free = mobile() && !!L && !CLOSE && (fold || !sel && !selFam) && !REL.on && !msel.size && !PICKV && !document.querySelector("#play.on,#intro.on,.menu.open,#find.open,#acc.on,#mapv.on,#stats.on,#ped.open,#mg,.toast.on") && !document.body.matches(".obon");
-  NMB.classList.toggle("on", free && VM === "scheme" && view.k < MIDHI);
-  RLB.classList.toggle("on", free && (VM === "scheme" || VM === "time"));
-  ALB.classList.toggle("on", free && VM !== "family");
+  const see = mobile() && !!L && !CLOSE && (fold || !sel && !selFam) && !REL.on && !msel.size && !PICKV && !PAR && !BD.lit && !BDP.classList.contains("on") && !document.querySelector("#play.on,.menu.open,#find.open,#acc.on,#mapv.on,#stats.on,#ped.open,#mg") && !document.body.matches(".obon,.pinning,.lnkc");
+  NMB.classList.remove("on");
+  RLB.classList.remove("on");
+  ALB.classList.remove("on");
   ALB.classList.toggle("off", !ALIVE);
   const quiet = !document.querySelector("#intro.on,.menu.open,#find.open,#acc.on,#mapv.on,#stats.on,#ped.open,#mg,.toast.on") && !document.body.matches(".obon,.pgon");
-  BDB.classList.toggle("on", !BD.lit && !BDP.classList.contains("on") && VM === "scheme" && !!L && !REL.on && !msel.size && !PICKV && mobile() && free);
+  BDB.classList.remove("on");
+  SEEB.classList.toggle("on", see);
+  see ? SEEROW.classList.contains("open") && seePlace() : seeShut();
   BDT.style.display = !mobile() && VM === "scheme" ? "" : "none";
   BDT.classList.toggle("on", !!BD.lit || BDP.classList.contains("on"));
   const lt = ALIVE ? "Показать всех" : "Показать только живых";
   if (ALB.title !== lt) ALB.title = lt, ALB.setAttribute("aria-label", lt);
   /* side by side from the left, without holes; above the folded card when there is one */
   let nb = 0;
-  for (const b of [RLB, NMB, ALB, BDB]) if (b.classList.contains("on")) b.style.setProperty("--i", nb++);
+  for (const b of [SEEB, RLB, NMB, ALB, BDB]) if (b.classList.contains("on")) b.style.setProperty("--i", nb++);
   if (BD.lit || BDP.classList.contains("on")) nb = 0;
   for (const b of [RLB, NMB, ALB]) if (BDP.classList.contains("on")) b.classList.remove("on");
   if (free) document.body.style.setProperty("--fold", fold ? Math.round(innerHeight - pop.offsetTop) + "px" : "0px");
-  chatSync(free, quiet, fold, nb);
+  chatSync(see || free, quiet, fold, nb);
+  CMB.classList.remove("on", "low");
+  workSync();
   RLB.classList.toggle("off", !RAILS[VM]);
   const q = RAILS[VM] ? "Скрыть линейку поколений" : "Показать линейку поколений";
   if (RLB.title !== q) RLB.title = q, RLB.setAttribute("aria-label", q);
@@ -25267,6 +25642,24 @@ body.obon #tdtab{left:auto!important;right:0;top:6px!important;padding:8px 3px!i
 /* iPhone: the panels stand on the keyboard */
 #pop{margin-bottom:var(--kb,0px)}#relp{margin-bottom:var(--kb,0px)}@media (max-width:720px){#pop{max-height:calc(100dvh - 96px - var(--kb,0px))}.menu{max-height:calc(100dvh - 90px - var(--kb,0px))}
 #intro{padding:12px 16px 14px;border-radius:22px;gap:6px}#intro h3{font-size:18px;margin-top:2px}#intro p{font-size:14.500px;line-height:1.38}#intro footer .btn{height:44px;font-size:15.500px}#intro .ibk{width:44px;height:44px}#intro .ick{width:22px;height:22px;vertical-align:-4px}#intro .li{padding:8px 13px}#intro .li b{font-size:15px}}
+#bSee{position:fixed;left:max(12px,env(safe-area-inset-left));margin-left:calc(var(--i,0)*54px);bottom:max(14px,calc(var(--fold,0px) + 10px),env(safe-area-inset-bottom));z-index:4;width:46px;height:46px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--panel);color:var(--text);border:.5px solid var(--line);box-shadow:var(--sh1);opacity:0;visibility:hidden;transform:scale(.8);transition:opacity .2s,transform .2s,bottom .28s cubic-bezier(.22,.8,.3,1),visibility 0s .2s}#bSee.on{opacity:1;visibility:visible;transform:none;transition:opacity .2s,transform .2s,bottom .28s cubic-bezier(.22,.8,.3,1)}#bSee svg{width:22px;height:22px}@media (min-width:721px) and (min-height:501px){#bSee{display:none}}
+#workRow{position:fixed;z-index:32;display:flex;flex-direction:column;align-items:flex-start;gap:8px;visibility:hidden;pointer-events:none;transition:visibility 0s .18s}#workRow.open{visibility:visible;transition:none}#workRow button{display:flex;align-items:center;gap:9px;height:44px;padding:0 16px 0 12px;border-radius:22px;background:var(--panel);color:var(--text);border:.5px solid var(--line);box-shadow:var(--sh2);font:inherit;font-size:14px;font-weight:600;white-space:nowrap;cursor:pointer;pointer-events:auto;opacity:0;transform:translateY(-8px);transition:opacity .15s,transform .18s cubic-bezier(.22,.8,.3,1)}#workRow.open button{opacity:1;transform:none}#workRow button.on{background:var(--text);color:var(--bg)}#workRow svg{width:21px;height:21px;flex:none}
+#bWork{position:fixed;z-index:4;width:46px;height:46px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--panel);color:var(--text);border:.5px solid var(--line);box-shadow:var(--sh1);opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s}#bWork.on{opacity:1;visibility:visible;transition:opacity .2s}#bWork svg{width:22px;height:22px}body.tight #who .st{max-width:18vw;overflow:hidden;text-overflow:ellipsis}
+#heat{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:1}
+#heatKey{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 12px);z-index:40;display:none;width:min(360px,calc(100vw - 24px));box-sizing:border-box;padding:10px 10px 14px 18px;border-radius:22px;background:var(--panel);color:var(--text);border:.5px solid var(--line);box-shadow:var(--sh2)}#heatKey.on{display:block}#heatKey>div{display:flex;align-items:center;gap:10px}#heatKey strong{font-size:40px;line-height:1;font-weight:800;letter-spacing:-.03em;color:#d9403a}#heatKey b{flex:1;font-size:15px;line-height:1.2}#heatKey button{width:40px;height:40px;border:0;border-radius:50%;background:var(--soft);color:inherit;cursor:pointer;flex:none}#heatKey i{display:block;height:8px;margin:8px 8px 7px 0;border-radius:4px;background:rgba(217,64,58,.25);overflow:hidden}#heatKey u{display:block;height:100%;background:#1f9d55}#heatKey small{display:block;font-size:13px;color:var(--grey)}
+body.heating>:not(#stage):not(#heatKey):not(#toast),body.heating #stage>:is(#pop,#rail,#peers,#hudsvg,#pins,#hv,#folds,#bdpl,#marks){visibility:hidden!important}body.heating>:not(#stage):not(#heatKey):not(#toast) *{visibility:hidden!important}
+#who button.rb{position:relative;width:44px;height:44px;min-width:44px;flex:none;background:var(--panel);color:var(--text);border:.5px solid var(--line);box-shadow:var(--sh1)}#who button.rb svg{width:21px;height:21px}#who .rb .dt{position:absolute;right:2px;top:2px;box-shadow:0 0 0 2px var(--panel)}#who .st:has(.sn){padding:0 12px;gap:0;align-items:center;justify-content:center;min-width:32px}#who .st .sn{display:block;max-width:0;opacity:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;transition:max-width .3s cubic-bezier(.22,.8,.3,1),opacity .2s,margin-left .3s}#who .st.open .sn,#who .st.off .sn,#who .st.code .sn{max-width:min(34vw,190px);opacity:1;margin-left:7px}#bWork{width:44px;height:44px}
+@media (max-width:720px){#who{gap:6px}#who .pill:has(.st.open,.st.off,.st.code) .pe{margin-left:-24px}}@media (max-width:400px){#who button.rb,#bWork{width:42px;height:42px;min-width:42px}}@media (max-width:370px){#who{gap:4px}#who button.rb,#bWork{width:37px;height:37px;min-width:37px}#who .pill:has(.st.open,.st.off,.st.code) .pe{display:none}#who .st.open .sn,#who .st.off .sn,#who .st.code .sn{max-width:84px}}
+body.seeing #toast:not(.act){display:none}
+#bTheme,#bMore{display:none!important}
+@media (max-width:720px){#bFit{display:none!important}}
+#unFl{position:fixed;z-index:31;display:flex;gap:8px;visibility:hidden}
+#unFl.on{visibility:visible}
+#unFl button{width:46px;height:46px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--panel);color:var(--text);border:.5px solid var(--line);box-shadow:var(--sh2);cursor:pointer}
+#unFl button:disabled{opacity:.35}
+#unFl svg{width:21px;height:21px}
+body.undoing :is(#pop,.pbar) .acts{padding-left:108px}
+#seeRow{position:fixed;z-index:32;display:flex;flex-direction:column;align-items:flex-start;gap:8px;visibility:hidden;pointer-events:none}#seeRow.open{visibility:visible}#seeRow button{display:flex;align-items:center;gap:9px;height:44px;padding:0 16px 0 12px;border-radius:22px;background:var(--panel);color:var(--text);border:.5px solid var(--line);box-shadow:var(--sh2);font:inherit;font-size:14px;font-weight:600;white-space:nowrap;cursor:pointer;pointer-events:auto;opacity:0;transform:translateY(8px);transition:opacity .15s,transform .18s cubic-bezier(.22,.8,.3,1)}#seeRow.open button{opacity:1;transform:none}#seeRow button.on{background:var(--text);color:var(--bg)}#seeRow svg{width:21px;height:21px;flex:none}
 #hv.nob>span{box-sizing:border-box}#bNames,#bRuler,#bLive,#bBday{position:fixed;left:max(12px,env(safe-area-inset-left));margin-left:calc(var(--i,0)*54px);bottom:max(14px,calc(var(--fold,0px) + 10px),env(safe-area-inset-bottom));z-index:4;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--panel);color:var(--text);border:.5px solid var(--line);box-shadow:var(--sh1);opacity:0;visibility:hidden;transform:scale(.8);transition:opacity .2s,transform .2s,visibility 0s .2s}#bNames.on,#bRuler.on,#bLive.on,#bBday.on{opacity:1;visibility:visible;transform:none;transition:opacity .2s,transform .2s}#bNames svg,#bRuler svg,#bLive svg,#bBday svg{width:22px;height:22px;display:block}#bNames .no,#bRuler .no,#bLive .no{opacity:0;transition:opacity .15s}#bNames.off,#bRuler.off,#bLive.off{color:var(--grey)}#bNames.off .no,#bRuler.off .no,#bLive.off .no{opacity:1}@media (max-width:720px){#find{border-radius:16px}#find>svg{width:22px;height:22px;margin:0 12px 0 16px}#find input{font-size:17px}#find .fx{width:52px;height:52px}body.h-hits #who{opacity:0;pointer-events:none}#who{transition:opacity .15s}}#find.part{clip-path:inset(-60px 0 -100vh -60px)}#find.part #hits{clip-path:none}.lv>span{display:block;margin:0 0 6px;font-size:13px;font-weight:500;color:var(--grey)}.rpill.rph{visibility:hidden!important;animation:none!important}.lv>span i{font-style:normal;color:var(--grey);font-weight:500}.lrs{display:grid;gap:8px}.lr{display:grid;grid-template-columns:1fr 82px;gap:0 8px;align-items:start}.lr .gh{grid-column:1/-1}.lr .ly{text-align:center;padding-left:8px!important;padding-right:8px!important}.lr .ly.bad{box-shadow:inset 0 0 0 2px #d9480f}.ladd{display:inline-flex;align-items:center;gap:7px;margin-top:8px;min-height:40px;padding:0 14px 0 11px;border-radius:999px;background:var(--soft);font-size:14px;font-weight:600;color:var(--text)}.ladd svg{width:16px;height:16px}#ob .lv{text-align:left}#ob .lv>span,#ob .lv .fi{display:none}
 .tgl{font-style:normal;font-weight:700;color:var(--text)}#mg .shl{display:flex;flex-direction:column;gap:8px;border-radius:16px;background:rgba(128,128,128,.12);padding:14px}#mg .shl>b{font-size:16px}#mg .shl>small{opacity:.6;font-size:13px;margin-top:-6px}#mg .shb{display:flex;gap:8px;flex-wrap:wrap}#mg .shb button{display:flex;align-items:center;justify-content:center;gap:8px;flex:1 1 auto;min-height:48px;border-radius:14px;font-size:15.500px;white-space:nowrap}#mg .shb svg{width:19px;height:19px;flex:none}#mg .shb .chip{background:var(--panel);color:var(--text);border:0;font-weight:700}#mg .lnk{align-self:center;font:inherit;font-size:13px;background:none;border:0;color:inherit;opacity:.6;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px 10px}#mg .shl .soc{margin:0;display:flex;flex-wrap:wrap;gap:8px}#mg .shl .soc a{flex:1 1 auto;justify-content:center;background:var(--panel)}
 #mg .fl2{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600}#mg .hint2{opacity:.6;font-size:12.5px;line-height:1.35;margin-top:-2px}#bc{display:flex;flex-wrap:wrap;gap:6px}#bc:empty,#br:empty,#bn:empty{display:none}#br{display:flex;flex-direction:column;gap:6px}#mg .cnt{display:grid;grid-template-columns:1fr 1fr;gap:8px}#mg .cnt span{background:rgba(128,128,128,.12);border-radius:14px;padding:12px;font-size:13px;line-height:1.3}#mg .cnt b{display:block;font-size:24px}#bn details{margin-top:8px;font-size:14px}#bn summary{cursor:pointer;padding:6px 0}#bn details p{max-height:160px;overflow:auto}#mg .go:disabled{opacity:.3}
@@ -25294,7 +25687,7 @@ body.obon #tdtab{left:auto!important;right:0;top:6px!important;padding:8px 3px!i
 .chs{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 14px 8px;font-size:13.500px;line-height:1.35;color:var(--grey)}.chs:empty{display:none}.chs button{flex:none;border:0;background:none;color:var(--text);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;padding:6px 0;cursor:pointer}.cho{display:flex;flex-direction:column;gap:2px;padding:2px 0 10px}.cho button{display:flex;justify-content:space-between;gap:12px;padding:11px 12px;border:0;border-radius:14px;background:none;color:var(--text);font:inherit;font-size:15px;text-align:left;cursor:pointer}.cho button:hover{background:var(--soft)}.cho small{color:var(--grey);font-size:13px;flex:none}.chro{flex:none;padding:14px 16px;text-align:center;font-size:14px;color:var(--grey);border-top:1px solid var(--line)}
 #chat.ro .cin,#chat.ro .che,#chat:not(.ro) .chro,#chat.pickf .cin,#chat.pickf .chro{display:none}.thr{margin:10px 0 0;font-size:14px;color:var(--grey)}#chatbar .rooms{display:flex;gap:6px;pointer-events:auto;max-width:100%}#chatbar .feed .rooms button{padding:6px 13px;border-radius:16px;background:var(--panel);color:var(--text);border:1px solid var(--line);font-size:13.500px;font-weight:600;opacity:1;display:block;white-space:nowrap}#chatbar .feed .rooms .on{background:var(--text);color:var(--bg);border-color:var(--text)}
 #chatbar{position:fixed;z-index:4;right:12px;bottom:max(12px,env(safe-area-inset-bottom));box-sizing:border-box;width:372px;color:var(--text);opacity:0;visibility:hidden;transform:translateY(8px);pointer-events:none;transition:opacity .2s,transform .2s,bottom .28s cubic-bezier(.22,.8,.3,1),visibility 0s .2s}#chatbar.on{opacity:1;visibility:visible;transform:none;transition:opacity .2s,transform .2s,bottom .28s cubic-bezier(.22,.8,.3,1)}#chatbar .cin{pointer-events:auto;align-items:center;background:var(--panel);border:1.5px solid var(--text);border-radius:25px;padding:3px 4px;box-shadow:var(--sh2)}#chatbar .cin:focus-within{box-shadow:0 0 0 3px var(--line),var(--sh2)}#chatbar .cin [data-open]{position:relative;background:none;color:var(--text)}#chatbar .cin [data-open]:hover{background:var(--soft)}#chatbar textarea::placeholder{color:var(--grey);opacity:1}#chatbar .ph1::placeholder{animation:ph1 .5s}#chatbar .ph2::placeholder{animation:ph2 .5s}@keyframes ph1{from{color:transparent}}@keyframes ph2{from{color:transparent}}#chatbar em{position:absolute;right:-3px;top:-4px;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:10px;background:#e02020;color:#fff;font:700 12px/20px Inter,sans-serif;text-align:center}#chatbar .feed{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:0 6px 9px}#chatbar .feed button{pointer-events:auto;display:flex;align-items:flex-start;gap:8px;max-width:100%;box-sizing:border-box;border:0;margin:0;padding:6px 13px 6px 6px;border-radius:19px;background:var(--text);color:var(--bg);opacity:.86;font:inherit;font-size:14.5px;line-height:1.35;text-align:left;cursor:pointer}#chatbar .feed .ava.s{width:26px;height:26px;font-size:10.5px}#chatbar .feed span:last-child{min-width:0;padding-top:3px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}#chatbar .feed b{font-weight:700;margin-right:2px}#chatbar .feed .in{animation:fdin .32s cubic-bezier(.22,.8,.3,1)}@keyframes fdin{from{opacity:0;transform:translateY(16px)}to{opacity:.86}}@media (max-width:720px),(max-height:500px){#chatbar{right:max(14px,env(safe-area-inset-right));bottom:max(14px,calc(var(--fold,0px) + 10px),env(safe-area-inset-bottom));width:auto}#chatbar .feed,#chatbar textarea,#chatbar [data-csend]{display:none}#chatbar .cin{padding:2px;border-radius:50%;background:var(--text)}#chatbar .cin [data-open],#chatbar .cin [data-open]:hover{background:none;color:var(--bg)}}
-@media (max-width:720px){#chatbar{left:max(14px,env(safe-area-inset-left));width:auto;bottom:calc(max(14px,env(safe-area-inset-bottom)) + var(--kb,0px))}#chatbar .cin{width:var(--cw,170px);box-sizing:border-box;margin-left:auto;padding:2px 3px;border-radius:25px;background:var(--panel);transition:width .22s cubic-bezier(.22,.8,.3,1)}#chatbar textarea{display:block}#chatbar textarea::placeholder{font-size:15px;white-space:nowrap}#chatbar .cin [data-open],#chatbar .cin [data-open]:hover{background:none;color:var(--text)}.chattype #chatbar [data-csend]{display:grid}#chatbar .feed{display:flex;padding:0 0 8px;gap:5px}#chatbar.up .feed{padding-bottom:62px}#chatbar .feed button{max-width:min(82%,330px);font-size:14px;padding:5px 12px 5px 5px}#chatbar.bare .feed,#chatbar.tiny textarea{display:none}#chatbar.tiny .cin{width:46px;padding:2px;border-radius:50%;background:var(--text)}#chatbar.tiny .cin [data-open],#chatbar.tiny .cin [data-open]:hover{background:none;color:var(--bg)}#bCom.low{bottom:max(14px,calc(var(--fold,0px) + 10px),env(safe-area-inset-bottom))}.chattype :is(#bNames,#bRuler,#bLive,#bBday,#pvw){opacity:0!important;visibility:hidden!important}}@media (max-width:720px) and (max-height:340px){#chatbar .feed button:not(:last-child){display:none}}
+@media (max-width:720px){#chatbar{left:max(14px,env(safe-area-inset-left));width:auto;bottom:calc(max(14px,env(safe-area-inset-bottom)) + var(--kb,0px))}#chatbar .cin{width:var(--cw,170px);box-sizing:border-box;margin-left:auto;padding:2px 3px;border-radius:25px;background:var(--panel);transition:width .22s cubic-bezier(.22,.8,.3,1)}#chatbar textarea{display:block}#chatbar textarea::placeholder{font-size:15px;white-space:nowrap}#chatbar .cin [data-open],#chatbar .cin [data-open]:hover{background:none;color:var(--text)}.chattype #chatbar [data-csend]{display:grid}#chatbar .feed{display:flex;padding:0 0 8px;gap:5px}#chatbar.up .feed{padding-bottom:62px}#chatbar .feed button{max-width:var(--cw,170px);font-size:14px;padding:5px 12px 5px 5px}#chatbar.bare .feed,#chatbar.tiny textarea{display:none}#chatbar.tiny .cin{width:46px;padding:2px;border-radius:50%;background:var(--text)}#chatbar.tiny .cin [data-open],#chatbar.tiny .cin [data-open]:hover{background:none;color:var(--bg)}#bCom.low{bottom:max(14px,calc(var(--fold,0px) + 10px),env(safe-area-inset-bottom))}.chattype :is(#bNames,#bRuler,#bLive,#bBday,#pvw){opacity:0!important;visibility:hidden!important}}@media (max-width:720px) and (max-height:340px){#chatbar .feed button:not(:last-child){display:none}}
 .cmt{display:flex;gap:9px;margin:0 0 10px}.cmt>.ava{margin-top:1px}.cmt>div:not(.cmo){min-width:0;flex:1}.cmt small{display:block;font-size:12.5px;line-height:1.35;color:var(--grey)}.cmt small b{color:var(--text);font-weight:600}.cmt p{margin:2px 0 0;font-size:15px;line-height:1.42;white-space:pre-wrap;overflow-wrap:anywhere}.cmo{display:flex;gap:16px}.cmo button,.cmall{font:inherit;font-size:13px;font-weight:600;color:var(--grey);background:none;border:0;padding:0;min-height:34px;cursor:pointer}.cmo button:hover,.cmall:hover{color:var(--text)}.cmo [data-cs]{color:var(--text)}.cmt:has(textarea){flex-direction:column;gap:2px}.cin{display:flex;align-items:flex-end;gap:6px;background:var(--soft);border-radius:20px;padding:3px 3px 3px 14px}.cin textarea{flex:1;min-width:0;border:0;background:none;color:var(--text);font:inherit;font-size:16px;line-height:1.35;padding:8px 0;margin:0;resize:none;outline:0;height:39px;box-sizing:border-box;overflow-y:auto;scrollbar-width:none}.cin:focus-within{box-shadow:0 0 0 2px var(--line)}.cin button{flex:none;width:38px;height:38px;border-radius:50%;border:0;padding:0;background:var(--text);color:var(--bg);display:grid;place-items:center;cursor:pointer;transition:opacity .16s}.cin button:disabled{opacity:.25;cursor:default}.cin button svg{width:20px;height:20px}.cz{display:block;margin:6px 0 0 14px;font-size:12.5px;color:var(--grey)}#chat{position:fixed;z-index:71;display:none;flex-direction:column;background:var(--panel);color:var(--text);right:12px;height:min(430px,calc(100dvh - 140px));bottom:12px;width:372px;border-radius:22px;box-shadow:var(--sh1);overflow:hidden}#chat.on{display:flex;animation:chin .26s cubic-bezier(.22,.9,.28,1)}@keyframes chin{from{opacity:0;translate:0 14px}}#chat .fh{display:flex;align-items:center;gap:8px;padding:12px 12px 10px 18px;border-bottom:1px solid var(--line)}#chat .fh b{font-size:17px}#chat .fh span{font-size:13px;color:var(--grey);flex:1}#chat .fx{margin-left:auto;width:38px;height:38px;border:0;border-radius:50%;background:var(--soft);color:var(--text);display:grid;place-items:center;cursor:pointer}#chat .fx svg{width:18px;height:18px}.chl{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:10px 14px;display:flex;flex-direction:column}.chl>:first-child{margin-top:auto}.cday{align-self:center;font-size:12.5px;color:var(--grey);margin:12px 0 4px}.msg{display:flex;gap:8px;align-items:flex-start;margin-top:3px;max-width:88%}.msg.first{margin-top:10px}.msg.me{align-self:flex-end}.msg>i{width:28px;flex:none}.msg>div{min-width:0}.msg b{display:block;font-size:12.5px;font-weight:600;margin:0 0 3px 2px;color:var(--grey)}.msg p{display:flow-root;margin:0;width:fit-content;max-width:100%;box-sizing:border-box;padding:8px 12px;border-radius:17px;background:var(--soft);font-size:15px;line-height:1.38;white-space:pre-wrap;overflow-wrap:anywhere}.msg p[role]{cursor:pointer}.msg.me p{background:var(--text);color:var(--bg);margin-left:auto}.msg p small{font-size:11.5px;opacity:.62;margin-left:8px;white-space:nowrap;float:right;margin-top:4px}.msg .cmo{padding:0 4px}.msg.me .cmo{justify-content:flex-end}.chi{margin:auto;text-align:center;color:var(--grey);font-size:14.5px;line-height:1.45;max-width:250px}#chat .cmall{align-self:center}#chat>.cin{margin:8px 10px 10px}.che{display:flex;align-items:center;justify-content:space-between;padding:6px 18px 0;font-size:13px;color:var(--grey)}.che[hidden]{display:none}.che button{font:inherit;font-weight:600;border:0;background:none;color:var(--text);min-height:34px;cursor:pointer}#chat.full{height:calc(100dvh - 138px)}#chat .fx+.fx{margin-left:0}@media (max-width:720px),(max-height:500px){#chat{inset:auto 0 0;width:auto;box-sizing:border-box;height:min(calc(430px + var(--kb,0px)),calc(100dvh - 76px));border-radius:22px 22px 0 0;padding:0 env(safe-area-inset-right,0px) calc(env(safe-area-inset-bottom,0px) + var(--kb,0px)) env(safe-area-inset-left,0px)}#chat.full{height:100dvh;border-radius:0;padding-top:env(safe-area-inset-top,0px)}#chat>.cin{margin:8px 10px}#chat .fh{padding:8px 10px 8px 18px}}#who .hc{position:relative}#who .hc em{position:absolute;right:-3px;top:-3px;min-width:17px;height:17px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#e02020;color:#fff;font:700 11px/17px Inter,sans-serif;text-align:center}#pins{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2;opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s}#pins.on{opacity:1;visibility:visible;transition:opacity .2s}.pin{position:absolute;left:0;top:-38px;width:38px;height:38px;margin:0;padding:0;border:0;background:none;transform-origin:0 100%;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}.pin>span,.pin em{opacity:1}.pin.aside{pointer-events:none}.pin.aside :is(span,em),.pin.aside::before{opacity:0}.pin::after{content:"";position:absolute;inset:-5px}.pin>span{display:grid;place-items:center;width:38px;height:38px;box-sizing:border-box;border-radius:50% 50% 50% 5px;background:var(--panel);box-shadow:0 0 0 1px rgba(127,127,127,.28),0 4px 14px rgba(0,0,0,.24);transform-origin:0 100%}.pin .ava.s{width:30px;height:30px;font-size:11.5px}.pin.many>span{background:var(--text);color:var(--bg);font-size:15px;border-radius:50%}.pin.open>span{box-shadow:0 0 0 2.5px var(--text),0 4px 14px rgba(0,0,0,.24)}.pin em{position:absolute;right:-5px;bottom:-4px;min-width:17px;height:17px;box-sizing:border-box;padding:0 4px;border-radius:9px;background:var(--text);color:var(--bg);font:700 11px/17px Inter,sans-serif;text-align:center;box-shadow:0 0 0 2px var(--panel)}.pin.new::before{content:"";position:absolute;z-index:1;right:-1px;top:-1px;width:11px;height:11px;border-radius:50%;background:#e02020;box-shadow:0 0 0 2px var(--panel)}.pin.in>span{animation:pinin .34s cubic-bezier(.2,1.4,.4,1)}@keyframes pinin{from{opacity:0;scale:.3}}@media (hover:hover){.pin:hover>span{scale:1.08}}.pin>span{transition:scale .16s,opacity .16s}#ping{z-index:3;pointer-events:none}body.pinning #stage,body.pinning #stage *{cursor:crosshair!important}body.pinning :is(#hv,#lnk){display:none!important}body:is(.pinning,.pinlow) :is(#bNames,#bRuler,#bLive,#bBday,#bCom){opacity:0!important;visibility:hidden!important}#pinbar{width:max-content;position:fixed;z-index:31;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);display:none;align-items:center;gap:12px;box-sizing:border-box;max-width:calc(100vw - 20px);padding:6px 6px 6px 18px;border-radius:26px;background:var(--text);color:var(--bg);font-size:14.5px;font-weight:600;line-height:1.25;box-shadow:var(--sh2)}#pinbar.on{display:flex;animation:chin .22s ease-out}#pinbar button{flex:none;font:inherit;border:0;border-radius:20px;min-height:40px;padding:0 16px;background:var(--panel);color:var(--text);cursor:pointer}#pinp{position:fixed;z-index:30;left:0;top:0;display:none;flex-direction:column;box-sizing:border-box;width:330px;max-height:min(460px,calc(100dvh - 150px));background:var(--panel);color:var(--text);border-radius:22px;box-shadow:0 0 0 .5px var(--line),var(--sh2);padding:10px 12px 12px}#pinp.on{display:flex}#pinp.low{left:10px;right:10px;top:auto;bottom:calc(max(10px,env(safe-area-inset-bottom)) + var(--kb,0px));width:auto;max-width:520px;margin:auto;max-height:min(50dvh,calc(100dvh - 150px - var(--kb,0px)));animation:chin .22s ease-out}.ph3{display:flex;align-items:center;justify-content:space-between;padding:0 0 6px 6px}.ph3 b{font-size:15px}.ph3 .fx{width:36px;height:36px;border:0;border-radius:50%;background:var(--soft);color:var(--text);display:grid;place-items:center;cursor:pointer}.ph3 .fx svg{width:16px;height:16px}#pinp>.cl{overflow-y:auto;overscroll-behavior:contain;min-height:0;padding:2px 4px 0 4px}#pinp>.cin{flex:none}#bCom{position:fixed;z-index:4;right:394px;bottom:max(12px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px;box-sizing:border-box;height:46px;padding:0 19px 0 15px;border:1px solid var(--line);border-radius:23px;background:var(--panel);color:var(--text);font:inherit;font-size:14.5px;font-weight:600;white-space:nowrap;box-shadow:var(--sh1);cursor:pointer;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .2s,transform .2s,bottom .28s cubic-bezier(.22,.8,.3,1),visibility 0s .2s}#bCom.on{opacity:1;visibility:visible;transform:none;transition:opacity .2s,transform .2s,bottom .28s cubic-bezier(.22,.8,.3,1)}#bCom svg{width:21px;height:21px;display:block;flex:none}@media (max-width:720px),(max-height:500px){#bCom{right:max(14px,env(safe-area-inset-right));bottom:calc(max(14px,calc(var(--fold,0px) + 10px),env(safe-area-inset-bottom)) + 54px)}}.ldocs{margin-top:12px}.lava{display:flex;gap:12px;align-items:center;padding:10px;margin-bottom:10px;border-radius:16px;background:var(--soft)}.lava img{width:62px;height:84px;border-radius:13px;object-fit:cover;object-position:top;flex:none}.lava>div{flex:1;min-width:0}.lava b{display:block;font-size:14.5px;line-height:1.3;font-weight:600}.lava span{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}.lava .btn,.lava .chip{width:auto;flex:none;min-height:40px;margin:0;padding:0 14px;border-radius:12px;font-size:14px}.lava .chip{background:var(--panel)}.lask{display:flex;flex-direction:column;align-items:center;gap:14px;padding:4px 0}.lask img{max-width:100%;height:190px;border-radius:16px;object-fit:contain}.lask .lppl2{width:100%}.laskf{display:flex;gap:8px;justify-content:flex-end;align-items:center;padding:10px 20px 18px}.laskf .btn{width:auto;margin:0}#lib .lset{align-self:flex-start;min-height:44px;text-align:left}.ldocs h5{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px;font-size:13px;font-weight:600;color:var(--grey)}.ldocs h5 button{font:inherit;color:var(--text);border:0;background:none;cursor:pointer;padding:6px 0}.lstrip{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -2px;padding:2px}.lstrip::-webkit-scrollbar{display:none}.ls{flex:none;width:72px;height:72px;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}.ls .lt{border-radius:13px}.ls .lt.pg{padding:7px 7px 0}.ls .lt.no{gap:2px}.ls .lt.no em{font-size:11px}.ls.plus{display:flex;align-items:center;justify-content:center;gap:9px;border-radius:13px;background:var(--soft);color:var(--grey)}.ls.plus svg{width:20px;height:20px}.ls.plus.wide{width:100%;height:44px;font-size:14px;font-weight:600}.ldocs.adds svg{width:18px;height:18px;flex:none}
 @media (max-width:720px){#lib>header{padding:10px 14px 8px}#lib h2{font-size:21px}#lib .lbar{padding:0 14px 10px;gap:8px}#lib .lq{flex:1 1 100%}#lib .tabs button{padding:0 11px;font-size:13.5px}#lib .lsort svg{width:16px;height:16px}#lib .lsort{display:flex;align-items:center;gap:6px;font-size:13px}#lib main{padding:4px 14px 40px}#lib .lgrid{grid-template-columns:1fr 1fr;gap:18px 12px}#lib .la{align-items:stretch}.lpan{max-height:none;border-radius:0;width:100%}#lib .lv{flex-direction:column}.lpic{flex:0 0 52%;min-height:0}.lz{min-height:0}#lib .lv:has(.lz.big):not(:has(.lkind)) .linf{display:none}#lib .lv:has(.lz.big):not(:has(.lkind)) .lpic{flex:1}.linf{width:100%;flex:1;min-height:0;padding:16px 18px calc(24px + env(safe-area-inset-bottom))}#lib .lv:has(.lkind) .lpic{flex-basis:26%}}
 @media (min-width:721px) and (max-width:899.98px) and (min-height:621px),(min-width:721px) and (max-aspect-ratio:9999/10000) and (min-height:621px){#pop.ed:not(.ttl){max-height:max(300px,calc(48dvh - var(--kb,0px)/2))}}@media (min-width:721px){body.psheet #toast.act{bottom:calc(var(--sheet,0px) + 24px)}}#ksh.pin,#ksh.pin.on{background:none}#ksh.pin .kp{position:absolute;width:340px;max-height:calc(100dvh - 24px);box-shadow:var(--sh2);border:.5px solid var(--line);transform:scale(.96);transition:transform .18s cubic-bezier(.22,.9,.28,1),opacity .14s}#ksh.pin.on .kp{transform:none}#ksh.pin header{padding:14px 14px 4px 18px}#ksh.pin .kb{padding-bottom:10px}#ksh.pin .kbig{min-height:52px}#ksh{position:fixed;inset:0;z-index:90;display:flex;align-items:flex-end;justify-content:center;background:#0000;transition:background .2s}#ksh.on{background:#0006}#ksh.top{align-items:flex-start;padding-top:8px;box-sizing:border-box}#ksh.top .kp{border-radius:24px;max-height:58dvh}@media(max-width:400px){#pop.peek .nm>span{white-space:normal;line-height:1.15}}#ksh .kp{width:100%;max-width:440px;max-height:86dvh;display:flex;flex-direction:column;background:var(--panel);color:var(--text);border-radius:24px 24px 0 0;box-shadow:var(--sh1);transform:translateY(100%);transition:transform .24s cubic-bezier(.22,.9,.28,1);padding-bottom:env(safe-area-inset-bottom)}#ksh.on .kp{transform:none}@media (min-width:721px){#ksh{align-items:center}#ksh .kp{border-radius:24px;transform:translateY(20px);opacity:0}#ksh.on .kp{opacity:1}}@media (max-width:720px){#ksh .kp{position:relative}#ksh .kp:before{content:"";position:absolute;top:7px;left:50%;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:var(--line)}}#ksh header{display:flex;gap:12px;align-items:flex-start;padding:18px 18px 8px}#ksh header>div{flex:1;min-width:0}#ksh h3{margin:0;font-size:19px;font-weight:600}#ksh header p{margin:3px 0 0;font-size:14px;color:var(--grey)}#ksh button{font:inherit;color:inherit;border:0;cursor:pointer}#ksh .kx{width:44px;height:44px;border-radius:50%;background:var(--soft);flex:none}#ksh .kb{overflow:auto;overscroll-behavior:contain;padding:4px 14px 18px}#ksh h4{margin:10px 4px 8px;font-size:13px;font-weight:600;color:var(--grey)}#ksh .kr,#ksh .ko{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 14px;margin:0 0 6px;text-align:left;background:var(--soft);border-radius:16px}#ksh b{display:block;font-size:16px;font-weight:600;line-height:1.25}#ksh small{display:block;font-size:13px;color:var(--grey);margin-top:1px}#ksh .ko{background:none;box-shadow:inset 0 0 0 1.5px var(--line)}#ksh .ko i{width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--grey);flex:none}#ksh .ko.on{box-shadow:inset 0 0 0 2px var(--text)}#ksh .ko.on i{box-shadow:inset 0 0 0 6px var(--text)}#ksh .kgo{display:flex;gap:10px;margin:4px 0 10px}#ksh .kbig{flex:1;min-height:60px;border-radius:18px;font-size:17px;font-weight:600;background:var(--soft)}#ksh .kbig.m{background:var(--m);color:var(--on)}#ksh .kbig.f{background:var(--f);color:var(--on)}#ksh .ks{width:100%;box-sizing:border-box;height:52px;border:0;border-radius:16px;background:var(--soft);color:inherit;font:inherit;font-size:16px;padding:0 16px;margin-bottom:10px}#ksh .klist{max-height:46dvh;overflow:auto}#ksh .knone{color:var(--grey);text-align:center;font-size:14px}.eg.kin .kl{display:block;margin:0 0 10px}.eg.kin .kl>span{display:block;font-size:13px;font-weight:600;color:var(--grey);margin:0 0 5px}.eg.kin .kl>div{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.kc{font:inherit;font-size:14px;font-weight:600;min-height:40px;padding:0 14px;border:0;border-radius:12px;cursor:pointer;background:var(--soft);color:var(--text)}.kc.m{background:var(--m);color:var(--on)}.kc.f{background:var(--f);color:var(--on)}.kc.add{background:none;box-shadow:inset 0 0 0 1.5px var(--line)}.kc.edit{background:none;color:var(--grey);text-decoration:underline;padding:0 8px}.kk{display:flex;gap:8px;align-items:center;width:100%}.kw{font:inherit;font-size:13px;color:var(--grey);background:none;border:0;min-height:40px;text-align:left;cursor:pointer;flex:1;min-width:0}.kw em{font-style:normal;text-decoration:underline;margin-left:8px;color:var(--text)}.knew{margin:-4px 0 10px;font-size:13.5px;font-weight:600;color:var(--grey)}.qk{display:none}#pop.peek .qk{position:absolute;display:grid;place-items:center;border:0;border-radius:50%;background:var(--soft);color:inherit;cursor:pointer;width:42px;height:42px;top:19px;right:100px}.qk svg{width:19px;height:19px}#pop.peek .tg{right:6px!important;width:42px!important;height:42px!important}#pop.peek .qe{right:53px!important;width:42px!important;height:42px!important}#pop.peek .nm{padding-right:142px!important;flex-wrap:wrap;row-gap:0;column-gap:8px}.acts.two .chip.kin{min-height:44px;border-radius:14px;font-weight:600;white-space:nowrap}#toast.act{pointer-events:auto;display:flex;align-items:center;gap:14px;white-space:nowrap;padding:6px 8px 6px 16px;z-index:95}#toast button{font:inherit;font-weight:600;min-height:36px;padding:0 14px;border:0;border-radius:9px;background:var(--bg);color:var(--text);cursor:pointer}svg text{font-family:Inter}svg text.title{font-family:InterDisplay,Inter}#ob.start h2,.abh b{font-family:InterDisplay,Inter,sans-serif;font-weight:900}svg text.ui{font-family:Inter,system-ui,sans-serif}.btn,#ob .obg{background:var(--acc,var(--text));color:var(--acct,var(--bg))}html{color-scheme:light}html.ldark{color-scheme:dark}
@@ -25370,7 +25763,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   const tag = () => C2 ? nameTag(C2) : "";
   /* A newer version on the site. It is fetched first and only then offered, so that one press opens it at once */
   let newV = 0, looked = -1e9;
-  const ownV = 208, ownB = 1798231380256; const ownVer = "2.0";   // the name of the version, shown to people; ownV is the number of the build
+  const ownV = 209, ownB = 1798257416634; const ownVer = "2.0";   // the name of the version, shown to people; ownV is the number of the build
   let sameAt = LS.get("drevo:sameAt") || "";   // the last roll out found to be this very build
   async function lookNew() {
     if (framed || document.hidden || newV || !navigator.onLine || !/^http/.test(location.protocol) || performance.now() - looked < 5e4) return;
@@ -25570,6 +25963,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     }
     layer.innerHTML = lastL = "";
   }
+  let STOPEN = 0;
   function paint() {
     waitOff();
     updPut();
@@ -25579,7 +25973,8 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     const show = on(), peers = near2();
     who.classList.toggle("on", show);
     const txt = state === "login" ? "Войти" : state === "blocked" ? "Доступ закрыт" : state === "code" ? "Нет доступа" : state === "off" ? "Нет связи" : state === "save" ? "Сохраняю…" : esc(tag() || "Сохранено");
-    const h = show ? `<div class="pill">${newV && mobile() && state === "ok" ? `<button class="st upd" data-up title="Вышла новая версия">${updEl.innerHTML}</button>` : ""}<button class="st ${state === "ok" ? "" : state === "off" || state === "login" ? "off" : state === "save" ? "save" : "code"}" data-s title="Сохранение"><i></i>${txt}</button>` + (peers.length ? `<span class="pg">` : "") + peers.slice(0, 6).map((p, i) => `<button class="${i ? "pe" : ""}" data-p="${i}" style="${pic(p)}" title="${esc(p.name + bLabel(p))}: в сети" aria-label="${esc(p.name)}: в сети">${face(p)}<i class="on1"></i></button>`).join("") + (peers.length > 6 ? `<b>+${peers.length - 6}</b>` : "") + (peers.length ? "</span>" : "") + `<button class="h shp" data-sh${C2.token && web() && met() ? "" : " hidden"} title="Поделиться ссылкой на древо" aria-label="Поделиться ссылкой на древо">${IC2.share}</button><button class="h" data-h${C2.token ? "" : " hidden"} title="Последние изменения" aria-label="Последние изменения">${IC2.clock}${fresh() ? '<i class="dt"></i>' : ""}</button></div>` + (C2.token ? `<button id="bAcc" style="${avStyle()}" title="Ваш аккаунт" aria-label="Ваш аккаунт">${avText()}</button>` : "") : "";
+    const rb = show ? `<button class="rb" data-h${C2.token ? "" : " hidden"} title="Последние изменения" aria-label="Последние изменения">${IC2.clock}${fresh() ? '<i class="dt"></i>' : ""}</button><button class="rb shp" data-sh${C2.token && web() && met() ? "" : " hidden"} title="Поделиться ссылкой на древо" aria-label="Поделиться ссылкой на древо">${IC2.share}</button>` : "";
+    const h = show ? rb + `<div class="pill">${newV && mobile() && state === "ok" ? `<button class="st upd" data-up title="Вышла новая версия">${updEl.innerHTML}</button>` : ""}<button class="st ${Date.now() < STOPEN ? "open " : ""}${state === "ok" ? "" : state === "off" || state === "login" ? "off" : state === "save" ? "save" : "code"}" data-s title="Сохранение" aria-label="Состояние: ${txt}"><i></i><span class="sn">${txt}</span></button>` + (peers.length ? `<span class="pg">` : "") + peers.slice(0, mobile() ? 2 : 6).map((p, i) => `<button class="${i ? "pe" : ""}" data-p="${i}" style="${pic(p)}" title="${esc(p.name + bLabel(p))}: в сети" aria-label="${esc(p.name)}: в сети">${face(p)}<i class="on1"></i></button>`).join("") + (peers.length > (mobile() ? 2 : 6) ? `<b>+${peers.length - (mobile() ? 2 : 6)}</b>` : "") + (peers.length ? "</span>" : "") + `</div>` + (C2.token ? `<button id="bAcc" style="${avStyle()}" title="Ваш аккаунт" aria-label="Ваш аккаунт">${avText()}</button>` : "") : "";
     if (h !== lastWho) {
       lastWho = h;
       who.innerHTML = h;
@@ -25590,7 +25985,18 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
         const e = who.querySelector(q);
         if (e) e.onclick = fn;
       };
-      f("[data-s]", () => C2.token ? panel() : signIn());
+      f("[data-s]", () => {
+        const b = who.querySelector("[data-s]"), say = () => C2.token ? panel() : signIn();
+        if (b.classList.contains("open") || /\b(off|code)\b/.test(b.className)) return say();
+        b.classList.add("open");
+        STOPEN = Date.now() + 4e3;
+        workSync();
+        setTimeout(workSync, 320);
+        setTimeout(() => {
+          const q = who.querySelector("[data-s]");
+          if (q && Date.now() >= STOPEN) q.classList.remove("open"), setTimeout(workSync, 320);
+        }, 4050);
+      });
       f("[data-up]", () => updEl.onclick());
       f("[data-h]", feed);
       f("[data-sh]", shareDlg);
@@ -25600,12 +26006,14 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     if (!show || !peers.some((p) => p.sel || p.me)) layer.innerHTML = lastL = "";
   }
   /* who of the family is in the app now */
+  const onRow = (q, i) => {
+    const p = q.me && P(q.me), s2 = q.sel && P(q.sel);
+    return `<button class="mi2" data-a="${i < 0 ? "me" : "p" + i}"><span class="ava s" style="flex:none;width:38px;height:38px;${i < 0 ? avStyle() : p && p.photo ? `background-image:url(${photoHref(p)})` : `background-color:${hue(q.u || q.c)}`}">${i < 0 ? avText() : p && p.photo ? "" : esc(initials(q.name))}<i class="on1"></i></span><span><b>${esc(q.name)}</b><small>${i < 0 ? "это вы" : s2 ? s2 === p ? "смотрит свою карточку" : "смотрит: " + esc(shortName(s2)) : "в сети"}</small></span></button>`;
+  };
   function online() {
-    const row = (q, i) => {
-      const p = q.me && P(q.me), s2 = q.sel && P(q.sel);
-      return `<button class="mi2" data-a="${i < 0 ? "me" : "p" + i}"><span class="ava s" style="flex:none;width:38px;height:38px;${i < 0 ? avStyle() : p && p.photo ? `background-image:url(${photoHref(p)})` : `background-color:${hue(q.u || q.c)}`}">${i < 0 ? avText() : p && p.photo ? "" : esc(initials(q.name))}<i class="on1"></i></span><span><b>${esc(q.name)}</b><small>${i < 0 ? "это вы" : s2 ? s2 === p ? "смотрит свою карточку" : "смотрит: " + esc(shortName(s2)) : "в сети"}</small></span></button>`;
-    };
-    sheet("online", `<div class="fh"><b>Сейчас в сети</b><button class="fx" data-a="x" aria-label="Закрыть">${IC2.x}</button></div>` + peers.map(row).join("") + row({ name: C2 && C2.name || "Вы" }, -1), Object.assign({ x() {
+    if (!framed && C2 && C2.url && C2.token) return panel();
+    const peers = near2();
+    sheet("online", `<div class="fh"><b>Сейчас в сети</b><button class="fx" data-a="x" aria-label="Закрыть">${IC2.x}</button></div>` + peers.map(onRow).join("") + onRow({ name: C2 && C2.name || "Вы" }, -1), Object.assign({ x() {
     }, me() {
       if (C2 && C2.me && P(C2.me)) go(C2.me);
     } }, Object.fromEntries(peers.map((q, i) => ["p" + i, () => {
@@ -27229,9 +27637,12 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     const here = C2.tid && T.id === C2.tid, off = state === "off", peers = near2();
     sheet(
       "save",
-      `<div class="me"><span><b>${off ? "Нет связи" : "Всё сохраняется само"}</b><small>${off ? "Правки останутся на этом устройстве и отправятся, когда появится интернет." : "Каждая правка сразу уходит на Google Диск и видна всей семье."}</small></span></div>` + (peers.length ? `<h4>Сейчас здесь</h4>` + peers.map((q, i) => `<button class="mi2" data-a="p${i}"><span class="ava s" style="background:${hue(q.u || q.c)};flex:none">${esc(initials(q.name))}</span><span>${esc(q.name)}</span></button>`).join("") : "") + (here ? "" : `<div class="end">` + item("open", "tree", "Открыть общее древо") + `</div>`) + "" + (web() ? `<div class="end">` + item("share", "share", "Поделиться древом") + `</div>` : ""),
+      `<div class="fh"><b>Сейчас в сети</b><button class="fx" data-a="x" aria-label="Закрыть">${IC2.x}</button></div>` + peers.map(onRow).join("") + onRow({ name: C2.name || "Вы" }, -1) + `<div class="me"><span><b>${off ? "Нет связи" : "Всё сохраняется само"}</b><small>${off ? "Правки останутся на этом устройстве и отправятся, когда появится интернет." : "Каждая правка сразу уходит на Google Диск и видна всей семье."}</small></span></div>` + (here ? "" : `<div class="end">` + item("open", "tree", "Открыть общее древо") + `</div>`) + "" + (web() ? `<div class="end">` + item("share", "share", "Поделиться древом") + `</div>` : ""),
       Object.assign(
-        { open() {
+        { x() {
+        }, me() {
+          if (C2.me && P(C2.me)) go(C2.me);
+        }, open() {
           openTree(C2.tid);
         }, share: shareDlg, swap() {
           C2.label || !BRN ? swap(other()) : toBranch();
@@ -27832,7 +28243,8 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   const whoBtn = (k) => mine() && META.meta ? `<button type="button" class="wb" data-wf="${k}" title="Кто и когда заполнил" aria-label="Кто и когда заполнил">${IC2.clock}</button>` : "";
   function whoText(p, k) {
     const mp = META.meta.p[p.id] || {}, one = (f) => {
-      const e = mp[f] || mp._;
+      const e = mp[f] || mp._, q = f !== "_" && base && base.people.find((x) => x.id === p.id);
+      if (q && String(q[f] || "") !== String(p[f] || "")) return "<b>Вы</b> · только что";
       return e ? `<b>${esc(e[0])}</b> · ${at(e[1])}` : `Было в самом первом файле${META.born ? ", " + new Date(META.born).toLocaleDateString("ru-RU") : ""}`;
     };
     if (k !== "_") return one(k);
@@ -28190,7 +28602,8 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
       { id: "view", ring: () => shownEl("bView"), h: () => nm("bView"), p: "Меняет вид: то же древо схемой, деревом, веером или по годам. Рядом «О семье»: карта, статистика и библиотека." },
       { id: "find", ring: () => shownEl("bFind"), h: () => "Найти", p: "Откроет любого родного по имени, городу или профессии." },
       { id: "rel", mh: () => IN.ok ? "Вот кем они приходятся" : "Выберите двоих", mp: () => IN.ok ? "Так можно сравнить любых двоих родных." : REL.a ? "Нажмите на второго человека на древе." : "Нажмите на первого человека на древе.", done: () => !!(REL.on && REL.a && REL.b && REL.res), ring: () => shownEl("bRel"), h: () => "Родство", p: "Выберите двоих, и увидите, кем они приходятся друг другу." },
-      { id: "more", ring: () => shownEl("bMore"), h: () => "Ещё", p: "Сохранить файл, отправить картинку, светлый или тёмный вид и остальные настройки." },
+      { id: "seem", ring: () => mobile() ? shownEl(SEEB) : null, h: () => "Глаз: как смотреть", p: "Нажмите: вверх выйдут кнопки: линейка поколений, только живые, имя у середины, дни рождения и «Что заполнено». Ещё раз, и они спрячутся." },
+      { id: "workm", ring: () => shownEl(WORKB), h: () => "Карандаш: дополнить древо", p: "Нажмите: комментарий на древе и пожелания к приложению." },
       { id: "log", ring: () => shownEl(who.querySelector("[data-h]")), h: () => "Часы: что нового", p: "Кто из родных что дописал. Можно посмотреть прямо на древе." },
       { id: "acc", ring: () => shownEl("bAcc"), h: () => "Кружок: это вы", p: "Ваша карточка, ваши правки, пароль и это знакомство, если захочется повторить." }
     ].map((s) => ({ ...s, el: [].concat(s.ring()).filter(Boolean)[0] })).filter((s) => s.el);
@@ -28316,6 +28729,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     document.body.style.setProperty("--ih", h + b + 10 + "px");
     if (!$("#relp.open")) document.body.classList.remove("inside", "squeeze");
     const relp = quiet("#relp.open"), pop = boxOf("#pop.open");
+    if (boxOf("#workRow.open") || boxOf("#seeRow.open")) return home;
     /* a panel that hangs from the top: right under it, or at its side */
     for (const s of [".menu.open", "#find.open", "#acc.on"]) {
       const q = quiet(s);
@@ -28339,6 +28753,8 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     const l = Math.min(...R.map((r) => r.left)), r = Math.max(...R.map((q) => q.right));
     let x = ph ? bx : inX((l + r) / 2 - w / 2), y = Math.max(...R.map((q) => q.bottom)) + G + 2;
     if (pop && !ph) x = Math.min(VW - w - m, Math.max(x, pop.right + G));
+    const up = Math.min(...R.map((q) => q.top));
+    if (up > VH / 2 && y + h > up - 8) return [x, Math.max(m, up - h - G), "bottom"];
     return [x, clear(x, y), "top"];
   }
   function introPlace(now) {
@@ -28919,6 +29335,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
       if (!T) return;   // no tree is open
       const w = can() && VM === "scheme";
       CMB.can = w;
+      CMB.ok = can();
       const t = $("#bComTop");
       t.style.display = "none";
       t.classList.toggle("on", put2);
@@ -29128,7 +29545,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
       const r = new Set(S.items.filter((c) => !c.to).map((c) => c.id));
       return S.items.filter((c) => P(c.pid) && r.has(c.to || c.id)).map((c) => ({ id: "com:" + c.id, com: c.t, pin: c.to || c.id, pid: c.pid, ts: c.ts, who: c.by, uid: c.uid, b: c.b, name: "", what: ["com"], d: [], links: [], undone: false }));
     };
-    CMB.onclick = $("#bComTop").onclick = putOn;
+    CMB.put = $("#bComTop").onclick = putOn;
     return { pull: S.pull, open: open2, fly: fly2, layers: (a) => {
       if (put2) a.push([34, putOff]);
       if (cur) a.push([36, () => close2()]);
@@ -29438,7 +29855,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     const e = C2 && C2.label && other();
     if (e && base && T && T.id === C2.tid && !SYNCORE.diff(base, T).length) swap(e);
   }, 2500);
-  return { layers, nudge: () => C2 && C2.token && mine() && soon(400), place: () => mine() && !C2.me && C2.place || "", named: () => mine() && !C2.cp, inviteRow: (p) => canInvite(p) ? `<div class="acts"><button class="chip pvf" type="button" data-inv>${IC2.share}<span>Пригласить по ссылке</span></button></div>` : "", share: shareDlg, canShare: () => on() && !!C2.token && web() && !!met(), com: CMT, gate, files, dlg, about: aboutDlg, wish: wishDlg, wishOn: () => !!(C2 && C2.token && on()), wishNew: wNews, linked: () => !!(C2 && C2.url), api: (b) => call(b), me: () => ({ uid: C2.uid, admin: C2.admin }), boot, panel, framed, label: (id) => {
+  return { layers, wish: () => wishDlg(), nudge: () => C2 && C2.token && mine() && soon(400), place: () => mine() && !C2.me && C2.place || "", named: () => mine() && !C2.cp, inviteRow: (p) => canInvite(p) ? `<div class="acts"><button class="chip pvf" type="button" data-inv>${IC2.share}<span>Пригласить по ссылке</span></button></div>` : "", share: shareDlg, canShare: () => on() && !!C2.token && web() && !!met(), com: CMT, gate, files, dlg, about: aboutDlg, wish: wishDlg, wishOn: () => !!(C2 && C2.token && on()), wishNew: wNews, linked: () => !!(C2 && C2.url), api: (b) => call(b), me: () => ({ uid: C2.uid, admin: C2.admin }), boot, panel, framed, label: (id) => {
     const c = [C2, ...parked()].find((x) => x && x.tid === id);
     return c ? nameTag(c) : "";
   }, holds: (id) => [C2, ...parked()].some((x) => x && x.tid === id && x.token), owner: (id) => C2 && C2.tid !== id && parked().find((x) => x.tid === id && x.token), swap, second: (id) => {
@@ -30114,6 +30531,9 @@ const BKN = (() => {
     add(MV && MV.pin, 41, tap("#mapv [data-unpin]"));
     add(q("#lib.on .lv,#lib.on .la"), 45, tap("#lib .lv [data-x],#lib .la [data-x]"));
     add(q(".menu.open"), 60, closeMenus);
+    add(HEAT.on, 15, () => heatSet(false));
+    add(WORKROW.classList.contains("open"), 60, workShut);
+    add(SEEROW.classList.contains("open"), 60, seeShut);
     add(q("#find.open"), 60, closeFind);
     add(TR, 75, tap("#tour .tskip"));
     add(KSH, 80, kshClose);
