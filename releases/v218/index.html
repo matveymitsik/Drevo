@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_V=218;window.DRV_VER="3.0";window.DRV_BUILT=1798379800768;if(true)document.write('<script src="../testdrive.js?1798379800768"><\/script>');})();</script>
+window.DRV_V=218;window.DRV_VER="3.0";window.DRV_BUILT=1798381016256;if(true)document.write('<script src="../testdrive.js?1798381016256"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -4115,6 +4115,7 @@ textarea.t {
 @keyframes phvin{from{opacity:0}}
 .wn{margin:2px 4px 14px;padding-left:18px}.wn li{margin:0 0 8px;font-size:15px;line-height:1.35}
 #wnew{position:fixed;left:50%;transform:translateX(-50%);bottom:max(74px,calc(env(safe-area-inset-bottom) + 60px));z-index:31;display:flex;align-items:center;overflow:hidden;white-space:nowrap;background:var(--panel);color:var(--text);border:.5px solid var(--line);border-radius:999px;box-shadow:var(--sh2);animation:phvin .3s ease}
+@media (max-width:720px){#wnew{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 116px)}}
 #wnew button{font:inherit;font-size:14.5px;font-weight:600;color:inherit;background:none;border:0;min-height:44px;cursor:pointer}
 #wnew .go{padding:0 6px 0 18px}
 #wnew .no{width:44px;color:var(--grey)}
@@ -25037,18 +25038,17 @@ function chatSync(free, quiet, fold, nb) {
   };
   const on = !!CHB.can && !!L && (ph ? typ || free && !fold && quiet && !document.body.matches(".lnkc") && !document.querySelector("#pinp.on") : quiet && !PICKV && !document.querySelector("#play.on")) && !document.body.matches(".chaton,.pinning") && !document.querySelector("#pinp.low.on") && !(under = cardTo() > VW - 394);
   CHB.classList.toggle("on", on);
-  CMB.classList.toggle("on", !!CMB.can && !(!mobile() && VW < 1500 && document.querySelector("#toast.on")) && !(cardTo() > VW - 540) && !typ && (ph ? free && !document.body.matches(".chaton") && !document.querySelector("#pinp.low.on") : on || !CHB.can && quiet && !PICKV) && !PAR && !BD.lit && !BDP.classList.contains("on") && !REL.on && !msel.size && !document.body.matches(".pinning,.lnkc"));
-  const cm = CMB.classList.contains("on"), fo = parseFloat(document.body.style.getPropertyValue("--fold")) || 0;
+  const fo = parseFloat(document.body.style.getPropertyValue("--fold")) || 0;
   if (ph) {
     /* the field takes what the round buttons leave; while one writes, the whole width */
     const w = typ ? Math.min(300, VW - 86) : Math.round(VW / 2);
     if (CHB.w !== w) CHB.w = w, CHB.style.setProperty("--cw", w + "px");
     CHB.classList.toggle("tiny", w < 150 || !stream);
     CHB.classList.toggle("bare", !stream);
-    CHB.classList.toggle("up", !typ && (cm || PVW.classList.contains("on")));
-    CMB.classList.toggle("low", !on);
+    /* only the family switch can stand in the way, and only when it is wide enough to reach the messages */
+    CHB.classList.toggle("up", !typ && PVW.classList.contains("on") && PVW.offsetWidth + 14 > VW - 14 - w);
   }
-  const h = ph && (on || cm) ? (on && stream ? CHB.fh || 0 : 0) + (on && cm ? 106 : 54) + fo : on ? (VH <= 500 ? 48 : (CHB.h || 50) + 10) : document.body.matches(".chaton:not(.chatfull)") ? $("#chat").offsetHeight + (mobile() ? 0 : 6) : 0;
+  const h = ph && on ? (stream ? CHB.fh || 0 : 0) + 54 + fo : on ? (VH <= 500 ? 48 : (CHB.h || 50) + 10) : document.body.matches(".chaton:not(.chatfull)") ? $("#chat").offsetHeight + (mobile() ? 0 : 6) : 0;
   if (h !== CHATH) CHATH = h, drawHud(), GX.dirty && GX.dirty();
 }
 function nmbSync() {
@@ -25074,7 +25074,6 @@ function nmbSync() {
   for (const b of [RLB, NMB, ALB]) if (BDP.classList.contains("on")) b.classList.remove("on");
   if (free) document.body.style.setProperty("--fold", fold ? Math.round(innerHeight - pop.offsetTop) + "px" : "0px");
   chatSync(see || free, quiet, fold, nb);
-  CMB.classList.remove("on", "low");
   workSync();
   RLB.classList.toggle("off", !RAILS[VM]);
   const q = RAILS[VM] ? "Скрыть линейку поколений" : "Показать линейку поколений";
@@ -26198,7 +26197,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   const tag = () => C2 ? nameTag(C2) : "";
   /* A newer version on the site. It is fetched first and only then offered, so that one press opens it at once */
   let newV = 0, looked = -1e9;
-  const ownV = 218, ownB = 1798379800768; const ownVer = "3.0";   // the name of the version, shown to people; ownV is the number of the build
+  const ownV = 218, ownB = 1798381016256; const ownVer = "3.0";   // the name of the version, shown to people; ownV is the number of the build
   let sameAt = LS.get("drevo:sameAt") || "";   // the last roll out found to be this very build
   async function lookNew() {
     if (framed || document.hidden || newV || !navigator.onLine || !/^http/.test(location.protocol) || performance.now() - looked < 5e4) return;
