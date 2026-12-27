@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_V=216;window.DRV_VER="2.7";window.DRV_BUILT=1798368693916;if(true)document.write('<script src="../testdrive.js?1798368693916"><\/script>');})();</script>
+window.DRV_V=216;window.DRV_VER="2.7";window.DRV_BUILT=1798369051268;if(true)document.write('<script src="../testdrive.js?1798369051268"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -4102,6 +4102,15 @@ textarea.t {
 #phv button{position:absolute;right:12px;top:max(12px,env(safe-area-inset-top));width:44px;height:44px;border:0;border-radius:50%;background:#fff3;color:#fff;font-size:18px;cursor:pointer}
 @keyframes phvin{from{opacity:0}}
 .wn{margin:2px 4px 14px;padding-left:18px}.wn li{margin:0 0 8px;font-size:15px;line-height:1.35}
+#wnew{position:fixed;left:50%;transform:translateX(-50%);bottom:max(74px,calc(env(safe-area-inset-bottom) + 60px));z-index:31;display:flex;align-items:center;overflow:hidden;white-space:nowrap;background:var(--panel);color:var(--text);border:.5px solid var(--line);border-radius:999px;box-shadow:var(--sh2);animation:phvin .3s ease}
+#wnew button{font:inherit;font-size:14.5px;font-weight:600;color:inherit;background:none;border:0;min-height:44px;cursor:pointer}
+#wnew .go{padding:0 6px 0 18px}
+#wnew .no{width:44px;color:var(--grey)}
+#wnew i{position:absolute;left:0;bottom:0;height:2.5px;width:100%;background:var(--text);opacity:.35;transform-origin:left;animation:wnrun 30s linear forwards}
+#wnew.wait i{animation-play-state:paused}
+@keyframes wnrun{to{transform:scaleX(0)}}
+body:has(#toast.on) #wnew,body.obon #wnew{visibility:hidden}
+@media (max-width:899.98px){body:has(#pop.open) #wnew,body:has(#ksh) #wnew{visibility:hidden}}
 #ksh .wok{width:100%;min-height:52px;border-radius:16px;font-size:16px;font-weight:600;background:var(--acc,var(--text));color:var(--acct,var(--bg))}
 </style>
 <style id="pagecss">
@@ -25983,7 +25992,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   const tag = () => C2 ? nameTag(C2) : "";
   /* A newer version on the site. It is fetched first and only then offered, so that one press opens it at once */
   let newV = 0, looked = -1e9;
-  const ownV = 216, ownB = 1798368693916; const ownVer = "2.7";   // the name of the version, shown to people; ownV is the number of the build
+  const ownV = 216, ownB = 1798369051268; const ownVer = "2.7";   // the name of the version, shown to people; ownV is the number of the build
   let sameAt = LS.get("drevo:sameAt") || "";   // the last roll out found to be this very build
   async function lookNew() {
     if (framed || document.hidden || newV || !navigator.onLine || !/^http/.test(location.protocol) || performance.now() - looked < 5e4) return;
@@ -26013,14 +26022,33 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   document.addEventListener("visibilitychange", lookNew);
   /* what changed, told once after an update; the lines come from the release list. The trial keeps its own mark */
   const seenKey = window.DRV_V ? "drevo:seenT" : "drevo:seen", seenNow = window.DRV_V ? ownB : ownV;
-  async function newsShow(from) {
+  /* after an update only a small offer at the bottom, never a window: it leaves by itself after half a minute of being seen */
+  function newsBar(open) {
+    const d = document.createElement("div");
+    d.id = "wnew";
+    d.innerHTML = `<button type="button" class="go">Что нового в ${esc(ownVer)}</button><button type="button" class="no" aria-label="Закрыть">✕</button><i></i>`;
+    const bye = () => (clearInterval(t), d.remove());
+    let left = 30;
+    const t = setInterval(() => {
+      const hid = document.hidden || getComputedStyle(d).visibility === "hidden";
+      d.classList.toggle("wait", hid);
+      if (!hid && --left <= 0) bye();
+    }, 1e3);
+    d.querySelector(".go").onclick = () => (bye(), open());
+    d.querySelector(".no").onclick = bye;
+    d.addEventListener("pointerdown", (e) => e.stopPropagation());
+    document.body.appendChild(d);
+  }
+  async function newsShow(from, offer) {
     try {
       const all = await (await fetch((window.DRV_V ? "../" : "releases/") + "index.json?" + Date.now(), { cache: "no-store" })).json();
       const lines = all.filter((e) => e.v > from && e.v <= ownV).reverse().flatMap((e) => (e.notes || []).flatMap((n) => typeof n === "string" ? [n] : (n.items || []).map((i) => i.t || i))).slice(0, 8);
       if (!lines.length) return false;
-      kshOpen("Что нового", "Версия " + ownVer, `<ul class="wn">${lines.map((t) => `<li>${esc(t)}</li>`).join("")}</ul><button type="button" class="wok">Понятно</button>`, (e) => {
+      const open = () => kshOpen("Что нового", "Версия " + ownVer, `<ul class="wn">${lines.map((t) => `<li>${esc(t)}</li>`).join("")}</ul><button type="button" class="wok">Понятно</button>`, (e) => {
         e.querySelector(".wok").onclick = kshClose;
       });
+      if (offer) newsBar(open);
+      else open();
       return true;
     } catch (e) {
       return null;
@@ -26028,11 +26056,11 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   }
   const seenWas = LS.get(seenKey), newWas = LS.get("drevo:newV");
   const newsTry = async () => {
-    if (document.querySelector("#mg.on,#intro.on,#ksh,#phv") || document.body.classList.contains("obon")) return void setTimeout(newsTry, 4e3);
+    if (newsEl.classList.contains("on") || document.querySelector("#mg.on,#intro.on,#ksh,#phv") || document.body.classList.contains("obon")) return void setTimeout(newsTry, 4e3);
     const updated = !!newWas && newWas !== ownV + ":" + ownB;
     if (updated) LS.del("drevo:newV");
     const from = window.DRV_V ? +seenWas === ownB ? ownV : ownV - 1 : +seenWas || (updated ? parseInt(newWas, 10) : C2 && C2.token ? 215 : ownV);
-    const told = from < ownV ? await newsShow(from) : false;
+    const told = from < ownV ? await newsShow(from, true) : false;
     if (told === null) return;   // no connection: next time
     LS.set(seenKey, String(seenNow));
     if (!told && updated) toast("Древо обновлено");
