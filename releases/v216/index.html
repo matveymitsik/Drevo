@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_V=216;window.DRV_VER="2.7";window.DRV_BUILT=1798369327818;if(true)document.write('<script src="../testdrive.js?1798369327818"><\/script>');})();</script>
+window.DRV_V=216;window.DRV_VER="2.7";window.DRV_BUILT=1798369496598;if(true)document.write('<script src="../testdrive.js?1798369496598"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -13177,7 +13177,8 @@ let PE = null;
   d.innerHTML = `<div class="pcard"><div class="phd"><b>Фото</b><button class="x" data-pclose title="Закрыть">${xIcon}</button></div><div class="pst"><canvas id="pcv"></canvas><svg id="pgd" viewBox="0 0 200 270" aria-hidden="true">${["a", "b"].map((c) => `<path class="${c}" d="${PGD}"/>`).join("")}</svg><svg id="pdt" viewBox="0 0 200 270"></svg></div>
 <div class="pz"><span>Масштаб</span><input type="range" id="pzoom" min="0" max="100" value="0"></div>
 <div class="hint">Перетащите фото и приблизьте. Лучше всего лицо и плечи, как в контуре, но это только пожелание.</div>
-<div class="acts"><button class="chip" data-pnew>Другое фото</button><button class="chip" data-pcut>Убрать фон</button><button class="chip del" data-prm>Убрать фото</button></div>
+<div class="acts pmain"><button class="chip" data-pnew>Другое фото</button><button class="chip" data-pcut>Убрать фон</button><button class="chip" data-pfix>Подправить края</button><button class="chip del" data-prm>Убрать фото</button></div>
+<div class="acts pfix"><button class="chip" data-brush="1">Вернуть</button><button class="chip" data-brush="0">Стереть</button><button class="chip" data-bundo>Отменить мазок</button></div>
 <div class="acts"><button class="btn" data-pok>Готово</button></div></div>`;
   document.body.appendChild(d);
 })();
@@ -13214,9 +13215,63 @@ function pedDraw() {
   const o = oc.getContext("2d");
   o.setTransform(dpr, 0, 0, dpr, 0, 0);
   o.clearRect(0, 0, w, h);
-  const src = e.cut && e.cutImg ? e.cutImg : e.img;
+  const src = e.cut && e.cutImg ? e.fixCv || e.cutImg : e.img;
+  if (e.brush != null) o.globalAlpha = 0.32, o.drawImage(e.img, e.x, e.y, e.iw * e.base * e.z, e.ih * e.base * e.z), o.globalAlpha = 1;
   o.drawImage(src, e.x, e.y, e.iw * e.base * e.z, e.ih * e.base * e.z);
   c.drawImage(oc, 0, 0, w, h);
+}
+/* touching up what the background remover took away or left: strokes of a soft round brush, kept as numbers with the photo's framing,
+   so that they are laid over the cut-out again wherever it is made anew */
+const BRUSH = 17;   // its radius on the screen; zoom in for fine work
+function fixDab(e, cv, st, x, y) {
+  const g = cv.getContext("2d"), r = Math.max(2, st.r * cv.width), X = x * cv.width, Y = y * cv.height;
+  const soft = (c, cx, cy) => {
+    const q = c.createRadialGradient(cx, cy, r * 0.55, cx, cy, r);
+    q.addColorStop(0, "#000");
+    q.addColorStop(1, "rgba(0,0,0,0)");
+    c.fillStyle = q;
+    c.beginPath();
+    c.arc(cx, cy, r, 0, 7);
+    c.fill();
+  };
+  if (!st.m) {
+    g.globalCompositeOperation = "destination-out";
+    soft(g, X, Y);
+    g.globalCompositeOperation = "source-over";
+    return;
+  }
+  const t = e.dab || (e.dab = document.createElement("canvas")), n = Math.ceil(r * 2);
+  t.width = t.height = n;
+  const c = t.getContext("2d");
+  soft(c, r, r);
+  c.globalCompositeOperation = "source-in";
+  c.drawImage(e.img, r - X, r - Y, cv.width, cv.height);
+  g.drawImage(t, X - r, Y - r);
+}
+function fixLine(e, cv, st, from) {
+  for (let i = from; i < st.p.length; i += 2) {
+    const x = st.p[i], y = st.p[i + 1], px = i ? st.p[i - 2] : x, py = i ? st.p[i - 1] : y;
+    const n = Math.max(1, Math.ceil(Math.hypot((x - px) * cv.width, (y - py) * cv.height) / Math.max(1, st.r * cv.width / 3)));
+    for (let k = 1; k <= n; k++) fixDab(e, cv, st, px + (x - px) * k / n, py + (y - py) * k / n);
+  }
+}
+function fixBuild() {
+  const e = PE;
+  if (!e || !e.cutImg) return;
+  if (!e.fix.length && e.brush == null) return void (e.fixCv = null);
+  const cv = e.fixCv || (e.fixCv = document.createElement("canvas"));
+  cv.width = e.cutImg.naturalWidth || e.cutImg.width;
+  cv.height = e.cutImg.naturalHeight || e.cutImg.height;
+  cv.getContext("2d").drawImage(e.cutImg, 0, 0);
+  e.fix.forEach((st) => fixLine(e, cv, st, 0));
+}
+function fixMode(on) {
+  const e = PE;
+  if (!e) return;
+  e.brush = on ? 1 : null;
+  if (on) fixBuild();
+  syncCutBtn();
+  pedDraw();
 }
 function pedZoomTo(z, cx, cy) {
   const e = PE, { w, h } = e.d;
@@ -13259,7 +13314,7 @@ async function openPhotoEditor(p, srcUrl) {
   if (!img) return toast("Не удалось открыть фото");
   const d = pedDims(), iw = img.naturalWidth, ih = img.naturalHeight, base = Math.max(d.w / iw, d.h / ih);
   const ed = !srcUrl && p.photoEd;
-  PE = { p, url, img, iw, ih, d, base, z: ed ? ed.z : 1, x: 0, y: 0, cut: false, cutImg: null, cutFor: null, fresh: !!srcUrl };
+  PE = { p, url, img, iw, ih, d, base, z: ed ? ed.z : 1, x: 0, y: 0, cut: false, cutImg: null, cutFor: null, fresh: !!srcUrl, brush: null, fix: ed && ed.fix ? SYNCORE.copy(ed.fix) : [], fixCv: null };
   const dw = iw * base * PE.z, dh = ih * base * PE.z;
   PE.x = ed ? ed.x * d.w : (d.w - dw) / 2;
   PE.y = ed ? ed.y * d.h : d.h - dh;
@@ -13279,9 +13334,15 @@ function syncCutBtn() {
   b.innerHTML = e.job ? `<i class="pspin"></i>${e.job}` : e.cut ? "Вернуть фон" : "Убрать фон";
   b.disabled = !!e.job;
   b.classList.toggle("on", !!e.cut);
+  const fixing = e.brush != null;
+  pedEl.classList.toggle("fixing", fixing);
+  pedEl.querySelector("[data-pfix]").style.display = e.cut && !e.job ? "" : "none";
+  pedEl.querySelectorAll("[data-brush]").forEach((x) => x.classList.toggle("on", +x.dataset.brush === e.brush));
+  pedEl.querySelector("[data-bundo]").disabled = !e.fix.length;
+  pedEl.querySelector("[data-pok]").textContent = "Готово";
   pedEl.querySelector(".pst").classList.toggle("think", !!e.job);
   pedEl.querySelector("[data-pok]").disabled = !!e.job;
-  pedEl.querySelector(".hint").textContent = e.job ? e.load ? "Загружается один раз, 44 МБ. Фото остаётся на этом устройстве." : "Ищу человека на фото. Обычно это меньше минуты." : PEDH;
+  pedEl.querySelector(".hint").textContent = fixing ? "Проведите по тому, что срезалось: бледным виден исходный снимок. Двумя пальцами можно приблизить." : e.job ? e.load ? "Загружается один раз, 44 МБ. Фото остаётся на этом устройстве." : "Ищу человека на фото. Обычно это меньше минуты." : PEDH;
 }
 const PEDH = pedEl.querySelector(".hint").textContent;
 async function doCut(quiet) {
@@ -13315,6 +13376,7 @@ async function doCut(quiet) {
       e.cutBlob = q;
       e.cutImg = await loadImg(u);
       setTimeout(() => URL.revokeObjectURL(u), 1e3);
+      if (PE === e) fixBuild();
     } catch (err) {
       show("");
       if (!quiet) toast(navigator.onLine ? "Не получилось убрать фон. Попробуйте ещё раз" : "Нет интернета: в первый раз он нужен");
@@ -13353,7 +13415,7 @@ function pedSave() {
   const cut = !!(e.cut && e.cutImg), W = Math.max(400, Math.min(PHOTO_W, Math.round(e.d.w / (e.base * e.z)))), H = Math.round(W * PH_R), k = W / e.d.w, c = document.createElement("canvas");   // no more pixels than the picture has
   c.width = W;
   c.height = H;
-  const src = e.cut && e.cutImg ? e.cutImg : e.img;
+  const src = e.cut && e.cutImg ? e.fixCv || e.cutImg : e.img;
   const g = c.getContext("2d"), dw = e.iw * e.base * e.z * k, dh = e.ih * e.base * e.z * k;
   g.imageSmoothingQuality = "high";
   g.drawImage(cut ? src : drawSmall(src, Math.min(dw, e.iw), Math.min(dh, e.ih)), e.x * k, e.y * k, dw, dh);
@@ -13364,6 +13426,7 @@ function pedSave() {
   else if (!p.photoSrc) p.photoSrc = e.url;
   if (e.cutBlob && p.photoSrc !== e.url) BG.save(p.photoSrc, e.cutBlob);
   p.photoEd = { z: +e.z.toFixed(4), x: +(e.x / e.d.w).toFixed(5), y: +(e.y / e.d.h).toFixed(5), cut: !!e.cut, s: 1 };
+  if (e.cut && e.fix.length) p.photoEd.fix = e.fix;
   closePhotoEditor();
   render(false);
   if (sel === p.id) renderPop();
@@ -13392,7 +13455,16 @@ pedEl.addEventListener("pointerdown", (e) => {
   if (e.target === pedEl && PE && !PE.fresh && !PE.moved && !PE.job) closePhotoEditor();   // a stray touch beside it loses no work
 });
 pedEl.querySelector("[data-pclose]").onclick = closePhotoEditor;
-pedEl.querySelector("[data-pok]").onclick = pedSave;
+pedEl.querySelector("[data-pok]").onclick = () => PE && PE.brush != null ? fixMode(false) : pedSave();
+pedEl.querySelector("[data-pfix]").onclick = () => fixMode(true);
+pedEl.querySelectorAll("[data-brush]").forEach((b) => b.onclick = () => PE && (PE.brush = +b.dataset.brush, syncCutBtn()));
+pedEl.querySelector("[data-bundo]").onclick = () => {
+  if (!PE || !PE.fix.length) return;
+  PE.fix.pop();
+  fixBuild();
+  syncCutBtn();
+  pedDraw();
+};
 pedEl.querySelector("[data-pnew]").onclick = () => $("#photoIn").click();
 pedEl.querySelector("[data-pcut]").onclick = () => doCut();
 pedEl.querySelector("[data-prm]").onclick = () => {
@@ -13420,15 +13492,35 @@ $("#pzoom").oninput = (e) => {
     pts2.set(e.pointerId, { x: e.clientX, y: e.clientY });
     const r = pcv.getBoundingClientRect();
     if (pts2.size === 2) {
+      if (g && g.t === "paint" && performance.now() - g.at < 250) PE.fix.pop(), fixBuild(), pedDraw();
       const [a, b] = [...pts2.values()];
       g = { t: "pz", d: Math.hypot(a.x - b.x, a.y - b.y), z: PE.z };
+    } else if (PE.brush != null && PE.fixCv) {
+      g = { t: "paint", st: { m: PE.brush, r: +(BRUSH / (PE.base * PE.z) / PE.iw).toFixed(4), p: [] }, at: performance.now() };
+      PE.fix.push(g.st);
+      paint(e.clientX - r.left, e.clientY - r.top);
     } else g = { t: "pan", sx: e.clientX, sy: e.clientY, x: PE.x, y: PE.y };
+    if (g.t === "pz") {
+      const [a, b] = [...pts2.values()];
+      g.mx = (a.x + b.x) / 2, g.my = (a.y + b.y) / 2;
+    }
   });
+  const paint = (cx, cy) => {
+    const k = PE.base * PE.z, st = g.st, from = st.p.length;
+    st.p.push(+((cx - PE.x) / k / PE.iw).toFixed(4), +((cy - PE.y) / k / PE.ih).toFixed(4));
+    fixLine(PE, PE.fixCv, st, from);
+    PE.moved = true;
+    pedDraw();
+  };
   pcv.addEventListener("pointermove", (e) => {
     if (!PE || !pts2.has(e.pointerId) || !g) return;
     pts2.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (g.t === "pz" && pts2.size >= 2) {
-      const [a, b] = [...pts2.values()], r = pcv.getBoundingClientRect();
+    if (g.t === "paint") {
+      const r = pcv.getBoundingClientRect();
+      paint(e.clientX - r.left, e.clientY - r.top);
+    } else if (g.t === "pz" && pts2.size >= 2) {
+      const [a, b] = [...pts2.values()], r = pcv.getBoundingClientRect(), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      PE.x += mx - g.mx, PE.y += my - g.my, g.mx = mx, g.my = my;
       pedZoomTo(g.z * Math.hypot(a.x - b.x, a.y - b.y) / g.d, (a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top);
     } else if (g.t === "pan") {
       PE.x = g.x + e.clientX - g.sx;
@@ -13439,8 +13531,9 @@ $("#pzoom").oninput = (e) => {
     }
   });
   const end = (e) => {
+    if (g && g.t === "paint") syncCutBtn();
     pts2.delete(e.pointerId);
-    g = pts2.size === 1 ? { t: "pan", sx: [...pts2.values()][0].x, sy: [...pts2.values()][0].y, x: PE ? PE.x : 0, y: PE ? PE.y : 0 } : null;
+    g = pts2.size === 1 && !(PE && PE.brush != null) ? { t: "pan", sx: [...pts2.values()][0].x, sy: [...pts2.values()][0].y, x: PE ? PE.x : 0, y: PE ? PE.y : 0 } : null;
   };
   pcv.addEventListener("pointerup", end);
   pcv.addEventListener("pointercancel", end);
@@ -25884,7 +25977,7 @@ const DRV = (() => {
 .rcard.empty{min-height:0;height:100%;padding:6px}.rcard.empty small{display:none}.rpill{font-size:12px;padding:4px 10px;margin:0 8px 8px}.rph{visibility:hidden}.rmid{min-height:17px;font-size:12px}.rmid b{font-size:12.500px}.rmid span~i{display:none}
 #relp .rh button.x{width:32px;height:32px}}
 #intro.mini{gap:12px}#intro.mini h3{font-size:15.500px;line-height:1.2}#intro.mini .itx{flex:1;min-width:0}#intro.mini.kbd p{display:none}#intro.mini p{display:block;margin-top:2px;font-size:13px;line-height:1.3}#intro .itx{display:contents}#intro.mini .itx{display:block}
-#ped [data-pcut]{display:inline-flex;align-items:center;gap:7px}#ped button:disabled{opacity:.6}.pspin{width:12px;height:12px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:updgo .8s linear infinite}.pst.think::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.5) 50%,transparent 65%) 0 0/250% 100%;animation:pthink 1.7s linear infinite;pointer-events:none}@keyframes pthink{from{background-position:125% 0}to{background-position:-25% 0}}.rmid:empty{display:none}body.squeeze #relp{left:calc((100vw - 414px)/2);width:min(700px,calc(100vw - 446px))}#who .pg{display:flex;align-items:center;gap:6px;flex:none}#ob .iw{position:relative;display:flex;flex-direction:column}#ob .ac{position:static;order:2;margin-top:6px;max-height:min(34vh,190px);overflow:auto}#ob.tight .ac{max-height:112px}#ob .iw:has(.ac)+.gh{display:none}#ob .gh button{display:none}#ob .obe{min-height:20px;font-size:14.500px;font-weight:600;color:#d2342b}
+#ped [data-pcut]{display:inline-flex;align-items:center;gap:7px}#ped button:disabled{opacity:.6}#ped .pfix{display:none}#ped.fixing .pfix{display:flex}#ped.fixing .pmain,#ped.fixing #pgd,#ped.fixing #pdt{display:none}#ped .pfix .chip.on{background:var(--text);color:var(--bg)}#ped.fixing #pcv{cursor:crosshair}#ped .pmain{flex-wrap:wrap}.pspin{width:12px;height:12px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:updgo .8s linear infinite}.pst.think::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.5) 50%,transparent 65%) 0 0/250% 100%;animation:pthink 1.7s linear infinite;pointer-events:none}@keyframes pthink{from{background-position:125% 0}to{background-position:-25% 0}}.rmid:empty{display:none}body.squeeze #relp{left:calc((100vw - 414px)/2);width:min(700px,calc(100vw - 446px))}#who .pg{display:flex;align-items:center;gap:6px;flex:none}#ob .iw{position:relative;display:flex;flex-direction:column}#ob .ac{position:static;order:2;margin-top:6px;max-height:min(34vh,190px);overflow:auto}#ob.tight .ac{max-height:112px}#ob .iw:has(.ac)+.gh{display:none}#ob .gh button{display:none}#ob .obe{min-height:20px;font-size:14.500px;font-weight:600;color:#d2342b}
 #ob #whol{display:flex;flex-direction:column;gap:6px;overflow:auto;height:clamp(76px,30vh,236px);overscroll-behavior:contain}#ob #whol .li{flex:none;font:inherit;color:inherit;text-align:left;border:2px solid transparent;border-radius:16px;background:var(--soft);padding:10px 16px;cursor:pointer}#ob #whol .li b{display:block;font-size:16px}#ob #whol .li small{display:block;font-size:13.500px;opacity:.6;margin-top:2px}#ob #whol .li.on{border-color:var(--text)}#ob #whol.one{height:auto}#ob #whol.one .li:not(.on){display:none}#ob #whol:empty{height:0}
 #ob .obg{flex:none;height:56px;margin-top:10px;border:0;border-radius:18px;background:var(--text);color:var(--bg);font:700 17px Inter,sans-serif;cursor:pointer;transition:opacity .25s,transform .15s}#ob .obg:active{transform:scale(.98)}#ob .obg:disabled{opacity:.22;cursor:default}#ob .oba{flex:none;height:46px;margin-top:4px;border:0;background:none;color:inherit;font:600 15.500px Inter,sans-serif;opacity:.65;cursor:pointer}
 @media (max-height:560px){#ob h2{font-size:23px}#ob p{font-size:15px}#ob .obs{gap:6px}#ob #whol{height:112px}}@media (min-width:721px){#ob .obb{padding-bottom:7vh}}
@@ -26034,7 +26127,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   const tag = () => C2 ? nameTag(C2) : "";
   /* A newer version on the site. It is fetched first and only then offered, so that one press opens it at once */
   let newV = 0, looked = -1e9;
-  const ownV = 216, ownB = 1798369327818; const ownVer = "2.7";   // the name of the version, shown to people; ownV is the number of the build
+  const ownV = 216, ownB = 1798369496598; const ownVer = "2.7";   // the name of the version, shown to people; ownV is the number of the build
   let sameAt = LS.get("drevo:sameAt") || "";   // the last roll out found to be this very build
   async function lookNew() {
     if (framed || document.hidden || newV || !navigator.onLine || !/^http/.test(location.protocol) || performance.now() - looked < 5e4) return;
@@ -30885,6 +30978,7 @@ const BKN = (() => {
     add(KSH, 80, kshClose);
     add(mg, 85, () => mg.close ? mg.close() : tap("#mg .no")());
     add(PE, 98, closePhotoEditor);
+    add(PE && PE.brush != null, 98.5, () => fixMode(false));
     add(PHOTOV, 99, photoClose);
     return a.map((x, i) => [...x, i]).sort((x, y) => x[0] - y[0] || x[2] - y[2]).map((x) => x[1]);
   };
