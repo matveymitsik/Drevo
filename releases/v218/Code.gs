@@ -611,8 +611,13 @@ function chat(q,props,u,st){
   }else if(q.act==='chatdel'){
     if(!x)return {err:'gone'};if(!u.admin&&(x.uid!==u.id||q.back&&x.x&&x.x!==u.id))return {err:'admin'};
     if(!x.x!==!!q.back){if(q.back)delete x.x;else x.x=u.id;x.r=++L.rev;L.save();}
+  }else if(q.act==='chatre'){
+    if(!x||x.x)return {err:'gone'};
+    var e=String(q.e||''),had=(x.re||{})[u.id];
+    if(e&&['👍','❤️','😂','😮','😢','🙏'].indexOf(e)<0)return {err:'act'};
+    if((had?had.e:'')!==e){x.re=x.re||{};if(e)x.re[u.id]={e:e,n:u.name,t:Date.now()};else delete x.re[u.id];if(!Object.keys(x.re).length)delete x.re;x.r=++L.rev;L.save();}
   }else if(q.act!=='chat')return {err:'act'};
-  var since=+(q.since||[0])[0]||0,live=L.items.filter(function(c){return !c.x;}),out,res={ok:true,rev:[L.rev,0]},say=function(c){var y={id:c.id,t:c.t,by:c.by,uid:c.uid,ts:c.ts};if(c.ed)y.ed=1;if(c.h)y.h=c.h;return y;};
+  var since=+(q.since||[0])[0]||0,live=L.items.filter(function(c){return !c.x;}),out,res={ok:true,rev:[L.rev,0]},say=function(c){var y={id:c.id,t:c.t,by:c.by,uid:c.uid,ts:c.ts};if(c.ed)y.ed=1;if(c.h)y.h=c.h;if(c.re)y.re=Object.keys(c.re).sort(function(a,b){return c.re[a].t-c.re[b].t;}).map(function(k){return [c.re[k].e,k,c.re[k].n];});return y;};
   if(q.before){out=live.filter(function(c){return c.ts<+q.before;});res.more=out.length>100;res.coms=out.slice(-100).map(say);res.older=1;res.rev=q.since||[0,0];return res;}
   if(!since){res.more=live.length>100;res.coms=live.slice(-100).map(say);return res;}
   res.coms=L.items.filter(function(c){return c.r>since;}).map(function(c){return c.x?{id:c.id,x:1}:say(c);});return res;
@@ -659,7 +664,7 @@ function run(q,all,as){
     if(q.act==='cpopen'){var cm=copyMap(all)[String(q.id||'')];return !cm?{err:'gone'}:cm[1]!==SP+u.id?{err:'admin'}:copyIn(all,String(q.id),u);}
     if(q.act==='cpdel')return CP.test(SP)?copyDel(all,SP.slice(2,-1),(copyMap(all)[SP.slice(2,-1)]||[])[1]===(props.getProperty('SRC')||'')+u.id?(props.getProperty('SRC')||'')+u.id:'-'):copyDel(all,String(q.id||''),SP+u.id);
     if(q.act==='logout'){u.tok=u.tok.filter(function(t){return t!==th;});A.save();return {ok:true};}
-    var res={ok:true,sv:204},meta=st.tree?metaOf(st,H):null;
+    var res={ok:true,sv:219},meta=st.tree?metaOf(st,H):null;
     if(meta&&!st.metaSaved){st.metaSaved=1;changed=true;}
     if(renamed){st.rev++;changed=true;}
     if(q.act==='slim'){   // the administrator's app sends the same photos made smaller: no history line, nobody's name changes
