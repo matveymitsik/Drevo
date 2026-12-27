@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_V=216;window.DRV_VER="2.7";window.DRV_BUILT=1798369749194;if(true)document.write('<script src="../testdrive.js?1798369749194"><\/script>');})();</script>
+window.DRV_V=217;window.DRV_VER="2.7";window.DRV_BUILT=1798370753074;if(true)document.write('<script src="../testdrive.js?1798370753074"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -4121,7 +4121,7 @@ textarea.t {
 #wnew i{position:absolute;left:0;bottom:0;height:2.5px;width:100%;background:var(--text);opacity:.35;transform-origin:left;animation:wnrun 30s linear forwards}
 #wnew.wait i{animation-play-state:paused}
 @keyframes wnrun{to{transform:scaleX(0)}}
-body:has(#toast.on) #wnew,body:has(#relp.open) #wnew,body.lnkc #wnew,body.obon #wnew{visibility:hidden}
+body:has(#toast.on) #wnew,body:has(#relp.open) #wnew,body.lnkc #wnew,body.obon #wnew,body:has(#tour.on) #wnew{visibility:hidden}
 @media (max-width:899.98px){body:has(#pop.open) #wnew,body:has(#ksh) #wnew{visibility:hidden}}
 #ksh .wok{width:100%;min-height:52px;border-radius:16px;font-size:16px;font-weight:600;background:var(--acc,var(--text));color:var(--acct,var(--bg))}
 </style>
@@ -13368,7 +13368,12 @@ async function doCut(quiet) {
         if (BG.died) return show(""), BG.forget(), toast("В прошлый раз устройству не хватило памяти. Лучше сделайте это на компьютере, или нажмите ещё раз");
         show("Готовлю…");
         const k = Math.min(1, 1600 / Math.max(e.iw, e.ih));
-        q = await BG.run(await createImageBitmap(drawSmall(e.img, e.iw * k, e.ih * k)), (t, v) => t === "load" ? show(`Загружаю ${Math.round(v * 100)}%`, true) : show("Убираю фон…"));
+        const go = async () => BG.run(await createImageBitmap(drawSmall(e.img, e.iw * k, e.ih * k)), (t, v) => t === "load" ? show(`Загружаю ${Math.round(v * 100)}%`, true) : show("Убираю фон…"));
+        q = await go().catch(async () => {   // once more from a clean start: a dropped download or a spoilt kept copy
+          show("Пробую ещё раз…");
+          await caches.delete("drevo-bg-1").catch(() => 0);
+          return go();
+        });
         if (!q) return show(""), toast("Не нашлось человека на этом фото");
         BG.save(e.url, q);
       }
@@ -13379,7 +13384,8 @@ async function doCut(quiet) {
       if (PE === e) fixBuild();
     } catch (err) {
       show("");
-      if (!quiet) toast(navigator.onLine ? "Не получилось убрать фон. Попробуйте ещё раз" : "Нет интернета: в первый раз он нужен");
+      const why = String(err && err.message || err).replace(/https?:\/\/\S*\//g, "").slice(0, 80);
+      if (!quiet) toast(navigator.onLine ? `Не получилось убрать фон. Попробуйте ещё раз (причина: ${why})` : "Нет интернета: в первый раз он нужен");
       return;
     }
     show("");
@@ -26126,7 +26132,11 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     const p = mePerson();
     return p && p.photo ? "" : esc(initials(C2 && C2.name || "Вы"));
   };
-  const seenTs = () => +LS.get("drevo:seen") || 0, markSeen = () => {
+  const seenTs = () => {   // v216 wrote its version number here by mistake: such a mark means "seen up to now"
+    let v = +LS.get("drevo:seen") || 0;
+    if (v && v < 1e6) LS.set("drevo:seen", String(v = Date.now()));
+    return v;
+  }, markSeen = () => {
     LS.set("drevo:seen", String(Math.max(Date.now(), CMT.last(), ...Object.values(by))));
     paint();
   };
@@ -26143,7 +26153,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   const tag = () => C2 ? nameTag(C2) : "";
   /* A newer version on the site. It is fetched first and only then offered, so that one press opens it at once */
   let newV = 0, looked = -1e9;
-  const ownV = 216, ownB = 1798369749194; const ownVer = "2.7";   // the name of the version, shown to people; ownV is the number of the build
+  const ownV = 217, ownB = 1798370753074; const ownVer = "2.7";   // the name of the version, shown to people; ownV is the number of the build
   let sameAt = LS.get("drevo:sameAt") || "";   // the last roll out found to be this very build
   async function lookNew() {
     if (framed || document.hidden || newV || !navigator.onLine || !/^http/.test(location.protocol) || performance.now() - looked < 5e4) return;
@@ -26172,7 +26182,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   setInterval(lookNew, 6e4);
   document.addEventListener("visibilitychange", lookNew);
   /* what changed, told once after an update; the lines come from the release list. The trial keeps its own mark */
-  const seenKey = window.DRV_V ? "drevo:seenT" : "drevo:seen", seenNow = window.DRV_V ? ownB : ownV;
+  const seenKey = window.DRV_V ? "drevo:seenT" : "drevo:wnew", seenNow = window.DRV_V ? ownB : ownV;
   /* after an update only a small offer at the bottom, never a window: it leaves by itself after half a minute of being seen */
   function newsBar(open) {
     const d = document.createElement("div");
@@ -26207,10 +26217,10 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   }
   const seenWas = LS.get(seenKey), newWas = LS.get("drevo:newV");
   const newsTry = async () => {
-    if (newsEl.classList.contains("on") || document.querySelector("#mg.on,#intro.on,#ksh,#phv") || document.body.classList.contains("obon")) return void setTimeout(newsTry, 4e3);
+    if (newsEl.classList.contains("on") || document.querySelector("#mg.on,#intro.on,#tour.on,#ksh,#phv") || document.body.classList.contains("obon")) return void setTimeout(newsTry, 4e3);
     const updated = !!newWas && newWas !== ownV + ":" + ownB;
     if (updated) LS.del("drevo:newV");
-    const from = window.DRV_V ? +seenWas === ownB ? ownV : ownV - 1 : +seenWas || (updated ? parseInt(newWas, 10) : C2 && C2.token ? 215 : ownV);
+    const from = window.DRV_V ? +seenWas === ownB ? ownV : ownV - 1 : +seenWas || (updated ? Math.min(parseInt(newWas, 10), 215) : C2 && C2.token ? 215 : ownV);
     const told = from < ownV ? await newsShow(from, true) : false;
     if (told === null) return;   // no connection: next time
     LS.set(seenKey, String(seenNow));
