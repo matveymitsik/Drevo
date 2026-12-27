@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_V=218;window.DRV_VER="3.0";window.DRV_BUILT=1798379075388;if(true)document.write('<script src="../testdrive.js?1798379075388"><\/script>');})();</script>
+window.DRV_V=218;window.DRV_VER="3.0";window.DRV_BUILT=1798379441751;if(true)document.write('<script src="../testdrive.js?1798379441751"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -26056,9 +26056,10 @@ body.heating>:not(#stage):not(#heatKey):not(#toast),body.heating #stage>:is(#pop
 @media (max-width:720px){#who{gap:6px}#who .pill:has(.st.open,.st.off,.st.code) .pe{margin-left:-24px}}@media (max-width:400px){#who button.rb,#bWork{width:42px;height:42px;min-width:42px}}@media (max-width:370px){#who{gap:4px}#who button.rb,#bWork{width:37px;height:37px;min-width:37px}#who .pill:has(.st.open,.st.off,.st.code) .pe{display:none}#who .st.open .sn,#who .st.off .sn,#who .st.code .sn{max-width:84px}}
 body.seeing #toast:not(.act){display:none}
 #bTheme,#bMore{display:none!important}
-.mre{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.msg.me .mre{justify-content:flex-end}
-.mre button{font:inherit;font-size:15px;line-height:1;height:30px;padding:0 9px;border:0;border-radius:15px;background:var(--soft);color:var(--text);cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.mre button span{font-size:13px;font-weight:600}.mre button.on{background:var(--text);color:var(--bg)}
+.msg p .mft{display:flex;align-items:flex-end;gap:10px;margin-top:6px;white-space:normal}.mre{display:flex;flex-wrap:wrap;gap:4px;min-width:0}.msg p .mft small{float:none;margin:0 0 0 auto;flex:none}
+.mre button{display:flex;align-items:center;gap:5px;flex:none;font:inherit;font-size:16px;line-height:1;height:30px;padding:0 4px 0 9px;border:0;border-radius:15px;background:var(--bg);color:var(--text);cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.mre button>span{font-size:13px;font-weight:600;padding-right:5px}.mre button>.rf{display:flex;padding:0}.msg p .mre .ava{width:22px;height:22px;font-size:9px;line-height:1;margin:0}.msg p .mre .ava+.ava{margin-left:2px;box-shadow:0 0 0 1.5px var(--soft)}
+.msg.me .mre button{background:rgba(128,128,128,.38);color:var(--bg)}.msg p .mre button.on{background:var(--text);color:var(--bg)}.msg.me p .mre button.on{background:var(--bg);color:var(--text)}
 .mrp{display:flex;gap:2px;width:fit-content;margin-top:6px;padding:3px;border-radius:24px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--sh1)}.msg.me .mrp{margin-left:auto}
 .mrp button{width:40px;height:40px;padding:0;border:0;border-radius:50%;background:none;font-size:22px;line-height:1;cursor:pointer}.mrp button.on{background:var(--soft)}
 .mrn{margin-top:4px;font-size:12.5px;color:var(--grey)}
@@ -26192,7 +26193,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   const tag = () => C2 ? nameTag(C2) : "";
   /* A newer version on the site. It is fetched first and only then offered, so that one press opens it at once */
   let newV = 0, looked = -1e9;
-  const ownV = 218, ownB = 1798379075388; const ownVer = "3.0";   // the name of the version, shown to people; ownV is the number of the build
+  const ownV = 218, ownB = 1798379441751; const ownVer = "3.0";   // the name of the version, shown to people; ownV is the number of the build
   let sameAt = LS.get("drevo:sameAt") || "";   // the last roll out found to be this very build
   async function lookNew() {
     if (framed || document.hidden || newV || !navigator.onLine || !/^http/.test(location.protocol) || performance.now() - looked < 5e4) return;
@@ -30141,7 +30142,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
       }
       return [...m.values()];
     };
-    const reHtml = (c) => c.re && c.re.length ? `<div class="mre">${reCount(c).map(([e, n, mine2]) => `<button type="button" data-re="${e}"${mine2 ? ' class="on"' : ""} aria-pressed="${mine2}">${e} <span>${n}</span></button>`).join("")}</div>` : "";
+    const reHtml = (c) => `<span class="mre">${reCount(c).map(([e, n, mine2]) => `<button type="button" data-re="${e}"${mine2 ? ' class="on"' : ""} aria-pressed="${mine2}" aria-label="${e} ${n}">${e}${n > 3 ? `<span>${n}</span>` : `<span class="rf">${c.re.filter((r) => r[0] === e).map(([, uid2, who]) => faceOf({ uid: uid2, by: who })).join("")}</span>`}</button>`).join("")}</span>`;
     const reWho = (c) => `<div class="mrw">${(c.re || []).map(([e, uid2, n]) => `<div>${faceOf({ uid: uid2, by: n })}<b>${esc(uid2 === C2.uid ? "Вы" : n)}</b><i>${e}</i></div>`).join("")}</div>`;
     /* shown at once; the script's answer then says how it really is */
     async function react(id, e) {
@@ -30182,7 +30183,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
         last2 = c.ts;
         const open4 = pick === c.id && !c.wait;
         const act = open4 ? (reOn() ? `<div class="mrp" role="group" aria-label="Реакция">${RE.map((e) => `<button type="button" data-re="${e}"${myRe(c) === e ? ' class="on"' : ""}>${e}</button>`).join("")}</div>` : C2.admin ? `<div class="mrn">Реакции появятся после обновления скрипта на Google Диске</div>` : "") + ((c.re || me || C2.admin || !c.wait) ? `<div class="cmo">${!c.wait ? `<button type="button" data-cq>Ответить</button>` : ""}${c.re ? `<button type="button" data-cw>Кто отреагировал</button>` : ""}${me ? `<button type="button" data-ce>Изменить</button>` : ""}${me || C2.admin ? `<button type="button" data-cd>Удалить</button>` : ""}</div>` : "") : "";
-        return (nd ? `<div class="cday">${esc(dd[0].toUpperCase() + dd.slice(1))}</div>` : "") + `<div class="msg${me ? " me" : ""}${head2 ? " first" : ""}" data-id="${esc(c.id)}">${me ? "" : head2 ? faceOf(c) : "<i></i>"}<div>${head2 && !me ? `<b>${esc(c.by)}</b>` : ""}${c.q ? `<span class="cq"><b>${esc(c.q.b)}</b>${esc(c.q.t)}</span>` : ""}<p${c.wait ? "" : ' role="button" tabindex="0"'}>${esc(c.t)}<small>${c.ed ? "изменено " : ""}${c.wait ? "ждёт связи" : hm2(c.ts)}</small></p>${reHtml(c)}${whoRe === c.id && c.re ? reWho(c) : ""}${act}</div></div>`;
+        return (nd ? `<div class="cday">${esc(dd[0].toUpperCase() + dd.slice(1))}</div>` : "") + `<div class="msg${me ? " me" : ""}${head2 ? " first" : ""}" data-id="${esc(c.id)}">${me ? "" : head2 ? faceOf(c) : "<i></i>"}<div>${head2 && !me ? `<b>${esc(c.by)}</b>` : ""}${c.q ? `<span class="cq"><b>${esc(c.q.b)}</b>${esc(c.q.t)}</span>` : ""}<p${c.wait ? "" : ' role="button" tabindex="0"'}>${esc(c.t)}${c.re && c.re.length ? `<span class="mft">${reHtml(c)}` : ""}<small>${c.ed ? "изменено " : ""}${c.wait ? "ждёт связи" : hm2(c.ts)}</small>${c.re && c.re.length ? "</span>" : ""}</p>${whoRe === c.id && c.re ? reWho(c) : ""}${act}</div></div>`;
       }).join("") || `<div class="chi">${esc(emptyText())}</div>`;
     };
     /* the last message stays in sight, unless somebody is reading further up */
