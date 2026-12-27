@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_V=218;window.DRV_VER="3.0";window.DRV_BUILT=1798381344950;if(true)document.write('<script src="../testdrive.js?1798381344950"><\/script>');})();</script>
+window.DRV_V=218;window.DRV_VER="3.0";window.DRV_BUILT=1798382681072;if(true)document.write('<script src="../testdrive.js?1798382681072"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -21559,10 +21559,10 @@ function geoWire(el, p) {
   });
 }
 const PLACE_KEYS = [["bplace", "Рождение", "родился", "родилась"], ["live", "Жизнь", "жил", "жила"], ["dplace", "Смерть", "умер", "умерла"], ["grave", "Захоронение", "похоронен", "похоронена"]];
-function geoGather() {
+function geoGather(ok) {
   const spots = /* @__PURE__ */ new Map(), miss = /* @__PURE__ */ new Map(), moves = [], trips = [];
   for (const p of T.people) {
-    if (p.ghostOf) continue;
+    if (p.ghostOf || ok && !ok(p)) continue;
     let first = null, last = null;
     const st = [];
     for (const [k] of PLACE_KEYS) {
@@ -21689,7 +21689,10 @@ function geoBase(proj) {
   rum.coordinates = rum.coordinates.concat(...GEO.feature(GZ.topoK, GZ.topoK.objects.k_in).features.map((f) => f.geometry.type === "LineString" ? [f.geometry.coordinates] : f.geometry.coordinates));
   return { path, cs, rm, ru, rum, lk, rv };
 }
-const MAPF = { k: "all", moves: true };
+const MAPF = { k: "all", moves: true, side: "all", gen: "all", life: "all" };
+/* whose places are shown */
+const mapKeep = () => MAPF.side === "all" && MAPF.gen === "all" && MAPF.life === "all" ? null : (p) => (MAPF.gen === "all" || String(p.gen) === MAPF.gen) && (MAPF.life === "all" || !p.death === (MAPF.life === "live")) && (MAPF.side === "all" || fkin().rooms(p.id).some((x) => x.h === MAPF.side));
+const mapData = () => geoGather(mapKeep());
 async function geoMini(host) {
   await geoLoad();
   const D = geoGather(), W = host.clientWidth || 520, H = Math.round(W * 0.56);
@@ -22795,7 +22798,7 @@ async function mapOpen(o = {}) {
   }
   if (PG.cur !== "map") return;   // closed while it was loading
   const svg = root2.querySelector("svg"), W = root2.clientWidth, H = root2.clientHeight;
-  const D = geoGather(), c = mapPrep(D, W, H), pr = c.pr, B = c.B, bb = c.bb, col = mapCols(D), { water, ruFill, land, home, homes } = col;
+  const full = geoGather(), D = mapKeep() ? mapData() : full, c = mapPrep(full, W, H), pr = c.pr, B = c.B, bb = c.bb, col = mapCols(D), { water, ruFill, land, home, homes } = col;
   MV = { D, pr, B, W, H, k: 1, x: 0, y: 0, sel: null, pin: o.pin || null, bb, kmin: c.kmin, id: c.id };
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
   const lakes = [[0, 3], [4, 5], [6, 7], [8, 9]].map(([a, b]) => `<g id="mvl${a}" style="display:none">${B.lk.filter((f) => f.properties.r >= a && f.properties.r <= b).map((f) => {
@@ -23389,17 +23392,28 @@ function mapPanel() {
   if (!MV) return;
   const root2 = $("#mapv"), pn = root2.querySelector(".mp"), { D } = MV, f = MAPF.k;
   const cnt = (k) => new Set(D.spots.flatMap((s) => s.items.filter((i) => k === "all" || i.k === k).map((i) => i.p.id))).size;
-  root2.querySelector(".mf").innerHTML = [["all", "Все"]].concat(PLACE_KEYS.map((x) => [x[0], x[1]])).map(([k, l]) => {
-    const n = cnt(k);
-    return n || k === "all" ? `<button type="button" class="${f === k ? "on" : ""}" data-f="${k}">${l}<i>${n}</i></button>` : "";
-  }).join("") + (D.moves.length ? `<button type="button" class="tgl${MAPF.moves ? " on" : ""}" data-mv>Переезды<i>${D.moves.length}</i></button>` : "");
-  root2.querySelector(".mgo").innerHTML = MV.legs.length || MGL.on && D.spots.length ? `<button type="button" data-play aria-label="Путь рода"><i><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg></i><span>Путь рода</span></button>` : "";
-  root2.querySelectorAll(".mf [data-f]").forEach((b) => b.onclick = () => {
-    MAPF.k = b.dataset.f;
+  const ego = myCard() || T.ego, fk = ego && P(ego) ? fkin() : null;
+  const sides = fk ? fk.rooms(ego).slice(0, 2).map((x) => [x.h, (x.side === "m" ? "По маме" : x.side === "f" ? "По папе" : "Ваша семья") + (fk.name(x.h) !== "Без фамилии" ? ": " + fk.name(x.h) : "")]) : [];
+  const gens = [...new Set(T.people.filter((p) => !p.ghostOf && Number.isFinite(p.gen)).map((p) => p.gen))].sort((a, b) => a - b).map((g2) => [String(g2), genZero(g2).join(" и ")]);
+  const sel2 = (key, word, all, opts) => {
+    const cur = opts.find((o) => o[0] === MAPF[key]);
+    return `<label class="mflt${cur ? " on" : ""}"><span>${esc(cur ? cur[2] || cur[1] : word)}</span><select data-mf="${key}" aria-label="${word}"><option value="all">${all}</option>${opts.map((o) => `<option value="${esc(o[0])}"${MAPF[key] === o[0] ? " selected" : ""}>${esc(o[1])}</option>`).join("")}</select></label>`;
+  };
+  root2.querySelector(".mf").innerHTML = sel2("k", "Место", "Все места", PLACE_KEYS.filter((x) => cnt(x[0]) || MAPF.k === x[0]).map((x) => [x[0], x[1] + " (" + cnt(x[0]) + ")", x[1]])) + (sides.length > 1 ? sel2("side", "Семья", "Обе семьи", sides.map((o) => [o[0], o[1], o[1].split(":")[0]])) : "") + sel2("gen", "Колено", "Все поколения", gens) + sel2("life", "Кто", "Все люди", [["live", "Живые"], ["dead", "Умершие"]]) + (MAPF.k === "all" && (D.moves.length || !MAPF.moves) ? `<button type="button" class="tgl${MAPF.moves ? " on" : ""}" data-mv aria-pressed="${MAPF.moves}" title="Линии переездов">Пути</button>` : "");
+  const again = () => {
     MV.sel = MV.leg = MV.town = null;
+    MV.D = mapData();
+    MV.legs = mapLegs(MV.D, MV.pr);
+    MV.ui = null;
+    if (MGL.on) MGL.open(MV, mapCols(geoGather()));
     mapPaint();
     mapPanel();
+  };
+  root2.querySelectorAll(".mf select").forEach((el2) => el2.onchange = () => {
+    MAPF[el2.dataset.mf] = el2.value;
+    again();
   });
+  root2.querySelector(".mgo").innerHTML = MV.legs.length || MGL.on && D.spots.length ? `<button type="button" data-play aria-label="Путь рода"><i><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg></i><span>Путь рода</span></button>` : "";
   const pbtn = root2.querySelector(".mgo [data-play]");
   if (pbtn) pbtn.onclick = () => mapPlay();
   const mv = root2.querySelector(".mf [data-mv]");
@@ -23427,7 +23441,7 @@ function mapPanel() {
     h = `<div class="mh"><b>${esc(spotT(sp))}</b><small>${esc(sp.label)}${((a) => a.length ? " · раньше также " + esc(a.join(", ")) : "")((sp.olds || []).filter((n) => !(sp.old ? sp.old.slice(0, 2) : [sp.prev]).includes(n)))} · ${by.size} ${pl(by.size, "человек", "человека", "человек")}</small></div><div class="ml">${[...by].map(([p, v]) => `<button type="button" class="mr" data-go="${p.id}"><i class="${p.sex}"></i><span><b>${esc(fullName(p))}</b><small>${esc(cap1([...new Set(v)].join(", ")))}</small></span></button>`).join("")}</div>`;
   } else {
     const N = D.spots.length, cn = new Set(D.spots.map((s) => s.c).filter((c) => c != null)).size;
-    h = N ? `<div class="mh"><b>${N} ${pl(N, "место", "места", "мест")}${cn ? ` · ${cn} ${pl(cn, "страна", "страны", "стран")}` : ""}</b><small>Нажмите на город или на линию переезда</small></div>` : `<div class="mh"><b>Пока ни одного места</b><small>Впишите в карточках места рождения, жизни, смерти — они появятся здесь</small></div>`;
+    h = !N && (mapKeep() || MAPF.k !== "all") ? `<div class="mh"><b>Нет мест по этим фильтрам</b></div><button type="button" class="mb" data-clear>Сбросить фильтры</button>` : N ? `<div class="mh"><b>${N} ${pl(N, "место", "места", "мест")}${cn ? ` · ${cn} ${pl(cn, "страна", "страны", "стран")}` : ""}</b><small>Нажмите на город или на линию переезда</small></div>` : `<div class="mh"><b>Пока ни одного места</b><small>Впишите в карточках места рождения, жизни, смерти — они появятся здесь</small></div>`;
     if (D.miss.length) h += `<details class="mm"><summary>Не нашлось на карте: ${D.miss.length}</summary>${D.miss.map((m) => `<div class="mi2"><span>${esc(m.raw)}<small>${m.items.length} ${pl(m.items.length, "упоминание", "упоминания", "упоминаний")}</small></span><button type="button" data-find="${esc(m.raw)}">Найти</button></div>`).join("")}</details>`;
     const nt = T.people.filter((p) => !p.ghostOf && p.notes).flatMap((p) => notePlaces(p).map((n) => [p, n]));
     if (nt.length) h += `<details class="mm"><summary>Упомянуто в заметках: ${nt.length}</summary>${nt.slice(0, 60).map(([p, n]) => `<div class="mi2"><span>${esc(n)}<small>${esc(fullName(p))}</small></span><button type="button" data-find="${esc(n)}" data-np="${p.id}">Найти</button></div>`).join("")}</details>`;
@@ -23444,6 +23458,11 @@ function mapPanel() {
   };
   const cb = pn.querySelector("[data-cl]"), pb = pn.querySelector("[data-pl]");
   if (cb) cb.onclick = () => pick({});
+  const clr = pn.querySelector("[data-clear]");
+  if (clr) clr.onclick = () => {
+    Object.assign(MAPF, { k: "all", side: "all", gen: "all", life: "all" });
+    again();
+  };
   pn.querySelectorAll("[data-leg]").forEach((b) => b.onclick = () => pick({ leg: MV.G[+b.dataset.leg] }));
   if (pb) pb.onclick = () => mapPlay(MV.leg ? MV.leg.ps.map((p) => p.id) : [...new Set(MV.sel.items.map((i) => i.p.id))]);
   if (MGL.on && MV.sel) mapWiki(pn, MV.sel.name, MV.sel.lat, MV.sel.lon);
@@ -23683,7 +23702,7 @@ function mapPanel() {
           persist();
           const pin = MV.pin;
           MV.pin = null;
-          MV.D = geoGather();
+          MV.D = mapData();
           MV.sel = MV.D.spots.find((s) => s.key === gN(pin)) || null;
           mapPaint();
           mapPanel();
@@ -25752,6 +25771,7 @@ const DRV = (() => {
     const claims = res.claims || {};
     let touched = JSON.stringify(claims) !== JSON.stringify(META.claims);
     META.claims = claims;
+    META.folk = res.folk || [];
     if (res.meta) {
       META.meta = res.meta;
       META.born = res.born;
@@ -26066,6 +26086,9 @@ body.seeing #toast:not(.act){display:none}
 .chsel{flex:none;display:flex;align-items:center;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom))}.chsel b{flex:1;font-size:15px}.chsel button{width:42px;height:42px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:var(--soft);color:var(--text);cursor:pointer}.chsel svg{width:20px;height:20px}#chat.selm .cin,#chat.selm .che,#chat.selm .chro{display:none}#chat .msg p{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#chat.selm .msg{cursor:pointer}#chat.selm .msg p{opacity:.55}#chat.selm .msg.sel p{opacity:1;outline:2px solid var(--text);outline-offset:2px}
 .chpin.off{display:none!important}.cho .chu{display:flex;align-items:center;gap:10px;width:100%;text-align:left}.cho .chu>span:not(.ava){flex:1;min-width:0;display:block}.cho .chu b{display:block;font-size:15px;font-weight:600;color:var(--text);margin:0}.cho .chu small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.cho div.chu{padding:6px 14px}.cho .chu em{min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:10px;background:#e02020;color:#fff;font:700 12px/20px Inter,sans-serif;text-align:center}.cho .chu i{width:20px;height:20px;box-sizing:border-box;border-radius:50%;border:2px solid var(--line);flex:none}.cho .chu.sel i{border:6px solid var(--text)}
 .cho button.chn{font-weight:600}.cho .chk{margin:4px 0;padding:6px 14px;font:inherit;font-size:13.5px;color:var(--grey);background:none;border:0;text-align:left}.cho button.chk{min-height:40px;font-weight:600}.chg{position:sticky;bottom:0;display:flex;gap:8px;padding:8px 0;background:var(--panel)}.chg input{flex:1;min-width:0;height:44px;padding:0 14px;border:1px solid var(--line);border-radius:22px;background:var(--bg);color:var(--text);font:inherit;font-size:16px}.cho .chg button{flex:1;height:44px;min-height:44px;border:0;border-radius:22px;background:var(--text);color:var(--bg);font-weight:600;text-align:center;justify-content:center}.cht em{margin-left:5px}#chat .chl>.cho{margin-top:0!important;margin-bottom:auto}.cho .chg{flex-direction:column}.cho .chg input{flex:none}.cho .chg button,.cho .chg button:hover{flex:none;background:var(--text);color:var(--bg)}
+.folkn{margin:0 0 6px;font-size:13px;color:var(--grey)}.folkf{display:flex;gap:6px;margin:0 0 8px;overflow-x:auto}.folkf button{flex:none;height:36px;padding:0 14px;border:0;border-radius:18px;background:var(--soft);color:var(--text);font:inherit;font-size:14px;font-weight:600;cursor:pointer}.folkf .on{background:var(--text);color:var(--bg)}#acc .mi2.away{opacity:.6}
+#mapv .mf,body.pgon[data-pg=map] #mapv .mf{flex-wrap:nowrap;width:100%;gap:4px}#mapv .mf .mflt{position:relative;flex:0 1 auto;min-width:0;display:flex;align-items:center;justify-content:center;gap:4px;height:36px;padding:0 8px;border-radius:18px;background:var(--panel);color:var(--text);box-shadow:var(--sh1);font-size:12.5px;font-weight:600;white-space:nowrap}#mapv .mf .mflt.on{background:var(--text);color:var(--bg)}#mapv .mf .mflt>span{min-width:0;overflow:hidden;text-overflow:ellipsis}#mapv .mf .mflt::after{content:"";flex:none;width:5px;height:5px;margin-top:-3px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}#mapv .mf .mflt select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;cursor:pointer}#mapv .mf .tgl,body.pgon[data-pg=map] #mapv .mf .tgl{flex:none;height:36px;min-height:36px;padding:0 9px;font-size:12.5px}
+@media (max-width:400px){#mapv .mf .mflt{padding:0 7px;gap:3px;font-size:12px}#mapv .mf .tgl,body.pgon[data-pg=map] #mapv .mf .tgl{padding:0 7px;font-size:12px}body.pgon[data-pg=map] #mapv .mtop{padding:0 8px}}
 .mrp{display:flex;gap:2px;width:fit-content;margin-top:6px;padding:3px;border-radius:24px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--sh1)}.msg.me .mrp{margin-left:auto}
 .mrp button{width:40px;height:40px;padding:0;border:0;border-radius:50%;background:none;font-size:22px;line-height:1;cursor:pointer}.mrp button.on{background:var(--soft)}
 .mrn{margin-top:4px;font-size:12.5px;color:var(--grey)}
@@ -26199,7 +26222,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   const tag = () => C2 ? nameTag(C2) : "";
   /* A newer version on the site. It is fetched first and only then offered, so that one press opens it at once */
   let newV = 0, looked = -1e9;
-  const ownV = 218, ownB = 1798381344950; const ownVer = "3.0";   // the name of the version, shown to people; ownV is the number of the build
+  const ownV = 218, ownB = 1798382681072; const ownVer = "3.0";   // the name of the version, shown to people; ownV is the number of the build
   let sameAt = LS.get("drevo:sameAt") || "";   // the last roll out found to be this very build
   async function lookNew() {
     if (framed || document.hidden || newV || !navigator.onLine || !/^http/.test(location.protocol) || performance.now() - looked < 5e4) return;
@@ -26485,8 +26508,8 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   }
   /* who of the family is in the app now */
   const onRow = (q, i) => {
-    const p = q.me && P(q.me), s2 = q.sel && P(q.sel);
-    return `<button class="mi2" data-a="${i < 0 ? "me" : "p" + i}"><span class="ava s" style="flex:none;width:38px;height:38px;${i < 0 ? avStyle() : p && p.photo ? `background-image:url(${photoHref(p)})` : `background-color:${hue(q.u || q.c)}`}">${i < 0 ? avText() : p && p.photo ? "" : esc(initials(q.name))}<i class="on1"></i></span><span><b>${esc(q.name)}</b><small>${i < 0 ? "это вы" : s2 ? s2 === p ? "смотрит свою карточку" : "смотрит: " + esc(shortName(s2)) : "в сети"}</small></span></button>`;
+    const p = q.me && P(q.me), s2 = !q.off && q.sel && P(q.sel);
+    return `<button class="mi2${q.off ? " away" : ""}" data-a="${i < 0 ? "me" : "p" + i}"><span class="ava s" style="flex:none;width:38px;height:38px;${i < 0 ? avStyle() : p && p.photo ? `background-image:url(${photoHref(p)})` : `background-color:${hue(q.u || q.c)}`}">${i < 0 ? avText() : p && p.photo ? "" : esc(initials(q.name))}${q.off ? "" : '<i class="on1"></i>'}</span><span><b>${esc(q.name)}</b><small>${i < 0 ? "это вы" : s2 ? s2 === p ? "смотрит свою карточку" : "смотрит: " + esc(shortName(s2)) : q.off ? "не в сети" : "в сети"}</small></span></button>`;
   };
   function online() {
     if (!framed && C2 && C2.url && C2.token) return panel();
@@ -28130,6 +28153,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
       ({ save, send: SEND.drevo, open: openFile, merge: mergePick, link: connect })[b.dataset.f]();
     });
   }
+  let FOLKF = "";
   function panel() {
     if (framed) {
       toast("Общий доступ работает на вашем сайте, а не здесь");
@@ -28143,10 +28167,25 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
       signIn();
       return;
     }
-    const here = C2.tid && T.id === C2.tid, off = state === "off", peers = near2().sort((a, b) => farPeer(a) - farPeer(b));
+    const here = C2.tid && T.id === C2.tid, off = state === "off";
+    /* everyone who has joined: those in the app now first, then the rest */
+    const all = new Map();
+    for (const [pid, c] of Object.entries(META.claims || {})) all.set(c.uid, { u: c.uid, name: c.name, me: pid });
+    for (const [uid2, name, me] of META.folk || []) all.set(uid2, { u: uid2, name, me: me || (all.get(uid2) || {}).me || "" });
+    all.delete(C2.uid);
+    const now = near2(), on1 = new Set(now.map((q) => q.u).filter(Boolean));
+    let peers = now.concat([...all.values()].filter((q) => !on1.has(q.u)).map((q) => __spreadProps(__spreadValues({}, q), { off: 1 })));
+    peers.sort((a, b) => (a.off || 0) - (b.off || 0) || String(a.name).localeCompare(String(b.name), "ru"));
+    /* a big family is looked through one side at a time */
+    const sides = T && C2.me && P(C2.me) && FAMS ? fkin().rooms(C2.me).slice(0, 2) : [], big = sides.length === 2 && peers.length + 1 > (+LS.get("drevo:split") || 40);
+    if (!big) FOLKF = "";
+    else if (FOLKF && !sides.some((x) => x.h === FOLKF)) FOLKF = "";
+    const chips = big ? `<div class="folkf">${[{ h: "" }, ...sides].map((x) => `<button type="button" data-fam="${esc(x.h)}" class="${FOLKF === x.h ? "on" : ""}">${x.h ? esc(fkin().name(x.h) === "Без фамилии" ? x.side === "m" ? "По маме" : "По папе" : fkin().name(x.h)) : "Все"}</button>`).join("")}</div>` : "";
+    if (FOLKF) peers = peers.filter((q) => q.me && P(q.me) && fkin().rooms(q.me).some((x) => x.h === FOLKF));
+    const inNow = peers.filter((q) => !q.off).length + 1, total = peers.length + 1;
     sheet(
       "save",
-      `<div class="fh"><b>Сейчас в сети</b><button class="fx" data-a="x" aria-label="Закрыть">${IC2.x}</button></div>` + onRow({ name: C2.name || "Вы" }, -1) + peers.map((q, i) => (farPeer(q) && (!i || !farPeer(peers[i - 1])) ? "<h4>Из других семей</h4>" : "") + onRow(q, i)).join("") + `<div class="me"><span><b>${off ? "Нет связи" : "Всё сохраняется само"}</b><small>${off ? "Правки останутся на этом устройстве и отправятся, когда появится интернет." : "Каждая правка сразу уходит на Google Диск и видна всей семье."}</small></span></div>` + (here ? "" : `<div class="end">` + item("open", "tree", "Открыть общее древо") + `</div>`) + "" + (web() ? `<div class="end">` + item("share", "share", "Поделиться древом") + `</div>` : ""),
+      `<div class="fh"><b>Родные в приложении</b><button class="fx" data-a="x" aria-label="Закрыть">${IC2.x}</button></div><p class="folkn">В сети ${inNow} из ${total}</p>` + chips + onRow({ name: C2.name || "Вы" }, -1) + peers.map(onRow).join("") + `<div class="me"><span><b>${off ? "Нет связи" : "Всё сохраняется само"}</b><small>${off ? "Правки останутся на этом устройстве и отправятся, когда появится интернет." : "Каждая правка сразу уходит на Google Диск и видна всей семье."}</small></span></div>` + (here ? "" : `<div class="end">` + item("open", "tree", "Открыть общее древо") + `</div>`) + "" + (web() ? `<div class="end">` + item("share", "share", "Поделиться древом") + `</div>` : ""),
       Object.assign(
         { x() {
         }, me() {
@@ -28162,6 +28201,11 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
         }]))
       )
     );
+    accEl.querySelectorAll("[data-fam]").forEach((b) => b.onclick = () => {
+      FOLKF = b.dataset.fam;
+      accEl.dataset.k = "";
+      panel();
+    });
   }
   async function signOut() {
     if (base && T.id === C2.tid && SYNCORE.diff(base, T).length && !confirm("Есть правки, которые ещё не отправлены. Они уйдут под именем того, кто войдёт следующим. Всё равно выйти?")) return;

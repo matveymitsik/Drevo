@@ -692,7 +692,7 @@ function run(q,all,as){
     if(q.act==='cpopen'){var cm=copyMap(all)[String(q.id||'')];return !cm?{err:'gone'}:cm[1]!==SP+u.id?{err:'admin'}:copyIn(all,String(q.id),u);}
     if(q.act==='cpdel')return CP.test(SP)?copyDel(all,SP.slice(2,-1),(copyMap(all)[SP.slice(2,-1)]||[])[1]===(props.getProperty('SRC')||'')+u.id?(props.getProperty('SRC')||'')+u.id:'-'):copyDel(all,String(q.id||''),SP+u.id);
     if(q.act==='logout'){u.tok=u.tok.filter(function(t){return t!==th;});A.save();return {ok:true};}
-    var res={ok:true,sv:221},meta=st.tree?metaOf(st,H):null;
+    var res={ok:true,sv:222},meta=st.tree?metaOf(st,H):null;
     if(meta&&!st.metaSaved){st.metaSaved=1;changed=true;}
     if(renamed){st.rev++;changed=true;}
     if(q.act==='slim'){   // the administrator's app sends the same photos made smaller: no history line, nobody's name changes
@@ -795,7 +795,8 @@ function run(q,all,as){
     if(!u.seen||Date.now()-u.seen>600000){u.seen=Date.now();A.save();}
     save();
     if(u.thx&&u.thx.length)res.thx=u.thx;
-    res.rev=st.rev;res.layRev=st.layRev;res.empty=!st.tree;res.you=you(u);res.claims=claims(A);res.by=st.by||{};
+    res.rev=st.rev;res.layRev=st.layRev;res.empty=!st.tree;res.you=you(u);res.claims=claims(A);
+    res.folk=A.users.filter(function(x){return !x.blocked&&x.name&&(x.hash||(x.tok||[]).length);}).map(function(x){return [x.id,x.name,x.me||''];});res.by=st.by||{};
     if(st.relay)res.relay=1;
     res.lib=[+props.getProperty('LIBREV')||0,!SP&&all.getProperty(BR+'CODE')?+all.getProperty(BR+'LIBREV')||0:0];
     res.com=[+props.getProperty('COMREV')||0,!SP&&all.getProperty(BR+'CODE')?+all.getProperty(BR+'COMREV')||0:0];
