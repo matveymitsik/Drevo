@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_V=218;window.DRV_VER="3.0";window.DRV_BUILT=1798382681072;if(true)document.write('<script src="../testdrive.js?1798382681072"><\/script>');})();</script>
+window.DRV_V=218;window.DRV_VER="3.0";window.DRV_BUILT=1798383756783;if(true)document.write('<script src="../testdrive.js?1798383756783"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -23395,9 +23395,11 @@ function mapPanel() {
   const ego = myCard() || T.ego, fk = ego && P(ego) ? fkin() : null;
   const sides = fk ? fk.rooms(ego).slice(0, 2).map((x) => [x.h, (x.side === "m" ? "По маме" : x.side === "f" ? "По папе" : "Ваша семья") + (fk.name(x.h) !== "Без фамилии" ? ": " + fk.name(x.h) : "")]) : [];
   const gens = [...new Set(T.people.filter((p) => !p.ghostOf && Number.isFinite(p.gen)).map((p) => p.gen))].sort((a, b) => a - b).map((g2) => [String(g2), genZero(g2).join(" и ")]);
+  const LISTS = {};
   const sel2 = (key, word, all, opts) => {
     const cur = opts.find((o) => o[0] === MAPF[key]);
-    return `<label class="mflt${cur ? " on" : ""}"><span>${esc(cur ? cur[2] || cur[1] : word)}</span><select data-mf="${key}" aria-label="${word}"><option value="all">${all}</option>${opts.map((o) => `<option value="${esc(o[0])}"${MAPF[key] === o[0] ? " selected" : ""}>${esc(o[1])}</option>`).join("")}</select></label>`;
+    LISTS[key] = { word, opts: [["all", all], ...opts] };
+    return `<button type="button" class="mflt${cur ? " on" : ""}" data-mf="${key}" aria-haspopup="menu"><span>${esc(cur ? cur[2] || cur[1] : word)}</span></button>`;
   };
   root2.querySelector(".mf").innerHTML = sel2("k", "Место", "Все места", PLACE_KEYS.filter((x) => cnt(x[0]) || MAPF.k === x[0]).map((x) => [x[0], x[1] + " (" + cnt(x[0]) + ")", x[1]])) + (sides.length > 1 ? sel2("side", "Семья", "Обе семьи", sides.map((o) => [o[0], o[1], o[1].split(":")[0]])) : "") + sel2("gen", "Колено", "Все поколения", gens) + sel2("life", "Кто", "Все люди", [["live", "Живые"], ["dead", "Умершие"]]) + (MAPF.k === "all" && (D.moves.length || !MAPF.moves) ? `<button type="button" class="tgl${MAPF.moves ? " on" : ""}" data-mv aria-pressed="${MAPF.moves}" title="Линии переездов">Пути</button>` : "");
   const again = () => {
@@ -23409,11 +23411,35 @@ function mapPanel() {
     mapPaint();
     mapPanel();
   };
-  root2.querySelectorAll(".mf select").forEach((el2) => el2.onchange = () => {
-    MAPF[el2.dataset.mf] = el2.value;
-    again();
+  const shut = () => {
+    const m = root2.querySelector(".mfm");
+    if (m) m.remove();
+  };
+  shut();
+  root2.querySelectorAll(".mf [data-mf]").forEach((chip) => chip.onclick = () => {
+    const key = chip.dataset.mf, was = root2.querySelector(".mfm");
+    shut();
+    if (was && was.dataset.k === key) return;
+    const m = document.createElement("div");
+    m.className = "mfm";
+    m.dataset.k = key;
+    m.innerHTML = `<div role="menu" aria-label="${LISTS[key].word}">${LISTS[key].opts.map((o) => `<button type="button" role="menuitemradio" aria-checked="${MAPF[key] === o[0]}" data-v2="${esc(o[0])}">${esc(o[1])}</button>`).join("")}</div>`;
+    root2.append(m);
+    /* under its chip, inside the screen */
+    const box = m.firstElementChild, r = chip.getBoundingClientRect(), r0 = root2.getBoundingClientRect(), top = r.bottom - r0.top + 6;
+    box.style.left = Math.max(8, Math.min(r0.width - box.offsetWidth - 8, r.left - r0.left)) + "px";
+    box.style.top = top + "px";
+    box.style.maxHeight = r0.height - top - 16 + "px";
+    for (const n of ["pointerdown", "pointerup", "wheel", "touchstart"]) m.addEventListener(n, (e) => e.stopPropagation());
+    m.onclick = (e) => {
+      e.stopPropagation();
+      const b = e.target.closest("[data-v2]");
+      if (!b) return void (e.target === m && shut());
+      MAPF[key] = b.dataset.v2;
+      shut();
+      again();
+    };
   });
-  root2.querySelector(".mgo").innerHTML = MV.legs.length || MGL.on && D.spots.length ? `<button type="button" data-play aria-label="Путь рода"><i><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg></i><span>Путь рода</span></button>` : "";
   const pbtn = root2.querySelector(".mgo [data-play]");
   if (pbtn) pbtn.onclick = () => mapPlay();
   const mv = root2.querySelector(".mf [data-mv]");
@@ -26087,7 +26113,8 @@ body.seeing #toast:not(.act){display:none}
 .chpin.off{display:none!important}.cho .chu{display:flex;align-items:center;gap:10px;width:100%;text-align:left}.cho .chu>span:not(.ava){flex:1;min-width:0;display:block}.cho .chu b{display:block;font-size:15px;font-weight:600;color:var(--text);margin:0}.cho .chu small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.cho div.chu{padding:6px 14px}.cho .chu em{min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:10px;background:#e02020;color:#fff;font:700 12px/20px Inter,sans-serif;text-align:center}.cho .chu i{width:20px;height:20px;box-sizing:border-box;border-radius:50%;border:2px solid var(--line);flex:none}.cho .chu.sel i{border:6px solid var(--text)}
 .cho button.chn{font-weight:600}.cho .chk{margin:4px 0;padding:6px 14px;font:inherit;font-size:13.5px;color:var(--grey);background:none;border:0;text-align:left}.cho button.chk{min-height:40px;font-weight:600}.chg{position:sticky;bottom:0;display:flex;gap:8px;padding:8px 0;background:var(--panel)}.chg input{flex:1;min-width:0;height:44px;padding:0 14px;border:1px solid var(--line);border-radius:22px;background:var(--bg);color:var(--text);font:inherit;font-size:16px}.cho .chg button{flex:1;height:44px;min-height:44px;border:0;border-radius:22px;background:var(--text);color:var(--bg);font-weight:600;text-align:center;justify-content:center}.cht em{margin-left:5px}#chat .chl>.cho{margin-top:0!important;margin-bottom:auto}.cho .chg{flex-direction:column}.cho .chg input{flex:none}.cho .chg button,.cho .chg button:hover{flex:none;background:var(--text);color:var(--bg)}
 .folkn{margin:0 0 6px;font-size:13px;color:var(--grey)}.folkf{display:flex;gap:6px;margin:0 0 8px;overflow-x:auto}.folkf button{flex:none;height:36px;padding:0 14px;border:0;border-radius:18px;background:var(--soft);color:var(--text);font:inherit;font-size:14px;font-weight:600;cursor:pointer}.folkf .on{background:var(--text);color:var(--bg)}#acc .mi2.away{opacity:.6}
-#mapv .mf,body.pgon[data-pg=map] #mapv .mf{flex-wrap:nowrap;width:100%;gap:4px}#mapv .mf .mflt{position:relative;flex:0 1 auto;min-width:0;display:flex;align-items:center;justify-content:center;gap:4px;height:36px;padding:0 8px;border-radius:18px;background:var(--panel);color:var(--text);box-shadow:var(--sh1);font-size:12.5px;font-weight:600;white-space:nowrap}#mapv .mf .mflt.on{background:var(--text);color:var(--bg)}#mapv .mf .mflt>span{min-width:0;overflow:hidden;text-overflow:ellipsis}#mapv .mf .mflt::after{content:"";flex:none;width:5px;height:5px;margin-top:-3px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}#mapv .mf .mflt select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;cursor:pointer}#mapv .mf .tgl,body.pgon[data-pg=map] #mapv .mf .tgl{flex:none;height:36px;min-height:36px;padding:0 9px;font-size:12.5px}
+#mapv .mf,body.pgon[data-pg=map] #mapv .mf{flex-wrap:nowrap;width:100%;gap:4px}#mapv .mf .mflt{position:relative;flex:0 1 auto;min-width:0;display:flex;align-items:center;justify-content:center;gap:4px;height:36px;padding:0 8px;border-radius:18px;background:var(--panel);color:var(--text);box-shadow:var(--sh1);font-size:12.5px;font-weight:600;white-space:nowrap}#mapv .mf .mflt.on{background:var(--text);color:var(--bg)}#mapv .mf .mflt>span{min-width:0;overflow:hidden;text-overflow:ellipsis}#mapv .mf .mflt::after{content:"";flex:none;width:5px;height:5px;margin-top:-3px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}#mapv .mf button.mflt{border:0;font-family:inherit;cursor:pointer}.mfm{position:absolute;inset:0;z-index:5;touch-action:none}.mfm>div{position:absolute;min-width:190px;max-width:calc(100% - 16px);overflow:auto;touch-action:pan-y;overscroll-behavior:contain;padding:5px;border-radius:16px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--sh2)}.mfm button{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:42px;padding:0 12px;border:0;border-radius:11px;background:none;color:var(--text);font:inherit;font-size:15px;font-weight:600;text-align:left;cursor:pointer}.mfm button[aria-checked=true]{background:var(--soft)}.mfm button[aria-checked=true]::after{content:"✓"}
+#mapv .mf .tgl,body.pgon[data-pg=map] #mapv .mf .tgl{flex:none;height:36px;min-height:36px;padding:0 9px;font-size:12.5px}
 @media (max-width:400px){#mapv .mf .mflt{padding:0 7px;gap:3px;font-size:12px}#mapv .mf .tgl,body.pgon[data-pg=map] #mapv .mf .tgl{padding:0 7px;font-size:12px}body.pgon[data-pg=map] #mapv .mtop{padding:0 8px}}
 .mrp{display:flex;gap:2px;width:fit-content;margin-top:6px;padding:3px;border-radius:24px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--sh1)}.msg.me .mrp{margin-left:auto}
 .mrp button{width:40px;height:40px;padding:0;border:0;border-radius:50%;background:none;font-size:22px;line-height:1;cursor:pointer}.mrp button.on{background:var(--soft)}
@@ -26222,7 +26249,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   const tag = () => C2 ? nameTag(C2) : "";
   /* A newer version on the site. It is fetched first and only then offered, so that one press opens it at once */
   let newV = 0, looked = -1e9;
-  const ownV = 218, ownB = 1798382681072; const ownVer = "3.0";   // the name of the version, shown to people; ownV is the number of the build
+  const ownV = 218, ownB = 1798383756783; const ownVer = "3.0";   // the name of the version, shown to people; ownV is the number of the build
   let sameAt = LS.get("drevo:sameAt") || "";   // the last roll out found to be this very build
   async function lookNew() {
     if (framed || document.hidden || newV || !navigator.onLine || !/^http/.test(location.protocol) || performance.now() - looked < 5e4) return;
@@ -31424,6 +31451,7 @@ const BKN = (() => {
     add(MV && MV.pin, 41, tap("#mapv [data-unpin]"));
     add(q("#lib.on .lv,#lib.on .la"), 45, tap("#lib .lv [data-x],#lib .la [data-x]"));
     add(q(".menu.open"), 60, closeMenus);
+    add(q("#mapv .mfm"), 62, () => q("#mapv .mfm").remove());
     add(HEAT.on, 15, () => heatSet(false));
     add(WORKROW.classList.contains("open"), 60, workShut);
     add(SEEROW.classList.contains("open"), 60, seeShut);
