@@ -599,7 +599,7 @@ function chat(q,props,u,st){
   if(q.act==='chatadd'){
     if(!x){
       if(!text)return {err:'empty'};
-      var n={id:id,t:text,by:u.name,uid:u.id,ts:Date.now(),r:++L.rev};
+      var n={id:id,t:text,by:u.name,uid:u.id,ts:Date.now(),r:++L.rev};if(q.q)n.q={i:String(q.q.i||'').slice(0,40),b:String(q.q.b||'').slice(0,60),t:String(q.q.t||'').slice(0,140)};
       if(q.h){var K=st.tree&&FAMS(st.tree),h=K&&K.top(String(q.h))?K.room(String(q.h)):'';if(!h)return {err:'gone'};if(!u.admin&&!K.rooms(u.me).some(function(x){return x.h===h;}))return {err:'other'};n.h=h;}
       L.items.push(n);
       if(L.items.length>6000)DriveApp.getFolderById(props.getProperty('FOLDER')).createFile('чат, начало до '+new Date(L.items[2999].ts).toISOString().slice(0,10)+'.json',JSON.stringify(L.items.splice(0,3000)));
@@ -617,7 +617,7 @@ function chat(q,props,u,st){
     if(e&&['👍','❤️','😂','😮','😢','🙏'].indexOf(e)<0)return {err:'act'};
     if((had?had.e:'')!==e){x.re=x.re||{};if(e)x.re[u.id]={e:e,n:u.name,t:Date.now()};else delete x.re[u.id];if(!Object.keys(x.re).length)delete x.re;x.r=++L.rev;L.save();}
   }else if(q.act!=='chat')return {err:'act'};
-  var since=+(q.since||[0])[0]||0,live=L.items.filter(function(c){return !c.x;}),out,res={ok:true,rev:[L.rev,0]},say=function(c){var y={id:c.id,t:c.t,by:c.by,uid:c.uid,ts:c.ts};if(c.ed)y.ed=1;if(c.h)y.h=c.h;if(c.re)y.re=Object.keys(c.re).sort(function(a,b){return c.re[a].t-c.re[b].t;}).map(function(k){return [c.re[k].e,k,c.re[k].n];});return y;};
+  var since=+(q.since||[0])[0]||0,live=L.items.filter(function(c){return !c.x;}),out,res={ok:true,rev:[L.rev,0]},say=function(c){var y={id:c.id,t:c.t,by:c.by,uid:c.uid,ts:c.ts};if(c.q)y.q=c.q;if(c.ed)y.ed=1;if(c.h)y.h=c.h;if(c.re)y.re=Object.keys(c.re).sort(function(a,b){return c.re[a].t-c.re[b].t;}).map(function(k){return [c.re[k].e,k,c.re[k].n];});return y;};
   if(q.before){out=live.filter(function(c){return c.ts<+q.before;});res.more=out.length>100;res.coms=out.slice(-100).map(say);res.older=1;res.rev=q.since||[0,0];return res;}
   if(!since){res.more=live.length>100;res.coms=live.slice(-100).map(say);return res;}
   res.coms=L.items.filter(function(c){return c.r>since;}).map(function(c){return c.x?{id:c.id,x:1}:say(c);});return res;
