@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_V=218;window.DRV_VER="3.0";window.DRV_BUILT=1798379441751;if(true)document.write('<script src="../testdrive.js?1798379441751"><\/script>');})();</script>
+window.DRV_V=218;window.DRV_VER="3.0";window.DRV_BUILT=1798379800768;if(true)document.write('<script src="../testdrive.js?1798379800768"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -26060,6 +26060,11 @@ body.seeing #toast:not(.act){display:none}
 .mre button{display:flex;align-items:center;gap:5px;flex:none;font:inherit;font-size:16px;line-height:1;height:30px;padding:0 4px 0 9px;border:0;border-radius:15px;background:var(--bg);color:var(--text);cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .mre button>span{font-size:13px;font-weight:600;padding-right:5px}.mre button>.rf{display:flex;padding:0}.msg p .mre .ava{width:22px;height:22px;font-size:9px;line-height:1;margin:0}.msg p .mre .ava+.ava{margin-left:2px;box-shadow:0 0 0 1.5px var(--soft)}
 .msg.me .mre button{background:rgba(128,128,128,.38);color:var(--bg)}.msg p .mre button.on{background:var(--text);color:var(--bg)}.msg.me p .mre button.on{background:var(--bg);color:var(--text)}
+.chm{position:fixed;inset:0;z-index:75;background:rgba(0,0,0,.18);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.chm-b{position:fixed;display:flex;flex-direction:column;gap:8px;width:max-content;max-width:calc(100vw - 16px);max-height:calc(100% - 16px);overflow:auto;color:var(--text)}
+.chm-r{display:flex;gap:2px;align-self:flex-start;padding:4px;border-radius:26px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--sh1);flex:none}.chm-r.all{display:grid;grid-template-columns:repeat(6,auto);border-radius:22px}.chm-r[hidden]{display:none}.chm-r button{width:40px;height:40px;padding:0;border:0;border-radius:50%;background:none;color:var(--text);font:inherit;font-size:23px;line-height:1;cursor:pointer}.chm-r button.on{background:var(--soft)}.chm-r .more{background:var(--soft)}.chm-r svg{width:20px;height:20px;vertical-align:middle}
+.chm-m{align-self:flex-start;min-width:250px;padding:5px;border-radius:16px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--sh1);flex:none}.chm-m>button{display:flex;align-items:center;gap:12px;width:100%;min-height:40px;padding:0 10px;border:0;border-radius:10px;background:none;color:var(--text);font:inherit;font-size:15px;text-align:left;cursor:pointer}.chm-m>button:active{background:var(--soft)}.chm-m>button>span{flex:1;white-space:nowrap}.chm-m svg{width:19px;height:19px;flex:none}.chm-m hr{margin:4px 8px;border:0;border-top:1px solid var(--line)}.chm-f{display:flex;font-style:normal}.chm-f .ava{width:22px;height:22px;font-size:9px;margin:0 0 0 2px}.chm-m .mrw{margin:0;background:none;padding:0 10px}
+.chpin{flex:none;display:flex;align-items:center;gap:4px;margin:0 10px 6px;padding:2px 4px 2px 10px;border-radius:12px;background:var(--soft)}.chpin[hidden],.chsel[hidden]{display:none}.chpin button{display:flex;align-items:center;gap:8px;min-width:0;min-height:40px;padding:0;border:0;background:none;color:var(--text);font:inherit;font-size:13px;text-align:left;cursor:pointer}.chpin [data-pgo]{flex:1}.chpin span{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.chpin b{display:block;font-weight:600}.chpin svg{width:18px;height:18px;flex:none}.chpin [data-unpin]{width:36px;justify-content:center;flex:none}
+.chsel{flex:none;display:flex;align-items:center;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom))}.chsel b{flex:1;font-size:15px}.chsel button{width:42px;height:42px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:var(--soft);color:var(--text);cursor:pointer}.chsel svg{width:20px;height:20px}#chat.selm .cin,#chat.selm .che,#chat.selm .chro{display:none}#chat .msg p{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#chat.selm .msg{cursor:pointer}#chat.selm .msg p{opacity:.55}#chat.selm .msg.sel p{opacity:1;outline:2px solid var(--text);outline-offset:2px}
 .mrp{display:flex;gap:2px;width:fit-content;margin-top:6px;padding:3px;border-radius:24px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--sh1)}.msg.me .mrp{margin-left:auto}
 .mrp button{width:40px;height:40px;padding:0;border:0;border-radius:50%;background:none;font-size:22px;line-height:1;cursor:pointer}.mrp button.on{background:var(--soft)}
 .mrn{margin-top:4px;font-size:12.5px;color:var(--grey)}
@@ -26193,7 +26198,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   const tag = () => C2 ? nameTag(C2) : "";
   /* A newer version on the site. It is fetched first and only then offered, so that one press opens it at once */
   let newV = 0, looked = -1e9;
-  const ownV = 218, ownB = 1798379441751; const ownVer = "3.0";   // the name of the version, shown to people; ownV is the number of the build
+  const ownV = 218, ownB = 1798379800768; const ownVer = "3.0";   // the name of the version, shown to people; ownV is the number of the build
   let sameAt = LS.get("drevo:sameAt") || "";   // the last roll out found to be this very build
   async function lookNew() {
     if (framed || document.hidden || newV || !navigator.onLine || !/^http/.test(location.protocol) || performance.now() - looked < 5e4) return;
@@ -29643,7 +29648,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     S.ready = () => {
       if (S.tid === T.id && loading) return loading;
       const id = S.tid = T.id, key = slotKey(kind);
-      Object.assign(S, { items: [], both: [], rev: null, know: false, more: false });
+      Object.assign(S, { items: [], pins: [], both: [], rev: null, know: false, more: false });
       on3("tree");
       return loading = (async () => {
         let o = null;
@@ -29653,11 +29658,11 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
         } catch (e) {
         }
         if (S.tid !== id || !o || o.tid !== id || S.rev) return;
-        Object.assign(S, { items: o.items, rev: o.rev, both: o.both || [], more: !!o.more, know: true });
+        Object.assign(S, { items: o.items, rev: o.rev, both: o.both || [], more: !!o.more, pins: o.pins || [], know: true });
         on3("load");
       })();
     };
-    const keep2 = () => slotPut(slotKey(kind), JSON.stringify({ tid: S.tid, items: S.items, rev: S.rev, both: S.both, more: S.more })).catch(() => {
+    const keep2 = () => slotPut(slotKey(kind), JSON.stringify({ tid: S.tid, items: S.items, rev: S.rev, both: S.both, more: S.more, pins: S.pins })).catch(() => {
     });
     S.merge = (r, live2) => {
       const m = new Map(S.items.map((c) => [c.id, c])), neu = [], from = S.more && S.items.length && !r.older ? S.items[0].ts : 0;
@@ -29668,6 +29673,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
       S.items = [...m.values()].sort((a, b) => a.ts - b.ts);
       if (!r.older) S.rev = r.rev;
       if (r.both) S.both = r.both;
+      if (r.pins) S.pins = r.pins;
       if (r.more !== void 0) S.more = r.more;
       S.know = true;
       keep2();
@@ -29678,7 +29684,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
       await S.ready();
       const id = S.tid, same = () => S.tid === id && T && T.id === id && C2 && C2.token;
       for (const c of S.waits()) {
-        const r = await call({ act: kind + "add", id: c.id, pid: c.pid, h: c.h, t: c.t, z: c.z, at: c.at, to: c.to, since: S.rev || [0, 0] });
+        const r = await call({ act: kind + "add", id: c.id, pid: c.pid, h: c.h, t: c.t, q: c.q, z: c.z, at: c.at, to: c.to, since: S.rev || [0, 0] });
         if (!same()) return;
         if (r && r.ok && r.coms) S.unqueue(c.id), S.merge(r, !!S.rev);
         else if (r && r.err === "gone" && P(c.pid)) continue;   // the person has only just been added: they go first
@@ -30064,7 +30070,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     el.setAttribute("aria-label", "Чат");
     document.body.appendChild(el);
     for (const n of ["pointerdown", "wheel", "keydown", "touchstart"]) el.addEventListener(n, (e) => {
-      if (n === "keydown" && e.key === "Escape") close2();
+      if (n === "keydown" && e.key === "Escape") menu ? menuOff() : picked ? select2(null) : close2();
       e.stopPropagation();
     }, { passive: true });
     /* the rooms: one for each of a person's two families; the others may be read. A message knows the person at the beginning of its family (h), "" is the common room of the whole tree */
@@ -30161,7 +30167,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
       }
     }
     const S = talkStore("chat", (why, neu) => {
-      if (why === "tree") return edit = pick = whoRe = "", tab = null, el.classList.contains("on") && close2();
+      if (why === "tree") return edit = pick = whoRe = "", tab = null, menuOff(), el.classList.contains("on") && close2();
       draw();
       if (neu && neu.some((c) => own2().includes(roomOf(c)))) buzz("soft");
     });
@@ -30181,15 +30187,156 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
         d = dd;
         by2 = c.uid;
         last2 = c.ts;
-        const open4 = pick === c.id && !c.wait;
-        const act = open4 ? (reOn() ? `<div class="mrp" role="group" aria-label="Реакция">${RE.map((e) => `<button type="button" data-re="${e}"${myRe(c) === e ? ' class="on"' : ""}>${e}</button>`).join("")}</div>` : C2.admin ? `<div class="mrn">Реакции появятся после обновления скрипта на Google Диске</div>` : "") + ((c.re || me || C2.admin || !c.wait) ? `<div class="cmo">${!c.wait ? `<button type="button" data-cq>Ответить</button>` : ""}${c.re ? `<button type="button" data-cw>Кто отреагировал</button>` : ""}${me ? `<button type="button" data-ce>Изменить</button>` : ""}${me || C2.admin ? `<button type="button" data-cd>Удалить</button>` : ""}</div>` : "") : "";
-        return (nd ? `<div class="cday">${esc(dd[0].toUpperCase() + dd.slice(1))}</div>` : "") + `<div class="msg${me ? " me" : ""}${head2 ? " first" : ""}" data-id="${esc(c.id)}">${me ? "" : head2 ? faceOf(c) : "<i></i>"}<div>${head2 && !me ? `<b>${esc(c.by)}</b>` : ""}${c.q ? `<span class="cq"><b>${esc(c.q.b)}</b>${esc(c.q.t)}</span>` : ""}<p${c.wait ? "" : ' role="button" tabindex="0"'}>${esc(c.t)}${c.re && c.re.length ? `<span class="mft">${reHtml(c)}` : ""}<small>${c.ed ? "изменено " : ""}${c.wait ? "ждёт связи" : hm2(c.ts)}</small>${c.re && c.re.length ? "</span>" : ""}</p>${whoRe === c.id && c.re ? reWho(c) : ""}${act}</div></div>`;
+        return (nd ? `<div class="cday">${esc(dd[0].toUpperCase() + dd.slice(1))}</div>` : "") + `<div class="msg${me ? " me" : ""}${head2 ? " first" : ""}${picked && picked.has(c.id) ? " sel" : ""}" data-id="${esc(c.id)}">${me ? "" : head2 ? faceOf(c) : "<i></i>"}<div>${head2 && !me ? `<b>${esc(c.by)}</b>` : ""}${c.q ? `<span class="cq"><b>${esc(c.q.b)}</b>${esc(c.q.t)}</span>` : ""}<p${c.wait ? "" : ' role="button" tabindex="0"'}>${esc(c.t)}${c.re && c.re.length ? `<span class="mft">${reHtml(c)}` : ""}<small>${c.ed ? "изменено " : ""}${c.wait ? "ждёт связи" : hm2(c.ts)}</small>${c.re && c.re.length ? "</span>" : ""}</p></div></div>`;
       }).join("") || `<div class="chi">${esc(emptyText())}</div>`;
     };
+    /* ---- what can be done with one message: a tap or a long press on it opens this beside it ---- */
+    const MORE = ["🤣", "😁", "😍", "🥰", "🤔", "👏", "🎉", "🔥", "💯", "👌", "👎", "😡"], fullOn = () => +LS.get("drevo:sv") >= 220;
+    const icon = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+    const IM = { reply: "M9 6L4 11l5 5M4 11h9c4 0 7 3 7 7", copy: "M9 9h11v11H9zM5 15H4V4h11v1", link: "M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1", pin: "M9 4h6l-1 6 4 4H6l4-4zM12 14v6", fwd: "M15 6l5 5-5 5M20 11h-9c-4 0-7 3-7 7", sel: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12l3 3 5-6", edit: "M5 19l1-4L16 5l3 3L9 18zM14 7l3 3", del: "M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13", who: "M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM3 20c0-4 3-6 6-6s6 2 6 6M16 5a3 3 0 0 1 0 6M18 15c2 1 3 2.500 3 5", more: "M6 9.500l6 6 6-6", back: "M15 5l-7 7 7 7", next: "M9 5l7 7-7 7", x: "M6 6l12 12M18 6L6 18" };
+    let menu = null, picked = null, menuAt = 0, pinAt = 0, jump = (/^#msg=([\w-]{1,40})$/.exec(location.hash) || [])[1] || "";
+    addEventListener("hashchange", () => jump = (/^#msg=([\w-]{1,40})$/.exec(location.hash) || [])[1] || jump);
+    const row = (act, ic, word, extra = "") => `<button type="button" role="menuitem" ${act}>${icon(IM[ic])}<span>${word}</span>${extra}</button>`;
+    const count = (n) => n + " " + (n % 10 === 1 && n % 100 !== 11 ? "реакция" : n % 10 > 1 && n % 10 < 5 && (n % 100 < 12 || n % 100 > 14) ? "реакции" : "реакций");
+    const menuOff = () => {
+      if (menu) menu.remove(), menu = null;
+    };
+    const readOnly = () => el.classList.contains("ro");
+    const copy = (t2, word) => {
+      (navigator.clipboard ? navigator.clipboard.writeText(t2) : Promise.reject()).then(() => toast(word), () => toast("Не получилось скопировать"));
+    };
+    const rooms = (list) => own2().filter((h) => list.some((c) => roomOf(c) !== h));
+    const canFwd = (list) => rooms(list).length || !!navigator.share;
+    const fwdRows = (list) => rooms(list).map((h) => row(`data-to="${esc(h)}"`, "fwd", esc(roomName(h) || "Общий чат"))).join("") + (navigator.share ? row("data-out", "link", "В другое приложение") : "");
+    const forward = (list, h) => {
+      for (const c of list) S.send({ t: c.t, h: h || void 0, q: { i: "", b: c.uid === C2.uid ? "Переслано" : "Переслано от: " + c.by, t: "" } });
+      toast("Переслано: " + (roomName(h) || "общий чат"));
+    };
+    const share2 = (list) => {
+      navigator.share({ text: list.map((c) => c.t).join("\n\n") }).catch(() => {
+      });
+    };
+    /* put beside the bubble, inside what the screen shows */
+    function place(at2, mine2) {
+      const box = menu.firstElementChild, vv = window.visualViewport, H = vv ? vv.height : innerHeight, W = innerWidth, w = box.offsetWidth, h = box.offsetHeight;
+      box.style.left = Math.max(8, Math.min(W - w - 8, mine2 ? at2.right - w : at2.left)) + "px";
+      box.style.top = Math.max(8, Math.min(H - h - 8, at2.top - 58)) + "px";
+    }
+    function popup(html2, at2, mine2) {
+      menuOff();
+      menu = document.createElement("div");
+      menu.className = "chm";
+      menu.innerHTML = `<div class="chm-b">${html2}</div>`;
+      document.body.append(menu);
+      menuAt = performance.now();
+      menu.oncontextmenu = (e) => e.preventDefault();
+      place(at2, mine2);
+    }
+    function menuFor(c, p, view = "") {
+      if (!c || c.wait) return;
+      if (mobile() && el.contains(document.activeElement)) document.activeElement.blur();
+      const at2 = p.getBoundingClientRect(), me = c.uid === C2.uid;
+      const emo = (e) => `<button type="button" data-re="${e}"${myRe(c) === e ? ' class="on"' : ""} aria-label="${e}">${e}</button>`;
+      const bar2 = !reOn() ? C2.admin ? `<div class="mrn">Реакции появятся после обновления скрипта на Google Диске</div>` : "" : `<div class="chm-r">${RE.map(emo).join("")}${fullOn() ? `<button type="button" class="more" data-more aria-label="Ещё реакции">${icon(IM.more)}</button>` : ""}</div>${fullOn() ? `<div class="chm-r all" hidden>${MORE.map(emo).join("")}</div>` : ""}`;
+      const who = [...new Map((c.re || []).map((r) => [r[1], r])).values()];
+      const main = (readOnly() ? "" : row("data-cq", "reply", "Ответить")) + row("data-copy", "copy", "Копировать текст") + row("data-link", "link", "Копировать ссылку на сообщение") + (fullOn() && !readOnly() ? row("data-pin", "pin", c.pin ? "Открепить" : "Закрепить") : "") + (canFwd([c]) ? row("data-fwd", "fwd", "Переслать", icon(IM.next)) : "") + row("data-sel", "sel", "Выбрать") + (me && !readOnly() ? row("data-ce", "edit", "Изменить") : "") + (me || C2.admin ? row("data-cd", "del", "Удалить") : "") + (who.length ? "<hr>" + row("data-cw", "who", count(who.length), `<i class="chm-f">${who.slice(0, 3).map((r) => faceOf({ uid: r[1], by: r[2] })).join("")}</i>` + icon(IM.next)) : "");
+      const body = (v) => v === "who" ? row("data-back", "back", "Назад") + "<hr>" + reWho(c) : v === "fwd" ? row("data-back", "back", "Назад") + "<hr>" + fwdRows([c]) : main;
+      popup(`${bar2}<div class="chm-m" role="menu">${body(view)}</div>`, at2, me);
+      menu.onclick = (e) => {
+        if (performance.now() - menuAt < 350) return;
+        const b = e.target.closest("button");
+        if (!b) return e.target === menu ? menuOff() : void 0;
+        const now = S.items.find((x) => x.id === c.id);
+        if (!now) return menuOff();
+        if (b.matches("[data-more]")) {
+          const all = menu.querySelector(".all");
+          all.hidden = !all.hidden;
+          return place(at2, me);
+        }
+        if (b.matches("[data-cw],[data-fwd],[data-back]")) {
+          menu.querySelector(".chm-m").innerHTML = body(b.matches("[data-cw]") ? "who" : b.matches("[data-fwd]") ? "fwd" : "");
+          return place(at2, me);
+        }
+        menuOff();
+        if (b.matches("[data-re]")) react(c.id, b.dataset.re);
+        else if (b.matches("[data-cq]")) replyTo(now);
+        else if (b.matches("[data-ce]")) editIt(now);
+        else if (b.matches("[data-cd]")) S.drop(now, "Сообщение удалено"), draw();
+        else if (b.matches("[data-copy]")) copy(now.t, "Текст скопирован");
+        else if (b.matches("[data-link]")) copy(addrOf(lookIn(), placeIn()) + "#msg=" + c.id, "Ссылка скопирована");
+        else if (b.matches("[data-pin]")) S.ask({ act: "chatpin", id: c.id, p: now.pin ? 0 : 1 });
+        else if (b.matches("[data-sel]")) select2(new Set([c.id]));
+        else if (b.matches("[data-to]")) forward([now], b.dataset.to), draw(true);
+        else if (b.matches("[data-out]")) share2([now]);
+      };
+    }
+    let replyTo = () => {
+    }, editIt = () => {
+    };
+    /* several messages at once */
+    const chosen = () => S.list(inRoom).filter((c) => picked && picked.has(c.id));
+    function select2(set) {
+      picked = set && set.size ? set : null;
+      el.classList.toggle("selm", !!picked);
+      const bar2 = el.querySelector(".chsel");
+      if (bar2) {
+        const l2 = chosen();
+        bar2.hidden = !picked;
+        if (picked) bar2.innerHTML = `<button type="button" data-s="x" aria-label="Отмена">${icon(IM.x)}</button><b>Выбрано: ${l2.length}</b><button type="button" data-s="copy" aria-label="Копировать">${icon(IM.copy)}</button>${canFwd(l2) ? `<button type="button" data-s="fwd" aria-label="Переслать">${icon(IM.fwd)}</button>` : ""}${l2.every((c) => C2.admin || c.uid === C2.uid) ? `<button type="button" data-s="del" aria-label="Удалить">${icon(IM.del)}</button>` : ""}`;
+      }
+      draw();
+    }
+    async function selDo(b) {
+      const what = b.dataset.s, l2 = chosen();
+      if (what === "x") return select2(null);
+      if (what === "copy") return copy(l2.map((c) => c.t).join("\n\n"), "Скопировано"), select2(null);
+      if (what === "fwd") {
+        popup(`<div class="chm-m" role="menu">${fwdRows(l2)}</div>`, b.getBoundingClientRect(), true);
+        menu.onclick = (e) => {
+          const x = e.target.closest("button");
+          if (!x) return e.target === menu ? menuOff() : void 0;
+          menuOff();
+          if (x.matches("[data-to]")) forward(l2, x.dataset.to);
+          else share2(l2);
+          select2(null);
+        };
+        return;
+      }
+      select2(null);
+      const gone = [];
+      for (const c of l2) if (await S.ask({ act: "chatdel", id: c.id })) gone.push(c.id);
+      else break;
+      if (gone.length) toastAct("Удалено: " + gone.length, "Вернуть", async () => {
+        for (const id of gone) await S.ask({ act: "chatdel", id, back: 1 });
+      });
+    }
+    /* to a message: from a link or from the pinned line */
+    async function goMsg(id) {
+      if (!open2()) open3();
+      const find = () => S.items.find((x) => x.id === id);
+      for (let i = 0; i < 30 && !find() && S.more && S.items.length; i++) if (!await S.ask({ act: "chat", before: S.items[0].ts })) break;
+      const c = find();
+      if (!c) return toast("Это сообщение не найдено");
+      if (!inRoom(c)) toRoom(roomOf(c));
+      draw();
+      const m = el.querySelector(`.msg[data-id="${CSS.escape(id)}"]`);
+      if (!m) return;
+      m.scrollIntoView({ block: "center" });
+      if (m.animate) m.animate([{ filter: "brightness(1)" }, { filter: "brightness(.75)" }, { filter: "brightness(1)" }], { duration: 1200 });
+    }
+    function pinLine() {
+      const box = el.querySelector(".chpin");
+      if (!box) return;
+      const l2 = (S.pins || []).filter(inRoom), c = l2[pinAt % (l2.length || 1)];
+      box.hidden = !c;
+      const h = c ? `<button type="button" data-pgo="${esc(c.id)}">${icon(IM.pin)}<span><b>Закреплено${l2.length > 1 ? " · " + (pinAt % l2.length + 1) + " из " + l2.length : ""}</b>${esc(c.by)}: ${esc(c.t.slice(0, 120))}</span></button>${readOnly() ? "" : `<button type="button" data-unpin="${esc(c.id)}" aria-label="Открепить">${icon(IM.x)}</button>`}` : "";
+      if (box.h !== h) box.innerHTML = box.h = h;
+    }
     /* the last message stays in sight, unless somebody is reading further up */
     function draw(end2) {
       if (!open2()) return;
       tabs2();
+      pinLine();
       const l = el.querySelector(".chl"), h = html();
       if (h !== drawn) {
         const low = l.scrollHeight - l.scrollTop - l.clientHeight < 60, up = l.scrollHeight - l.scrollTop;
@@ -30206,6 +30353,9 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
       bt.value = LS.get("drevo:chatdraft:" + T.id) || "";
       bs.disabled = !bt.value.trim();
       edit = pick = "";
+      menuOff();
+      picked = null;
+      el.classList.remove("selm");
     };
     function open3() {
       if (open2()) return close2();
@@ -30215,7 +30365,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
       closeFind();
       stop();
       const lb = tag();
-      el.innerHTML = `<div class="fh"><b>Чат</b>${lb ? `<span>${esc(lb)}</span>` : ""}<button class="fx" type="button" data-mute></button><button class="fx" type="button" data-full></button><button class="fx" type="button" data-x aria-label="Закрыть">${IC2.x}</button></div><div class="cht"></div><div class="chs"></div><div class="chl"></div><div class="chro">Это не ваша семья: читать можно, писать нельзя</div><div class="che" hidden><span>Изменить сообщение</span><button type="button" data-cn>Отмена</button></div><div class="cin"><textarea rows="1" maxlength="2000" placeholder="Сообщение" aria-label="Сообщение"></textarea><button type="button" data-csend aria-label="Отправить" title="Отправить" disabled>${svg('<path d="M12 19V5.500M6 11.500l6-6 6 6"/>')}</button></div>`;
+      el.innerHTML = `<div class="fh"><b>Чат</b>${lb ? `<span>${esc(lb)}</span>` : ""}<button class="fx" type="button" data-mute></button><button class="fx" type="button" data-full></button><button class="fx" type="button" data-x aria-label="Закрыть">${IC2.x}</button></div><div class="cht"></div><div class="chs"></div><div class="chpin" hidden></div><div class="chl"></div><div class="chsel" hidden></div><div class="chro">Это не ваша семья: читать можно, писать нельзя</div><div class="che" hidden><span>Изменить сообщение</span><button type="button" data-cn>Отмена</button></div><div class="cin"><textarea rows="1" maxlength="2000" placeholder="Сообщение" aria-label="Сообщение"></textarea><button type="button" data-csend aria-label="Отправить" title="Отправить" disabled>${svg('<path d="M12 19V5.500M6 11.500l6-6 6 6"/>')}</button></div>`;
       el.classList.add("on");
       document.body.classList.add("chaton");
       /* this device only: a muted chat stops counting its new messages, the rest of the chat is unchanged */
@@ -30300,31 +30450,69 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
       s.onclick = go2;
       bar.querySelector("button").onclick = endEdit;
       el.querySelector("[data-x]").onclick = close2;
-      let hold2 = 0, held = false;
-      const whoAt = (e) => {
-        const b = e.target.closest(".mre button"), m = b && b.closest(".msg");
-        if (!m) return false;
-        whoRe = whoRe === m.dataset.id ? "" : m.dataset.id;
-        pick = "";
-        draw();
-        const w = l.querySelector(".mrw");
-        if (w) w.scrollIntoView({ block: "nearest" });
-        return true;
+      let hold2 = 0, held = false, x0 = 0, y0 = 0;
+      const msgOf = (e) => {
+        const m = e.target.closest(".msg"), p = m && m.querySelector("p");
+        return p && (e.target.closest("p") === p) ? { p, c: S.list().find((x) => x.id === m.dataset.id) } : null;
+      };
+      const press = (e) => {
+        const at2 = msgOf(e);
+        if (!at2 || picked) return false;
+        menuFor(at2.c, at2.p, e.target.closest(".mre button") ? "who" : "");
+        return !!menu;
       };
       l.onpointerdown = (e) => {
         held = false;
         clearTimeout(hold2);
-        if (e.target.closest(".mre button")) hold2 = setTimeout(() => (held = whoAt(e)) && buzz("tick"), 450);
+        x0 = e.clientX;
+        y0 = e.clientY;
+        const t2 = { target: e.target };
+        if (e.button === 0) hold2 = setTimeout(() => (held = press(t2)) && buzz("tick"), 450);
       };
+      l.onpointermove = (e) => Math.hypot(e.clientX - x0, e.clientY - y0) > 10 && clearTimeout(hold2);
       l.onpointerup = l.onpointercancel = l.onscroll = () => clearTimeout(hold2);
       l.oncontextmenu = (e) => {
-        if (!e.target.closest(".mre button")) return;
+        if (!msgOf(e)) return;
         e.preventDefault();
         clearTimeout(hold2);
-        if (!held) held = whoAt(e);
+        if (!menu) held = press(e);
+      };
+      replyTo = (c) => {
+        edit = "";
+        reply = { i: c.id, b: c.by, t: c.t.slice(0, 140) };
+        bar.querySelector("span").textContent = "Ответ: " + c.by + " — " + c.t.slice(0, 60);
+        bar.hidden = false;
+        t.focus();
+      };
+      editIt = (c) => {
+        edit = c.id;
+        reply = null;
+        bar.querySelector("span").textContent = "Изменить сообщение";
+        bar.hidden = false;
+        draw();
+        put2(c.t);
+        t.focus();
+      };
+      el.querySelector(".chsel").onclick = (e) => {
+        const b = e.target.closest("[data-s]");
+        if (b) selDo(b);
+      };
+      el.querySelector(".chpin").onclick = (e) => {
+        const b = e.target.closest("button");
+        if (!b) return;
+        if (b.dataset.unpin) return void S.ask({ act: "chatpin", id: b.dataset.unpin, p: 0 });
+        const id = b.dataset.pgo;
+        pinAt++;
+        pinLine();
+        goMsg(id);
       };
       l.onclick = async (e) => {
         const b = e.target.closest("button"), m = e.target.closest(".msg"), c = m && S.list().find((x) => x.id === m.dataset.id);
+        if (held) return void (held = false);
+        if (picked && m) {
+          if (c && !c.wait) picked.has(c.id) ? picked.delete(c.id) : picked.add(c.id), select2(picked);
+          return;
+        }
         if (b && b.matches("[data-old]")) {
           b.disabled = true;
           busyOld = true;
@@ -30332,44 +30520,8 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
           draw();
           busyOld = false;
           b.disabled = false;
-        } else if (b && c && b.matches("[data-cq]")) {
-          pick = "";
-          edit = "";
-          reply = { i: c.id, b: c.by, t: c.t.slice(0, 140) };
-          bar.querySelector("span").textContent = "Ответ: " + c.by + " — " + c.t.slice(0, 60);
-          bar.hidden = false;
-          draw();
-          t.focus();
-        } else if (b && c && b.matches("[data-ce]")) {
-          pick = "";
-          edit = c.id;
-          reply = null;
-          bar.querySelector("span").textContent = "Изменить сообщение";
-          bar.hidden = false;
-          draw();
-          put2(c.t);
-          t.focus();
-        } else if (b && c && b.matches("[data-cd]")) {
-          pick = "";
-          S.drop(c, "Сообщение удалено");
-          draw();
-        } else if (b && c && b.matches("[data-re]")) {
-          if (held) return void (held = false);
-          pick = "";
-          react(c.id, b.dataset.re);
-        } else if (b && c && b.matches("[data-cw]")) {
-          pick = "";
-          whoRe = c.id;
-          draw();
-          const w = l.querySelector(".mrw");
-          if (w) w.scrollIntoView({ block: "nearest" });
-        } else if (c && e.target.closest("p") && !String(getSelection())) {
-          pick = pick === c.id ? "" : c.id;
-          whoRe = "";
-          draw();
-          const a = l.querySelector(".cmo");
-          if (a) a.scrollIntoView({ block: "nearest" });
-        }
+        } else if (b && c && b.matches("[data-re]")) react(c.id, b.dataset.re);
+        else if (c && e.target.closest("p") && !String(getSelection())) menuFor(c, m.querySelector("p"));
       };
       draw(true);
       l.scrollTop = l.scrollHeight;
@@ -30402,6 +30554,12 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     const last = () => {
       CHB.can = can();
       if (!CHB.can) return;
+      if (jump) {
+        const id = jump;
+        jump = "";
+        history.replaceState(history.state, "", location.pathname + location.search);
+        goMsg(id);
+      }
       if (!open2() && !own2().includes(cur2())) tab = null;   // the bar always writes to one's own
       const n = unread(), h = CI.chat + (n ? `<em>${Math.min(99, n)}</em>` : "");
       if (bo.h !== h) bo.innerHTML = bo.h = h, bo.title = "Открыть чат", bo.setAttribute("aria-label", "Открыть чат" + (n ? ", новых: " + n : ""));
@@ -30443,7 +30601,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     bs.onclick = say;
     bo.onclick = open3;
     every(last, 400);
-    return { pull: S.pull, can, unread, open: open3, close: close2, on: open2 };
+    return { pull: S.pull, can, unread, open: open3, close: close2, on: open2, back: () => menu ? menuOff() : picked ? select2(null) : close2() };
   })();
   /* what of this part lies open, the lowest first, each with the way to close it */
   const layers = () => {
@@ -30455,7 +30613,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     if (accEl.classList.contains("on")) a.push([70, accClose]);
     if (newsEl.classList.contains("on")) a.push([70, newsOff]);
     CMT.layers(a);
-    if (CHAT.on()) a.push([72, CHAT.close]);
+    if (CHAT.on()) a.push([72, CHAT.back]);
     return a;
   };
   setTimeout(() => {
