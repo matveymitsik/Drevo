@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_V=217;window.DRV_VER="2.7";window.DRV_BUILT=1798370753074;if(true)document.write('<script src="../testdrive.js?1798370753074"><\/script>');})();</script>
+window.DRV_V=218;window.DRV_VER="3.0";window.DRV_BUILT=1798383756783;if(true)document.write('<script src="../testdrive.js?1798383756783"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -4115,6 +4115,7 @@ textarea.t {
 @keyframes phvin{from{opacity:0}}
 .wn{margin:2px 4px 14px;padding-left:18px}.wn li{margin:0 0 8px;font-size:15px;line-height:1.35}
 #wnew{position:fixed;left:50%;transform:translateX(-50%);bottom:max(74px,calc(env(safe-area-inset-bottom) + 60px));z-index:31;display:flex;align-items:center;overflow:hidden;white-space:nowrap;background:var(--panel);color:var(--text);border:.5px solid var(--line);border-radius:999px;box-shadow:var(--sh2);animation:phvin .3s ease}
+@media (max-width:720px){#wnew{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 116px)}}
 #wnew button{font:inherit;font-size:14.5px;font-weight:600;color:inherit;background:none;border:0;min-height:44px;cursor:pointer}
 #wnew .go{padding:0 6px 0 18px}
 #wnew .no{width:44px;color:var(--grey)}
@@ -13384,7 +13385,7 @@ async function doCut(quiet) {
       if (PE === e) fixBuild();
     } catch (err) {
       show("");
-      const why = String(err && err.message || err).replace(/https?:\/\/\S*\//g, "").slice(0, 80);
+      const why = String(err && err.message || err).replace(/https?:\/\/\S*\//g, "").slice(0, 120);
       if (!quiet) toast(navigator.onLine ? `Не получилось убрать фон. Попробуйте ещё раз (причина: ${why})` : "Нет интернета: в первый раз он нужен");
       return;
     }
@@ -13572,30 +13573,60 @@ const BG = (() => {
       return false;
     }
   };
+  /* Three ways to start the helper: some browsers refuse one and take the next. The photo is copied to it, not handed over, so it is still here for the next try */
+  let way = 0;
+  const make = async () => {
+    const url = base + "bgw.js?1";
+    if (way === 0) return new Worker(url, { type: "module" });
+    if (way === 1) return new Worker(url);
+    const r = await fetch(url);
+    if (!r.ok) throw Error("файл " + r.status);
+    return new Worker(URL.createObjectURL(new Blob([await r.text()], { type: "text/javascript" })));
+  };
   const one = (img, on) => new Promise((ok, no) => {
     clearTimeout(idle);
+    let heard = false;
     const end = (f, v) => {
       LS.del("drevo:bgrun");
       clearTimeout(idle);
       idle = setTimeout(stop, 6e4);   // it holds much memory, so it leaves soon
       f(v);
     };
-    LS.set("drevo:bgrun", "1");
-    try {
-      w = w || new Worker(base + "bgw.js?1", { type: "module" });
-    } catch (e) {
-      return end(no, e);
-    }
-    w.onerror = (e) => {
+    const why = async (e) => {   // the browser often says nothing: note what can be told
+      let file = "нет связи";
+      try {
+        const r = await fetch(base + "bgw.js?1");
+        file = r.status + " " + (r.headers.get("content-type") || "").split(";")[0];
+      } catch (x) {
+      }
+      const b = /(Firefox|Edg|OPR|YaBrowser|SamsungBrowser|Chrome|Version)\/(\d+)/.exec(navigator.userAgent);
+      return Error(`worker ${e && e.message || ""} [${file}; ${b ? (b[1] === "Version" ? "Safari" : b[1]) + " " + b[2] : "?"}]`);
+    };
+    const fell = async (e) => {
       stop();
-      end(no, Error(e.message || "worker"));
+      if (!heard && way < 2) return way++, start();
+      end(no, await why(e));
     };
-    w.onmessage = ({ data: q }) => {
-      if (q.t === "done") end(ok, q.v);
-      else if (q.t === "fail") stop(), end(no, Error(q.v));
-      else on(q.t, q.v);
+    const start = async () => {
+      try {
+        w = w || await make();
+      } catch (e) {
+        return fell(e);
+      }
+      w.onerror = (e) => {
+        e.preventDefault();
+        fell(e);
+      };
+      w.onmessage = ({ data: q }) => {
+        heard = true;
+        if (q.t === "done") end(ok, q.v);
+        else if (q.t === "fail") stop(), end(no, Error(q.v));
+        else on(q.t, q.v);
+      };
+      w.postMessage({ base, sizes, img });
     };
-    w.postMessage({ base, sizes, img }, [img]);
+    LS.set("drevo:bgrun", "1");
+    start();
   });
   const key = async (url) => "cut:" + [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(url)))].slice(0, 10).map((x) => x.toString(16).padStart(2, "0")).join("");
   const old = async (url) => {   // cut out on this device before
@@ -21528,10 +21559,10 @@ function geoWire(el, p) {
   });
 }
 const PLACE_KEYS = [["bplace", "Рождение", "родился", "родилась"], ["live", "Жизнь", "жил", "жила"], ["dplace", "Смерть", "умер", "умерла"], ["grave", "Захоронение", "похоронен", "похоронена"]];
-function geoGather() {
+function geoGather(ok) {
   const spots = /* @__PURE__ */ new Map(), miss = /* @__PURE__ */ new Map(), moves = [], trips = [];
   for (const p of T.people) {
-    if (p.ghostOf) continue;
+    if (p.ghostOf || ok && !ok(p)) continue;
     let first = null, last = null;
     const st = [];
     for (const [k] of PLACE_KEYS) {
@@ -21658,7 +21689,10 @@ function geoBase(proj) {
   rum.coordinates = rum.coordinates.concat(...GEO.feature(GZ.topoK, GZ.topoK.objects.k_in).features.map((f) => f.geometry.type === "LineString" ? [f.geometry.coordinates] : f.geometry.coordinates));
   return { path, cs, rm, ru, rum, lk, rv };
 }
-const MAPF = { k: "all", moves: true };
+const MAPF = { k: "all", moves: true, side: "all", gen: "all", life: "all" };
+/* whose places are shown */
+const mapKeep = () => MAPF.side === "all" && MAPF.gen === "all" && MAPF.life === "all" ? null : (p) => (MAPF.gen === "all" || String(p.gen) === MAPF.gen) && (MAPF.life === "all" || !p.death === (MAPF.life === "live")) && (MAPF.side === "all" || fkin().rooms(p.id).some((x) => x.h === MAPF.side));
+const mapData = () => geoGather(mapKeep());
 async function geoMini(host) {
   await geoLoad();
   const D = geoGather(), W = host.clientWidth || 520, H = Math.round(W * 0.56);
@@ -22764,7 +22798,7 @@ async function mapOpen(o = {}) {
   }
   if (PG.cur !== "map") return;   // closed while it was loading
   const svg = root2.querySelector("svg"), W = root2.clientWidth, H = root2.clientHeight;
-  const D = geoGather(), c = mapPrep(D, W, H), pr = c.pr, B = c.B, bb = c.bb, col = mapCols(D), { water, ruFill, land, home, homes } = col;
+  const full = geoGather(), D = mapKeep() ? mapData() : full, c = mapPrep(full, W, H), pr = c.pr, B = c.B, bb = c.bb, col = mapCols(D), { water, ruFill, land, home, homes } = col;
   MV = { D, pr, B, W, H, k: 1, x: 0, y: 0, sel: null, pin: o.pin || null, bb, kmin: c.kmin, id: c.id };
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
   const lakes = [[0, 3], [4, 5], [6, 7], [8, 9]].map(([a, b]) => `<g id="mvl${a}" style="display:none">${B.lk.filter((f) => f.properties.r >= a && f.properties.r <= b).map((f) => {
@@ -23358,16 +23392,53 @@ function mapPanel() {
   if (!MV) return;
   const root2 = $("#mapv"), pn = root2.querySelector(".mp"), { D } = MV, f = MAPF.k;
   const cnt = (k) => new Set(D.spots.flatMap((s) => s.items.filter((i) => k === "all" || i.k === k).map((i) => i.p.id))).size;
-  root2.querySelector(".mf").innerHTML = [["all", "Все"]].concat(PLACE_KEYS.map((x) => [x[0], x[1]])).map(([k, l]) => {
-    const n = cnt(k);
-    return n || k === "all" ? `<button type="button" class="${f === k ? "on" : ""}" data-f="${k}">${l}<i>${n}</i></button>` : "";
-  }).join("") + (D.moves.length ? `<button type="button" class="tgl${MAPF.moves ? " on" : ""}" data-mv>Переезды<i>${D.moves.length}</i></button>` : "");
-  root2.querySelector(".mgo").innerHTML = MV.legs.length || MGL.on && D.spots.length ? `<button type="button" data-play aria-label="Путь рода"><i><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg></i><span>Путь рода</span></button>` : "";
-  root2.querySelectorAll(".mf [data-f]").forEach((b) => b.onclick = () => {
-    MAPF.k = b.dataset.f;
+  const ego = myCard() || T.ego, fk = ego && P(ego) ? fkin() : null;
+  const sides = fk ? fk.rooms(ego).slice(0, 2).map((x) => [x.h, (x.side === "m" ? "По маме" : x.side === "f" ? "По папе" : "Ваша семья") + (fk.name(x.h) !== "Без фамилии" ? ": " + fk.name(x.h) : "")]) : [];
+  const gens = [...new Set(T.people.filter((p) => !p.ghostOf && Number.isFinite(p.gen)).map((p) => p.gen))].sort((a, b) => a - b).map((g2) => [String(g2), genZero(g2).join(" и ")]);
+  const LISTS = {};
+  const sel2 = (key, word, all, opts) => {
+    const cur = opts.find((o) => o[0] === MAPF[key]);
+    LISTS[key] = { word, opts: [["all", all], ...opts] };
+    return `<button type="button" class="mflt${cur ? " on" : ""}" data-mf="${key}" aria-haspopup="menu"><span>${esc(cur ? cur[2] || cur[1] : word)}</span></button>`;
+  };
+  root2.querySelector(".mf").innerHTML = sel2("k", "Место", "Все места", PLACE_KEYS.filter((x) => cnt(x[0]) || MAPF.k === x[0]).map((x) => [x[0], x[1] + " (" + cnt(x[0]) + ")", x[1]])) + (sides.length > 1 ? sel2("side", "Семья", "Обе семьи", sides.map((o) => [o[0], o[1], o[1].split(":")[0]])) : "") + sel2("gen", "Колено", "Все поколения", gens) + sel2("life", "Кто", "Все люди", [["live", "Живые"], ["dead", "Умершие"]]) + (MAPF.k === "all" && (D.moves.length || !MAPF.moves) ? `<button type="button" class="tgl${MAPF.moves ? " on" : ""}" data-mv aria-pressed="${MAPF.moves}" title="Линии переездов">Пути</button>` : "");
+  const again = () => {
     MV.sel = MV.leg = MV.town = null;
+    MV.D = mapData();
+    MV.legs = mapLegs(MV.D, MV.pr);
+    MV.ui = null;
+    if (MGL.on) MGL.open(MV, mapCols(geoGather()));
     mapPaint();
     mapPanel();
+  };
+  const shut = () => {
+    const m = root2.querySelector(".mfm");
+    if (m) m.remove();
+  };
+  shut();
+  root2.querySelectorAll(".mf [data-mf]").forEach((chip) => chip.onclick = () => {
+    const key = chip.dataset.mf, was = root2.querySelector(".mfm");
+    shut();
+    if (was && was.dataset.k === key) return;
+    const m = document.createElement("div");
+    m.className = "mfm";
+    m.dataset.k = key;
+    m.innerHTML = `<div role="menu" aria-label="${LISTS[key].word}">${LISTS[key].opts.map((o) => `<button type="button" role="menuitemradio" aria-checked="${MAPF[key] === o[0]}" data-v2="${esc(o[0])}">${esc(o[1])}</button>`).join("")}</div>`;
+    root2.append(m);
+    /* under its chip, inside the screen */
+    const box = m.firstElementChild, r = chip.getBoundingClientRect(), r0 = root2.getBoundingClientRect(), top = r.bottom - r0.top + 6;
+    box.style.left = Math.max(8, Math.min(r0.width - box.offsetWidth - 8, r.left - r0.left)) + "px";
+    box.style.top = top + "px";
+    box.style.maxHeight = r0.height - top - 16 + "px";
+    for (const n of ["pointerdown", "pointerup", "wheel", "touchstart"]) m.addEventListener(n, (e) => e.stopPropagation());
+    m.onclick = (e) => {
+      e.stopPropagation();
+      const b = e.target.closest("[data-v2]");
+      if (!b) return void (e.target === m && shut());
+      MAPF[key] = b.dataset.v2;
+      shut();
+      again();
+    };
   });
   const pbtn = root2.querySelector(".mgo [data-play]");
   if (pbtn) pbtn.onclick = () => mapPlay();
@@ -23396,7 +23467,7 @@ function mapPanel() {
     h = `<div class="mh"><b>${esc(spotT(sp))}</b><small>${esc(sp.label)}${((a) => a.length ? " · раньше также " + esc(a.join(", ")) : "")((sp.olds || []).filter((n) => !(sp.old ? sp.old.slice(0, 2) : [sp.prev]).includes(n)))} · ${by.size} ${pl(by.size, "человек", "человека", "человек")}</small></div><div class="ml">${[...by].map(([p, v]) => `<button type="button" class="mr" data-go="${p.id}"><i class="${p.sex}"></i><span><b>${esc(fullName(p))}</b><small>${esc(cap1([...new Set(v)].join(", ")))}</small></span></button>`).join("")}</div>`;
   } else {
     const N = D.spots.length, cn = new Set(D.spots.map((s) => s.c).filter((c) => c != null)).size;
-    h = N ? `<div class="mh"><b>${N} ${pl(N, "место", "места", "мест")}${cn ? ` · ${cn} ${pl(cn, "страна", "страны", "стран")}` : ""}</b><small>Нажмите на город или на линию переезда</small></div>` : `<div class="mh"><b>Пока ни одного места</b><small>Впишите в карточках места рождения, жизни, смерти — они появятся здесь</small></div>`;
+    h = !N && (mapKeep() || MAPF.k !== "all") ? `<div class="mh"><b>Нет мест по этим фильтрам</b></div><button type="button" class="mb" data-clear>Сбросить фильтры</button>` : N ? `<div class="mh"><b>${N} ${pl(N, "место", "места", "мест")}${cn ? ` · ${cn} ${pl(cn, "страна", "страны", "стран")}` : ""}</b><small>Нажмите на город или на линию переезда</small></div>` : `<div class="mh"><b>Пока ни одного места</b><small>Впишите в карточках места рождения, жизни, смерти — они появятся здесь</small></div>`;
     if (D.miss.length) h += `<details class="mm"><summary>Не нашлось на карте: ${D.miss.length}</summary>${D.miss.map((m) => `<div class="mi2"><span>${esc(m.raw)}<small>${m.items.length} ${pl(m.items.length, "упоминание", "упоминания", "упоминаний")}</small></span><button type="button" data-find="${esc(m.raw)}">Найти</button></div>`).join("")}</details>`;
     const nt = T.people.filter((p) => !p.ghostOf && p.notes).flatMap((p) => notePlaces(p).map((n) => [p, n]));
     if (nt.length) h += `<details class="mm"><summary>Упомянуто в заметках: ${nt.length}</summary>${nt.slice(0, 60).map(([p, n]) => `<div class="mi2"><span>${esc(n)}<small>${esc(fullName(p))}</small></span><button type="button" data-find="${esc(n)}" data-np="${p.id}">Найти</button></div>`).join("")}</details>`;
@@ -23413,6 +23484,11 @@ function mapPanel() {
   };
   const cb = pn.querySelector("[data-cl]"), pb = pn.querySelector("[data-pl]");
   if (cb) cb.onclick = () => pick({});
+  const clr = pn.querySelector("[data-clear]");
+  if (clr) clr.onclick = () => {
+    Object.assign(MAPF, { k: "all", side: "all", gen: "all", life: "all" });
+    again();
+  };
   pn.querySelectorAll("[data-leg]").forEach((b) => b.onclick = () => pick({ leg: MV.G[+b.dataset.leg] }));
   if (pb) pb.onclick = () => mapPlay(MV.leg ? MV.leg.ps.map((p) => p.id) : [...new Set(MV.sel.items.map((i) => i.p.id))]);
   if (MGL.on && MV.sel) mapWiki(pn, MV.sel.name, MV.sel.lat, MV.sel.lon);
@@ -23652,7 +23728,7 @@ function mapPanel() {
           persist();
           const pin = MV.pin;
           MV.pin = null;
-          MV.D = geoGather();
+          MV.D = mapData();
           MV.sel = MV.D.spots.find((s) => s.key === gN(pin)) || null;
           mapPaint();
           mapPanel();
@@ -25007,18 +25083,17 @@ function chatSync(free, quiet, fold, nb) {
   };
   const on = !!CHB.can && !!L && (ph ? typ || free && !fold && quiet && !document.body.matches(".lnkc") && !document.querySelector("#pinp.on") : quiet && !PICKV && !document.querySelector("#play.on")) && !document.body.matches(".chaton,.pinning") && !document.querySelector("#pinp.low.on") && !(under = cardTo() > VW - 394);
   CHB.classList.toggle("on", on);
-  CMB.classList.toggle("on", !!CMB.can && !(!mobile() && VW < 1500 && document.querySelector("#toast.on")) && !(cardTo() > VW - 540) && !typ && (ph ? free && !document.body.matches(".chaton") && !document.querySelector("#pinp.low.on") : on || !CHB.can && quiet && !PICKV) && !PAR && !BD.lit && !BDP.classList.contains("on") && !REL.on && !msel.size && !document.body.matches(".pinning,.lnkc"));
-  const cm = CMB.classList.contains("on"), fo = parseFloat(document.body.style.getPropertyValue("--fold")) || 0;
+  const fo = parseFloat(document.body.style.getPropertyValue("--fold")) || 0;
   if (ph) {
     /* the field takes what the round buttons leave; while one writes, the whole width */
     const w = typ ? Math.min(300, VW - 86) : Math.round(VW / 2);
     if (CHB.w !== w) CHB.w = w, CHB.style.setProperty("--cw", w + "px");
     CHB.classList.toggle("tiny", w < 150 || !stream);
     CHB.classList.toggle("bare", !stream);
-    CHB.classList.toggle("up", !typ && (cm || PVW.classList.contains("on")));
-    CMB.classList.toggle("low", !on);
+    /* only the family switch can stand in the way, and only when it is wide enough to reach the messages */
+    CHB.classList.toggle("up", !typ && PVW.classList.contains("on") && PVW.offsetWidth + 14 > VW - 14 - w);
   }
-  const h = ph && (on || cm) ? (on && stream ? CHB.fh || 0 : 0) + (on && cm ? 106 : 54) + fo : on ? (VH <= 500 ? 48 : (CHB.h || 50) + 10) : document.body.matches(".chaton:not(.chatfull)") ? $("#chat").offsetHeight + (mobile() ? 0 : 6) : 0;
+  const h = ph && on ? (stream ? CHB.fh || 0 : 0) + 54 + fo : on ? (VH <= 500 ? 48 : (CHB.h || 50) + 10) : document.body.matches(".chaton:not(.chatfull)") ? $("#chat").offsetHeight + (mobile() ? 0 : 6) : 0;
   if (h !== CHATH) CHATH = h, drawHud(), GX.dirty && GX.dirty();
 }
 function nmbSync() {
@@ -25044,7 +25119,6 @@ function nmbSync() {
   for (const b of [RLB, NMB, ALB]) if (BDP.classList.contains("on")) b.classList.remove("on");
   if (free) document.body.style.setProperty("--fold", fold ? Math.round(innerHeight - pop.offsetTop) + "px" : "0px");
   chatSync(see || free, quiet, fold, nb);
-  CMB.classList.remove("on", "low");
   workSync();
   RLB.classList.toggle("off", !RAILS[VM]);
   const q = RAILS[VM] ? "Скрыть линейку поколений" : "Показать линейку поколений";
@@ -25723,6 +25797,7 @@ const DRV = (() => {
     const claims = res.claims || {};
     let touched = JSON.stringify(claims) !== JSON.stringify(META.claims);
     META.claims = claims;
+    META.folk = res.folk || [];
     if (res.meta) {
       META.meta = res.meta;
       META.born = res.born;
@@ -26026,6 +26101,27 @@ body.heating>:not(#stage):not(#heatKey):not(#toast),body.heating #stage>:is(#pop
 @media (max-width:720px){#who{gap:6px}#who .pill:has(.st.open,.st.off,.st.code) .pe{margin-left:-24px}}@media (max-width:400px){#who button.rb,#bWork{width:42px;height:42px;min-width:42px}}@media (max-width:370px){#who{gap:4px}#who button.rb,#bWork{width:37px;height:37px;min-width:37px}#who .pill:has(.st.open,.st.off,.st.code) .pe{display:none}#who .st.open .sn,#who .st.off .sn,#who .st.code .sn{max-width:84px}}
 body.seeing #toast:not(.act){display:none}
 #bTheme,#bMore{display:none!important}
+.msg p .mft{display:flex;align-items:flex-end;gap:10px;margin-top:6px;white-space:normal}.mre{display:flex;flex-wrap:wrap;gap:4px;min-width:0}.msg p .mft small{float:none;margin:0 0 0 auto;flex:none}
+.mre button{display:flex;align-items:center;gap:5px;flex:none;font:inherit;font-size:16px;line-height:1;height:30px;padding:0 4px 0 9px;border:0;border-radius:15px;background:var(--bg);color:var(--text);cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.mre button>span{font-size:13px;font-weight:600;padding-right:5px}.mre button>.rf{display:flex;padding:0}.msg p .mre .ava{width:22px;height:22px;font-size:9px;line-height:1;margin:0}.msg p .mre .ava+.ava{margin-left:2px;box-shadow:0 0 0 1.5px var(--soft)}
+.msg.me .mre button{background:rgba(128,128,128,.38);color:var(--bg)}.msg p .mre button.on{background:var(--text);color:var(--bg)}.msg.me p .mre button.on{background:var(--bg);color:var(--text)}
+.chm{position:fixed;inset:0;z-index:75;background:rgba(0,0,0,.18);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.chm-b{position:fixed;display:flex;flex-direction:column;gap:8px;width:max-content;max-width:calc(100vw - 16px);max-height:calc(100% - 16px);overflow:auto;color:var(--text)}
+.chm-r{display:flex;gap:2px;align-self:flex-start;padding:4px;border-radius:26px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--sh1);flex:none}.chm-r.all{display:grid;grid-template-columns:repeat(6,auto);border-radius:22px}.chm-r[hidden]{display:none}.chm-r button{width:40px;height:40px;padding:0;border:0;border-radius:50%;background:none;color:var(--text);font:inherit;font-size:23px;line-height:1;cursor:pointer}.chm-r button.on{background:var(--soft)}.chm-r .more{background:var(--soft)}.chm-r svg{width:20px;height:20px;vertical-align:middle}
+.chm-m{align-self:flex-start;min-width:250px;padding:5px;border-radius:16px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--sh1);flex:none}.chm-m>button{display:flex;align-items:center;gap:12px;width:100%;min-height:40px;padding:0 10px;border:0;border-radius:10px;background:none;color:var(--text);font:inherit;font-size:15px;text-align:left;cursor:pointer}.chm-m>button:active{background:var(--soft)}.chm-m>button>span{flex:1;white-space:nowrap}.chm-m svg{width:19px;height:19px;flex:none}.chm-m hr{margin:4px 8px;border:0;border-top:1px solid var(--line)}.chm-f{display:flex;font-style:normal}.chm-f .ava{width:22px;height:22px;font-size:9px;margin:0 0 0 2px}.chm-m .mrw{margin:0;background:none;padding:0 10px}
+.chpin{flex:none;display:flex;align-items:center;gap:4px;margin:0 10px 6px;padding:2px 4px 2px 10px;border-radius:12px;background:var(--soft)}.chpin[hidden],.chsel[hidden]{display:none}.chpin button{display:flex;align-items:center;gap:8px;min-width:0;min-height:40px;padding:0;border:0;background:none;color:var(--text);font:inherit;font-size:13px;text-align:left;cursor:pointer}.chpin [data-pgo]{flex:1}.chpin span{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.chpin b{display:block;font-weight:600}.chpin svg{width:18px;height:18px;flex:none}.chpin [data-unpin]{width:36px;justify-content:center;flex:none}
+.chsel{flex:none;display:flex;align-items:center;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom))}.chsel b{flex:1;font-size:15px}.chsel button{width:42px;height:42px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:var(--soft);color:var(--text);cursor:pointer}.chsel svg{width:20px;height:20px}#chat.selm .cin,#chat.selm .che,#chat.selm .chro{display:none}#chat .msg p{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#chat.selm .msg{cursor:pointer}#chat.selm .msg p{opacity:.55}#chat.selm .msg.sel p{opacity:1;outline:2px solid var(--text);outline-offset:2px}
+.chpin.off{display:none!important}.cho .chu{display:flex;align-items:center;gap:10px;width:100%;text-align:left}.cho .chu>span:not(.ava){flex:1;min-width:0;display:block}.cho .chu b{display:block;font-size:15px;font-weight:600;color:var(--text);margin:0}.cho .chu small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.cho div.chu{padding:6px 14px}.cho .chu em{min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:10px;background:#e02020;color:#fff;font:700 12px/20px Inter,sans-serif;text-align:center}.cho .chu i{width:20px;height:20px;box-sizing:border-box;border-radius:50%;border:2px solid var(--line);flex:none}.cho .chu.sel i{border:6px solid var(--text)}
+.cho button.chn{font-weight:600}.cho .chk{margin:4px 0;padding:6px 14px;font:inherit;font-size:13.5px;color:var(--grey);background:none;border:0;text-align:left}.cho button.chk{min-height:40px;font-weight:600}.chg{position:sticky;bottom:0;display:flex;gap:8px;padding:8px 0;background:var(--panel)}.chg input{flex:1;min-width:0;height:44px;padding:0 14px;border:1px solid var(--line);border-radius:22px;background:var(--bg);color:var(--text);font:inherit;font-size:16px}.cho .chg button{flex:1;height:44px;min-height:44px;border:0;border-radius:22px;background:var(--text);color:var(--bg);font-weight:600;text-align:center;justify-content:center}.cht em{margin-left:5px}#chat .chl>.cho{margin-top:0!important;margin-bottom:auto}.cho .chg{flex-direction:column}.cho .chg input{flex:none}.cho .chg button,.cho .chg button:hover{flex:none;background:var(--text);color:var(--bg)}
+.folkn{margin:0 0 6px;font-size:13px;color:var(--grey)}.folkf{display:flex;gap:6px;margin:0 0 8px;overflow-x:auto}.folkf button{flex:none;height:36px;padding:0 14px;border:0;border-radius:18px;background:var(--soft);color:var(--text);font:inherit;font-size:14px;font-weight:600;cursor:pointer}.folkf .on{background:var(--text);color:var(--bg)}#acc .mi2.away{opacity:.6}
+#mapv .mf,body.pgon[data-pg=map] #mapv .mf{flex-wrap:nowrap;width:100%;gap:4px}#mapv .mf .mflt{position:relative;flex:0 1 auto;min-width:0;display:flex;align-items:center;justify-content:center;gap:4px;height:36px;padding:0 8px;border-radius:18px;background:var(--panel);color:var(--text);box-shadow:var(--sh1);font-size:12.5px;font-weight:600;white-space:nowrap}#mapv .mf .mflt.on{background:var(--text);color:var(--bg)}#mapv .mf .mflt>span{min-width:0;overflow:hidden;text-overflow:ellipsis}#mapv .mf .mflt::after{content:"";flex:none;width:5px;height:5px;margin-top:-3px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}#mapv .mf button.mflt{border:0;font-family:inherit;cursor:pointer}.mfm{position:absolute;inset:0;z-index:5;touch-action:none}.mfm>div{position:absolute;min-width:190px;max-width:calc(100% - 16px);overflow:auto;touch-action:pan-y;overscroll-behavior:contain;padding:5px;border-radius:16px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--sh2)}.mfm button{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:42px;padding:0 12px;border:0;border-radius:11px;background:none;color:var(--text);font:inherit;font-size:15px;font-weight:600;text-align:left;cursor:pointer}.mfm button[aria-checked=true]{background:var(--soft)}.mfm button[aria-checked=true]::after{content:"✓"}
+#mapv .mf .tgl,body.pgon[data-pg=map] #mapv .mf .tgl{flex:none;height:36px;min-height:36px;padding:0 9px;font-size:12.5px}
+@media (max-width:400px){#mapv .mf .mflt{padding:0 7px;gap:3px;font-size:12px}#mapv .mf .tgl,body.pgon[data-pg=map] #mapv .mf .tgl{padding:0 7px;font-size:12px}body.pgon[data-pg=map] #mapv .mtop{padding:0 8px}}
+.mrp{display:flex;gap:2px;width:fit-content;margin-top:6px;padding:3px;border-radius:24px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--sh1)}.msg.me .mrp{margin-left:auto}
+.mrp button{width:40px;height:40px;padding:0;border:0;border-radius:50%;background:none;font-size:22px;line-height:1;cursor:pointer}.mrp button.on{background:var(--soft)}
+.mrn{margin-top:4px;font-size:12.5px;color:var(--grey)}
+.mrw{margin-top:6px;padding:4px 10px;border-radius:14px;background:var(--soft)}.mrw>div{display:flex;align-items:center;gap:8px;padding:5px 0}.mrw b{display:inline;margin:0;font-size:13.500px;color:var(--text);flex:1}.mrw i{font-style:normal;font-size:17px;margin-left:8px}
+#chatbar .feed .ft{min-width:0;padding-top:3px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+#chatbar .feed .fre{position:static;align-self:flex-end;flex:none;min-width:0;height:auto;padding:0;background:none;font:inherit;font-style:normal;color:inherit;white-space:nowrap}
 #chatbar .feed{align-items:flex-end!important}
 body.nofeed #chatbar:not(:focus-within) .feed button[data-id]{display:none!important}
 .fold.hist>span{outline:3px solid var(--lc);outline-offset:3px;animation:fhist .75s ease-in-out 2}
@@ -26072,7 +26168,7 @@ body.undoing :is(#pop,.pbar) .acts{padding-left:108px}
 .cht{flex:none;display:flex;gap:6px;padding:10px 12px 8px;overflow-x:auto;scrollbar-width:none}.cht::-webkit-scrollbar{display:none}.cht:empty{display:none}.cht button{position:relative;flex:none;height:36px;padding:0 14px;border:0;border-radius:18px;background:var(--soft);color:var(--text);font:inherit;font-size:14px;font-weight:600;white-space:nowrap;cursor:pointer}.cht .on{background:var(--text);color:var(--bg)}.cht em,.rooms em{display:inline-block;min-width:18px;height:18px;margin-left:6px;padding:0 5px;box-sizing:border-box;border-radius:9px;background:#e02020;color:#fff;font:700 11.500px/18px Inter,sans-serif;text-align:center}
 .chs{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 14px 8px;font-size:13.500px;line-height:1.35;color:var(--grey)}.chs:empty{display:none}.chs button{flex:none;border:0;background:none;color:var(--text);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;padding:6px 0;cursor:pointer}.cho{display:flex;flex-direction:column;gap:2px;padding:2px 0 10px}.cho button{display:flex;justify-content:space-between;gap:12px;padding:11px 12px;border:0;border-radius:14px;background:none;color:var(--text);font:inherit;font-size:15px;text-align:left;cursor:pointer}.cho button:hover{background:var(--soft)}.cho small{color:var(--grey);font-size:13px;flex:none}.chro{flex:none;padding:14px 16px;text-align:center;font-size:14px;color:var(--grey);border-top:1px solid var(--line)}
 #chat.ro .cin,#chat.ro .che,#chat:not(.ro) .chro,#chat.pickf .cin,#chat.pickf .chro{display:none}.thr{margin:10px 0 0;font-size:14px;color:var(--grey)}#chatbar .rooms{display:flex;gap:6px;pointer-events:auto;max-width:100%}#chatbar .feed .rooms button{padding:6px 13px;border-radius:16px;background:var(--panel);color:var(--text);border:1px solid var(--line);font-size:13.500px;font-weight:600;opacity:1;display:block;white-space:nowrap}#chatbar .feed .rooms .on{background:var(--text);color:var(--bg);border-color:var(--text)}
-#chatbar{position:fixed;z-index:4;right:12px;bottom:max(12px,env(safe-area-inset-bottom));box-sizing:border-box;width:372px;color:var(--text);opacity:0;visibility:hidden;transform:translateY(8px);pointer-events:none;transition:opacity .2s,transform .2s,bottom .28s cubic-bezier(.22,.8,.3,1),visibility 0s .2s}#chatbar.on{opacity:1;visibility:visible;transform:none;transition:opacity .2s,transform .2s,bottom .28s cubic-bezier(.22,.8,.3,1)}#chatbar .cin{pointer-events:auto;align-items:center;background:var(--panel);border:1.5px solid var(--text);border-radius:25px;padding:3px 4px;box-shadow:var(--sh2)}#chatbar .cin:focus-within{box-shadow:0 0 0 3px var(--line),var(--sh2)}#chatbar .cin [data-open]{position:relative;background:none;color:var(--text)}#chatbar .cin [data-open]:hover{background:var(--soft)}#chatbar textarea::placeholder{color:var(--grey);opacity:1}#chatbar .ph1::placeholder{animation:ph1 .5s}#chatbar .ph2::placeholder{animation:ph2 .5s}@keyframes ph1{from{color:transparent}}@keyframes ph2{from{color:transparent}}#chatbar em{position:absolute;right:-3px;top:-4px;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:10px;background:#e02020;color:#fff;font:700 12px/20px Inter,sans-serif;text-align:center}#chatbar .feed{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:0 6px 9px}#chatbar .feed button{pointer-events:auto;display:flex;align-items:flex-start;gap:8px;max-width:100%;box-sizing:border-box;border:0;margin:0;padding:6px 13px 6px 6px;border-radius:19px;background:var(--text);color:var(--bg);opacity:.86;font:inherit;font-size:14.5px;line-height:1.35;text-align:left;cursor:pointer}#chatbar .feed .ava.s{width:26px;height:26px;font-size:10.5px}#chatbar .feed span:last-child{min-width:0;padding-top:3px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}#chatbar .feed b{font-weight:700;margin-right:2px}#chatbar .feed .in{animation:fdin .32s cubic-bezier(.22,.8,.3,1)}@keyframes fdin{from{opacity:0;transform:translateY(16px)}to{opacity:.86}}@media (max-width:720px),(max-height:500px){#chatbar{right:max(14px,env(safe-area-inset-right));bottom:max(14px,calc(var(--fold,0px) + 10px),env(safe-area-inset-bottom));width:auto}#chatbar .feed,#chatbar textarea,#chatbar [data-csend]{display:none}#chatbar .cin{padding:2px;border-radius:50%;background:var(--text)}#chatbar .cin [data-open],#chatbar .cin [data-open]:hover{background:none;color:var(--bg)}}
+#chat .cq{display:block;margin:0 0 3px;padding:3px 8px;border-left:2px solid var(--grey);border-radius:4px;font-size:13px;line-height:1.3;color:var(--grey);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:100%}#chat .cq b{display:block;font-weight:600;color:var(--text)}#chatbar{position:fixed;z-index:4;right:12px;bottom:max(12px,env(safe-area-inset-bottom));box-sizing:border-box;width:372px;color:var(--text);opacity:0;visibility:hidden;transform:translateY(8px);pointer-events:none;transition:opacity .2s,transform .2s,bottom .28s cubic-bezier(.22,.8,.3,1),visibility 0s .2s}#chatbar.on{opacity:1;visibility:visible;transform:none;transition:opacity .2s,transform .2s,bottom .28s cubic-bezier(.22,.8,.3,1)}#chatbar .cin{pointer-events:auto;align-items:center;background:var(--panel);border:1.5px solid var(--text);border-radius:25px;padding:3px 4px;box-shadow:var(--sh2)}#chatbar .cin:focus-within{box-shadow:0 0 0 3px var(--line),var(--sh2)}#chatbar .cin [data-open]{position:relative;background:none;color:var(--text)}#chatbar .cin [data-open]:hover{background:var(--soft)}#chatbar textarea::placeholder{color:var(--grey);opacity:1}#chatbar .ph1::placeholder{animation:ph1 .5s}#chatbar .ph2::placeholder{animation:ph2 .5s}@keyframes ph1{from{color:transparent}}@keyframes ph2{from{color:transparent}}#chatbar em{position:absolute;right:-3px;top:-4px;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:10px;background:#e02020;color:#fff;font:700 12px/20px Inter,sans-serif;text-align:center}#chatbar .feed{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:0 6px 9px}#chatbar .feed button{pointer-events:auto;display:flex;align-items:flex-start;gap:8px;max-width:100%;box-sizing:border-box;border:0;margin:0;padding:6px 13px 6px 6px;border-radius:19px;background:var(--text);color:var(--bg);opacity:.86;font:inherit;font-size:14.5px;line-height:1.35;text-align:left;cursor:pointer}#chatbar .feed .ava.s{width:26px;height:26px;font-size:10.5px}#chatbar .feed span:last-child{min-width:0;padding-top:3px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}#chatbar .feed b{font-weight:700;margin-right:2px}#chatbar .feed .in{animation:fdin .32s cubic-bezier(.22,.8,.3,1)}@keyframes fdin{from{opacity:0;transform:translateY(16px)}to{opacity:.86}}@media (max-width:720px),(max-height:500px){#chatbar{right:max(14px,env(safe-area-inset-right));bottom:max(14px,calc(var(--fold,0px) + 10px),env(safe-area-inset-bottom));width:auto}#chatbar .feed,#chatbar textarea,#chatbar [data-csend]{display:none}#chatbar .cin{padding:2px;border-radius:50%;background:var(--text)}#chatbar .cin [data-open],#chatbar .cin [data-open]:hover{background:none;color:var(--bg)}}
 @media (max-width:720px){#chatbar{left:max(14px,env(safe-area-inset-left));width:auto;bottom:calc(max(14px,env(safe-area-inset-bottom)) + var(--kb,0px))}#chatbar .cin{width:var(--cw,170px);box-sizing:border-box;margin-left:auto;padding:2px 3px;border-radius:25px;background:var(--panel);transition:width .22s cubic-bezier(.22,.8,.3,1)}#chatbar textarea{display:block}#chatbar textarea::placeholder{font-size:15px;white-space:nowrap}#chatbar .cin [data-open],#chatbar .cin [data-open]:hover{background:none;color:var(--text)}.chattype #chatbar [data-csend]{display:grid}#chatbar .feed{display:flex;padding:0 0 8px;gap:5px}#chatbar.up .feed{padding-bottom:62px}#chatbar .feed button{max-width:var(--cw,170px);font-size:14px;padding:5px 12px 5px 5px}#chatbar.bare .feed,#chatbar.tiny textarea{display:none}#chatbar.tiny .cin{width:46px;padding:2px;border-radius:50%;background:var(--text)}#chatbar.tiny .cin [data-open],#chatbar.tiny .cin [data-open]:hover{background:none;color:var(--bg)}#bCom.low{bottom:max(14px,calc(var(--fold,0px) + 10px),env(safe-area-inset-bottom))}.chattype :is(#bNames,#bRuler,#bLive,#bBday,#pvw){opacity:0!important;visibility:hidden!important}}@media (max-width:720px) and (max-height:340px){#chatbar .feed button:not(:last-child){display:none}}
 .cmt{display:flex;gap:9px;margin:0 0 10px}.cmt>.ava{margin-top:1px}.cmt>div:not(.cmo){min-width:0;flex:1}.cmt small{display:block;font-size:12.5px;line-height:1.35;color:var(--grey)}.cmt small b{color:var(--text);font-weight:600}.cmt p{margin:2px 0 0;font-size:15px;line-height:1.42;white-space:pre-wrap;overflow-wrap:anywhere}.cmo{display:flex;gap:16px}.cmo button,.cmall{font:inherit;font-size:13px;font-weight:600;color:var(--grey);background:none;border:0;padding:0;min-height:34px;cursor:pointer}.cmo button:hover,.cmall:hover{color:var(--text)}.cmo [data-cs]{color:var(--text)}.cmt:has(textarea){flex-direction:column;gap:2px}.cin{display:flex;align-items:flex-end;gap:6px;background:var(--soft);border-radius:20px;padding:3px 3px 3px 14px}.cin textarea{flex:1;min-width:0;border:0;background:none;color:var(--text);font:inherit;font-size:16px;line-height:1.35;padding:8px 0;margin:0;resize:none;outline:0;height:39px;box-sizing:border-box;overflow-y:auto;scrollbar-width:none}.cin:focus-within{box-shadow:0 0 0 2px var(--line)}.cin button{flex:none;width:38px;height:38px;border-radius:50%;border:0;padding:0;background:var(--text);color:var(--bg);display:grid;place-items:center;cursor:pointer;transition:opacity .16s}.cin button:disabled{opacity:.25;cursor:default}.cin button svg{width:20px;height:20px}.cz{display:block;margin:6px 0 0 14px;font-size:12.5px;color:var(--grey)}#chat{position:fixed;z-index:71;display:none;flex-direction:column;background:var(--panel);color:var(--text);right:12px;height:min(430px,calc(100dvh - 140px));bottom:12px;width:372px;border-radius:22px;box-shadow:var(--sh1);overflow:hidden}#chat.on{display:flex;animation:chin .26s cubic-bezier(.22,.9,.28,1)}@keyframes chin{from{opacity:0;translate:0 14px}}#chat .fh{display:flex;align-items:center;gap:8px;padding:12px 12px 10px 18px;border-bottom:1px solid var(--line)}#chat .fh b{font-size:17px}#chat .fh span{font-size:13px;color:var(--grey);flex:1}#chat .fx{margin-left:auto;width:38px;height:38px;border:0;border-radius:50%;background:var(--soft);color:var(--text);display:grid;place-items:center;cursor:pointer}#chat .fx svg{width:18px;height:18px}.chl{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:10px 14px;display:flex;flex-direction:column}.chl>:first-child{margin-top:auto}.cday{align-self:center;font-size:12.5px;color:var(--grey);margin:12px 0 4px}.msg{display:flex;gap:8px;align-items:flex-start;margin-top:3px;max-width:88%}.msg.first{margin-top:10px}.msg.me{align-self:flex-end}.msg>i{width:28px;flex:none}.msg>div{min-width:0}.msg b{display:block;font-size:12.5px;font-weight:600;margin:0 0 3px 2px;color:var(--grey)}.msg p{display:flow-root;margin:0;width:fit-content;max-width:100%;box-sizing:border-box;padding:8px 12px;border-radius:17px;background:var(--soft);font-size:15px;line-height:1.38;white-space:pre-wrap;overflow-wrap:anywhere}.msg p[role]{cursor:pointer}.msg.me p{background:var(--text);color:var(--bg);margin-left:auto}.msg p small{font-size:11.5px;opacity:.62;margin-left:8px;white-space:nowrap;float:right;margin-top:4px}.msg .cmo{padding:0 4px}.msg.me .cmo{justify-content:flex-end}.chi{margin:auto;text-align:center;color:var(--grey);font-size:14.5px;line-height:1.45;max-width:250px}#chat .cmall{align-self:center}#chat>.cin{margin:8px 10px 10px}.che{display:flex;align-items:center;justify-content:space-between;padding:6px 18px 0;font-size:13px;color:var(--grey)}.che[hidden]{display:none}.che button{font:inherit;font-weight:600;border:0;background:none;color:var(--text);min-height:34px;cursor:pointer}#chat.full{height:calc(100dvh - 138px)}#chat .fx+.fx{margin-left:0}@media (max-width:720px),(max-height:500px){#chat{inset:auto 0 0;width:auto;box-sizing:border-box;height:min(calc(430px + var(--kb,0px)),calc(100dvh - 76px));border-radius:22px 22px 0 0;padding:0 env(safe-area-inset-right,0px) calc(env(safe-area-inset-bottom,0px) + var(--kb,0px)) env(safe-area-inset-left,0px)}#chat.full{height:100dvh;border-radius:0;padding-top:env(safe-area-inset-top,0px)}#chat>.cin{margin:8px 10px}#chat .fh{padding:8px 10px 8px 18px}}#who .hc{position:relative}#who .hc em{position:absolute;right:-3px;top:-3px;min-width:17px;height:17px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#e02020;color:#fff;font:700 11px/17px Inter,sans-serif;text-align:center}#pins{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2;opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s}#pins.on{opacity:1;visibility:visible;transition:opacity .2s}.pin{position:absolute;left:0;top:-38px;width:38px;height:38px;margin:0;padding:0;border:0;background:none;transform-origin:0 100%;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}.pin>span,.pin em{opacity:1}.pin.aside{pointer-events:none}.pin.aside :is(span,em),.pin.aside::before{opacity:0}.pin::after{content:"";position:absolute;inset:-5px}.pin>span{display:grid;place-items:center;width:38px;height:38px;box-sizing:border-box;border-radius:50% 50% 50% 5px;background:var(--panel);box-shadow:0 0 0 1px rgba(127,127,127,.28),0 4px 14px rgba(0,0,0,.24);transform-origin:0 100%}.pin .ava.s{width:30px;height:30px;font-size:11.5px}.pin.many>span{background:var(--text);color:var(--bg);font-size:15px;border-radius:50%}.pin.open>span{box-shadow:0 0 0 2.5px var(--text),0 4px 14px rgba(0,0,0,.24)}.pin em{position:absolute;right:-5px;bottom:-4px;min-width:17px;height:17px;box-sizing:border-box;padding:0 4px;border-radius:9px;background:var(--text);color:var(--bg);font:700 11px/17px Inter,sans-serif;text-align:center;box-shadow:0 0 0 2px var(--panel)}.pin.new::before{content:"";position:absolute;z-index:1;right:-1px;top:-1px;width:11px;height:11px;border-radius:50%;background:#e02020;box-shadow:0 0 0 2px var(--panel)}.pin.in>span{animation:pinin .34s cubic-bezier(.2,1.4,.4,1)}@keyframes pinin{from{opacity:0;scale:.3}}@media (hover:hover){.pin:hover>span{scale:1.08}}.pin>span{transition:scale .16s,opacity .16s}#ping{z-index:3;pointer-events:none}body.pinning #stage,body.pinning #stage *{cursor:crosshair!important}body.pinning :is(#hv,#lnk){display:none!important}body:is(.pinning,.pinlow) :is(#bNames,#bRuler,#bLive,#bBday,#bCom){opacity:0!important;visibility:hidden!important}#pinbar{width:max-content;position:fixed;z-index:31;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);display:none;align-items:center;gap:12px;box-sizing:border-box;max-width:calc(100vw - 20px);padding:6px 6px 6px 18px;border-radius:26px;background:var(--text);color:var(--bg);font-size:14.5px;font-weight:600;line-height:1.25;box-shadow:var(--sh2)}#pinbar.on{display:flex;animation:chin .22s ease-out}#pinbar button{flex:none;font:inherit;border:0;border-radius:20px;min-height:40px;padding:0 16px;background:var(--panel);color:var(--text);cursor:pointer}#pinp{position:fixed;z-index:30;left:0;top:0;display:none;flex-direction:column;box-sizing:border-box;width:330px;max-height:min(460px,calc(100dvh - 150px));background:var(--panel);color:var(--text);border-radius:22px;box-shadow:0 0 0 .5px var(--line),var(--sh2);padding:10px 12px 12px}#pinp.on{display:flex}#pinp.low{left:10px;right:10px;top:auto;bottom:calc(max(10px,env(safe-area-inset-bottom)) + var(--kb,0px));width:auto;max-width:520px;margin:auto;max-height:min(50dvh,calc(100dvh - 150px - var(--kb,0px)));animation:chin .22s ease-out}.ph3{display:flex;align-items:center;justify-content:space-between;padding:0 0 6px 6px}.ph3 b{font-size:15px}.ph3 .fx{width:36px;height:36px;border:0;border-radius:50%;background:var(--soft);color:var(--text);display:grid;place-items:center;cursor:pointer}.ph3 .fx svg{width:16px;height:16px}#pinp>.cl{overflow-y:auto;overscroll-behavior:contain;min-height:0;padding:2px 4px 0 4px}#pinp>.cin{flex:none}#bCom{position:fixed;z-index:4;right:394px;bottom:max(12px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px;box-sizing:border-box;height:46px;padding:0 19px 0 15px;border:1px solid var(--line);border-radius:23px;background:var(--panel);color:var(--text);font:inherit;font-size:14.5px;font-weight:600;white-space:nowrap;box-shadow:var(--sh1);cursor:pointer;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .2s,transform .2s,bottom .28s cubic-bezier(.22,.8,.3,1),visibility 0s .2s}#bCom.on{opacity:1;visibility:visible;transform:none;transition:opacity .2s,transform .2s,bottom .28s cubic-bezier(.22,.8,.3,1)}#bCom svg{width:21px;height:21px;display:block;flex:none}@media (max-width:720px),(max-height:500px){#bCom{right:max(14px,env(safe-area-inset-right));bottom:calc(max(14px,calc(var(--fold,0px) + 10px),env(safe-area-inset-bottom)) + 54px)}}.ldocs{margin-top:12px}.lava{display:flex;gap:12px;align-items:center;padding:10px;margin-bottom:10px;border-radius:16px;background:var(--soft)}.lava img{width:62px;height:84px;border-radius:13px;object-fit:cover;object-position:top;flex:none}.lava>div{flex:1;min-width:0}.lava b{display:block;font-size:14.5px;line-height:1.3;font-weight:600}.lava span{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}.lava .btn,.lava .chip{width:auto;flex:none;min-height:40px;margin:0;padding:0 14px;border-radius:12px;font-size:14px}.lava .chip{background:var(--panel)}.lask{display:flex;flex-direction:column;align-items:center;gap:14px;padding:4px 0}.lask img{max-width:100%;height:190px;border-radius:16px;object-fit:contain}.lask .lppl2{width:100%}.laskf{display:flex;gap:8px;justify-content:flex-end;align-items:center;padding:10px 20px 18px}.laskf .btn{width:auto;margin:0}#lib .lset{align-self:flex-start;min-height:44px;text-align:left}.ldocs h5{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px;font-size:13px;font-weight:600;color:var(--grey)}.ldocs h5 button{font:inherit;color:var(--text);border:0;background:none;cursor:pointer;padding:6px 0}.lstrip{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -2px;padding:2px}.lstrip::-webkit-scrollbar{display:none}.ls{flex:none;width:72px;height:72px;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}.ls .lt{border-radius:13px}.ls .lt.pg{padding:7px 7px 0}.ls .lt.no{gap:2px}.ls .lt.no em{font-size:11px}.ls.plus{display:flex;align-items:center;justify-content:center;gap:9px;border-radius:13px;background:var(--soft);color:var(--grey)}.ls.plus svg{width:20px;height:20px}.ls.plus.wide{width:100%;height:44px;font-size:14px;font-weight:600}.ldocs.adds svg{width:18px;height:18px;flex:none}
 @media (max-width:720px){#lib>header{padding:10px 14px 8px}#lib h2{font-size:21px}#lib .lbar{padding:0 14px 10px;gap:8px}#lib .lq{flex:1 1 100%}#lib .tabs button{padding:0 11px;font-size:13.5px}#lib .lsort svg{width:16px;height:16px}#lib .lsort{display:flex;align-items:center;gap:6px;font-size:13px}#lib main{padding:4px 14px 40px}#lib .lgrid{grid-template-columns:1fr 1fr;gap:18px 12px}#lib .la{align-items:stretch}.lpan{max-height:none;border-radius:0;width:100%}#lib .lv{flex-direction:column}.lpic{flex:0 0 52%;min-height:0}.lz{min-height:0}#lib .lv:has(.lz.big):not(:has(.lkind)) .linf{display:none}#lib .lv:has(.lz.big):not(:has(.lkind)) .lpic{flex:1}.linf{width:100%;flex:1;min-height:0;padding:16px 18px calc(24px + env(safe-area-inset-bottom))}#lib .lv:has(.lkind) .lpic{flex-basis:26%}}
@@ -26153,7 +26249,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   const tag = () => C2 ? nameTag(C2) : "";
   /* A newer version on the site. It is fetched first and only then offered, so that one press opens it at once */
   let newV = 0, looked = -1e9;
-  const ownV = 217, ownB = 1798370753074; const ownVer = "2.7";   // the name of the version, shown to people; ownV is the number of the build
+  const ownV = 218, ownB = 1798383756783; const ownVer = "3.0";   // the name of the version, shown to people; ownV is the number of the build
   let sameAt = LS.get("drevo:sameAt") || "";   // the last roll out found to be this very build
   async function lookNew() {
     if (framed || document.hidden || newV || !navigator.onLine || !/^http/.test(location.protocol) || performance.now() - looked < 5e4) return;
@@ -26439,8 +26535,8 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   }
   /* who of the family is in the app now */
   const onRow = (q, i) => {
-    const p = q.me && P(q.me), s2 = q.sel && P(q.sel);
-    return `<button class="mi2" data-a="${i < 0 ? "me" : "p" + i}"><span class="ava s" style="flex:none;width:38px;height:38px;${i < 0 ? avStyle() : p && p.photo ? `background-image:url(${photoHref(p)})` : `background-color:${hue(q.u || q.c)}`}">${i < 0 ? avText() : p && p.photo ? "" : esc(initials(q.name))}<i class="on1"></i></span><span><b>${esc(q.name)}</b><small>${i < 0 ? "это вы" : s2 ? s2 === p ? "смотрит свою карточку" : "смотрит: " + esc(shortName(s2)) : "в сети"}</small></span></button>`;
+    const p = q.me && P(q.me), s2 = !q.off && q.sel && P(q.sel);
+    return `<button class="mi2${q.off ? " away" : ""}" data-a="${i < 0 ? "me" : "p" + i}"><span class="ava s" style="flex:none;width:38px;height:38px;${i < 0 ? avStyle() : p && p.photo ? `background-image:url(${photoHref(p)})` : `background-color:${hue(q.u || q.c)}`}">${i < 0 ? avText() : p && p.photo ? "" : esc(initials(q.name))}${q.off ? "" : '<i class="on1"></i>'}</span><span><b>${esc(q.name)}</b><small>${i < 0 ? "это вы" : s2 ? s2 === p ? "смотрит свою карточку" : "смотрит: " + esc(shortName(s2)) : q.off ? "не в сети" : "в сети"}</small></span></button>`;
   };
   function online() {
     if (!framed && C2 && C2.url && C2.token) return panel();
@@ -28084,6 +28180,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
       ({ save, send: SEND.drevo, open: openFile, merge: mergePick, link: connect })[b.dataset.f]();
     });
   }
+  let FOLKF = "";
   function panel() {
     if (framed) {
       toast("Общий доступ работает на вашем сайте, а не здесь");
@@ -28097,10 +28194,25 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
       signIn();
       return;
     }
-    const here = C2.tid && T.id === C2.tid, off = state === "off", peers = near2().sort((a, b) => farPeer(a) - farPeer(b));
+    const here = C2.tid && T.id === C2.tid, off = state === "off";
+    /* everyone who has joined: those in the app now first, then the rest */
+    const all = new Map();
+    for (const [pid, c] of Object.entries(META.claims || {})) all.set(c.uid, { u: c.uid, name: c.name, me: pid });
+    for (const [uid2, name, me] of META.folk || []) all.set(uid2, { u: uid2, name, me: me || (all.get(uid2) || {}).me || "" });
+    all.delete(C2.uid);
+    const now = near2(), on1 = new Set(now.map((q) => q.u).filter(Boolean));
+    let peers = now.concat([...all.values()].filter((q) => !on1.has(q.u)).map((q) => __spreadProps(__spreadValues({}, q), { off: 1 })));
+    peers.sort((a, b) => (a.off || 0) - (b.off || 0) || String(a.name).localeCompare(String(b.name), "ru"));
+    /* a big family is looked through one side at a time */
+    const sides = T && C2.me && P(C2.me) && FAMS ? fkin().rooms(C2.me).slice(0, 2) : [], big = sides.length === 2 && peers.length + 1 > (+LS.get("drevo:split") || 40);
+    if (!big) FOLKF = "";
+    else if (FOLKF && !sides.some((x) => x.h === FOLKF)) FOLKF = "";
+    const chips = big ? `<div class="folkf">${[{ h: "" }, ...sides].map((x) => `<button type="button" data-fam="${esc(x.h)}" class="${FOLKF === x.h ? "on" : ""}">${x.h ? esc(fkin().name(x.h) === "Без фамилии" ? x.side === "m" ? "По маме" : "По папе" : fkin().name(x.h)) : "Все"}</button>`).join("")}</div>` : "";
+    if (FOLKF) peers = peers.filter((q) => q.me && P(q.me) && fkin().rooms(q.me).some((x) => x.h === FOLKF));
+    const inNow = peers.filter((q) => !q.off).length + 1, total = peers.length + 1;
     sheet(
       "save",
-      `<div class="fh"><b>Сейчас в сети</b><button class="fx" data-a="x" aria-label="Закрыть">${IC2.x}</button></div>` + onRow({ name: C2.name || "Вы" }, -1) + peers.map((q, i) => (farPeer(q) && (!i || !farPeer(peers[i - 1])) ? "<h4>Из других семей</h4>" : "") + onRow(q, i)).join("") + `<div class="me"><span><b>${off ? "Нет связи" : "Всё сохраняется само"}</b><small>${off ? "Правки останутся на этом устройстве и отправятся, когда появится интернет." : "Каждая правка сразу уходит на Google Диск и видна всей семье."}</small></span></div>` + (here ? "" : `<div class="end">` + item("open", "tree", "Открыть общее древо") + `</div>`) + "" + (web() ? `<div class="end">` + item("share", "share", "Поделиться древом") + `</div>` : ""),
+      `<div class="fh"><b>Родные в приложении</b><button class="fx" data-a="x" aria-label="Закрыть">${IC2.x}</button></div><p class="folkn">В сети ${inNow} из ${total}</p>` + chips + onRow({ name: C2.name || "Вы" }, -1) + peers.map(onRow).join("") + `<div class="me"><span><b>${off ? "Нет связи" : "Всё сохраняется само"}</b><small>${off ? "Правки останутся на этом устройстве и отправятся, когда появится интернет." : "Каждая правка сразу уходит на Google Диск и видна всей семье."}</small></span></div>` + (here ? "" : `<div class="end">` + item("open", "tree", "Открыть общее древо") + `</div>`) + "" + (web() ? `<div class="end">` + item("share", "share", "Поделиться древом") + `</div>` : ""),
       Object.assign(
         { x() {
         }, me() {
@@ -28116,6 +28228,11 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
         }]))
       )
     );
+    accEl.querySelectorAll("[data-fam]").forEach((b) => b.onclick = () => {
+      FOLKF = b.dataset.fam;
+      accEl.dataset.k = "";
+      panel();
+    });
   }
   async function signOut() {
     if (base && T.id === C2.tid && SYNCORE.diff(base, T).length && !confirm("Есть правки, которые ещё не отправлены. Они уйдут под именем того, кто войдёт следующим. Всё равно выйти?")) return;
@@ -29603,7 +29720,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     S.ready = () => {
       if (S.tid === T.id && loading) return loading;
       const id = S.tid = T.id, key = slotKey(kind);
-      Object.assign(S, { items: [], both: [], rev: null, know: false, more: false });
+      Object.assign(S, { items: [], pins: [], both: [], rooms: [], people: [], uid: "", rev: null, know: false, more: false });
       on3("tree");
       return loading = (async () => {
         let o = null;
@@ -29612,12 +29729,12 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
           o = JSON.parse(s || "null");
         } catch (e) {
         }
-        if (S.tid !== id || !o || o.tid !== id || S.rev) return;
-        Object.assign(S, { items: o.items, rev: o.rev, both: o.both || [], more: !!o.more, know: true });
+        if (S.tid !== id || !o || o.tid !== id || S.rev || o.uid && o.uid !== (C2 && C2.uid)) return;
+        Object.assign(S, { items: o.items, rev: o.rev, both: o.both || [], more: !!o.more, pins: o.pins || [], rooms: o.rooms || [], people: o.people || [], uid: o.uid || "", know: true });
         on3("load");
       })();
     };
-    const keep2 = () => slotPut(slotKey(kind), JSON.stringify({ tid: S.tid, items: S.items, rev: S.rev, both: S.both, more: S.more })).catch(() => {
+    const keep2 = () => slotPut(slotKey(kind), JSON.stringify({ tid: S.tid, items: S.items, rev: S.rev, both: S.both, more: S.more, pins: S.pins, rooms: S.rooms, people: S.people, uid: S.uid })).catch(() => {
     });
     S.merge = (r, live2) => {
       const m = new Map(S.items.map((c) => [c.id, c])), neu = [], from = S.more && S.items.length && !r.older ? S.items[0].ts : 0;
@@ -29628,6 +29745,14 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
       S.items = [...m.values()].sort((a, b) => a.ts - b.ts);
       if (!r.older) S.rev = r.rev;
       if (r.both) S.both = r.both;
+      if (r.pins) S.pins = r.pins;
+      if (r.rooms) {
+        const ok = new Set(r.rooms.map((x) => x.h));
+        S.rooms = r.rooms;
+        S.people = r.people || [];
+        S.uid = r.me;
+        S.items = S.items.filter((c) => !/^(dm|gr):/.test(c.h || "") || ok.has(c.h));
+      }
       if (r.more !== void 0) S.more = r.more;
       S.know = true;
       keep2();
@@ -29636,9 +29761,10 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     };
     async function run(now) {
       await S.ready();
+      if (S.uid && C2 && C2.uid && S.uid !== C2.uid) Object.assign(S, { items: [], pins: [], rooms: [], people: [], uid: "", rev: null, know: false, more: false });   // somebody else signed in here
       const id = S.tid, same = () => S.tid === id && T && T.id === id && C2 && C2.token;
       for (const c of S.waits()) {
-        const r = await call({ act: kind + "add", id: c.id, pid: c.pid, h: c.h, t: c.t, z: c.z, at: c.at, to: c.to, since: S.rev || [0, 0] });
+        const r = await call({ act: kind + "add", id: c.id, pid: c.pid, h: c.h, t: c.t, q: c.q, z: c.z, at: c.at, to: c.to, pm: 1, since: S.rev || [0, 0] });
         if (!same()) return;
         if (r && r.ok && r.coms) S.unqueue(c.id), S.merge(r, !!S.rev);
         else if (r && r.err === "gone" && P(c.pid)) continue;   // the person has only just been added: they go first
@@ -29648,7 +29774,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
       if (!now) return;
       if (S.rev && now.some((n, i) => n < S.rev[i])) S.items = [], S.rev = null;   // another store than before: from the beginning
       if (S.rev && S.rev[0] >= now[0] && S.rev[1] >= (now[1] || 0)) return;
-      const old = !!S.rev, r = await call({ act: kind, since: S.rev || [0, 0] });
+      const old = !!S.rev, r = await call({ act: kind, pm: 1, since: S.rev || [0, 0] });
       if (same() && r && r.ok && r.coms) S.merge(r, old);
     }
     S.pull = (now) => job || (job = run(now).catch(() => {
@@ -29667,7 +29793,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
       let r = null;
       const id = S.tid;
       try {
-        r = await call(__spreadValues({ since: S.rev || [0, 0] }, b));
+        r = await call(__spreadValues({ since: S.rev || [0, 0], pm: 1 }, b));
       } catch (e) {
       }
       if (S.tid !== id || !T || T.id !== id) return false;
@@ -29679,7 +29805,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
       if (c.wait) return S.unqueue(c.id), on3("new", []);
       if (await S.ask({ act: kind + "del", id: c.id })) toastAct(word, "Вернуть", () => S.ask({ act: kind + "del", id: c.id, back: 1 }));
     };
-    S.list = (f = () => true) => S.items.filter(f).concat(S.waits().filter((c) => f(c) && !S.items.some((x) => x.id === c.id)).map((c) => __spreadProps(__spreadValues({}, c), { by: C2.name || "Вы", uid: C2.uid, ts: c.at, wait: 1 })));
+    S.list = (f = () => true) => S.items.filter((c) => f(c) && (!/^(dm|gr):/.test(c.h || "") || S.uid === (C2 && C2.uid))).concat(S.waits().filter((c) => f(c) && !S.items.some((x) => x.id === c.id)).map((c) => __spreadProps(__spreadValues({}, c), { by: C2.name || "Вы", uid: C2.uid, ts: c.at, wait: 1 })));
     return S;
   }
   const faceOf = (c) => {
@@ -30024,13 +30150,18 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     el.setAttribute("aria-label", "Чат");
     document.body.appendChild(el);
     for (const n of ["pointerdown", "wheel", "keydown", "touchstart"]) el.addEventListener(n, (e) => {
-      if (n === "keydown" && e.key === "Escape") close2();
+      if (n === "keydown" && e.key === "Escape") menu ? menuOff() : picked ? select2(null) : close2();
       e.stopPropagation();
     }, { passive: true });
     /* the rooms: one for each of a person's two families; the others may be read. A message knows the person at the beginning of its family (h), "" is the common room of the whole tree */
     let tab = null, other = false, tabsWas = "";
     const famOn = () => +LS.get("drevo:sv") >= FAM_SV && !!T && !!P(C2.me);
-    const roomOf = (c) => famOn() && c.h && fkin().room(c.h) || "";
+    /* private chats: a message's h is "dm:a:b" or "gr:x" */
+    const isPm = (h) => /^(dm|gr):/.test(h || ""), pmOn = () => +LS.get("drevo:sv") >= 221;
+    let draft = null, chosenP = new Set(), groupName = "", leaving2 = false;
+    const privs = () => pmOn() && S.uid === C2.uid ? draft && !S.rooms.some((r) => r.h === draft.h) ? [...S.rooms, draft] : S.rooms : [];
+    const room = (h) => privs().find((r) => r.h === h);
+    const roomOf = (c) => isPm(c.h) ? c.h : famOn() && c.h && fkin().room(c.h) || "";
     const homes2 = () => famOn() ? fkin().rooms(C2.me) : [];
     /* one's own; the common room stays as long as there is something in it, or for those who have no family here yet */
     const own2 = () => {
@@ -30039,11 +30170,15 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     };
     const cur2 = () => {
       const l = own2(), k = tab === null ? LS.get("drevo:chatroom:" + T.id) : tab;
-      if (l.includes(k) || k && tab !== null && P(k)) return k;
+      if (l.includes(k) || k && tab !== null && (P(k) || room(k))) return k;
       const m = S.items.filter((c) => l.includes(roomOf(c))).pop();   // where something was said last, or else the larger family
       return m ? roomOf(m) : l.length < 2 || !l[1] ? l[0] : fkin().size(l[1]) > fkin().size(l[0]) ? l[1] : l[0];
     };
     const inRoom = (c) => roomOf(c) === cur2(), roomName = (h) => {
+      if (isPm(h)) {
+        const r = room(h), l = r ? r.m.filter((x) => x[0] !== C2.uid).map((x) => x[1]) : [];
+        return r && r.n || (l.length > 1 ? l.map((x) => x.split(" ")[0]).join(", ") : l[0]) || "Личный чат";
+      }
       const n = h ? fkin().name(h) : "Общий", x = n === "Без фамилии" && homes2().find((q) => q.h === h);
       return x ? SIDEW[x.side] : n;
     };
@@ -30055,33 +30190,31 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     };
     const emptyText = () => {
       const h = cur2();
+      if (isPm(h)) return "Напишите первое сообщение. Его увидят только участники этого чата.";
       return !h ? "Здесь переписываются все, у кого есть это древо. Напишите первое сообщение." : own2().includes(h) ? `Здесь переписываются ${roomName(h)} и их родные. Напишите первое сообщение.` : "Здесь пока ничего не написали.";
     };
     const SIDEW = { f: "По папе", m: "По маме", o: "Ваши потомки", p: "Семья партнёра", n: "Ближайшая семья" };
-    /* the row of rooms above the messages, and the list of the other families */
+    /* the row of chats above the messages: the family ones first, then «Личные» */
+    const famAll = () => famOn() ? Object.fromEntries(fkin().chats().map((c) => [c.h, c.l.length])) : {};
     function tabs2() {
-      const l = own2(), h = cur2(), mineR = l.includes(h), all = famOn() ? Object.fromEntries(fkin().chats().map((c) => [c.h, c.l.length])) : {}, rest = Object.keys(all).filter((i) => !l.includes(i)).sort((a, b) => all[b] - all[a]);
+      const l = own2(), h = cur2(), pm = isPm(h), mineR = l.includes(h) || pm, all = famAll(), rest = Object.keys(all).filter((i) => !l.includes(i)).sort((a, b) => all[b] - all[a]);
       const box = el.querySelector(".cht"), sub2 = el.querySelector(".chs"), b1 = (i) => `<button type="button" data-r="${esc(i)}"${!other && i === h ? ' class="on"' : ""}>${esc(roomName(i))}${i !== h && l.includes(i) && news2(i) ? `<em>${news2(i)}</em>` : ""}</button>`;
-      const t = l.length + rest.length < 2 ? "" : l.map(b1).join("") + (mineR ? "" : b1(h)) + (rest.length ? `<button type="button" data-o${other ? ' class="on"' : ""}>Другие семьи</button>` : "");
-      const x = homes2().find((q) => q.h === h), u = other || !h ? "" : `<span>${x ? SIDEW[x.side] + ", " : ""}${all[h] || fkin().size(h)} чел.</span><button type="button" data-tree>Показать на древе</button>`;
+      const n = privs().reduce((k, r) => k + (r.h === h && !other ? 0 : news2(r.h)), 0);
+      const t = l.length + rest.length < 2 && !pmOn() ? "" : l.map(b1).join("") + (mineR ? "" : b1(h)) + (rest.length ? `<button type="button" data-o${other === "fam" ? ' class="on"' : ""}>Другие семьи</button>` : "") + (pmOn() ? `<button type="button" data-pm${other && other !== "fam" || !other && pm ? ' class="on"' : ""}>Личные${n ? `<em>${n}</em>` : ""}</button>` : "");
+      const x = homes2().find((q) => q.h === h), r = pm && room(h);
+      const u = other ? "" : pm ? `<span>${esc(roomName(h))}${h[0] === "g" && r ? " · " + r.m.length + " чел." : " · видите только вы двое"}</span>${h[0] === "g" ? "<button type=\"button\" data-info>Участники</button>" : ""}` : !h ? "" : `<span>${x ? SIDEW[x.side] + ", " : ""}${all[h] || fkin().size(h)} чел.</span><button type="button" data-tree>Показать на древе</button>`;
       el.classList.toggle("ro", !mineR);
-      el.classList.toggle("pickf", other);
+      el.classList.toggle("pickf", !!other);
       if (tabsWas === t + u) return;
       tabsWas = t + u;
       box.innerHTML = t;
       sub2.innerHTML = u;
       box.querySelectorAll("[data-r]").forEach((b) => b.onclick = () => (toRoom(b.dataset.r), drawn = "", draw(true)));
-      const o = box.querySelector("[data-o]"), w = sub2.querySelector("[data-tree]"), on1 = box.querySelector(".on");
+      const o = box.querySelector("[data-o]"), p = box.querySelector("[data-pm]"), w = sub2.querySelector("[data-tree]"), inf = sub2.querySelector("[data-info]"), on1 = box.querySelector(".on");
       if (on1) on1.scrollIntoView({ block: "nearest", inline: "nearest" });
-      if (o) o.onclick = () => {
-        other = true;
-        tabs2();
-        const q = el.querySelector(".chl");
-        drawn = "";
-        q.innerHTML = `<div class="cho">${rest.map((i) => `<button type="button" data-r="${esc(i)}"><span>${esc(roomName(i))}</span><small>${esc(shortName(P(i)))} · ${all[i]} чел.</small></button>`).join("")}</div>`;
-        q.scrollTop = 0;
-        q.querySelectorAll("[data-r]").forEach((b) => b.onclick = () => (toRoom(b.dataset.r), drawn = "", draw(true)));
-      };
+      if (o) o.onclick = () => view("fam");
+      if (p) p.onclick = () => (view("pm"), S.ask({ act: "chat" }).then((ok2) => ok2 && draw()));
+      if (inf) inf.onclick = () => view("info");
       if (w) w.onclick = () => {
         if (mobile()) close2();
         if (VM !== "scheme") setView("scheme");
@@ -30089,40 +30222,280 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
         PV.home(h);
       };
     }
-    let edit = "", pick = "", drawn = "", busyOld = false;
-    const S = talkStore("chat", (why, neu) => {
-      if (why === "tree") return edit = pick = "", tab = null, el.classList.contains("on") && close2();
+    function view(v) {
+      other = v;
+      leaving2 = false;
+      if (v === "new" || v === "add") chosenP = new Set(), groupName = "";
+      edit = pick = "";
+      reply = null;
+      const bar2 = el.querySelector(".che");
+      if (bar2) bar2.hidden = true;
+      drawn = "";
       draw();
-      if (neu && neu.some((c) => own2().includes(roomOf(c)))) buzz("soft");
+      const q = el.querySelector(".chl");
+      if (q) q.scrollTop = 0;
+    }
+    const dot = (id, name) => faceOf({ uid: id, by: name });
+    const back = (to2) => `<button type="button" class="chk" data-v="${to2}">← Назад</button>`;
+    function lists() {
+      if (other === "fam") {
+        const all = famAll(), l = own2();
+        return `<div class="cho">${Object.keys(all).filter((i) => !l.includes(i)).sort((a, b) => all[b] - all[a]).map((i) => `<button type="button" data-r="${esc(i)}"><span>${esc(roomName(i))}</span><small>${esc(shortName(P(i)))} · ${all[i]} чел.</small></button>`).join("")}</div>`;
+      }
+      if (other === "pm") {
+        const last2 = (h) => S.list((c) => c.h === h).pop();
+        const rows = privs().map((r) => [r, last2(r.h)]).sort((a, b) => (b[1] ? b[1].ts : 0) - (a[1] ? a[1].ts : 0)).map(([r, c]) => {
+          const o2 = r.m.find((x) => x[0] !== C2.uid) || r.m[0], n = news2(r.h);
+          return `<button type="button" class="chu" data-r="${esc(r.h)}">${r.h[0] === "g" ? dot(r.h, roomName(r.h)) : dot(o2[0], o2[1])}<span><b>${esc(roomName(r.h))}</b><small>${c ? esc((c.uid === C2.uid ? "Вы: " : "") + c.t.slice(0, 80)) : r.h[0] === "g" ? r.m.length + " чел." : ""}</small></span>${n ? `<em>${n}</em>` : ""}</button>`;
+        }).join("");
+        return `<div class="cho"><button type="button" class="chn" data-v="new">+ Новое сообщение или группа</button>${rows || '<p class="chk">Личные сообщения и группы видят только их участники.</p>'}</div>`;
+      }
+      if (other === "info") {
+        const r = room(cur2());
+        if (!r) return `<div class="cho">${back("pm")}</div>`;
+        return `<div class="cho">${back("")}${r.m.map((x) => `<div class="chu">${dot(x[0], x[1])}<span><b>${esc(x[0] === C2.uid ? "Вы" : x[1])}</b></span></div>`).join("")}<button type="button" class="chn" data-v="add">+ Добавить людей</button><button type="button" class="chn" data-leave>${leaving2 ? "Точно выйти? Нажмите ещё раз" : "Выйти из группы"}</button></div>`;
+      }
+      const inG = other === "add" && room(cur2()), ppl = S.people.filter((x) => !inG || !inG.m.some((y) => y[0] === x[0])), n = chosenP.size;
+      return `<div class="cho">${back(inG ? "info" : "pm")}<p class="chk">${inG ? "Кого добавить" : "Кому написать. Отметьте одного или нескольких для группы"}</p>${ppl.map((x) => `<button type="button" class="chu${chosenP.has(x[0]) ? " sel" : ""}" data-p="${esc(x[0])}" aria-pressed="${chosenP.has(x[0])}">${dot(x[0], x[1])}<span><b>${esc(x[1])}</b></span><i></i></button>`).join("") || '<p class="chk">Пока писать некому: сначала родные должны войти в древо.</p>'}${n ? `<div class="chg">${!inG && n > 1 ? '<input type="text" maxlength="60" placeholder="Название группы" aria-label="Название группы">' : ""}<button type="button" data-go>${inG ? "Добавить" : n > 1 ? "Создать группу" : "Написать"}</button></div>` : ""}</div>`;
+    }
+    async function listClick(b) {
+      if (!b) return;
+      if (b.dataset.v !== void 0) return view(b.dataset.v || false), void (b.dataset.v || draw(true));
+      if (b.dataset.r !== void 0) return toRoom(b.dataset.r), drawn = "", draw(true);
+      if (b.dataset.p) {
+        chosenP.has(b.dataset.p) ? chosenP.delete(b.dataset.p) : chosenP.add(b.dataset.p);
+        return draw();
+      }
+      if (b.matches("[data-leave]")) {
+        if (!leaving2) return leaving2 = true, draw();
+        const h = cur2();
+        if (await S.ask({ act: "chatleave", id: h.slice(3) })) tab = null, view("pm");
+        return;
+      }
+      if (b.matches("[data-go]")) {
+        const ids = [...chosenP], adding = other === "add";
+        if (!adding && ids.length === 1) {
+          const h = "dm:" + [C2.uid, ids[0]].sort().join(":");
+          draft = { h, m: [[C2.uid, C2.name || "Вы"], S.people.find((x) => x[0] === ids[0])] };
+          return toRoom(h), drawn = "", draw(true);
+        }
+        const id = adding ? cur2().slice(3) : uid("g") + Math.random().toString(36).slice(2, 8);
+        b.disabled = true;
+        if (await S.ask({ act: "chatgrp", id, name: groupName, add: ids })) toRoom("gr:" + id), drawn = "", draw(true);
+        else b.disabled = false;
+      }
+    }
+    let edit = "", pick = "", drawn = "", busyOld = false, whoRe = "", reply = null;
+    const RE = ["👍", "❤️", "😂", "😮", "😢", "🙏"], reOn = () => +LS.get("drevo:sv") >= 219;
+    const myRe = (c) => ((c.re || []).find((r) => r[1] === C2.uid) || [""])[0];
+    /* [emoji, how many, is one of them mine], in the order they first came */
+    const reCount = (c) => {
+      const m = new Map();
+      for (const [e, uid2] of c.re || []) {
+        const o = m.get(e) || m.set(e, [e, 0, false]).get(e);
+        o[1]++;
+        if (uid2 === C2.uid) o[2] = true;
+      }
+      return [...m.values()];
+    };
+    const reHtml = (c) => `<span class="mre">${reCount(c).map(([e, n, mine2]) => `<button type="button" data-re="${e}"${mine2 ? ' class="on"' : ""} aria-pressed="${mine2}" aria-label="${e} ${n}">${e}${n > 3 ? `<span>${n}</span>` : `<span class="rf">${c.re.filter((r) => r[0] === e).map(([, uid2, who]) => faceOf({ uid: uid2, by: who })).join("")}</span>`}</button>`).join("")}</span>`;
+    const reWho = (c) => `<div class="mrw">${(c.re || []).map(([e, uid2, n]) => `<div>${faceOf({ uid: uid2, by: n })}<b>${esc(uid2 === C2.uid ? "Вы" : n)}</b><i>${e}</i></div>`).join("")}</div>`;
+    /* shown at once; the script's answer then says how it really is */
+    async function react(id, e) {
+      const c = S.items.find((x) => x.id === id);
+      if (!c) return;
+      const was = c.re, next = myRe(c) === e ? "" : e, list = (was || []).filter((r) => r[1] !== C2.uid);
+      if (next) list.push([next, C2.uid, C2.name || "Вы"]);
+      c.re = list.length ? list : void 0;
+      buzz("tick");
+      draw();
+      fed = "";
+      if (!await S.ask({ act: "chatre", id, e: next })) {
+        const now = S.items.find((x) => x.id === id);
+        if (now) now.re = was;
+        draw();
+      }
+    }
+    const S = talkStore("chat", (why, neu) => {
+      if (why === "tree") return edit = pick = whoRe = "", tab = null, draft = null, other = false, menuOff(), el.classList.contains("on") && close2();
+      draw();
+      if (neu && neu.some((c) => isPm(c.h) || own2().includes(roomOf(c)))) buzz("soft");
     });
     const open2 = () => el.classList.contains("on"), can = () => mine() && !!C2.token && S.tid === T.id && S.know && !(IN && !IN.free);
     const seenK = (h) => "drevo:chatseen:" + T.id + (h ? ":" + h : ""), seen = (h) => +LS.get(seenK(h)) || 0;
-    const news2 = (h) => S.items.filter((c) => c.uid !== C2.uid && roomOf(c) === h && c.ts > seen(h)).length, unread = () => can() ? own2().reduce((n, h) => n + news2(h), 0) : 0;
+    const muteK = (h) => "drevo:chatmute:" + T.id + (h ? ":" + h : ""), muted = (h) => LS.get(muteK(h)) === "1";
+    const news2 = (h) => muted(h) ? 0 : S.items.filter((c) => c.uid !== C2.uid && roomOf(c) === h && c.ts > seen(h)).length, unread = () => can() ? own2().concat(privs().map((r) => r.h)).reduce((n, h) => n + news2(h), 0) : 0;
     const look2 = () => {
       const h = cur2(), l = S.items.filter((c) => roomOf(c) === h).pop();
-      if (l && l.ts > seen(h) && open2() && !document.hidden) LS.set(seenK(h), String(l.ts)), paint();
+      if (l && l.ts > seen(h) && open2() && !other && !document.hidden) LS.set(seenK(h), String(l.ts)), paint();
     };
     const day = (t) => at(t).replace(/, [^,]*$/, ""), hm2 = (t) => new Date(t).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
     const html = () => {
+      if (other) return lists();
       let d = "", by2 = "", last2 = 0;
       return (S.more ? '<button type="button" class="cmall" data-old>Показать раньше</button>' : "") + S.list(inRoom).map((c) => {
         const me = c.uid === C2.uid, dd = day(c.ts), nd = dd !== d, head2 = nd || by2 !== c.uid || c.ts - last2 > 6e5;
         d = dd;
         by2 = c.uid;
         last2 = c.ts;
-        const act = pick === c.id && (me || C2.admin) ? `<div class="cmo">${me && !c.wait ? "<button type=\"button\" data-ce>Изменить</button>" : ""}<button type="button" data-cd>Удалить</button></div>` : "";
-        return (nd ? `<div class="cday">${esc(dd[0].toUpperCase() + dd.slice(1))}</div>` : "") + `<div class="msg${me ? " me" : ""}${head2 ? " first" : ""}" data-id="${esc(c.id)}">${me ? "" : head2 ? faceOf(c) : "<i></i>"}<div>${head2 && !me ? `<b>${esc(c.by)}</b>` : ""}<p${me || C2.admin ? ' role="button" tabindex="0"' : ""}>${esc(c.t)}<small>${c.ed ? "изменено " : ""}${c.wait ? "ждёт связи" : hm2(c.ts)}</small></p>${act}</div></div>`;
+        return (nd ? `<div class="cday">${esc(dd[0].toUpperCase() + dd.slice(1))}</div>` : "") + `<div class="msg${me ? " me" : ""}${head2 ? " first" : ""}${picked && picked.has(c.id) ? " sel" : ""}" data-id="${esc(c.id)}">${me ? "" : head2 ? faceOf(c) : "<i></i>"}<div>${head2 && !me ? `<b>${esc(c.by)}</b>` : ""}${c.q ? `<span class="cq"><b>${esc(c.q.b)}</b>${esc(c.q.t)}</span>` : ""}<p${c.wait ? "" : ' role="button" tabindex="0"'}>${esc(c.t)}${c.re && c.re.length ? `<span class="mft">${reHtml(c)}` : ""}<small>${c.ed ? "изменено " : ""}${c.wait ? "ждёт связи" : hm2(c.ts)}</small>${c.re && c.re.length ? "</span>" : ""}</p></div></div>`;
       }).join("") || `<div class="chi">${esc(emptyText())}</div>`;
     };
+    /* ---- what can be done with one message: a tap or a long press on it opens this beside it ---- */
+    const MORE = ["🤣", "😁", "😍", "🥰", "🤔", "👏", "🎉", "🔥", "💯", "👌", "👎", "😡"], fullOn = () => +LS.get("drevo:sv") >= 220;
+    const icon = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+    const IM = { reply: "M9 6L4 11l5 5M4 11h9c4 0 7 3 7 7", copy: "M9 9h11v11H9zM5 15H4V4h11v1", link: "M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1", pin: "M9 4h6l-1 6 4 4H6l4-4zM12 14v6", fwd: "M15 6l5 5-5 5M20 11h-9c-4 0-7 3-7 7", sel: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12l3 3 5-6", edit: "M5 19l1-4L16 5l3 3L9 18zM14 7l3 3", del: "M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13", who: "M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM3 20c0-4 3-6 6-6s6 2 6 6M16 5a3 3 0 0 1 0 6M18 15c2 1 3 2.500 3 5", more: "M6 9.500l6 6 6-6", back: "M15 5l-7 7 7 7", next: "M9 5l7 7-7 7", x: "M6 6l12 12M18 6L6 18" };
+    let menu = null, picked = null, menuAt = 0, pinAt = 0, jump = (/^#msg=([\w-]{1,40})$/.exec(location.hash) || [])[1] || "";
+    addEventListener("hashchange", () => jump = (/^#msg=([\w-]{1,40})$/.exec(location.hash) || [])[1] || jump);
+    const row = (act, ic, word, extra = "") => `<button type="button" role="menuitem" ${act}>${icon(IM[ic])}<span>${word}</span>${extra}</button>`;
+    const count = (n) => n + " " + (n % 10 === 1 && n % 100 !== 11 ? "реакция" : n % 10 > 1 && n % 10 < 5 && (n % 100 < 12 || n % 100 > 14) ? "реакции" : "реакций");
+    const menuOff = () => {
+      if (menu) menu.remove(), menu = null;
+    };
+    const readOnly = () => el.classList.contains("ro");
+    const copy = (t2, word) => {
+      (navigator.clipboard ? navigator.clipboard.writeText(t2) : Promise.reject()).then(() => toast(word), () => toast("Не получилось скопировать"));
+    };
+    const rooms = (list) => own2().concat(privs().map((r) => r.h)).filter((h) => list.some((c) => roomOf(c) !== h));
+    const canFwd = (list) => rooms(list).length || !!navigator.share;
+    const fwdRows = (list) => rooms(list).map((h) => row(`data-to="${esc(h)}"`, "fwd", esc(roomName(h) || "Общий чат"))).join("") + (navigator.share ? row("data-out", "link", "В другое приложение") : "");
+    const forward = (list, h) => {
+      for (const c of list) S.send({ t: c.t, h: h || void 0, q: { i: "", b: c.uid === C2.uid ? "Переслано" : "Переслано от: " + c.by, t: "" } });
+      toast("Переслано: " + (roomName(h) || "общий чат"));
+    };
+    const share2 = (list) => {
+      navigator.share({ text: list.map((c) => c.t).join("\n\n") }).catch(() => {
+      });
+    };
+    /* put beside the bubble, inside what the screen shows */
+    function place(at2, mine2) {
+      const box = menu.firstElementChild, vv = window.visualViewport, H = vv ? vv.height : innerHeight, W = innerWidth, w = box.offsetWidth, h = box.offsetHeight;
+      box.style.left = Math.max(8, Math.min(W - w - 8, mine2 ? at2.right - w : at2.left)) + "px";
+      box.style.top = Math.max(8, Math.min(H - h - 8, at2.top - 58)) + "px";
+    }
+    function popup(html2, at2, mine2) {
+      menuOff();
+      menu = document.createElement("div");
+      menu.className = "chm";
+      menu.innerHTML = `<div class="chm-b">${html2}</div>`;
+      document.body.append(menu);
+      menuAt = performance.now();
+      menu.oncontextmenu = (e) => e.preventDefault();
+      place(at2, mine2);
+    }
+    function menuFor(c, p, view = "") {
+      if (!c || c.wait) return;
+      if (mobile() && el.contains(document.activeElement)) document.activeElement.blur();
+      const at2 = p.getBoundingClientRect(), me = c.uid === C2.uid;
+      const emo = (e) => `<button type="button" data-re="${e}"${myRe(c) === e ? ' class="on"' : ""} aria-label="${e}">${e}</button>`;
+      const bar2 = !reOn() ? C2.admin ? `<div class="mrn">Реакции появятся после обновления скрипта на Google Диске</div>` : "" : `<div class="chm-r">${RE.map(emo).join("")}${fullOn() ? `<button type="button" class="more" data-more aria-label="Ещё реакции">${icon(IM.more)}</button>` : ""}</div>${fullOn() ? `<div class="chm-r all" hidden>${MORE.map(emo).join("")}</div>` : ""}`;
+      const who = [...new Map((c.re || []).map((r) => [r[1], r])).values()];
+      const main = (readOnly() ? "" : row("data-cq", "reply", "Ответить")) + row("data-copy", "copy", "Копировать текст") + row("data-link", "link", "Копировать ссылку на сообщение") + (fullOn() && !readOnly() ? row("data-pin", "pin", c.pin ? "Открепить" : "Закрепить") : "") + (canFwd([c]) ? row("data-fwd", "fwd", "Переслать", icon(IM.next)) : "") + row("data-sel", "sel", "Выбрать") + (me && !readOnly() ? row("data-ce", "edit", "Изменить") : "") + (me || C2.admin ? row("data-cd", "del", "Удалить") : "") + (who.length ? "<hr>" + row("data-cw", "who", count(who.length), `<i class="chm-f">${who.slice(0, 3).map((r) => faceOf({ uid: r[1], by: r[2] })).join("")}</i>` + icon(IM.next)) : "");
+      const body = (v) => v === "who" ? row("data-back", "back", "Назад") + "<hr>" + reWho(c) : v === "fwd" ? row("data-back", "back", "Назад") + "<hr>" + fwdRows([c]) : main;
+      popup(`${bar2}<div class="chm-m" role="menu">${body(view)}</div>`, at2, me);
+      menu.onclick = (e) => {
+        if (performance.now() - menuAt < 350) return;
+        const b = e.target.closest("button");
+        if (!b) return e.target === menu ? menuOff() : void 0;
+        const now = S.items.find((x) => x.id === c.id);
+        if (!now) return menuOff();
+        if (b.matches("[data-more]")) {
+          const all = menu.querySelector(".all");
+          all.hidden = !all.hidden;
+          return place(at2, me);
+        }
+        if (b.matches("[data-cw],[data-fwd],[data-back]")) {
+          menu.querySelector(".chm-m").innerHTML = body(b.matches("[data-cw]") ? "who" : b.matches("[data-fwd]") ? "fwd" : "");
+          return place(at2, me);
+        }
+        menuOff();
+        if (b.matches("[data-re]")) react(c.id, b.dataset.re);
+        else if (b.matches("[data-cq]")) replyTo(now);
+        else if (b.matches("[data-ce]")) editIt(now);
+        else if (b.matches("[data-cd]")) S.drop(now, "Сообщение удалено"), draw();
+        else if (b.matches("[data-copy]")) copy(now.t, "Текст скопирован");
+        else if (b.matches("[data-link]")) copy(addrOf(lookIn(), placeIn()) + "#msg=" + c.id, "Ссылка скопирована");
+        else if (b.matches("[data-pin]")) S.ask({ act: "chatpin", id: c.id, p: now.pin ? 0 : 1 });
+        else if (b.matches("[data-sel]")) select2(new Set([c.id]));
+        else if (b.matches("[data-to]")) forward([now], b.dataset.to), draw(true);
+        else if (b.matches("[data-out]")) share2([now]);
+      };
+    }
+    let replyTo = () => {
+    }, editIt = () => {
+    };
+    /* several messages at once */
+    const chosen = () => S.list(inRoom).filter((c) => picked && picked.has(c.id));
+    function select2(set) {
+      picked = set && set.size ? set : null;
+      el.classList.toggle("selm", !!picked);
+      const bar2 = el.querySelector(".chsel");
+      if (bar2) {
+        const l2 = chosen();
+        bar2.hidden = !picked;
+        if (picked) bar2.innerHTML = `<button type="button" data-s="x" aria-label="Отмена">${icon(IM.x)}</button><b>Выбрано: ${l2.length}</b><button type="button" data-s="copy" aria-label="Копировать">${icon(IM.copy)}</button>${canFwd(l2) ? `<button type="button" data-s="fwd" aria-label="Переслать">${icon(IM.fwd)}</button>` : ""}${l2.every((c) => C2.admin || c.uid === C2.uid) ? `<button type="button" data-s="del" aria-label="Удалить">${icon(IM.del)}</button>` : ""}`;
+      }
+      draw();
+    }
+    async function selDo(b) {
+      const what = b.dataset.s, l2 = chosen();
+      if (what === "x") return select2(null);
+      if (what === "copy") return copy(l2.map((c) => c.t).join("\n\n"), "Скопировано"), select2(null);
+      if (what === "fwd") {
+        popup(`<div class="chm-m" role="menu">${fwdRows(l2)}</div>`, b.getBoundingClientRect(), true);
+        menu.onclick = (e) => {
+          const x = e.target.closest("button");
+          if (!x) return e.target === menu ? menuOff() : void 0;
+          menuOff();
+          if (x.matches("[data-to]")) forward(l2, x.dataset.to);
+          else share2(l2);
+          select2(null);
+        };
+        return;
+      }
+      select2(null);
+      const gone = [];
+      for (const c of l2) if (await S.ask({ act: "chatdel", id: c.id })) gone.push(c.id);
+      else break;
+      if (gone.length) toastAct("Удалено: " + gone.length, "Вернуть", async () => {
+        for (const id of gone) await S.ask({ act: "chatdel", id, back: 1 });
+      });
+    }
+    /* to a message: from a link or from the pinned line */
+    async function goMsg(id) {
+      if (!open2()) open3();
+      const find = () => S.items.find((x) => x.id === id);
+      for (let i = 0; i < 30 && !find() && S.more && S.items.length; i++) if (!await S.ask({ act: "chat", before: S.items[0].ts })) break;
+      const c = find();
+      if (!c) return toast("Это сообщение не найдено");
+      if (!inRoom(c)) toRoom(roomOf(c));
+      draw();
+      const m = el.querySelector(`.msg[data-id="${CSS.escape(id)}"]`);
+      if (!m) return;
+      m.scrollIntoView({ block: "center" });
+      if (m.animate) m.animate([{ filter: "brightness(1)" }, { filter: "brightness(.75)" }, { filter: "brightness(1)" }], { duration: 1200 });
+    }
+    function pinLine() {
+      const box = el.querySelector(".chpin");
+      if (!box) return;
+      const l2 = (S.pins || []).filter(inRoom), c = l2[pinAt % (l2.length || 1)];
+      box.hidden = !c;
+      const h = c ? `<button type="button" data-pgo="${esc(c.id)}">${icon(IM.pin)}<span><b>Закреплено${l2.length > 1 ? " · " + (pinAt % l2.length + 1) + " из " + l2.length : ""}</b>${esc(c.by)}: ${esc(c.t.slice(0, 120))}</span></button>${readOnly() ? "" : `<button type="button" data-unpin="${esc(c.id)}" aria-label="Открепить">${icon(IM.x)}</button>`}` : "";
+      if (box.h !== h) box.innerHTML = box.h = h;
+    }
     /* the last message stays in sight, unless somebody is reading further up */
     function draw(end2) {
       if (!open2()) return;
       tabs2();
+      pinLine();
       const l = el.querySelector(".chl"), h = html();
+      el.querySelector(".chpin").classList.toggle("off", !!other);
       if (h !== drawn) {
         const low = l.scrollHeight - l.scrollTop - l.clientHeight < 60, up = l.scrollHeight - l.scrollTop;
         l.innerHTML = drawn = h;
-        l.scrollTop = end2 || low ? l.scrollHeight : l.scrollTop;
+        l.scrollTop = !other && (end2 || low) ? l.scrollHeight : l.scrollTop;
+        const gn = l.querySelector(".chg input");
+        if (gn) gn.value = groupName, gn.oninput = () => groupName = gn.value;
         if (busyOld) l.scrollTop = l.scrollHeight - up;
       }
       look2();
@@ -30134,6 +30507,9 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
       bt.value = LS.get("drevo:chatdraft:" + T.id) || "";
       bs.disabled = !bt.value.trim();
       edit = pick = "";
+      menuOff();
+      picked = null;
+      el.classList.remove("selm");
     };
     function open3() {
       if (open2()) return close2();
@@ -30143,9 +30519,25 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
       closeFind();
       stop();
       const lb = tag();
-      el.innerHTML = `<div class="fh"><b>Чат</b>${lb ? `<span>${esc(lb)}</span>` : ""}<button class="fx" type="button" data-full></button><button class="fx" type="button" data-x aria-label="Закрыть">${IC2.x}</button></div><div class="cht"></div><div class="chs"></div><div class="chl"></div><div class="chro">Это не ваша семья: читать можно, писать нельзя</div><div class="che" hidden><span>Изменить сообщение</span><button type="button" data-cn>Отмена</button></div><div class="cin"><textarea rows="1" maxlength="2000" placeholder="Сообщение" aria-label="Сообщение"></textarea><button type="button" data-csend aria-label="Отправить" title="Отправить" disabled>${svg('<path d="M12 19V5.500M6 11.500l6-6 6 6"/>')}</button></div>`;
+      el.innerHTML = `<div class="fh"><b>Чат</b>${lb ? `<span>${esc(lb)}</span>` : ""}<button class="fx" type="button" data-mute></button><button class="fx" type="button" data-full></button><button class="fx" type="button" data-x aria-label="Закрыть">${IC2.x}</button></div><div class="cht"></div><div class="chs"></div><div class="chpin" hidden></div><div class="chl"></div><div class="chsel" hidden></div><div class="chro">Это не ваша семья: читать можно, писать нельзя</div><div class="che" hidden><span>Изменить сообщение</span><button type="button" data-cn>Отмена</button></div><div class="cin"><textarea rows="1" maxlength="2000" placeholder="Сообщение" aria-label="Сообщение"></textarea><button type="button" data-csend aria-label="Отправить" title="Отправить" disabled>${svg('<path d="M12 19V5.500M6 11.500l6-6 6 6"/>')}</button></div>`;
       el.classList.add("on");
       document.body.classList.add("chaton");
+      /* this device only: a muted chat stops counting its new messages, the rest of the chat is unchanged */
+      const mb = el.querySelector("[data-mute]"), bell = (off) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0"/>${off ? '<path d="M4 4l16 16"/>' : ""}</svg>`;
+      const setMute = () => {
+        const m = muted(cur2());
+        mb.innerHTML = bell(m);
+        mb.title = m ? "Включить звук" : "Выключить звук";
+        mb.setAttribute("aria-label", mb.title);
+        mb.classList.toggle("on", m);
+      };
+      mb.onclick = () => {
+        const h = cur2(), m = muted(h);
+        LS.set(muteK(h), m ? "0" : "1");
+        setMute();
+        paint();
+      };
+      setMute();
       const size = (f) => {
         const b = el.querySelector("[data-full]"), l2 = el.querySelector(".chl"), up = l2.scrollHeight - l2.scrollTop - l2.clientHeight < 40;
         el.classList.toggle("full", f);
@@ -30170,6 +30562,13 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
         bar.hidden = true;
         put2(LS.get(DK) || "");
       };
+      bar.querySelector("[data-cn]").onclick = () => {
+        edit = "";
+        reply = null;
+        bar.hidden = true;
+        put2(LS.get(DK) || "");
+        draw();
+      };
       const go2 = async () => {
         const v = t.value.trim();
         if (!v || s.disabled) return;
@@ -30182,7 +30581,10 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
         }
         LS.del(DK);
         put2("");
-        S.send({ t: v, h: cur2() || void 0 });
+        const q2 = reply;
+        reply = null;
+        bar.hidden = true;
+        S.send({ t: v, h: cur2() || void 0, q: q2 ? { i: q2.i, b: q2.b, t: q2.t } : void 0 });
         draw(true);
       };
       put2(LS.get(DK) || "");
@@ -30202,8 +30604,70 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
       s.onclick = go2;
       bar.querySelector("button").onclick = endEdit;
       el.querySelector("[data-x]").onclick = close2;
+      let hold2 = 0, held = false, x0 = 0, y0 = 0;
+      const msgOf = (e) => {
+        const m = e.target.closest(".msg"), p = m && m.querySelector("p");
+        return p && (e.target.closest("p") === p) ? { p, c: S.list().find((x) => x.id === m.dataset.id) } : null;
+      };
+      const press = (e) => {
+        const at2 = msgOf(e);
+        if (!at2 || picked) return false;
+        menuFor(at2.c, at2.p, e.target.closest(".mre button") ? "who" : "");
+        return !!menu;
+      };
+      l.onpointerdown = (e) => {
+        held = false;
+        clearTimeout(hold2);
+        x0 = e.clientX;
+        y0 = e.clientY;
+        const t2 = { target: e.target };
+        if (e.button === 0) hold2 = setTimeout(() => (held = press(t2)) && buzz("tick"), 450);
+      };
+      l.onpointermove = (e) => Math.hypot(e.clientX - x0, e.clientY - y0) > 10 && clearTimeout(hold2);
+      l.onpointerup = l.onpointercancel = l.onscroll = () => clearTimeout(hold2);
+      l.oncontextmenu = (e) => {
+        if (!msgOf(e)) return;
+        e.preventDefault();
+        clearTimeout(hold2);
+        if (!menu) held = press(e);
+      };
+      replyTo = (c) => {
+        edit = "";
+        reply = { i: c.id, b: c.by, t: c.t.slice(0, 140) };
+        bar.querySelector("span").textContent = "Ответ: " + c.by + " — " + c.t.slice(0, 60);
+        bar.hidden = false;
+        t.focus();
+      };
+      editIt = (c) => {
+        edit = c.id;
+        reply = null;
+        bar.querySelector("span").textContent = "Изменить сообщение";
+        bar.hidden = false;
+        draw();
+        put2(c.t);
+        t.focus();
+      };
+      el.querySelector(".chsel").onclick = (e) => {
+        const b = e.target.closest("[data-s]");
+        if (b) selDo(b);
+      };
+      el.querySelector(".chpin").onclick = (e) => {
+        const b = e.target.closest("button");
+        if (!b) return;
+        if (b.dataset.unpin) return void S.ask({ act: "chatpin", id: b.dataset.unpin, p: 0 });
+        const id = b.dataset.pgo;
+        pinAt++;
+        pinLine();
+        goMsg(id);
+      };
       l.onclick = async (e) => {
         const b = e.target.closest("button"), m = e.target.closest(".msg"), c = m && S.list().find((x) => x.id === m.dataset.id);
+        if (held) return void (held = false);
+        if (other) return listClick(b);
+        if (picked && m) {
+          if (c && !c.wait) picked.has(c.id) ? picked.delete(c.id) : picked.add(c.id), select2(picked);
+          return;
+        }
         if (b && b.matches("[data-old]")) {
           b.disabled = true;
           busyOld = true;
@@ -30211,23 +30675,8 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
           draw();
           busyOld = false;
           b.disabled = false;
-        } else if (b && c && b.matches("[data-ce]")) {
-          pick = "";
-          edit = c.id;
-          bar.hidden = false;
-          draw();
-          put2(c.t);
-          t.focus();
-        } else if (b && c) {
-          pick = "";
-          S.drop(c, "Сообщение удалено");
-          draw();
-        } else if (c && e.target.closest("p") && !String(getSelection())) {
-          pick = pick === c.id ? "" : c.id;
-          draw();
-          const a = l.querySelector(".cmo");
-          if (a) a.scrollIntoView({ block: "nearest" });
-        }
+        } else if (b && c && b.matches("[data-re]")) react(c.id, b.dataset.re);
+        else if (c && e.target.closest("p") && !String(getSelection())) menuFor(c, m.querySelector("p"));
       };
       draw(true);
       l.scrollTop = l.scrollHeight;
@@ -30260,6 +30709,12 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     const last = () => {
       CHB.can = can();
       if (!CHB.can) return;
+      if (jump) {
+        const id = jump;
+        jump = "";
+        history.replaceState(history.state, "", location.pathname + location.search);
+        goMsg(id);
+      }
       if (!open2() && !own2().includes(cur2())) tab = null;   // the bar always writes to one's own
       const n = unread(), h = CI.chat + (n ? `<em>${Math.min(99, n)}</em>` : "");
       if (bo.h !== h) bo.innerHTML = bo.h = h, bo.title = "Открыть чат", bo.setAttribute("aria-label", "Открыть чат" + (n ? ", новых: " + n : ""));
@@ -30267,11 +30722,11 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
         bt.placeholder = hello();
         if (!reduceMotion() && CHB.classList.contains("on")) bt.classList.toggle("ph1"), bt.classList.toggle("ph2", !bt.classList.contains("ph1"));
       }
-      const l = S.list(inRoom).slice(mobile() ? -2 : -3), rs = mobile() ? [] : own2(), k = mobile() + l.map((c) => c.id + (c.ed || "") + (c.wait ? 1 : "")).join() + S.tid + "|" + rs.map((h) => h + roomName(h) + news2(h)).join() + cur2();
+      const l = S.list(inRoom).slice(mobile() ? -2 : -3), rs = mobile() ? [] : own2(), k = mobile() + l.map((c) => c.id + (c.ed || "") + (c.wait ? 1 : "") + reCount(c).join("")).join() + S.tid + "|" + rs.map((h) => h + roomName(h) + news2(h)).join() + cur2();
       if (k === fed) return;
       const had = new Set(fed ? [...feed.querySelectorAll("[data-id]")].map((e) => e.dataset.id) : l.map((c) => c.id));
       fed = k;
-      feed.innerHTML = l.map((c) => `<button type="button" class="${had.has(c.id) ? "" : "in"}" data-id="${esc(c.id)}">${faceOf(c)}<span><b>${esc(c.uid === C2.uid ? "Вы" : c.by.split(" ")[0])}</b> ${esc(c.t.slice(0, 160))}</span></button>`).join("") + (rs.length > 1 ? `<div class="rooms">${rs.map((h) => `<button type="button" data-r="${esc(h)}"${h === cur2() ? ' class="on"' : ""}>${esc(roomName(h))}${h !== cur2() && news2(h) ? `<em>${news2(h)}</em>` : ""}</button>`).join("")}</div>` : "");
+      feed.innerHTML = l.map((c) => `<button type="button" class="${had.has(c.id) ? "" : "in"}" data-id="${esc(c.id)}">${faceOf(c)}<span class="ft"><b>${esc(c.uid === C2.uid ? "Вы" : c.by.split(" ")[0])}</b> ${esc(c.t.slice(0, 160))}</span>${c.re ? `<em class="fre">${reCount(c).map(([e, n]) => e + (n > 1 ? n : "")).join(" ")}</em>` : ""}</button>`).join("") + (rs.length > 1 ? `<div class="rooms">${rs.map((h) => `<button type="button" data-r="${esc(h)}"${h === cur2() ? ' class="on"' : ""}>${esc(roomName(h))}${h !== cur2() && news2(h) ? `<em>${news2(h)}</em>` : ""}</button>`).join("")}</div>` : "");
       feed.querySelectorAll("[data-id]").forEach((b) => b.onclick = open3);
       feed.querySelectorAll("[data-r]").forEach((b) => b.onclick = () => (toRoom(b.dataset.r), fed = "", last()));
     };
@@ -30301,7 +30756,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     bs.onclick = say;
     bo.onclick = open3;
     every(last, 400);
-    return { pull: S.pull, can, unread, open: open3, close: close2, on: open2 };
+    return { pull: S.pull, can, unread, open: open3, close: close2, on: open2, back: () => menu ? menuOff() : picked ? select2(null) : close2() };
   })();
   /* what of this part lies open, the lowest first, each with the way to close it */
   const layers = () => {
@@ -30313,7 +30768,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     if (accEl.classList.contains("on")) a.push([70, accClose]);
     if (newsEl.classList.contains("on")) a.push([70, newsOff]);
     CMT.layers(a);
-    if (CHAT.on()) a.push([72, CHAT.close]);
+    if (CHAT.on()) a.push([72, CHAT.back]);
     return a;
   };
   setTimeout(() => {
@@ -30996,6 +31451,7 @@ const BKN = (() => {
     add(MV && MV.pin, 41, tap("#mapv [data-unpin]"));
     add(q("#lib.on .lv,#lib.on .la"), 45, tap("#lib .lv [data-x],#lib .la [data-x]"));
     add(q(".menu.open"), 60, closeMenus);
+    add(q("#mapv .mfm"), 62, () => q("#mapv .mfm").remove());
     add(HEAT.on, 15, () => heatSet(false));
     add(WORKROW.classList.contains("open"), 60, workShut);
     add(SEEROW.classList.contains("open"), 60, seeShut);

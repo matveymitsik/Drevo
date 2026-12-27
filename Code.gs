@@ -320,7 +320,8 @@ function unite(q,all,u){
   ['COM','CHAT'].forEach(function(kind){if(!zp.getProperty(kind))return;
     var count={},h='',best=0;Z.people.forEach(function(p){if(here[to(p.id)])K.rooms(to(p.id)).forEach(function(x){count[x.h]=(count[x.h]||0)+1;});});Object.keys(count).forEach(function(k){if(count[k]>best)best=count[k],h=k;});   // the common chat of the second tree was the chat of this family
     L=talk(all,true,kind);ZL=talk(zp,false,kind);have={};L.items.forEach(function(i){have[i.id]=1;});
-    ZL.items.forEach(function(i){if(have[i.id])return;var y=SYNCORE.copy(i);if(kind==='COM')y.pid=to(y.pid);else{var k=y.h?K.room(to(y.h)):h;if(k)y.h=k;}if(y.uid&&who[y.uid])y.uid=who[y.uid];y.r=++L.rev;L.items.push(y);});
+    ZL.items.forEach(function(i){if(have[i.id])return;var y=SYNCORE.copy(i);if(kind==='COM')y.pid=to(y.pid);else if(/^(dm|gr):/.test(y.h||'')){if(/^dm:/.test(y.h))y.h='dm:'+y.h.split(':').slice(1).map(function(i){return who[i]||i;}).sort().join(':');}else{var k=y.h?K.room(to(y.h)):h;if(k)y.h=k;}if(y.uid&&who[y.uid])y.uid=who[y.uid];y.r=++L.rev;L.items.push(y);});
+    if(ZL.groups){L.groups=L.groups||{};Object.keys(ZL.groups).forEach(function(k){if(!L.groups[k]){var v=ZL.groups[k];v.m=v.m.map(function(i){return who[i]||i;});L.groups[k]=v;}});}
     L.items.sort(function(a,b){return a.ts-b.ts;});L.save();});
   var wf=all.getProperty('WISH');if(wf){wf=DriveApp.getFileById(wf);var ws=JSON.parse(wf.getBlob().getDataAsString('UTF-8'));ws.forEach(function(w){var i=String(w.u).indexOf(BR)===0?w.u.slice(BR.length):'';if(who[i])w.u=who[i];});wf.setContent(JSON.stringify(ws));}
   var M=copyMap(all),mv=false;Object.keys(M).forEach(function(i){var o=String(M[i][1]);if(o.indexOf(BR)===0&&who[o.slice(BR.length)]){M[i][1]=who[o.slice(BR.length)];if(all.getProperty(copyPre(i)+'SRC')===BR)all.setProperty(copyPre(i)+'SRC','');mv=true;}});
@@ -548,7 +549,7 @@ function talk(props,make,kind){
   kind=kind||'COM';var id=props.getProperty(kind),f=null,L={items:[],rev:0};
   if(id){f=DriveApp.getFileById(id);L=JSON.parse(f.getBlob().getDataAsString('UTF-8'));}
   else if(make){f=DriveApp.getFolderById(props.getProperty('FOLDER')).createFile(kind==='COM'?'comments.json':'chat.json','{"items":[],"rev":0}');props.setProperty(kind,f.getId());}
-  L.save=function(){f.setContent(JSON.stringify({items:L.items,rev:L.rev}));props.setProperty(kind+'REV',String(L.rev));};
+  L.save=function(){f.setContent(JSON.stringify({items:L.items,rev:L.rev,groups:L.groups}));props.setProperty(kind+'REV',String(L.rev));};
   return L;
 }
 /* The main tree also shows what is written in the second one. The other way only what its maker, or a relative he has named, writes under a person
@@ -596,26 +597,58 @@ function comment(q,all,props,u,st){
 function chat(q,props,u,st){
   var L=talk(props,q.act!=='chat','CHAT'),id=String(q.id||''),text=String(q.t||'').trim().slice(0,2000),x=L.items.filter(function(c){return c.id===id;})[0];
   if(q.act!=='chat'&&!/^[\w-]{1,40}$/.test(id))return {err:'id'};
+  /* Private chats: 'dm:a:b' between two accounts, 'gr:x' a group with its members in L.groups. Only they ever get or touch what is written there, an administrator included. */
+  var G=L.groups||(L.groups={}),A=accounts(props),PRIV=function(h){return /^(dm|gr):/.test(h||'');};
+  var there=function(i){return A.users.filter(function(y){return y.id===i&&!y.blocked&&y.name;})[0];};
+  var mine=function(h){if(!PRIV(h))return true;if(h.indexOf('dm:')===0){var p=h.split(':');return p[1]===u.id||p[2]===u.id;}return !!G[h]&&G[h].m.indexOf(u.id)>=0;};
+  if(x&&!mine(x.h))return {err:'gone'};
   if(q.act==='chatadd'){
     if(!x){
       if(!text)return {err:'empty'};
-      var n={id:id,t:text,by:u.name,uid:u.id,ts:Date.now(),r:++L.rev};
-      if(q.h){var K=st.tree&&FAMS(st.tree),h=K&&K.top(String(q.h))?K.room(String(q.h)):'';if(!h)return {err:'gone'};if(!u.admin&&!K.rooms(u.me).some(function(x){return x.h===h;}))return {err:'other'};n.h=h;}
+      var n={id:id,t:text,by:u.name,uid:u.id,ts:Date.now(),r:++L.rev};if(q.q)n.q={i:String(q.q.i||'').slice(0,40),b:String(q.q.b||'').slice(0,60),t:String(q.q.t||'').slice(0,140)};
+      if(q.h&&PRIV(String(q.h))){var w=String(q.h);
+        if(w.indexOf('dm:')===0){var two=w.split(':').slice(1).sort(),to=two[0]===u.id?two[1]:two[0];if(two.length!==2||two[0]===two[1]||two.indexOf(u.id)<0||!there(to))return {err:'other'};w='dm:'+two.join(':');}
+        else if(!mine(w))return {err:'other'};
+        n.h=w;}
+      else if(q.h){var K=st.tree&&FAMS(st.tree),h=K&&K.top(String(q.h))?K.room(String(q.h)):'';if(!h)return {err:'gone'};if(!u.admin&&!K.rooms(u.me).some(function(x){return x.h===h;}))return {err:'other'};n.h=h;}
       L.items.push(n);
       if(L.items.length>6000)DriveApp.getFolderById(props.getProperty('FOLDER')).createFile('чат, начало до '+new Date(L.items[2999].ts).toISOString().slice(0,10)+'.json',JSON.stringify(L.items.splice(0,3000)));
       L.save();
     }
+  }else if(q.act==='chatgrp'){
+    var gh='gr:'+id,gr=G[gh];if(gr&&gr.m.indexOf(u.id)<0)return {err:'gone'};
+    var add=[].concat(q.add||[]).map(String).filter(function(i,n){return i!==u.id&&there(i)&&(!gr||gr.m.indexOf(i)<0);});
+    if(!gr){if(add.length<2)return {err:'empty'};G[gh]={n:String(q.name||'').trim().slice(0,60),m:[u.id].concat(add).slice(0,100),ts:Date.now()};L.rev++;L.save();}
+    else if(add.length){gr.m=gr.m.concat(add).slice(0,100);L.rev++;L.items.filter(function(c){return c.h===gh;}).slice(-100).forEach(function(c){c.r=++L.rev;});L.save();}
+  }else if(q.act==='chatleave'){
+    var lh='gr:'+id,lg=G[lh];
+    if(lg&&lg.m.indexOf(u.id)>=0){lg.m=lg.m.filter(function(i){return i!==u.id;});if(!lg.m.length)delete G[lh];L.rev++;L.save();}
   }else if(q.act==='chatset'){
     if(!x||x.x)return {err:'gone'};if(x.uid!==u.id)return {err:'admin'};if(!text)return {err:'empty'};
     if(x.t!==text){x.t=text;x.ed=Date.now();x.r=++L.rev;L.save();}
   }else if(q.act==='chatdel'){
     if(!x)return {err:'gone'};if(!u.admin&&(x.uid!==u.id||q.back&&x.x&&x.x!==u.id))return {err:'admin'};
     if(!x.x!==!!q.back){if(q.back)delete x.x;else x.x=u.id;x.r=++L.rev;L.save();}
+  }else if(q.act==='chatre'){
+    if(!x||x.x)return {err:'gone'};
+    var e=String(q.e||''),had=(x.re||{})[u.id];
+    if(e&&['👍','❤️','😂','😮','😢','🙏','🤣','😁','😍','🥰','🤔','👏','🎉','🔥','💯','👌','👎','😡'].indexOf(e)<0)return {err:'act'};
+    if((had?had.e:'')!==e){x.re=x.re||{};if(e)x.re[u.id]={e:e,n:u.name,t:Date.now()};else delete x.re[u.id];if(!Object.keys(x.re).length)delete x.re;x.r=++L.rev;L.save();}
+  }else if(q.act==='chatpin'){
+    if(!x||x.x)return {err:'gone'};
+    if(!!x.pin!==!!q.p){if(q.p)x.pin=Date.now();else delete x.pin;x.r=++L.rev;L.save();}
   }else if(q.act!=='chat')return {err:'act'};
-  var since=+(q.since||[0])[0]||0,live=L.items.filter(function(c){return !c.x;}),out,res={ok:true,rev:[L.rev,0]},say=function(c){var y={id:c.id,t:c.t,by:c.by,uid:c.uid,ts:c.ts};if(c.ed)y.ed=1;if(c.h)y.h=c.h;return y;};
+  var since=+(q.since||[0])[0]||0,see=function(c){return !PRIV(c.h)||!!q.pm&&mine(c.h);},live=L.items.filter(function(c){return !c.x&&see(c);}),out,res={ok:true,rev:[L.rev,0]},say=function(c){var y={id:c.id,t:c.t,by:c.by,uid:c.uid,ts:c.ts};if(c.q)y.q=c.q;if(c.pin)y.pin=1;if(c.ed)y.ed=1;if(c.h)y.h=c.h;if(c.re)y.re=Object.keys(c.re).sort(function(a,b){return c.re[a].t-c.re[b].t;}).map(function(k){return [c.re[k].e,k,c.re[k].n];});return y;};
+  if(q.pm){   // the private chats of the one asking, and who can be written to
+    var nm=function(i){var y=A.users.filter(function(z){return z.id===i;})[0];return [i,y&&y.name||'?'];},seen={};
+    res.me=u.id;res.people=A.users.filter(function(y){return y.id!==u.id&&!y.blocked&&y.name&&(y.hash||(y.tok||[]).length);}).map(function(y){return [y.id,y.name];});
+    res.rooms=Object.keys(G).filter(mine).map(function(h){return {h:h,n:G[h].n,m:G[h].m.map(nm)};});
+    live.forEach(function(c){if(/^dm:/.test(c.h||'')&&!seen[c.h]){seen[c.h]=1;res.rooms.push({h:c.h,m:c.h.split(':').slice(1).map(nm)});}});
+  }
   if(q.before){out=live.filter(function(c){return c.ts<+q.before;});res.more=out.length>100;res.coms=out.slice(-100).map(say);res.older=1;res.rev=q.since||[0,0];return res;}
+  res.pins=live.filter(function(c){return c.pin;}).sort(function(a,b){return b.pin-a.pin;}).slice(0,20).map(say);
   if(!since){res.more=live.length>100;res.coms=live.slice(-100).map(say);return res;}
-  res.coms=L.items.filter(function(c){return c.r>since;}).map(function(c){return c.x?{id:c.id,x:1}:say(c);});return res;
+  res.coms=L.items.filter(function(c){return c.r>since&&see(c);}).map(function(c){return c.x?{id:c.id,x:1}:say(c);});return res;
 }
 /* The one exception to the wall between the two trees: relatives from the main tree whom the maker of the second one has named there (by their card).
    The second tree is told when they are online, which card is theirs, and what they themselves change on the maker's side of the tree. Nothing else. */
@@ -659,7 +692,7 @@ function run(q,all,as){
     if(q.act==='cpopen'){var cm=copyMap(all)[String(q.id||'')];return !cm?{err:'gone'}:cm[1]!==SP+u.id?{err:'admin'}:copyIn(all,String(q.id),u);}
     if(q.act==='cpdel')return CP.test(SP)?copyDel(all,SP.slice(2,-1),(copyMap(all)[SP.slice(2,-1)]||[])[1]===(props.getProperty('SRC')||'')+u.id?(props.getProperty('SRC')||'')+u.id:'-'):copyDel(all,String(q.id||''),SP+u.id);
     if(q.act==='logout'){u.tok=u.tok.filter(function(t){return t!==th;});A.save();return {ok:true};}
-    var res={ok:true,sv:204},meta=st.tree?metaOf(st,H):null;
+    var res={ok:true,sv:222},meta=st.tree?metaOf(st,H):null;
     if(meta&&!st.metaSaved){st.metaSaved=1;changed=true;}
     if(renamed){st.rev++;changed=true;}
     if(q.act==='slim'){   // the administrator's app sends the same photos made smaller: no history line, nobody's name changes
@@ -762,7 +795,8 @@ function run(q,all,as){
     if(!u.seen||Date.now()-u.seen>600000){u.seen=Date.now();A.save();}
     save();
     if(u.thx&&u.thx.length)res.thx=u.thx;
-    res.rev=st.rev;res.layRev=st.layRev;res.empty=!st.tree;res.you=you(u);res.claims=claims(A);res.by=st.by||{};
+    res.rev=st.rev;res.layRev=st.layRev;res.empty=!st.tree;res.you=you(u);res.claims=claims(A);
+    res.folk=A.users.filter(function(x){return !x.blocked&&x.name&&(x.hash||(x.tok||[]).length);}).map(function(x){return [x.id,x.name,x.me||''];});res.by=st.by||{};
     if(st.relay)res.relay=1;
     res.lib=[+props.getProperty('LIBREV')||0,!SP&&all.getProperty(BR+'CODE')?+all.getProperty(BR+'LIBREV')||0:0];
     res.com=[+props.getProperty('COMREV')||0,!SP&&all.getProperty(BR+'CODE')?+all.getProperty(BR+'COMREV')||0:0];
