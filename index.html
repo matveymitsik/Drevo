@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_V=215;window.DRV_VER="2.6";window.DRV_BUILT=1798304184604;if(true)document.write('<script src="../testdrive.js?1798304184604"><\/script>');})();</script>
+window.DRV_V=216;window.DRV_VER="2.7";window.DRV_BUILT=1798369749194;if(true)document.write('<script src="../testdrive.js?1798369749194"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -45,7 +45,7 @@ window.DRV_V=215;window.DRV_VER="2.6";window.DRV_BUILT=1798304184604;if(true)doc
 
 .izm{display:flex;gap:10px;margin-top:10px}.izm figure{flex:1;margin:0;display:flex;flex-direction:column;align-items:center;gap:6px}.izm figcaption{font-size:12.5px;font-weight:600;color:var(--grey);text-align:center}.iz{position:relative;width:100%;height:58px;border-radius:14px;background:var(--soft);overflow:hidden}.iz i{position:absolute;width:18px;height:18px;margin:-9px;border-radius:50%;background:var(--text)}.iz.pin i{left:50%;top:50%;animation:izp 1.9s ease-in-out infinite alternate}.iz.pin i+i{animation-name:izq}.iz.edge:after,.iz.edge:before{content:"";position:absolute;right:9px;top:8px;bottom:8px;width:5px;border-radius:3px;background:var(--line)}.iz.edge:before{right:auto;left:9px}.iz.edge i{right:11.5px;margin:-9px -9px 0 0;top:50%;z-index:1;animation:ize 1.9s ease-in-out infinite alternate}@keyframes izp{from{transform:translate(-9px,6px)}to{transform:translate(-32px,18px)}}@keyframes izq{from{transform:translate(9px,-6px)}to{transform:translate(32px,-18px)}}@keyframes ize{from{transform:translateY(16px)}to{transform:translateY(-16px)}}
 #ezh.mute span,body.h-intro #ezh span{display:none}
-#lnk{position:absolute;inset:0;pointer-events:none;z-index:5}#lnk .pn{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}#lnk .two{position:absolute;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translate(-50%,10px);display:flex;align-items:center;gap:12px;height:46px;box-sizing:border-box;padding:0 4px 0 18px;border-radius:23px;background:var(--panel);color:var(--text);box-shadow:var(--sh2);opacity:0;visibility:hidden;transition:opacity .18s,transform .18s,visibility 0s .18s}#lnk .two.on{opacity:1;visibility:visible;transform:translate(-50%,0);pointer-events:auto;transition:opacity .18s,transform .18s}#lnk .two>b{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:min(34vw,260px)}#lnk .two span{display:flex;gap:2px}#lnk .two button{position:static;height:38px;padding:0 14px;border-radius:19px;background:none;color:var(--text);font-size:14.5px;font-weight:600;touch-action:manipulation;transition:background .18s,color .18s}#lnk .two button.on{background:var(--text);color:var(--bg)}@media (max-width:480px){#lnk .two>b{display:none}#lnk .two{padding-left:4px}}#lnk button{position:absolute;margin:0;padding:0;border:0;font:inherit;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}:is(#lnk,#par) .end{left:0;top:0;pointer-events:auto;width:44px;height:44px;margin:-22px 0 0 -22px;background:none;cursor:grab;color:var(--bg)}:is(#lnk,#par) .end:active{cursor:grabbing}:is(#lnk,#par) .end:before{content:"";position:absolute;left:50%;top:50%;width:var(--d);height:var(--d);margin:calc(var(--d)/-2) 0 0 calc(var(--d)/-2);box-sizing:border-box;border-radius:50%;background:var(--bg);border:calc(var(--d)*.24) solid var(--text);box-shadow:0 0 0 2px var(--bg);transition:scale .16s}:is(#lnk,#par) .end.on{z-index:2}:is(#lnk,#par) .end.on:before{background:var(--text);box-shadow:0 0 0 2px var(--bg)}#lnk :is(.pn,.aim){transition:opacity .18s,visibility .18s}#lnk.far :is(.pn,.aim){opacity:0;visibility:hidden}:is(#lnk,#par) .end:focus-visible{outline:none}:is(#lnk,#par) .end:focus-visible:before{box-shadow:0 0 0 2px var(--bg),0 0 0 5px #3f7ff5}:is(#lnk,#par) .aim{position:absolute;left:0;top:0;box-sizing:border-box;border:3px solid var(--text);opacity:0}:is(#lnk,#par) .aim.on{opacity:1}:is(#lnk,#par) .who{position:absolute;left:0;top:0;padding:8px 14px;border-radius:14px;background:var(--text);color:var(--bg);font-size:14.5px;font-weight:600;white-space:nowrap;opacity:0;z-index:3}:is(#lnk,#par) .who.on{opacity:1}:is(#lnk,#par) .who.no{background:var(--panel);color:var(--grey);box-shadow:var(--sh2)}#lnk .cut{left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);display:none;align-items:center;gap:8px;height:46px;padding:0 20px 0 16px;border-radius:23px;background:var(--panel);color:var(--text);font-size:15px;font-weight:700;box-shadow:var(--sh2)}#lnk .cut.on{display:flex;pointer-events:auto}#lnk .cut svg{width:18px;height:18px}body.lnkc #toast{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 60px)}
+#lnk{position:absolute;inset:0;pointer-events:none;z-index:5}#lnk .pn{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}#lnk .two{position:absolute;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translate(-50%,10px);display:flex;align-items:center;gap:12px;height:46px;box-sizing:border-box;padding:0 4px 0 18px;border-radius:23px;background:var(--panel);color:var(--text);box-shadow:var(--sh2);opacity:0;visibility:hidden;transition:opacity .18s,transform .18s,visibility 0s .18s}#lnk .two.on{opacity:1;visibility:visible;transform:translate(-50%,0);pointer-events:auto;transition:opacity .18s,transform .18s}#lnk .two>b{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:min(34vw,260px)}#lnk .two span{display:flex;gap:2px}#lnk .two button{position:static;height:38px;padding:0 14px;border-radius:19px;background:none;color:var(--text);font-size:14.5px;font-weight:600;touch-action:manipulation;transition:background .18s,color .18s}#lnk .two button.on{background:var(--text);color:var(--bg)}@media (max-width:480px){#lnk .two>b{display:none}#lnk .two{padding-left:4px}}#lnk button{position:absolute;margin:0;padding:0;border:0;font:inherit;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}:is(#lnk,#par) .end{left:0;top:0;pointer-events:auto;width:44px;height:44px;margin:-22px 0 0 -22px;background:none;cursor:grab;color:var(--bg)}:is(#lnk,#par) .end:active{cursor:grabbing}:is(#lnk,#par) .end:before{content:"";position:absolute;left:50%;top:50%;width:var(--d);height:var(--d);margin:calc(var(--d)/-2) 0 0 calc(var(--d)/-2);box-sizing:border-box;border-radius:50%;background:var(--b,var(--bg));border:calc(var(--d)*.31) solid var(--c,var(--text));transition:scale .16s;animation:endup .45s cubic-bezier(.3,1.5,.5,1) backwards}:is(#lnk,#par) .end:hover:before{scale:1.18}@keyframes endup{from{scale:.8}}:is(#lnk,#par) .end.on{z-index:2}:is(#lnk,#par) .end.on:before{background:var(--c,var(--text));scale:1.3;box-shadow:0 0 0 3px var(--b,var(--bg))}#lnk :is(.pn,.aim){transition:opacity .18s,visibility .18s}#lnk.far :is(.pn,.aim){opacity:0;visibility:hidden}:is(#lnk,#par) .end:focus-visible{outline:none}:is(#lnk,#par) .end:focus-visible:before{box-shadow:0 0 0 3px var(--b,var(--bg)),0 0 0 6px #3f7ff5}:is(#lnk,#par) .aim{position:absolute;left:0;top:0;box-sizing:border-box;border:3px solid var(--text);opacity:0}:is(#lnk,#par) .aim.on{opacity:1}:is(#lnk,#par) .who{position:absolute;left:0;top:0;padding:8px 14px;border-radius:14px;background:var(--text);color:var(--bg);font-size:14.5px;font-weight:600;white-space:nowrap;opacity:0;z-index:3}:is(#lnk,#par) .who.on{opacity:1}:is(#lnk,#par) .who.no{background:var(--panel);color:var(--grey);box-shadow:var(--sh2)}#lnk .cut{left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);display:none;align-items:center;gap:8px;height:46px;padding:0 20px 0 16px;border-radius:23px;background:var(--panel);color:var(--text);font-size:15px;font-weight:700;box-shadow:var(--sh2)}#lnk .cut.on{display:flex;pointer-events:auto}#lnk .cut svg{width:18px;height:18px}body.lnkc #toast{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 60px)}
 #par{position:absolute;inset:0;pointer-events:none;z-index:5}#par>.pl,#par .pn{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}#par .pl path{fill:none;stroke:var(--text);stroke-linecap:round}#par .pl .ph{stroke:var(--grey)}#par button{position:absolute;left:0;top:0;pointer-events:auto;margin:0;padding:0;border:0;font:inherit;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}#par .slot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6%;box-sizing:border-box;background:var(--bg);color:var(--text);border:2.5px dashed var(--grey);font-weight:600}#par .slot[data-sex=f]{border-color:#e0719a}#par .slot[data-sex=m]{border-color:#5b93e6}#par .slot svg{width:34%;max-width:34px;height:auto}#par .slot i{font-style:normal;line-height:1.2}#par .slot.tiny i{display:none}#par .slot.hot{border-color:var(--text);border-width:4px;background:var(--soft)}#par .slot:active,#par .pbar button:active,#par .edge:active{opacity:.7}#par .edge{height:44px;display:flex;align-items:center;gap:8px;padding:0 16px;border-radius:22px;background:var(--panel);color:var(--text);box-shadow:var(--sh2);font-size:14px;font-weight:600;white-space:nowrap}#par .edge:after,#par .edge.l:before{content:"";width:7px;height:7px;border:solid currentColor;border-width:2.2px 2.2px 0 0;rotate:45deg}#par .edge.l:before{rotate:-135deg}#par .edge.l:after{display:none}#par .pbar{position:absolute;left:0;right:0;bottom:max(16px,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:10px}#par .pbar button{position:static;display:flex;align-items:center;gap:8px;height:48px;padding:0 20px 0 16px;border-radius:24px;background:var(--text);color:var(--bg);font-size:15px;font-weight:700;white-space:nowrap;box-shadow:var(--sh2)}#par .pbar svg{width:18px;height:18px;flex:none}#par .pbar .pcut{background:var(--panel);color:var(--text)}#par:not(.pk) :is(.pnew,.pcut),#par.pk .pdone,#par.pe .pcut{display:none}@media(max-width:380px){#par .pbar{gap:8px}#par .pbar button{padding:0 14px 0 12px;font-size:14px;gap:6px}}body.parm :is(#pop,#hv,#bRuler,#bNames,#bLive,#bBday,#ezh,#modebar){display:none!important}body.parm #toast{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 60px)!important;top:auto!important}#pop .ph .x.kin{margin-right:0}#pop .ph .fold,#pop .ph .x{align-self:flex-start;margin-top:0;margin-bottom:0}
 body.theirs :is(.qe,.qk,.kin,[data-edit],[data-kmenu],[data-photo],.avc,.ldocs.adds,.ldocs .plus,.adds,#hv [data-h=e]),body.theirs .handle:not([data-act=dir],[data-act=gen]){display:none!important}body.theirs #pop [data-ek]{pointer-events:none}
 body.looking :is(#bUndo,#bRedo,#gMode,.qe,.kin,[data-edit],[data-ek],[data-kmenu],[data-photo],.avc,.grp:has(#bUndo),.ldocs.adds,.ldocs .plus,.lempty .btn,.lempty p,#chatbar,#bCom,#bComTop,#bBday,#bBdayTop,#hv [data-h=e]),body.looking .handle:not([data-act=dir],[data-act=gen]){display:none!important}#gate .ch{display:grid;gap:2px;height:auto;min-height:64px;padding:12px 20px;text-align:left;border-radius:20px}#gate .ch small{font-size:14px;font-weight:500;opacity:.7}#gate button.pl{background:var(--soft);color:var(--text)}#gate button.tx{height:44px;background:none;color:var(--text);font-weight:600}#gate .er{margin:0;color:var(--red,#c8322b);font-size:15px}#gate .er:empty{display:none}#gate{overflow:auto}#gate{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:24px;background:var(--bg);color:var(--text)}#gate>div{width:min(360px,100%);display:grid;gap:12px}#gate h2{margin:0;font-size:28px;font-weight:700}#gate p{margin:0 0 6px;font-size:16px;color:var(--grey)}#gate input{font:inherit;font-size:17px;height:52px;box-sizing:border-box;width:100%;padding:0 16px;border-radius:14px;border:0;background:var(--soft);color:var(--text)}#gate button{font:inherit;font-size:16px;font-weight:700;height:52px;border:0;border-radius:26px;background:var(--text);color:var(--bg);cursor:pointer}#gate button:disabled{opacity:.3}#acc .gh4{margin:14px 10px 4px;font-size:13px;font-weight:600;color:var(--grey)}#acc .gnone{margin:6px 10px 10px;font-size:14px;color:var(--grey)}#acc div.glog{cursor:default}#acc div.glog:hover{background:none}#modebar [data-vback]{padding-right:12px}#modebar [data-vback] .who{padding:0;max-width:none}
@@ -527,6 +527,10 @@ svg {
   transition: stroke-width .55s var(--ease);
 }
 
+.fam.hov .gsm, .fam.hov .gsf {
+  stroke-width: 13.6px;
+}
+
 .fam.hov .ln {
   stroke-width: 13px;
   transition-duration: .22s;
@@ -536,12 +540,20 @@ svg {
   stroke-width: 13px;
 }
 
-.fam.own .dt {
+.fam.own .gsm, .fam.own .gsf {
+  stroke-width: 13.6px;
+}
+
+.fam.own .dt, .fam.own .gdm, .fam.own .gdf {
   stroke-width: 11.5px;
 }
 
-.fam .dt, .hlg path, .hlg circle {
+.fam .dt, .fam .gdm, .fam .gdf, .hlg path, .hlg circle {
   transition: stroke-width .55s var(--ease);
+}
+
+.hlg.hov .gsm, .hlg.hov .gsf {
+  stroke-width: 13.6px !important;
 }
 
 .hlg.hov path {
@@ -549,7 +561,7 @@ svg {
   transition-duration: .22s;
 }
 
-.hlg.hov circle, .fam.hov .dt {
+.hlg.hov circle, .fam.hov .dt, .fam.hov .gdm, .fam.hov .gdf {
   stroke-width: 11.5px;
   transition-duration: .22s;
 }
@@ -4079,6 +4091,39 @@ textarea.t {
 .nm small:has(.wb) .dli + .dli { margin-left: 10px; }
 .nm small .wb { margin: -6px 0 -6px 2px; flex: none; }
 #ped .pcard>.acts:last-child{position:sticky;bottom:-14px;background:var(--panel);margin-bottom:-14px;padding-bottom:14px;padding-top:8px;z-index:1}@media (max-height:300px){#pop.open.ed:not(.ttl){max-height:calc(100dvh - 12px)!important;bottom:6px!important;top:auto!important}#pop.ed:not(.ttl) .ph,body.pfull #bar,body.pside #bar{display:none!important}#pop.ed:not(.ttl) .acts:last-child{position:static!important}}
+
+.hero{position:relative;display:none;margin:0 -14px 12px;aspect-ratio:4/3;max-height:44vh;overflow:hidden;cursor:pointer}
+#pop.full .hero,#pop:not(.peek) .hero{display:block}
+.hero img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:block}
+.hero .hc{position:absolute;left:0;right:0;bottom:0;padding:40px 14px 11px;color:#fff;background:linear-gradient(#0000,#0006 42%,#000b);text-shadow:0 1px 3px #0009}
+.hero .hc b{display:block;font-size:19px;line-height:1.22;font-weight:700}
+.hero .hc small{display:flex;flex-wrap:wrap;align-items:center;column-gap:10px;margin-top:3px;font-size:13.5px;font-weight:600}
+.hero .hc .dli + .dli{margin-left:0}
+.hero .hc .wb{color:#fff;opacity:.85}
+.hero .hcam{position:absolute;top:12px;left:12px;width:38px;height:38px;border:0;border-radius:50%;background:#0007;color:#fff;display:grid;place-items:center;cursor:pointer}
+.hero .hcam svg{width:18px;height:18px}
+.hero + .wl{margin-top:-4px}
+#pop:not(.peek) > div > .hero ~ .ph{margin:0;height:0;min-height:0;padding:0;gap:0;position:static;background:none}
+#pop:not(.peek) > div > .hero ~ .ph > .avw,#pop:not(.peek) > div > .hero ~ .ph > .nm{display:none}
+#pop:not(.peek):has(.hero){padding-top:0}
+#pop:not(.peek) > div > .hero{margin-bottom:12px}
+#pop:not(.peek) > div:has(> .hero) > .grab{position:absolute;top:7px;left:calc(50% - 19px);margin:0;z-index:3;background:#fff;opacity:.9;box-shadow:0 0 4px #0006}
+#pop:not(.peek):has(.hero) .tg{top:12px;right:12px}
+#phv{position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;touch-action:none;animation:phvin .2s ease}
+#phv img{max-width:100%;max-height:100%;object-fit:contain}
+#phv button{position:absolute;right:12px;top:max(12px,env(safe-area-inset-top));width:44px;height:44px;border:0;border-radius:50%;background:#fff3;color:#fff;font-size:18px;cursor:pointer}
+@keyframes phvin{from{opacity:0}}
+.wn{margin:2px 4px 14px;padding-left:18px}.wn li{margin:0 0 8px;font-size:15px;line-height:1.35}
+#wnew{position:fixed;left:50%;transform:translateX(-50%);bottom:max(74px,calc(env(safe-area-inset-bottom) + 60px));z-index:31;display:flex;align-items:center;overflow:hidden;white-space:nowrap;background:var(--panel);color:var(--text);border:.5px solid var(--line);border-radius:999px;box-shadow:var(--sh2);animation:phvin .3s ease}
+#wnew button{font:inherit;font-size:14.5px;font-weight:600;color:inherit;background:none;border:0;min-height:44px;cursor:pointer}
+#wnew .go{padding:0 6px 0 18px}
+#wnew .no{width:44px;color:var(--grey)}
+#wnew i{position:absolute;left:0;bottom:0;height:2.5px;width:100%;background:var(--text);opacity:.35;transform-origin:left;animation:wnrun 30s linear forwards}
+#wnew.wait i{animation-play-state:paused}
+@keyframes wnrun{to{transform:scaleX(0)}}
+body:has(#toast.on) #wnew,body:has(#relp.open) #wnew,body.lnkc #wnew,body.obon #wnew{visibility:hidden}
+@media (max-width:899.98px){body:has(#pop.open) #wnew,body:has(#ksh) #wnew{visibility:hidden}}
+#ksh .wok{width:100%;min-height:52px;border-radius:16px;font-size:16px;font-weight:600;background:var(--acc,var(--text));color:var(--acct,var(--bg))}
 </style>
 <style id="pagecss">
 body.pgon[data-pg=map] #mapv{top:0}
@@ -5771,7 +5816,8 @@ const GX = (() => {
         if (T2) u0 = T2(p0[0], p0[1]), u1 = T2(p1[0], p1[1]);
         else if (full || n.revK) u0 = l0 + Math.abs(p - at), u1 = l0 + Math.abs(q - at);
         else if (ds) u0 = null;
-        seg(px(M, p0[0], p0[1]), py(M, p0[0], p0[1]), px(M, p1[0], p1[1]), py(M, p1[0], p1[1]), al(p), al(q), u0, u1, false, v ? dotCode(p0[0], p0[1]) : 0, v ? dotCode(p1[0], p1[1]) : 0);
+        const ramp = n.dataset.ramp ? (m) => (m - at) / (to - at || 1) : null;
+        seg(px(M, p0[0], p0[1]), py(M, p0[0], p0[1]), px(M, p1[0], p1[1]), py(M, p1[0], p1[1]), al(p) * (ramp ? ramp(p) : 1), al(q) * (ramp ? ramp(q) : 1), u0, u1, false, v ? dotCode(p0[0], p0[1]) : 0, v ? dotCode(p1[0], p1[1]) : 0);
       }
       else {
         const L2 = Math.hypot(b0[0] - a0[0], b0[1] - a0[1]);
@@ -5796,7 +5842,14 @@ const GX = (() => {
           put(ARC, f, o.i, px(M, ax, ay), py(M, ax, ay), r * M[2], 0, w, sx, sy, 0, onX ? u0 : u1, onX ? u1 : u0, 0, 0, c, 0, 0);
           run += r * Math.PI / 2;
         } else {
-          straight(a0, b0, run, curved);
+          let c0 = a0, c1 = b0;
+          const dx = b0[0] - a0[0], dy = b0[1] - a0[1], len = Math.hypot(dx, dy);
+          if (m > 2 && len > 0 && Math.abs(dx) > 1e-3 && Math.abs(dy) > 1e-3) {
+            const e = w / M[2] * 0.14 / len;
+            if (i > 1) c0 = [a0[0] - dx * e, a0[1] - dy * e];
+            if (i < m - 1) c1 = [b0[0] + dx * e, b0[1] + dy * e];
+          }
+          straight(c0, c1, run, curved);
           run += Math.hypot(b0[0] - a0[0], b0[1] - a0[1]);
         }
       }
@@ -6258,7 +6311,7 @@ void main(){o=textureLod(S,vec3(gl_FragCoord.xy*L.xy,L.z),0.);}`;
     if (w * h > 4e5) pc.canvas.width = pc.canvas.height = 1, gl.activeTexture(gl.TEXTURE4), gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, 1, 1, 0, gl.RED, gl.UNSIGNED_BYTE, null), gl.activeTexture(gl.TEXTURE5), gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
   }
   /* the kinds of nodes that the usual ways through the app bring, collected by X.kinds() */
-  const KINDS = [["world","",{"rect.":{},"text.title":{},"g.fam":{"path.ln":{},"path.dt":{},"path.hit":{}},"g.hlg":{"g.":{"path.":{}},"circle.":{}},"g.#relg":{},"g.card":{"rect.ring":{},"rect.":{},"g.tl":{"rect.":{},"g.dts":{"rect.dp":{},"path.":{},"text.":{}},"g.bdg":{"circle.":{},"text.":{}},"g.pmk":{"mk.":{},"g.ptg":{"rect.":{},"text.":{}}}},"g.nm":{"text.":{}},"path.gkl":{},"path.":{},"path.ring":{},"g.":{"text.":{}},"text.":{}},"g.card.pkd":{"rect.ring":{},"rect.":{},"g.tl":{"rect.":{},"g.pmk":{"mk.":{},"g.ptg":{"rect.":{},"text.":{}}},"g.dts":{}},"g.nm":{"text.":{}},"path.gkl":{}},"g.card.hvr":{"rect.ring":{},"rect.":{},"g.tl":{"rect.":{},"g.dts":{"rect.dp":{},"path.":{},"text.":{}},"g.bdg":{"circle.":{},"text.":{}}},"g.nm":{"text.":{}},"path.gkl":{}},"g.pale":{"text.title.off":{},"g.fam.dim":{"path.ln":{},"path.dt":{},"path.hit":{}},"g.card.dim":{"rect.ring":{},"rect.":{},"g.tl":{"rect.":{},"g.dts":{"rect.dp":{},"path.":{},"text.":{}},"g.pmk":{"mk.":{},"g.ptg":{"rect.":{},"text.":{}}},"g.bdg":{"circle.":{},"text.":{}}},"g.nm":{"text.":{}},"path.gkl":{}},"g.card.sel.wt":{"rect.ring":{},"rect.":{},"g.tl":{"rect.":{},"g.dts":{"rect.dp":{},"path.":{},"text.":{}},"g.bdg":{"circle.":{},"text.":{}},"g.pmk":{"mk.":{}}},"g.nm":{"text.":{}},"path.gkl":{}},"g.card.wt":{"rect.ring":{},"rect.":{},"g.tl":{"rect.":{},"g.dts":{"rect.dp":{},"path.":{},"text.":{}},"g.bdg":{"circle.":{},"text.":{}}},"g.nm":{"text.":{}},"path.gkl":{}},"g.card.sel.wt.bx":{"rect.ring":{},"rect.":{},"g.tl":{"rect.":{},"g.dts":{},"g.bdg":{"circle.":{},"text.":{}}},"g.nm":{"text.":{}},"path.gkl":{}}},"g.hlg.wh":{"g.":{"path.":{}},"circle.":{}},"g.card.sel":{"rect.ring":{},"rect.":{},"g.tl":{"rect.":{},"g.dts":{},"g.bdg":{"circle.":{},"text.":{}},"g.pmk":{"mk.":{}}},"g.nm":{"text.":{}},"path.gkl":{}},"g.card.sel.hvr":{"rect.ring":{},"rect.":{},"g.tl":{"rect.":{},"g.dts":{},"g.bdg":{"circle.":{},"text.":{}}},"g.nm":{"text.":{}},"path.gkl":{}},"path.":{},"text.title.off":{},"g.card.dim":{"path.":{},"path.ring":{},"g.":{"text.":{}},"text.":{}},"g.card.bx":{"rect.ring":{},"rect.":{},"g.tl":{"rect.":{},"g.dts":{"rect.dp":{},"path.":{},"text.":{}},"g.bdg":{"circle.":{},"text.":{}}},"g.nm":{"text.":{}},"path.gkl":{}}}],["world","hold",{"rect.":{},"text.title.off":{},"g.fam.dim":{"path.ln":{},"path.dt":{},"path.hit":{}},"g.#relg":{},"g.card.dim":{"rect.ring":{},"rect.":{},"g.tl":{"rect.":{},"g.dts":{"rect.dp":{},"path.":{},"text.":{}},"g.pmk":{"mk.":{},"g.ptg":{"rect.":{},"text.":{}}},"g.bdg":{"circle.":{},"text.":{}}},"g.nm":{"text.":{}},"path.gkl":{}},"g.card.sel.wt":{"rect.ring":{},"rect.":{},"g.tl":{"rect.":{},"g.dts":{"rect.dp":{},"path.":{},"text.":{}},"g.bdg":{"circle.":{},"text.":{}},"g.pmk":{"mk.":{}}},"g.nm":{"text.":{}},"path.gkl":{}},"g.card.wt":{"rect.ring":{},"rect.":{},"g.tl":{"rect.":{},"g.dts":{"rect.dp":{},"path.":{},"text.":{}},"g.bdg":{"circle.":{},"text.":{}}},"g.nm":{"text.":{}},"path.gkl":{}},"g.hlg":{},"g.hlg.wh":{"g.":{"path.":{}},"circle.":{}}}],["rvr","",{"g.":{"g.rvc.sa":{"g.tl":{"rect.":{},"g.dts":{"rect.dp":{},"path.":{},"text.":{}},"g.bdg":{"circle.":{},"text.":{}}},"g.nm":{"text.":{}}},"g.":{"path.":{}},"circle.":{},"g.rvc.sa.off":{"g.tl":{"rect.":{},"g.dts":{"rect.dp":{},"path.":{},"text.":{}},"g.bdg":{"circle.":{},"text.":{}}},"g.nm":{"text.":{}}},"g.rvc.sa.up":{"g.tl":{"rect.":{},"g.dts":{"rect.dp":{},"path.":{},"text.":{}},"g.bdg":{"circle.":{},"text.":{}}},"g.nm":{"text.":{}}}},"g.rvc.sa.off":{"g.tl":{"rect.":{},"g.dts":{"rect.dp":{},"path.":{},"text.":{}},"g.bdg":{"circle.":{},"text.":{}},"g.pmk":{"mk.":{}}},"g.nm":{"text.":{}}},"g.rvc.sa.up":{"g.tl":{"rect.":{},"g.dts":{"rect.dp":{},"path.":{},"text.":{}},"g.bdg":{"circle.":{},"text.":{}},"g.pmk":{"mk.":{}}},"g.nm":{"text.":{}}},"g.#relg":{"path.rl":{},"circle.rdot":{},"path.rl.done":{},"circle.rdot.done":{}}}],["rvf","",{"g.":{"g.card.sel":{"rect.ring":{},"rect.":{},"g.tl":{"rect.":{},"g.dts":{},"g.bdg":{"circle.":{},"text.":{}},"g.pmk":{"mk.":{}}},"g.nm":{"text.":{}},"path.gkl":{}},"g.hlg":{"g.":{"path.":{}},"circle.":{}},"g.card":{"rect.ring":{},"rect.":{},"g.tl":{"rect.":{},"g.dts":{"rect.dp":{},"path.":{},"text.":{}},"g.bdg":{"circle.":{},"text.":{}}},"g.nm":{"text.":{}},"path.gkl":{}}},"circle.rip":{}}],["world","fn ft",{"text.title":{},"ellipse.":{},"g.fam.crown":{"path.":{}},"path.bark":{},"g.fam.br":{"path.":{}},"g.card":{"rect.ring":{},"rect.":{},"text.":{},"g.fl":{"rect.":{},"text.":{}},"g.pmk":{"mk.":{}}},"g.card.pkd":{"rect.ring":{},"rect.":{},"text.":{},"g.fl":{"rect.":{},"text.":{}},"g.pmk":{"mk.":{},"g.ptg":{"rect.":{},"text.":{}}}},"text.title.off":{},"g.fam.crown.dim":{"path.":{}},"g.fam.br.dim":{"path.":{}},"g.card.dim":{"rect.ring":{},"rect.":{},"text.":{},"g.fl":{"rect.":{},"text.":{}},"g.pmk":{"mk.":{}}},"g.card.sel":{"rect.ring":{},"rect.":{},"text.":{},"g.fl":{"rect.":{},"text.":{}}},"g.card.pkd.dim":{"rect.ring":{},"rect.":{},"text.":{},"g.fl":{"rect.":{},"text.":{}},"g.pmk":{"mk.":{},"g.ptg":{"rect.":{},"text.":{}}}}}],["world","fn",{"text.title":{},"rect.":{},"path.":{},"g.gl":{"path.":{}},"g.card":{"rect.ring":{},"rect.lf":{},"text.":{},"g.fl":{"text.":{}},"g.pmk":{"mk.":{}}},"g.card.pkd":{"rect.ring":{},"rect.lf":{},"text.":{},"g.fl":{"text.":{}},"g.pmk":{"mk.":{},"g.ptg":{"rect.":{},"text.":{}}}},"text.title.off":{},"g.card.dim":{"rect.ring":{},"rect.lf":{},"text.":{},"g.fl":{"text.":{}},"g.pmk":{"mk.":{}}},"g.card.pkd.dim":{"rect.ring":{},"rect.lf":{},"text.":{},"g.fl":{"text.":{}},"g.pmk":{"mk.":{},"g.ptg":{"rect.":{},"text.":{}}}},"g.card.sel":{"rect.ring":{},"rect.lf":{},"text.":{},"g.fl":{"text.":{}}}}]];
+  const KINDS = [["world","",{"rect.":{},"text.title":{},"g.fam":{"path.ln":{},"path.dt":{},"path.hit":{},"path.gsm":{},"path.gsf":{},"path.gdm":{},"path.gdf":{}},"g.hlg":{"g.":{"path.":{}},"circle.":{}},"g.#relg":{},"g.card":{"rect.ring":{},"rect.":{},"g.tl":{"rect.":{},"g.dts":{"rect.dp":{},"path.":{},"text.":{}},"g.bdg":{"circle.":{},"text.":{}},"g.pmk":{"mk.":{},"g.ptg":{"rect.":{},"text.":{}}}},"g.nm":{"text.":{}},"path.gkl":{},"path.":{},"path.ring":{},"g.":{"text.":{}},"text.":{}},"g.card.pkd":{"rect.ring":{},"rect.":{},"g.tl":{"rect.":{},"g.pmk":{"mk.":{},"g.ptg":{"rect.":{},"text.":{}}},"g.dts":{}},"g.nm":{"text.":{}},"path.gkl":{}},"g.card.hvr":{"rect.ring":{},"rect.":{},"g.tl":{"rect.":{},"g.dts":{"rect.dp":{},"path.":{},"text.":{}},"g.bdg":{"circle.":{},"text.":{}}},"g.nm":{"text.":{}},"path.gkl":{}},"g.pale":{"text.title.off":{},"g.fam.dim":{"path.ln":{},"path.dt":{},"path.hit":{}},"g.card.dim":{"rect.ring":{},"rect.":{},"g.tl":{"rect.":{},"g.dts":{"rect.dp":{},"path.":{},"text.":{}},"g.pmk":{"mk.":{},"g.ptg":{"rect.":{},"text.":{}}},"g.bdg":{"circle.":{},"text.":{}}},"g.nm":{"text.":{}},"path.gkl":{}},"g.card.sel.wt":{"rect.ring":{},"rect.":{},"g.tl":{"rect.":{},"g.dts":{"rect.dp":{},"path.":{},"text.":{}},"g.bdg":{"circle.":{},"text.":{}},"g.pmk":{"mk.":{}}},"g.nm":{"text.":{}},"path.gkl":{}},"g.card.wt":{"rect.ring":{},"rect.":{},"g.tl":{"rect.":{},"g.dts":{"rect.dp":{},"path.":{},"text.":{}},"g.bdg":{"circle.":{},"text.":{}}},"g.nm":{"text.":{}},"path.gkl":{}},"g.card.sel.wt.bx":{"rect.ring":{},"rect.":{},"g.tl":{"rect.":{},"g.dts":{},"g.bdg":{"circle.":{},"text.":{}}},"g.nm":{"text.":{}},"path.gkl":{}}},"g.hlg.wh":{"g.":{"path.":{}},"circle.":{}},"g.card.sel":{"rect.ring":{},"rect.":{},"g.tl":{"rect.":{},"g.dts":{},"g.bdg":{"circle.":{},"text.":{}},"g.pmk":{"mk.":{}}},"g.nm":{"text.":{}},"path.gkl":{}},"g.card.sel.hvr":{"rect.ring":{},"rect.":{},"g.tl":{"rect.":{},"g.dts":{},"g.bdg":{"circle.":{},"text.":{}}},"g.nm":{"text.":{}},"path.gkl":{}},"path.":{},"text.title.off":{},"g.card.dim":{"path.":{},"path.ring":{},"g.":{"text.":{}},"text.":{}},"g.card.bx":{"rect.ring":{},"rect.":{},"g.tl":{"rect.":{},"g.dts":{"rect.dp":{},"path.":{},"text.":{}},"g.bdg":{"circle.":{},"text.":{}}},"g.nm":{"text.":{}},"path.gkl":{}}}],["world","hold",{"rect.":{},"text.title.off":{},"g.fam.dim":{"path.ln":{},"path.dt":{},"path.hit":{}},"g.#relg":{},"g.card.dim":{"rect.ring":{},"rect.":{},"g.tl":{"rect.":{},"g.dts":{"rect.dp":{},"path.":{},"text.":{}},"g.pmk":{"mk.":{},"g.ptg":{"rect.":{},"text.":{}}},"g.bdg":{"circle.":{},"text.":{}}},"g.nm":{"text.":{}},"path.gkl":{}},"g.card.sel.wt":{"rect.ring":{},"rect.":{},"g.tl":{"rect.":{},"g.dts":{"rect.dp":{},"path.":{},"text.":{}},"g.bdg":{"circle.":{},"text.":{}},"g.pmk":{"mk.":{}}},"g.nm":{"text.":{}},"path.gkl":{}},"g.card.wt":{"rect.ring":{},"rect.":{},"g.tl":{"rect.":{},"g.dts":{"rect.dp":{},"path.":{},"text.":{}},"g.bdg":{"circle.":{},"text.":{}}},"g.nm":{"text.":{}},"path.gkl":{}},"g.hlg":{},"g.hlg.wh":{"g.":{"path.":{}},"circle.":{}}}],["rvr","",{"g.":{"g.rvc.sa":{"g.tl":{"rect.":{},"g.dts":{"rect.dp":{},"path.":{},"text.":{}},"g.bdg":{"circle.":{},"text.":{}}},"g.nm":{"text.":{}}},"g.":{"path.":{}},"circle.":{},"g.rvc.sa.off":{"g.tl":{"rect.":{},"g.dts":{"rect.dp":{},"path.":{},"text.":{}},"g.bdg":{"circle.":{},"text.":{}}},"g.nm":{"text.":{}}},"g.rvc.sa.up":{"g.tl":{"rect.":{},"g.dts":{"rect.dp":{},"path.":{},"text.":{}},"g.bdg":{"circle.":{},"text.":{}}},"g.nm":{"text.":{}}}},"g.rvc.sa.off":{"g.tl":{"rect.":{},"g.dts":{"rect.dp":{},"path.":{},"text.":{}},"g.bdg":{"circle.":{},"text.":{}},"g.pmk":{"mk.":{}}},"g.nm":{"text.":{}}},"g.rvc.sa.up":{"g.tl":{"rect.":{},"g.dts":{"rect.dp":{},"path.":{},"text.":{}},"g.bdg":{"circle.":{},"text.":{}},"g.pmk":{"mk.":{}}},"g.nm":{"text.":{}}},"g.#relg":{"path.rl":{},"circle.rdot":{},"path.rl.done":{},"circle.rdot.done":{}}}],["rvf","",{"g.":{"g.card.sel":{"rect.ring":{},"rect.":{},"g.tl":{"rect.":{},"g.dts":{},"g.bdg":{"circle.":{},"text.":{}},"g.pmk":{"mk.":{}}},"g.nm":{"text.":{}},"path.gkl":{}},"g.hlg":{"g.":{"path.":{}},"circle.":{}},"g.card":{"rect.ring":{},"rect.":{},"g.tl":{"rect.":{},"g.dts":{"rect.dp":{},"path.":{},"text.":{}},"g.bdg":{"circle.":{},"text.":{}}},"g.nm":{"text.":{}},"path.gkl":{}}},"circle.rip":{}}],["world","fn ft",{"text.title":{},"ellipse.":{},"g.fam.crown":{"path.":{}},"path.bark":{},"g.fam.br":{"path.":{}},"g.card":{"rect.ring":{},"rect.":{},"text.":{},"g.fl":{"rect.":{},"text.":{}},"g.pmk":{"mk.":{}}},"g.card.pkd":{"rect.ring":{},"rect.":{},"text.":{},"g.fl":{"rect.":{},"text.":{}},"g.pmk":{"mk.":{},"g.ptg":{"rect.":{},"text.":{}}}},"text.title.off":{},"g.fam.crown.dim":{"path.":{}},"g.fam.br.dim":{"path.":{}},"g.card.dim":{"rect.ring":{},"rect.":{},"text.":{},"g.fl":{"rect.":{},"text.":{}},"g.pmk":{"mk.":{}}},"g.card.sel":{"rect.ring":{},"rect.":{},"text.":{},"g.fl":{"rect.":{},"text.":{}}},"g.card.pkd.dim":{"rect.ring":{},"rect.":{},"text.":{},"g.fl":{"rect.":{},"text.":{}},"g.pmk":{"mk.":{},"g.ptg":{"rect.":{},"text.":{}}}}}],["world","fn",{"text.title":{},"rect.":{},"path.":{},"g.gl":{"path.":{}},"g.card":{"rect.ring":{},"rect.lf":{},"text.":{},"g.fl":{"text.":{}},"g.pmk":{"mk.":{}}},"g.card.pkd":{"rect.ring":{},"rect.lf":{},"text.":{},"g.fl":{"text.":{}},"g.pmk":{"mk.":{},"g.ptg":{"rect.":{},"text.":{}}}},"text.title.off":{},"g.card.dim":{"rect.ring":{},"rect.lf":{},"text.":{},"g.fl":{"text.":{}},"g.pmk":{"mk.":{}}},"g.card.pkd.dim":{"rect.ring":{},"rect.lf":{},"text.":{},"g.fl":{"text.":{}},"g.pmk":{"mk.":{},"g.ptg":{"rect.":{},"text.":{}}}},"g.card.sel":{"rect.ring":{},"rect.lf":{},"text.":{},"g.fl":{"text.":{}}}}]];
   /* ---- one picture ---- */
   X.tilts = [];      // cards in the hand: { x, y, ax, ay, sc, up }
   X.wipes = [];      // where lines are wiped over them: { x, w, top, a }
@@ -9473,6 +9526,57 @@ function famPath(o, yb, at, whole) {
   if (barR > cur) h += `M${cur} ${yb}H${barR}`;
   return { v: v.join(""), h, E, cols, gaps, vc: cols.map((x, i) => ({ x, d: v[i] })) };
 }
+/* each end of a line in the colour of whose it is (his wish, v216): the last stretch melts from the line's colour into blue or pink, the point is tinted */
+const SEXC = { light: { m: ["#2f6fd6", "#cfe0fc", "#1e54b0"], f: ["#d8437e", "#ffd4e4", "#a92459"] }, dark: { m: ["#7db0ff", "#2b4771", "#bcd6ff"], f: ["#ff8fbd", "#683349", "#ffc6dc"] } };
+const sexK = (p) => p.sex === "f" ? "f" : "m";
+const sexC = (k) => SEXC[TH.key === "dark" ? "dark" : "light"][k];
+function tintOf(o, E, yb) {
+  const r = { m: { st: [], dt: [] }, f: { st: [], dt: [] } }, one = new Set(E.map((e) => e.x)).size === 1, ys = E.map((e) => e.y), mid = (Math.min(...ys) + Math.max(...ys)) / 2, ex = famEx(o.f), cut = ex && !one ? famFlat(E, yb, true).v : null;
+  E.forEach((e, i) => {
+    const p = i < o.kids.length ? o.kids[i] : o.pars[i - o.kids.length];
+    if (!p) return;
+    const q = r[sexK(p)], far = one ? mid : yb, d = Math.abs(far - e.y), len = Math.min(84, Math.max(d - RL, d * 0.6));
+    q.dt.push(e);
+    const near = dotEnd(e.y, far);
+    let from = e.y + Math.sign(far - e.y) * len;
+    if (cut && i >= o.kids.length) {   // a dashed line: the colour melts along the dash that hangs on the point
+      const d = cut.find((c) => c.p.length > 1 && Math.abs(c.p[0][0] - e.x) < 0.5 && Math.abs(c.p[0][1] - near) < 0.5);
+      if (!d || Math.abs(d.p[1][0] - e.x) > 0.5) return;
+      from = d.p[1][1];
+    }
+    if (len > 8) q.st.push([e.x, from, near, i]);
+  });
+  return r;
+}
+const dotD = (e) => `M${e.x - DOT} ${e.y}a${DOT} ${DOT} 0 1 1 ${2 * DOT} 0a${DOT} ${DOT} 0 1 1 ${-2 * DOT} 0z`;
+function tintSvg(o, E, yb, ex) {
+  const t = tintOf(o, E, yb);
+  return ["m", "f"].map((k) => {
+    const [c, bg] = sexC(k);
+    const st = ex ? t[k].st.map(([x, a, b]) => [0, 1, 2, 3, 4, 5].map((i) => `<path d="M${x} ${a + (b - a) * i / 6}V${a + (b - a) * (i + 1) / 6}" fill="none" stroke="${c}" stroke-opacity="${((i + 0.5) / 6).toFixed(2)}" stroke-width="${SW}"/>`).join("")).join("") : `<path class="gs${k}" data-ramp="1" d="${t[k].st.map(([x, a, b]) => `M${x} ${a}V${b}`).join("")}" fill="none" stroke="${c}" stroke-width="${SW + 0.6}" style="pointer-events:none"/>`;
+    return st + `<path class="gd${k}" d="${t[k].dt.map(dotD).join("")}" fill="${bg}" stroke="${c}" stroke-width="${SW}" style="pointer-events:none"/>`;
+  }).join("");
+}
+function endTone(e, sex) {
+  const [c, b] = sexC(sex === "f" ? "f" : "m");
+  if (e.dataset.tone === c) return;
+  e.dataset.tone = c;
+  e.style.setProperty("--c", c);
+  e.style.setProperty("--b", b);
+}
+const isTint = (n) => /(^| )g[sd][mf]( |$)/.test(n.isVN ? n.classList.l.join(" ") : n.getAttribute("class") || "");
+/* the line has new ends: its colours follow */
+function tintMove(nodes, o, E, yb) {
+  if (!nodes.length) return;
+  const t = tintOf(o, E, yb);
+  for (const n of nodes) {
+    const c = n.isVN ? n.classList.l[0] : n.getAttribute("class"), q = t[c[2]], stem = c[1] === "s";
+    if (n.isVN) {
+      const a = stem ? q.st.map(([x, y0, y1]) => ({ p: [[x, y0], [x, y1]], q: [] })) : q.dt.map((e) => ({ p: [], q: [], half: [[e.x, e.y, DOT], 0] }));
+      n.fl = a.length ? a : null;
+    } else n.setAttribute("d", stem ? q.st.map(([x, a, b]) => `M${x} ${a}V${b}`).join("") : q.dt.map(dotD).join(""));
+  }
+}
 function famSvg(o, ex) {
   const yb = busY(o), { v, h, E, cols, vc, gaps } = famPath(o, yb), pale = [], paleV = [], st = `fill="none" stroke="${TH.line}" stroke-width="${SW}" stroke-linecap="butt" stroke-linejoin="round"`;
   let s = `<g class="fam" data-fam="${o.f.id}">`, mask = "";
@@ -9508,6 +9612,7 @@ function famSvg(o, ex) {
   s += `<path class="ln" d="${v}" ${st}${vmask} style="pointer-events:none"/>`;
   if (h) s += `<path class="ln" d="${h}" ${st}${mask} style="pointer-events:none"/>`;
   s += ex ? E.map((e) => `<circle cx="${e.x}" cy="${e.y}" r="${DOT}" fill="${TH.dot}" stroke="${TH.line}" stroke-width="${SW}"/>`).join("") : `<path class="dt" d="${E.map((e) => `M${e.x - DOT} ${e.y}a${DOT} ${DOT} 0 1 1 ${2 * DOT} 0a${DOT} ${DOT} 0 1 1 ${-2 * DOT} 0z`).join("")}" fill="${TH.dot}" stroke="${TH.line}" stroke-width="${SW}" style="pointer-events:none"/>`;
+  s += tintSvg(o, E, yb, ex);
   if (!ex) s += `<path class="hit" d="${hit.v}${hit.h}" fill="none" stroke="rgba(0,0,0,0)" stroke-width="${(o.kids.length ? 3 : 8) * U}" stroke-linecap="round" style="pointer-events:stroke"/>`;
   return s + `</g><g class="hlg" data-fam="${o.f.id}" style="pointer-events:none"></g>`;
 }
@@ -9538,10 +9643,10 @@ function datesSvg(p, x, y, pill) {
   const ks = datesOf(p);
   if (!ks.length) return "";
   const long = Math.max(...ks.map((k) => txtW(p[k], DATE_FS))), fs = Math.min(DATE_FS, DATE_FS * 118 / long) * DATE_K, ic = fs * 1.14, gap = fs * 0.28, lh = fs * 1.24, w = ic + gap + long * fs / DATE_FS, x0 = x + CW / 2 - w / 2, y0 = y + 21;
-  let s = `<rect${pill ? "" : ' class="dp" opacity="0"'} x="${(x0 - 11).toFixed(1)}" y="${(y0 - 4).toFixed(1)}" width="${(w + 22).toFixed(1)}" height="${(lh * ks.length + 8).toFixed(1)}" rx="14" fill="${TH.bg}" fill-opacity="${pill ? ".85" : ".94"}"/>`;
+  let s = `<rect${pill ? "" : ' class="dp" opacity="0"'} x="${(x0 - 11).toFixed(1)}" y="${(y0 - 4).toFixed(1)}" width="${(w + 22).toFixed(1)}" height="${(lh * ks.length + 8).toFixed(1)}" rx="14" fill="${pill ? sexC(sexK(p))[1] : TH.bg}" fill-opacity="${pill ? ".92" : ".94"}"/>`;
   ks.forEach((k, i) => {
     const b = y0 + lh * (i + 0.5), z = ic / 24;
-    s += `<path transform="translate(${x0.toFixed(1)} ${(b - ic / 2).toFixed(1)}) scale(${z.toFixed(3)})" fill-rule="evenodd" d="${DATE_IC[k]}" fill="${pill ? TH.sub : TH.on}"${pill ? "" : ` fill-opacity="${TH.bold ? 1 : TH.dark ? 0.86 : 0.7}"`}/><text x="${(x0 + ic + gap).toFixed(1)}" y="${(b + fs * 0.36).toFixed(1)}" font-size="${fs.toFixed(1)}" font-weight="600" fill="${pill ? TH.sub : TH.on}"${pill ? "" : ` fill-opacity="${TH.bold ? 1 : TH.dark ? 0.86 : 0.7}"`} font-family="Inter">${esc(p[k])}</text>`;
+    s += `<path transform="translate(${x0.toFixed(1)} ${(b - ic / 2).toFixed(1)}) scale(${z.toFixed(3)})" fill-rule="evenodd" d="${DATE_IC[k]}" fill="${pill ? sexC(sexK(p))[2] : TH.on}"${pill ? "" : ` fill-opacity="${TH.bold ? 1 : TH.dark ? 0.86 : 0.7}"`}/><text x="${(x0 + ic + gap).toFixed(1)}" y="${(b + fs * 0.36).toFixed(1)}" font-size="${fs.toFixed(1)}" font-weight="600" fill="${pill ? sexC(sexK(p))[2] : TH.on}"${pill ? "" : ` fill-opacity="${TH.bold ? 1 : TH.dark ? 0.86 : 0.7}"`} font-family="Inter">${esc(p[k])}</text>`;
   });
   return s;
 }
@@ -9870,7 +9975,8 @@ function glideStart() {
     const y = L.rowTop[g.r], xs = [...o.kids, ...o.pars].map((p) => GL.P.get(p.id).x[0]);
     if (Math.max(o.x1, o.x1 + Math.max(...xs)) < X0 || Math.min(o.x0, o.x0 + Math.min(...xs)) > X1 || y > Y1 + 900 || y < Y0 - 900) continue;
     const ln = [...e.querySelectorAll(".ln")], dt = e.querySelector(".dt"), hit = e.querySelector(".hit");
-    B.f.push({ e, o, g, ln, dt, hit, y: busY(o), keep: [...ln, dt, hit].filter(Boolean).map((n) => [n, n.getAttribute("d"), n.getAttribute("mask")]) });
+    const tn = [...e.children].filter(isTint);
+    B.f.push({ e, o, g, ln, dt, hit, tn, y: busY(o), keep: [...ln, dt, hit, ...tn].filter(Boolean).map((n) => [n, n.getAttribute("d"), n.getAttribute("mask")]) });
     ln.forEach((n) => n.removeAttribute("mask"));
   }
   w.querySelectorAll(":scope>rect").forEach((e) => B.b.push({ e, y: +e.getAttribute("y"), h: +e.getAttribute("height") }));
@@ -9890,7 +9996,7 @@ function glideGX() {
     if (!e || !g) continue;
     const y = L.rowTop[g.r], xs = [...o.kids, ...o.pars].map((p) => GL.P.get(p.id).x[0]);
     if (Math.max(o.x1, o.x1 + Math.max(...xs)) < X0 || Math.min(o.x0, o.x0 + Math.min(...xs)) > X1 || y > Y1 + 900 || y < Y0 - 900) continue;
-    B.f.push({ e, o, g, ln: e.kids.filter((q) => q.classList.contains("ln")), dt: e.kids.find((q) => q.classList.contains("dt")), y: busY(o) });
+    B.f.push({ e, o, g, ln: e.kids.filter((q) => q.classList.contains("ln")), dt: e.kids.find((q) => q.classList.contains("dt")), tn: e.kids.filter(isTint), y: busY(o) });
   }
   w.kids.forEach((e) => e.tagName === "rect" && B.b.push({ e, y: +e.a.y, h: +e.a.height }));
   B.veil = w.kids.find((e) => e.classList.contains("veil"));
@@ -9964,6 +10070,7 @@ function glideStep() {
       if (f.ln[0]) f.ln[0].fl = q.v;
       if (f.ln[1]) f.ln[1].fl = q.h;
       if (f.dt) f.dt.fl = E.map((e) => ({ p: [], q: [], half: [[e.x, e.y, DOT], 0] }));
+      tintMove(f.tn || [], o, E, yb);
       if (g.neu) f.e.mv = [0, 0, 1, t < 0.4 ? Math.max(0, t - 0.08) / 0.32 : 1];
       GX.redo(f.e);
       continue;
@@ -9972,6 +10079,7 @@ function glideStep() {
     if (f.ln[0]) f.ln[0].setAttribute("d", q.v);
     if (f.ln[1]) f.ln[1].setAttribute("d", q.h);
     if (f.dt) f.dt.setAttribute("d", E.map((e) => `M${e.x - DOT} ${e.y}a${DOT} ${DOT} 0 1 1 ${2 * DOT} 0a${DOT} ${DOT} 0 1 1 ${-2 * DOT} 0z`).join(""));
+    tintMove(f.tn || [], o, E, yb);
     if (g.neu) f.e.style.opacity = t < 0.4 ? Math.max(0, t - 0.08) / 0.32 : "";
   }
   /* the grey bands and the title go with the rows */
@@ -10003,7 +10111,7 @@ function glideStop() {
     B.c.forEach(({ e }) => (e.mv = null, GX.stir(e)));
     B.f.forEach((f) => {
       f.e.mv = null;
-      for (const n of [...f.ln, f.dt]) if (n) n.fl = null;
+      for (const n of [...f.ln, f.dt, ...f.tn || []]) if (n) n.fl = null;
       GX.redo(f.e);
     });
     if (B.b.length && B.b[0].e.isConnected) B.b.forEach((b) => {
@@ -10147,13 +10255,23 @@ function hlSvg(id, pk, half) {
   E.forEach((e, i) => {
     if (lit(i)) keep.add(e.x);
   });
-  const cx = [...keep], dotsOf = () => E.filter((e, i) => lit(i)).map((e) => `<circle cx="${e.x}" cy="${e.y}" r="${DOT}" fill="${TH.dot}" stroke="${TH.line}" stroke-width="${SW}"/>`).join("");
+  const cx = [...keep], dotsOf = () => E.map((e, i) => {
+    const p = i < o.kids.length ? o.kids[i] : o.pars[i - o.kids.length], [c, bg] = sexC(sexK(p || {}));
+    return lit(i) ? `<circle cx="${e.x}" cy="${e.y}" r="${DOT}" fill="${bg}" stroke="${c}" stroke-width="${SW}"/>` : "";
+  }).join("");
+  const stemsOf = () => {
+    const t = tintOf(o, E, yb);
+    return ["m", "f"].map((k) => {
+      const d = t[k].st.filter((q) => lit(q[3])).map(([x, a, b]) => `M${x} ${a}V${b}`).join("");
+      return d ? `<path class="gs${k}" data-ramp="1" d="${d}" fill="none" stroke="${sexC(k)[0]}" stroke-width="${SW + 0.6}"/>` : "";
+    }).join("");
+  };
   if (!cx.length) return "";
   if (famEx(o.f)) {
     const l = E.filter((e, i) => lit(i));
     if (l.length < 2) return "";
     const q = famPath(o, yb, l);
-    return `<g${g.vmask || ""}><path d="${q.v}" ${st}/></g>` + (q.h ? `<g><path d="${q.h}" ${st}${mask}/></g>` : "") + dotsOf();
+    return `<g${g.vmask || ""}><path d="${q.v}" ${st}/></g>` + (q.h ? `<g><path d="${q.h}" ${st}${mask}/></g>` : "") + stemsOf() + dotsOf();
   }
   if (E.filter((e, i) => lit(i)).length < 2) return "";   // the line goes from this one to nobody who is lit: it stays pale as a whole, points too
   const a = Math.min(...cx), b = Math.max(...cx);
@@ -10168,7 +10286,7 @@ function hlSvg(id, pk, half) {
   };
   s += `<g${g.vmask || ""}>` + vc.filter((c) => keep.has(c.x)).map((c) => `<path d="${colD(c)}" ${st}/>`).join("") + "</g>";
   if (h) s += `<g clip-path="url(#cp_${id})"><path d="${h}${(gaps || []).filter(([p, q]) => !keep.has((p + q) / 2)).map(([p, q]) => `M${p} ${yb}H${q}`).join("")}" ${st}${mask}/></g>`;
-  return s + dotsOf();
+  return s + stemsOf() + dotsOf();
 }
 let ALIVE = false;
 function applyFocus() {
@@ -12121,6 +12239,64 @@ function factRow(p) {
   if (!D || !D.pick) return "";
   return `<button type="button" class="fact" data-fact title="Больше фактов об этом человеке"><span class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ST_IC[D.pick.ic]}</svg></span><span class="ft"><small>Интересный факт</small><b>${esc(D.pick.t)}</b></span><svg class="fc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>`;
 }
+/* The photo as it was chosen, big, on the open card; the small picture on the tree (face close up, background taken out) is another thing.
+   It is framed about the face: the place of the face is known from how the small picture was cut */
+const HERO = /* @__PURE__ */ new Map();   // the photo's own proportion, once seen
+const origOf = (p) => photoHref(p.photoSrc ? { photo: p.photoSrc } : p);
+function heroHtml(p, col, dates) {
+  if (!p.photo) return "";
+  const a = HERO.get(p.photoSrc || p.photo);
+  return `<div class="hero" style="background-color:${col}${a ? `;aspect-ratio:${heroRatio(a)}` : ""}"><img src="${origOf(p)}" alt="${esc(fullName(p))}" draggable="false"><button type="button" class="hcam" data-photo aria-label="Сменить фото" title="Сменить фото">${camIc}</button><div class="hc"><b>${esc(nameLines(p).join(" "))}</b><small>${dates}${DRV.whoBtn("_")}</small></div></div>`;
+}
+const heroRatio = (a) => a > 1.15 ? "1 / 1" : "4 / 3";   // a = height to width: a standing photo gets a taller window
+function heroFit(el, p) {
+  const h = el.querySelector(".hero"), i = h && h.querySelector("img");
+  if (!i) return;
+  const place = () => {
+    const iw = i.naturalWidth, ih = i.naturalHeight, W = h.clientWidth;
+    if (!iw || !ih) return;
+    const A = ih / iw, first = !HERO.has(p.photoSrc || p.photo);
+    HERO.set(p.photoSrc || p.photo, A);
+    h.style.aspectRatio = heroRatio(A);
+    const H = h.clientHeight;
+    if (!W || !H) return;
+    const e = p.photoSrc && p.photoEd;
+    let fx = 0.5, fy = 0.35;
+    if (e) {
+      const z = e.z || 1, wk = z * Math.max(1, PH_R / A), hk = z * Math.max(A, PH_R);
+      fx = (0.5 - e.x) / wk, fy = PH_R * (0.4 - e.y) / hk;
+    }
+    const k = Math.max(W / iw, H / ih), sw = iw * k, sh = ih * k, pc = (f, S, C, at) => S - C < 1 ? 50 : Math.max(0, Math.min(100, (f * S - C * at) / (S - C) * 100));
+    i.style.objectPosition = `${pc(fx, sw, W, 0.5).toFixed(1)}% ${pc(fy, sh, H, 0.4).toFixed(1)}%`;
+    if (first) placePop();
+  };
+  if (i.complete) place();
+  else i.onload = place;
+}
+/* the photo alone on the whole screen: nothing cut off, nothing taken out, not zoomed */
+let PHOTOV = null;
+function photoClose() {
+  if (!PHOTOV) return;
+  PHOTOV.remove();
+  PHOTOV = null;
+}
+function photoView(p) {
+  photoClose();
+  const d = PHOTOV = document.createElement("div");
+  d.id = "phv";
+  d.setAttribute("role", "dialog");
+  d.setAttribute("aria-label", "Фото: " + fullName(p));
+  d.innerHTML = `<img src="${origOf(p)}" alt="${esc(fullName(p))}" draggable="false"><button type="button" aria-label="Закрыть">✕</button>`;
+  d.onclick = photoClose;
+  ["pointerdown", "pointerup", "wheel", "touchstart"].forEach((n) => d.addEventListener(n, (v) => v.stopPropagation()));
+  document.body.appendChild(d);
+}
+addEventListener("keydown", (e) => {
+  if (e.key !== "Escape" || !PHOTOV) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  photoClose();
+}, true);
 function popHtml() {
   return reading(popHtml0);
 }
@@ -12139,7 +12315,7 @@ function popHtml0() {
     const kids = [...new Set(famsAsParent(p.id).flatMap((f) => f.children))].map(P).filter(Boolean);
     const rel = (t, a) => a.length ? `<div class="rel"><span>${t}</span><div>${chips(a)}</div></div>` : "";
     const sideUi = splitUi(p);
-    return `<div class="ph">${avHtml(p, col)}
+    return `${heroHtml(p, col, dates)}<div class="ph">${avHtml(p, col)}
       <div class="nm"><span>${nameLines(p).map(esc).join(" <br>")}</span>${`<small>${dates}${DRV.whoBtn("_")}</small>`}</div><button class="qe" type="button" data-ek="" aria-label="Изменить" title="Изменить">${PEN}</button><button class="qk" type="button" data-kmenu aria-label="Добавить родных" title="Добавить родных">${KIN_ICON}</button><button class="tg" type="button" aria-label="Открыть или свернуть карточку"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button></div>${dirRow(p)}
       ${netRow(p)}${factRow(p)}${infoRows(p)}${notes.map((n, i) => `<div class="note" data-ek="notes" title="Изменить">${esc(n)}${i ? "" : DRV.whoBtn("notes")}</div>`).join("")}${LIBR.cardRow(p)}${addRow(p)}${sideUi}${MAY(p.id) || LOOKING() ? "" : "<p class=\"thr\">Не из вашей семьи, можно только смотреть</p>"}${PV.row(p)}${DRV.inviteRow(p)}
       ${(VM === "tree" || VM === "fan") && sel !== (VM === "tree" ? trunkId() : rootId()) ? `<div class="acts"><button class="chip" data-grow>${VM === "tree" ? "Вырастить дерево отсюда" : "Показать предков этого человека"}</button></div>` : ""}
@@ -12345,7 +12521,7 @@ function renderPop(focusName) {
       el.querySelectorAll(".wb.on").forEach((x) => x.classList.remove("on"));
       if (was2) return;
       b.classList.add("on");
-      (b.closest(".ib > div, .note") || b.closest(".ph")).insertAdjacentHTML("afterend", `<div class="wl">${DRV.whoText(p, b.dataset.wf)}</div>`);
+      (b.closest(".ib > div, .note") || b.closest(".ph,.hero")).insertAdjacentHTML("afterend", `<div class="wl">${DRV.whoText(p, b.dataset.wf)}</div>`);
     });
     q("[data-ego]").onclick = () => {
       snapshot();
@@ -12472,16 +12648,19 @@ function renderPop(focusName) {
     netWire(el);
     if (focusName && VW > 720) q('[data-k="first"]').focus();
   }
-  const pb = q("[data-photo]");
-  if (pb) pb.onclick = () => {
+  el.querySelectorAll("[data-photo]").forEach((b) => b.onclick = () => {
     p.photo || p.photoSrc ? openPhotoEditor(p) : $("#photoIn").click();
-  };
-  /* the picture itself and the words under it do the same, unless the card is folded: then a touch opens it */
-  if (pb) pb.parentNode.onclick = (e) => {
-    if (e.target.closest("[data-photo]") || getComputedStyle(pb).display === "none") return;
+  });
+  /* a touch on a photo shows it whole; on the empty place for one, or the words under it, asks for one. A folded card opens instead */
+  el.querySelectorAll(".avw,.hero").forEach((box) => box.onclick = (e) => {
+    if (e.target.closest("[data-photo],[data-wf]") || el.classList.contains("peek")) return;
+    if (p.photo && e.target.closest(".av,.hero")) return e.stopPropagation(), photoView(p);
+    const pb = box.querySelector("[data-photo]");
+    if (!pb || getComputedStyle(pb).display === "none") return;
     e.stopPropagation();
     pb.onclick();
-  };
+  });
+  if (p && mode === "view") heroFit(el, p);
   placePop();
 }
 (() => {
@@ -12589,8 +12768,8 @@ function renderPop(focusName) {
   el.addEventListener("pointerdown", (e) => {
     if (e.button > 0 || !sel || g || e.target.closest && e.target.closest(".fact,.dir")) return;
     const peek = POPS === "peek", edit = mode === "edit" || sel === "__title";
-    if (!peek && (sel === "__title" || edit && sideMode() || !e.target.closest(".grab,.ph") || e.target.closest("button,input,textarea,a"))) return;
-    g = { id: e.pointerId, y0: e.clientY, t0: performance.now(), peek, drag: false, dy: 0, z: sizes(), btn: !!(e.target.closest && e.target.closest("button:not(.tg),[data-ek]" + (peek ? "" : ",.avw"))) };
+    if (!peek && (sel === "__title" || edit && sideMode() || !e.target.closest(".grab,.ph,.hero") || e.target.closest("button,input,textarea,a"))) return;
+    g = { id: e.pointerId, y0: e.clientY, t0: performance.now(), peek, drag: false, dy: 0, z: sizes(), btn: !!(e.target.closest && e.target.closest("button:not(.tg),[data-ek]" + (peek ? "" : ",.avw,.hero"))) };
   });
   el.addEventListener("pointermove", (e) => {
     if (!g || e.pointerId !== g.id || sideMode()) return;
@@ -12859,7 +13038,7 @@ function select(id, nav) {
   sel = id;
   selFam = null;
   mode = EDIT && id && id !== "__title" && P(id) && MAY(id) ? "edit" : "view";
-  if (!keepPOPS) POPS = "peek";
+  if (!keepPOPS) POPS = docked() ? "full" : "peek";   // the next person opens like the first: whole beside the tree, folded at the bottom
   applyFocus();
   renderPop();
   if (id !== was) revealStop();
@@ -12998,7 +13177,8 @@ let PE = null;
   d.innerHTML = `<div class="pcard"><div class="phd"><b>Фото</b><button class="x" data-pclose title="Закрыть">${xIcon}</button></div><div class="pst"><canvas id="pcv"></canvas><svg id="pgd" viewBox="0 0 200 270" aria-hidden="true">${["a", "b"].map((c) => `<path class="${c}" d="${PGD}"/>`).join("")}</svg><svg id="pdt" viewBox="0 0 200 270"></svg></div>
 <div class="pz"><span>Масштаб</span><input type="range" id="pzoom" min="0" max="100" value="0"></div>
 <div class="hint">Перетащите фото и приблизьте. Лучше всего лицо и плечи, как в контуре, но это только пожелание.</div>
-<div class="acts"><button class="chip" data-pnew>Другое фото</button><button class="chip" data-pcut>Убрать фон</button><button class="chip del" data-prm>Убрать фото</button></div>
+<div class="acts pmain"><button class="chip" data-pnew>Другое фото</button><button class="chip" data-pcut>Убрать фон</button><button class="chip" data-pfix>Подправить края</button><button class="chip del" data-prm>Убрать фото</button></div>
+<div class="acts pfix"><button class="chip" data-brush="1">Вернуть</button><button class="chip" data-brush="0">Стереть</button><button class="chip" data-bundo>Отменить мазок</button></div>
 <div class="acts"><button class="btn" data-pok>Готово</button></div></div>`;
   document.body.appendChild(d);
 })();
@@ -13035,9 +13215,63 @@ function pedDraw() {
   const o = oc.getContext("2d");
   o.setTransform(dpr, 0, 0, dpr, 0, 0);
   o.clearRect(0, 0, w, h);
-  const src = e.cut && e.cutImg ? e.cutImg : e.img;
+  const src = e.cut && e.cutImg ? e.fixCv || e.cutImg : e.img;
+  if (e.brush != null) o.globalAlpha = 0.32, o.drawImage(e.img, e.x, e.y, e.iw * e.base * e.z, e.ih * e.base * e.z), o.globalAlpha = 1;
   o.drawImage(src, e.x, e.y, e.iw * e.base * e.z, e.ih * e.base * e.z);
   c.drawImage(oc, 0, 0, w, h);
+}
+/* touching up what the background remover took away or left: strokes of a soft round brush, kept as numbers with the photo's framing,
+   so that they are laid over the cut-out again wherever it is made anew */
+const BRUSH = 17;   // its radius on the screen; zoom in for fine work
+function fixDab(e, cv, st, x, y) {
+  const g = cv.getContext("2d"), r = Math.max(2, st.r * cv.width), X = x * cv.width, Y = y * cv.height;
+  const soft = (c, cx, cy) => {
+    const q = c.createRadialGradient(cx, cy, r * 0.55, cx, cy, r);
+    q.addColorStop(0, "#000");
+    q.addColorStop(1, "rgba(0,0,0,0)");
+    c.fillStyle = q;
+    c.beginPath();
+    c.arc(cx, cy, r, 0, 7);
+    c.fill();
+  };
+  if (!st.m) {
+    g.globalCompositeOperation = "destination-out";
+    soft(g, X, Y);
+    g.globalCompositeOperation = "source-over";
+    return;
+  }
+  const t = e.dab || (e.dab = document.createElement("canvas")), n = Math.ceil(r * 2);
+  t.width = t.height = n;
+  const c = t.getContext("2d");
+  soft(c, r, r);
+  c.globalCompositeOperation = "source-in";
+  c.drawImage(e.img, r - X, r - Y, cv.width, cv.height);
+  g.drawImage(t, X - r, Y - r);
+}
+function fixLine(e, cv, st, from) {
+  for (let i = from; i < st.p.length; i += 2) {
+    const x = st.p[i], y = st.p[i + 1], px = i ? st.p[i - 2] : x, py = i ? st.p[i - 1] : y;
+    const n = Math.max(1, Math.ceil(Math.hypot((x - px) * cv.width, (y - py) * cv.height) / Math.max(1, st.r * cv.width / 3)));
+    for (let k = 1; k <= n; k++) fixDab(e, cv, st, px + (x - px) * k / n, py + (y - py) * k / n);
+  }
+}
+function fixBuild() {
+  const e = PE;
+  if (!e || !e.cutImg) return;
+  if (!e.fix.length && e.brush == null) return void (e.fixCv = null);
+  const cv = e.fixCv || (e.fixCv = document.createElement("canvas"));
+  cv.width = e.cutImg.naturalWidth || e.cutImg.width;
+  cv.height = e.cutImg.naturalHeight || e.cutImg.height;
+  cv.getContext("2d").drawImage(e.cutImg, 0, 0);
+  e.fix.forEach((st) => fixLine(e, cv, st, 0));
+}
+function fixMode(on) {
+  const e = PE;
+  if (!e) return;
+  e.brush = on ? 1 : null;
+  if (on) fixBuild();
+  syncCutBtn();
+  pedDraw();
 }
 function pedZoomTo(z, cx, cy) {
   const e = PE, { w, h } = e.d;
@@ -13080,7 +13314,7 @@ async function openPhotoEditor(p, srcUrl) {
   if (!img) return toast("Не удалось открыть фото");
   const d = pedDims(), iw = img.naturalWidth, ih = img.naturalHeight, base = Math.max(d.w / iw, d.h / ih);
   const ed = !srcUrl && p.photoEd;
-  PE = { p, url, img, iw, ih, d, base, z: ed ? ed.z : 1, x: 0, y: 0, cut: false, cutImg: null, cutFor: null, fresh: !!srcUrl };
+  PE = { p, url, img, iw, ih, d, base, z: ed ? ed.z : 1, x: 0, y: 0, cut: false, cutImg: null, cutFor: null, fresh: !!srcUrl, brush: null, fix: ed && ed.fix ? SYNCORE.copy(ed.fix) : [], fixCv: null };
   const dw = iw * base * PE.z, dh = ih * base * PE.z;
   PE.x = ed ? ed.x * d.w : (d.w - dw) / 2;
   PE.y = ed ? ed.y * d.h : d.h - dh;
@@ -13100,9 +13334,15 @@ function syncCutBtn() {
   b.innerHTML = e.job ? `<i class="pspin"></i>${e.job}` : e.cut ? "Вернуть фон" : "Убрать фон";
   b.disabled = !!e.job;
   b.classList.toggle("on", !!e.cut);
+  const fixing = e.brush != null;
+  pedEl.classList.toggle("fixing", fixing);
+  pedEl.querySelector("[data-pfix]").style.display = e.cut && !e.job ? "" : "none";
+  pedEl.querySelectorAll("[data-brush]").forEach((x) => x.classList.toggle("on", +x.dataset.brush === e.brush));
+  pedEl.querySelector("[data-bundo]").disabled = !e.fix.length;
+  pedEl.querySelector("[data-pok]").textContent = "Готово";
   pedEl.querySelector(".pst").classList.toggle("think", !!e.job);
   pedEl.querySelector("[data-pok]").disabled = !!e.job;
-  pedEl.querySelector(".hint").textContent = e.job ? e.load ? "Загружается один раз, 44 МБ. Фото остаётся на этом устройстве." : "Ищу человека на фото. Обычно это меньше минуты." : PEDH;
+  pedEl.querySelector(".hint").textContent = fixing ? "Проведите по тому, что срезалось: бледным виден исходный снимок. Двумя пальцами можно приблизить." : e.job ? e.load ? "Загружается один раз, 44 МБ. Фото остаётся на этом устройстве." : "Ищу человека на фото. Обычно это меньше минуты." : PEDH;
 }
 const PEDH = pedEl.querySelector(".hint").textContent;
 async function doCut(quiet) {
@@ -13136,6 +13376,7 @@ async function doCut(quiet) {
       e.cutBlob = q;
       e.cutImg = await loadImg(u);
       setTimeout(() => URL.revokeObjectURL(u), 1e3);
+      if (PE === e) fixBuild();
     } catch (err) {
       show("");
       if (!quiet) toast(navigator.onLine ? "Не получилось убрать фон. Попробуйте ещё раз" : "Нет интернета: в первый раз он нужен");
@@ -13174,7 +13415,7 @@ function pedSave() {
   const cut = !!(e.cut && e.cutImg), W = Math.max(400, Math.min(PHOTO_W, Math.round(e.d.w / (e.base * e.z)))), H = Math.round(W * PH_R), k = W / e.d.w, c = document.createElement("canvas");   // no more pixels than the picture has
   c.width = W;
   c.height = H;
-  const src = e.cut && e.cutImg ? e.cutImg : e.img;
+  const src = e.cut && e.cutImg ? e.fixCv || e.cutImg : e.img;
   const g = c.getContext("2d"), dw = e.iw * e.base * e.z * k, dh = e.ih * e.base * e.z * k;
   g.imageSmoothingQuality = "high";
   g.drawImage(cut ? src : drawSmall(src, Math.min(dw, e.iw), Math.min(dh, e.ih)), e.x * k, e.y * k, dw, dh);
@@ -13185,6 +13426,7 @@ function pedSave() {
   else if (!p.photoSrc) p.photoSrc = e.url;
   if (e.cutBlob && p.photoSrc !== e.url) BG.save(p.photoSrc, e.cutBlob);
   p.photoEd = { z: +e.z.toFixed(4), x: +(e.x / e.d.w).toFixed(5), y: +(e.y / e.d.h).toFixed(5), cut: !!e.cut, s: 1 };
+  if (e.cut && e.fix.length) p.photoEd.fix = e.fix;
   closePhotoEditor();
   render(false);
   if (sel === p.id) renderPop();
@@ -13213,7 +13455,16 @@ pedEl.addEventListener("pointerdown", (e) => {
   if (e.target === pedEl && PE && !PE.fresh && !PE.moved && !PE.job) closePhotoEditor();   // a stray touch beside it loses no work
 });
 pedEl.querySelector("[data-pclose]").onclick = closePhotoEditor;
-pedEl.querySelector("[data-pok]").onclick = pedSave;
+pedEl.querySelector("[data-pok]").onclick = () => PE && PE.brush != null ? fixMode(false) : pedSave();
+pedEl.querySelector("[data-pfix]").onclick = () => fixMode(true);
+pedEl.querySelectorAll("[data-brush]").forEach((b) => b.onclick = () => PE && (PE.brush = +b.dataset.brush, syncCutBtn()));
+pedEl.querySelector("[data-bundo]").onclick = () => {
+  if (!PE || !PE.fix.length) return;
+  PE.fix.pop();
+  fixBuild();
+  syncCutBtn();
+  pedDraw();
+};
 pedEl.querySelector("[data-pnew]").onclick = () => $("#photoIn").click();
 pedEl.querySelector("[data-pcut]").onclick = () => doCut();
 pedEl.querySelector("[data-prm]").onclick = () => {
@@ -13241,15 +13492,35 @@ $("#pzoom").oninput = (e) => {
     pts2.set(e.pointerId, { x: e.clientX, y: e.clientY });
     const r = pcv.getBoundingClientRect();
     if (pts2.size === 2) {
+      if (g && g.t === "paint" && performance.now() - g.at < 250) PE.fix.pop(), fixBuild(), pedDraw();
       const [a, b] = [...pts2.values()];
       g = { t: "pz", d: Math.hypot(a.x - b.x, a.y - b.y), z: PE.z };
+    } else if (PE.brush != null && PE.fixCv) {
+      g = { t: "paint", st: { m: PE.brush, r: +(BRUSH / (PE.base * PE.z) / PE.iw).toFixed(4), p: [] }, at: performance.now() };
+      PE.fix.push(g.st);
+      paint(e.clientX - r.left, e.clientY - r.top);
     } else g = { t: "pan", sx: e.clientX, sy: e.clientY, x: PE.x, y: PE.y };
+    if (g.t === "pz") {
+      const [a, b] = [...pts2.values()];
+      g.mx = (a.x + b.x) / 2, g.my = (a.y + b.y) / 2;
+    }
   });
+  const paint = (cx, cy) => {
+    const k = PE.base * PE.z, st = g.st, from = st.p.length;
+    st.p.push(+((cx - PE.x) / k / PE.iw).toFixed(4), +((cy - PE.y) / k / PE.ih).toFixed(4));
+    fixLine(PE, PE.fixCv, st, from);
+    PE.moved = true;
+    pedDraw();
+  };
   pcv.addEventListener("pointermove", (e) => {
     if (!PE || !pts2.has(e.pointerId) || !g) return;
     pts2.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (g.t === "pz" && pts2.size >= 2) {
-      const [a, b] = [...pts2.values()], r = pcv.getBoundingClientRect();
+    if (g.t === "paint") {
+      const r = pcv.getBoundingClientRect();
+      paint(e.clientX - r.left, e.clientY - r.top);
+    } else if (g.t === "pz" && pts2.size >= 2) {
+      const [a, b] = [...pts2.values()], r = pcv.getBoundingClientRect(), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      PE.x += mx - g.mx, PE.y += my - g.my, g.mx = mx, g.my = my;
       pedZoomTo(g.z * Math.hypot(a.x - b.x, a.y - b.y) / g.d, (a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top);
     } else if (g.t === "pan") {
       PE.x = g.x + e.clientX - g.sx;
@@ -13260,8 +13531,9 @@ $("#pzoom").oninput = (e) => {
     }
   });
   const end = (e) => {
+    if (g && g.t === "paint") syncCutBtn();
     pts2.delete(e.pointerId);
-    g = pts2.size === 1 ? { t: "pan", sx: [...pts2.values()][0].x, sy: [...pts2.values()][0].y, x: PE ? PE.x : 0, y: PE ? PE.y : 0 } : null;
+    g = pts2.size === 1 && !(PE && PE.brush != null) ? { t: "pan", sx: [...pts2.values()][0].x, sy: [...pts2.values()][0].y, x: PE ? PE.x : 0, y: PE ? PE.y : 0 } : null;
   };
   pcv.addEventListener("pointerup", end);
   pcv.addEventListener("pointercancel", end);
@@ -14074,6 +14346,7 @@ function parLoop() {
       b.onpointerdown = parDown;
       b.onclick = (v) => v.detail || !PAR || PAR.drag || parPick(d.end);   // from the keyboard
     });
+    endTone(e, d.end.id ? (P(d.end.id) || {}).sex : d.end.sex);
     let x = d.x, y = d.y;
     if (g && g.moved && g.end.key === d.key) {
       x = g.x, y = g.y;
@@ -14169,10 +14442,12 @@ function lnkLine(E, yb) {
   if (!old || old.e !== e) {
     if (old) lnkLine(null);
     const l = e.isVN ? e.kids : [...e.children], ln = l.filter((q) => q.classList.contains("ln")), dt = l.find((q) => q.classList.contains("dt"));
-    LNK.el = { e, ln, dt, n: [...ln, dt].filter(Boolean) };
+    const tn = l.filter(isTint);
+    LNK.el = { e, ln, dt, tn, n: [...ln, dt, ...tn].filter(Boolean) };
     if (!e.isVN) LNK.el.keep = LNK.el.n.map((n) => [n, n.getAttribute("d"), n.getAttribute("mask")]), LNK.el.n.forEach((n) => n.removeAttribute("mask"));
   }
-  const { ln, dt } = LNK.el;
+  const { ln, dt, tn } = LNK.el;
+  tintMove(tn, o, E, yb);
   if (e.isVN) {
     const q = famFlat(E, yb, famEx(o.f));
     if (ln[1]) ln[0].fl = q.v, ln[1].fl = q.h;
@@ -14429,7 +14704,7 @@ function lnkLoop() {
   const all = [...G.o.kids.map((p) => ["children", p]), ...G.o.pars.map((p) => ["parents", p])], E0 = G.now && G.now.E || G.E, yb = G.now ? G.now.yb : G.yb;
   const dots = all.map(([side, p], i) => ({ key: side[0] + p.id, end: { side, id: p.id }, x: view.x + E0[i].x * k, y: view.y + E0[i].y * k }));
   LNK.dots = dots;
-  const near = Math.min(44, ...dots.flatMap((d, i) => dots.slice(i + 1).map((e) => Math.hypot(d.x - e.x, d.y - e.y)))), size = Math.max(11, Math.min(17, 66 * k, near * 0.8)), n = LNK.box.querySelector(".pn");
+  const near = Math.min(44, ...dots.flatMap((d, i) => dots.slice(i + 1).map((e) => Math.hypot(d.x - e.x, d.y - e.y)))), size = Math.max(11, Math.min(17, 66 * k, near * 0.8), (2 * DOT + 11.5) * k), n = LNK.box.querySelector(".pn");
   const who = LNK.box.querySelector(".who"), ring = LNK.box.querySelector(".aim");
   let name = "", at = null, line = null;
   if (g && g.moved) {
@@ -14459,6 +14734,7 @@ function lnkLoop() {
       n.appendChild(e);
     }
     e.seen = key;
+    endTone(e, (P(q.end.id) || {}).sex);
     let x = q.x, y = q.y;
     if (g && g.moved && g.key === q.key) {
       const far = Math.hypot(g.x - g.sx, g.y - g.sy);
@@ -18372,7 +18648,22 @@ function relPaint(anim) {
   const lay = relLay(), more = lay ? lay.items.filter((w) => w.q.kind === "extra").map((w) => w.q).sort((a, b) => Math.max(P(b.a).gen, P(b.b).gen) - Math.max(P(a.a).gen, P(a.b).gen) || Math.min(P(b.a).gen, P(b.b).gen) - Math.min(P(a.a).gen, P(a.b).gen)) : [];
   const at = (q) => q.kind === "main" ? topT + 0.1 + more.length * 0.16 : q.kind === "trunk" ? topT : q.kind === "extra" ? topT + 0.1 + more.indexOf(q) * 0.16 : q.kind === "apex" ? labT : Math.max(when.get(q.a) || 0, when.get(q.b) || 0) + 0.1;
   end = Math.max(end, at({ kind: "main" }) + 0.7, labT + 0.7);
-  g.innerHTML = lines.map((l) => `<path class="rl${run ? "" : " done"}" d="${l.d}" pathLength="1" stroke="${TH.line}" stroke-width="${SW}" style="--rd:${l.dur.toFixed(2)}s;--rw:${l.t.toFixed(2)}s"/>`).join("") + dots.map(({ p, t }) => `<circle class="rdot${run ? "" : " done"}" cx="${p.x}" cy="${p.y}" r="${DOT}" fill="${TH.dot}" stroke="${TH.line}" stroke-width="${SW}" style="--rt:${t.toFixed(2)}s"/>`).join("");
+  /* whose point this is, and which way its line leaves it */
+  const whose = (at) => {
+    for (const fg of FG.values()) {
+      const n = fg.E.findIndex((e) => Math.abs(e.x - at.x) < 1 && Math.abs(e.y - at.y) < 2);
+      if (n < 0) continue;
+      const q = n < fg.o.kids.length ? fg.o.kids[n] : fg.o.pars[n - fg.o.kids.length];
+      return q ? { p: q, dir: Math.sign(fg.yb - at.y) || 1 } : null;
+    }
+    return null;
+  };
+  g.innerHTML = lines.map((l) => `<path class="rl${run ? "" : " done"}" d="${l.d}" pathLength="1" stroke="${TH.line}" stroke-width="${SW}" style="--rd:${l.dur.toFixed(2)}s;--rw:${l.t.toFixed(2)}s"/>`).join("") + dots.map(({ p, t }) => {
+    const who = whose(p), [c, bg] = who ? sexC(sexK(who.p)) : [TH.line, TH.dot];
+    /* the end of the line under a point takes its colour, appearing with the point */
+    const stem = who ? `<path class="rpt${run ? "" : " done"}" data-ramp="1" d="M${p.x} ${p.y + who.dir * 70}V${p.y + who.dir * (DOT + SW / 2)}" fill="none" stroke="${c}" stroke-width="${SW + 0.6}" style="--rp:${t.toFixed(2)}s"/>` : "";
+    return stem + `<circle class="rdot${run ? "" : " done"}" cx="${p.x}" cy="${p.y}" r="${DOT}" fill="${bg}" stroke="${c}" stroke-width="${SW}" style="--rt:${t.toFixed(2)}s"/>`;
+  }).join("");
   if (gt) relDraw(gt, lay, run, at);
   relPlace();
   if (!run) return;
@@ -19578,6 +19869,7 @@ let TILT = null;
       if (o.p) o.p.opx = s.on ? 1 : Math.min(1, up), GX.stir(o.p);
       GX.stir(o.n);
     }
+    GX.need();   // a card with nothing on it but its colour has nothing else that would ask for the next picture
     twin(s);
     s.card.classList.toggle("hvr", !!s.on);
   };
@@ -25701,7 +25993,7 @@ const DRV = (() => {
 .rcard.empty{min-height:0;height:100%;padding:6px}.rcard.empty small{display:none}.rpill{font-size:12px;padding:4px 10px;margin:0 8px 8px}.rph{visibility:hidden}.rmid{min-height:17px;font-size:12px}.rmid b{font-size:12.500px}.rmid span~i{display:none}
 #relp .rh button.x{width:32px;height:32px}}
 #intro.mini{gap:12px}#intro.mini h3{font-size:15.500px;line-height:1.2}#intro.mini .itx{flex:1;min-width:0}#intro.mini.kbd p{display:none}#intro.mini p{display:block;margin-top:2px;font-size:13px;line-height:1.3}#intro .itx{display:contents}#intro.mini .itx{display:block}
-#ped [data-pcut]{display:inline-flex;align-items:center;gap:7px}#ped button:disabled{opacity:.6}.pspin{width:12px;height:12px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:updgo .8s linear infinite}.pst.think::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.5) 50%,transparent 65%) 0 0/250% 100%;animation:pthink 1.7s linear infinite;pointer-events:none}@keyframes pthink{from{background-position:125% 0}to{background-position:-25% 0}}.rmid:empty{display:none}body.squeeze #relp{left:calc((100vw - 414px)/2);width:min(700px,calc(100vw - 446px))}#who .pg{display:flex;align-items:center;gap:6px;flex:none}#ob .iw{position:relative;display:flex;flex-direction:column}#ob .ac{position:static;order:2;margin-top:6px;max-height:min(34vh,190px);overflow:auto}#ob.tight .ac{max-height:112px}#ob .iw:has(.ac)+.gh{display:none}#ob .gh button{display:none}#ob .obe{min-height:20px;font-size:14.500px;font-weight:600;color:#d2342b}
+#ped [data-pcut]{display:inline-flex;align-items:center;gap:7px}#ped button:disabled{opacity:.6}#ped .pfix{display:none}#ped.fixing .pfix{display:flex}#ped.fixing .pmain,#ped.fixing #pgd,#ped.fixing #pdt{display:none}#ped .pfix .chip.on{background:var(--text);color:var(--bg)}#ped.fixing #pcv{cursor:crosshair}#ped .pmain{flex-wrap:wrap}.pspin{width:12px;height:12px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:updgo .8s linear infinite}.pst.think::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.5) 50%,transparent 65%) 0 0/250% 100%;animation:pthink 1.7s linear infinite;pointer-events:none}@keyframes pthink{from{background-position:125% 0}to{background-position:-25% 0}}.rmid:empty{display:none}body.squeeze #relp{left:calc((100vw - 414px)/2);width:min(700px,calc(100vw - 446px))}#who .pg{display:flex;align-items:center;gap:6px;flex:none}#ob .iw{position:relative;display:flex;flex-direction:column}#ob .ac{position:static;order:2;margin-top:6px;max-height:min(34vh,190px);overflow:auto}#ob.tight .ac{max-height:112px}#ob .iw:has(.ac)+.gh{display:none}#ob .gh button{display:none}#ob .obe{min-height:20px;font-size:14.500px;font-weight:600;color:#d2342b}
 #ob #whol{display:flex;flex-direction:column;gap:6px;overflow:auto;height:clamp(76px,30vh,236px);overscroll-behavior:contain}#ob #whol .li{flex:none;font:inherit;color:inherit;text-align:left;border:2px solid transparent;border-radius:16px;background:var(--soft);padding:10px 16px;cursor:pointer}#ob #whol .li b{display:block;font-size:16px}#ob #whol .li small{display:block;font-size:13.500px;opacity:.6;margin-top:2px}#ob #whol .li.on{border-color:var(--text)}#ob #whol.one{height:auto}#ob #whol.one .li:not(.on){display:none}#ob #whol:empty{height:0}
 #ob .obg{flex:none;height:56px;margin-top:10px;border:0;border-radius:18px;background:var(--text);color:var(--bg);font:700 17px Inter,sans-serif;cursor:pointer;transition:opacity .25s,transform .15s}#ob .obg:active{transform:scale(.98)}#ob .obg:disabled{opacity:.22;cursor:default}#ob .oba{flex:none;height:46px;margin-top:4px;border:0;background:none;color:inherit;font:600 15.500px Inter,sans-serif;opacity:.65;cursor:pointer}
 @media (max-height:560px){#ob h2{font-size:23px}#ob p{font-size:15px}#ob .obs{gap:6px}#ob #whol{height:112px}}@media (min-width:721px){#ob .obb{padding-bottom:7vh}}
@@ -25851,7 +26143,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   const tag = () => C2 ? nameTag(C2) : "";
   /* A newer version on the site. It is fetched first and only then offered, so that one press opens it at once */
   let newV = 0, looked = -1e9;
-  const ownV = 215, ownB = 1798304184604; const ownVer = "2.6";   // the name of the version, shown to people; ownV is the number of the build
+  const ownV = 216, ownB = 1798369749194; const ownVer = "2.7";   // the name of the version, shown to people; ownV is the number of the build
   let sameAt = LS.get("drevo:sameAt") || "";   // the last roll out found to be this very build
   async function lookNew() {
     if (framed || document.hidden || newV || !navigator.onLine || !/^http/.test(location.protocol) || performance.now() - looked < 5e4) return;
@@ -25879,10 +26171,52 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   setTimeout(lookNew, 6e3);
   setInterval(lookNew, 6e4);
   document.addEventListener("visibilitychange", lookNew);
-  setTimeout(() => {
-    const was = LS.get("drevo:newV");
-    if (was && was !== ownV + ":" + ownB) LS.del("drevo:newV"), toast(parseInt(was, 10) < ownV ? "Древо обновлено до версии " + (ownVer) : "Древо обновлено");
-  }, 5e3);
+  /* what changed, told once after an update; the lines come from the release list. The trial keeps its own mark */
+  const seenKey = window.DRV_V ? "drevo:seenT" : "drevo:seen", seenNow = window.DRV_V ? ownB : ownV;
+  /* after an update only a small offer at the bottom, never a window: it leaves by itself after half a minute of being seen */
+  function newsBar(open) {
+    const d = document.createElement("div");
+    d.id = "wnew";
+    d.innerHTML = `<button type="button" class="go">Что нового в ${esc(ownVer)}</button><button type="button" class="no" aria-label="Закрыть">✕</button><i></i>`;
+    const bye = () => (clearInterval(t), d.remove());
+    let left = 30;
+    const t = setInterval(() => {
+      const hid = document.hidden || getComputedStyle(d).visibility === "hidden";
+      d.classList.toggle("wait", hid);
+      if (!hid && --left <= 0) bye();
+    }, 1e3);
+    d.querySelector(".go").onclick = () => (bye(), open());
+    d.querySelector(".no").onclick = bye;
+    d.addEventListener("pointerdown", (e) => e.stopPropagation());
+    document.body.appendChild(d);
+  }
+  async function newsShow(from, offer) {
+    try {
+      const all = await (await fetch((window.DRV_V ? "../" : "releases/") + "index.json?" + Date.now(), { cache: "no-store" })).json();
+      const lines = all.filter((e) => e.v > from && e.v <= ownV).reverse().flatMap((e) => (e.notes || []).flatMap((n) => typeof n === "string" ? [n] : (n.items || []).map((i) => i.t || i))).slice(0, 8);
+      if (!lines.length) return false;
+      const open = () => kshOpen("Что нового", "Версия " + ownVer, `<ul class="wn">${lines.map((t) => `<li>${esc(t)}</li>`).join("")}</ul><button type="button" class="wok">Понятно</button>`, (e) => {
+        e.querySelector(".wok").onclick = kshClose;
+      });
+      if (offer) newsBar(open);
+      else open();
+      return true;
+    } catch (e) {
+      return null;
+    }
+  }
+  const seenWas = LS.get(seenKey), newWas = LS.get("drevo:newV");
+  const newsTry = async () => {
+    if (newsEl.classList.contains("on") || document.querySelector("#mg.on,#intro.on,#ksh,#phv") || document.body.classList.contains("obon")) return void setTimeout(newsTry, 4e3);
+    const updated = !!newWas && newWas !== ownV + ":" + ownB;
+    if (updated) LS.del("drevo:newV");
+    const from = window.DRV_V ? +seenWas === ownB ? ownV : ownV - 1 : +seenWas || (updated ? parseInt(newWas, 10) : C2 && C2.token ? 215 : ownV);
+    const told = from < ownV ? await newsShow(from, true) : false;
+    if (told === null) return;   // no connection: next time
+    LS.set(seenKey, String(seenNow));
+    if (!told && updated) toast("Древо обновлено");
+  };
+  setTimeout(newsTry, 5e3);
   const updEl = document.createElement("button");
   updEl.type = "button";
   updEl.id = "bUpd";
@@ -28573,6 +28907,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     const day = new Date(+window.DRV_BUILT || Date.now()).toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" });
     const w = dlg("О приложении", "", `<div class="abh"><img src="icon-192.png" alt="" width="76" height="76"><b>Древо</b><small>Версия ${ownVer} · ${day}</small></div>
       <p class="abp">Место, где вся семья собирает своё древо: люди, фотографии, даты, города и истории.</p>
+      <button type="button" class="chip" data-n style="margin:0 0 10px">Что нового</button>
       <div class="abl">${row(`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7c0-1.7 3.6-3 8-3s8 1.300 8 3-3.600 3-8 3-8-1.300-8-3zM4 7v10c0 1.700 3.600 3 8 3s8-1.300 8-3V7M4 12c0 1.700 3.600 3 8 3s8-1.300 8-3"/></svg>`, "Где хранится", net ? "На Google Диске администратора древа. Копия есть и на вашем устройстве" : "Только на этом устройстве, пока вы сами не поделитесь")}${row(`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2.500"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>`, "Кто видит", net ? "Те, кому дали ссылку на древо. Рекламы и счётчиков посещений нет" : "Только вы. Рекламы и счётчиков посещений нет")}${row(`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16zM13.500 6.500l4 4"/></svg>`, "Правки", net ? "Сохраняются сами. Если связь пропала, они дождутся её на устройстве" : "Сохраняются сами")}</div>
       <details class="abd"><summary>Чьи разработки внутри</summary><p>Области Казахстана и поиск мест: © участники OpenStreetMap. Карта мира: Natural Earth. Сведения о городах: Википедия. «Убрать фон»: BiRefNet и ONNX Runtime, лицензия MIT. Шрифт Inter: лицензия OFL.</p></details>`, `<footer class="abf">${net && C2.token && on() ? '<button class="chip" data-w>Пожелания</button>' : ""}${canApp() ? '<button class="chip" data-i>Установить</button>' : ""}<button class="btn go">Понятно</button></footer>`);
     w.classList.add("about");
@@ -28585,6 +28920,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     };
     w.querySelector(".go").onclick = w.close;
     go3("[data-w]", wishDlg);
+    go3("[data-n]", () => newsShow(ownV - 4));
     go3("[data-i]", appAsk);
   }
   setTimeout(() => (wQ().length || LS.get("drevo:wishSeen") !== null) && wSend(), 9e3);
@@ -30658,6 +30994,8 @@ const BKN = (() => {
     add(KSH, 80, kshClose);
     add(mg, 85, () => mg.close ? mg.close() : tap("#mg .no")());
     add(PE, 98, closePhotoEditor);
+    add(PE && PE.brush != null, 98.5, () => fixMode(false));
+    add(PHOTOV, 99, photoClose);
     return a.map((x, i) => [...x, i]).sort((x, y) => x[0] - y[0] || x[2] - y[2]).map((x) => x[1]);
   };
   const top = () => {
