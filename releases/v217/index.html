@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_V=217;window.DRV_VER="2.7";window.DRV_BUILT=1798370659431;if(true)document.write('<script src="../testdrive.js?1798370659431"><\/script>');})();</script>
+window.DRV_V=217;window.DRV_VER="2.7";window.DRV_BUILT=1798370753074;if(true)document.write('<script src="../testdrive.js?1798370753074"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -13368,7 +13368,12 @@ async function doCut(quiet) {
         if (BG.died) return show(""), BG.forget(), toast("В прошлый раз устройству не хватило памяти. Лучше сделайте это на компьютере, или нажмите ещё раз");
         show("Готовлю…");
         const k = Math.min(1, 1600 / Math.max(e.iw, e.ih));
-        q = await BG.run(await createImageBitmap(drawSmall(e.img, e.iw * k, e.ih * k)), (t, v) => t === "load" ? show(`Загружаю ${Math.round(v * 100)}%`, true) : show("Убираю фон…"));
+        const go = async () => BG.run(await createImageBitmap(drawSmall(e.img, e.iw * k, e.ih * k)), (t, v) => t === "load" ? show(`Загружаю ${Math.round(v * 100)}%`, true) : show("Убираю фон…"));
+        q = await go().catch(async () => {   // once more from a clean start: a dropped download or a spoilt kept copy
+          show("Пробую ещё раз…");
+          await caches.delete("drevo-bg-1").catch(() => 0);
+          return go();
+        });
         if (!q) return show(""), toast("Не нашлось человека на этом фото");
         BG.save(e.url, q);
       }
@@ -13379,7 +13384,8 @@ async function doCut(quiet) {
       if (PE === e) fixBuild();
     } catch (err) {
       show("");
-      if (!quiet) toast(navigator.onLine ? "Не получилось убрать фон. Попробуйте ещё раз" : "Нет интернета: в первый раз он нужен");
+      const why = String(err && err.message || err).replace(/https?:\/\/\S*\//g, "").slice(0, 80);
+      if (!quiet) toast(navigator.onLine ? `Не получилось убрать фон. Попробуйте ещё раз (причина: ${why})` : "Нет интернета: в первый раз он нужен");
       return;
     }
     show("");
@@ -26147,7 +26153,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   const tag = () => C2 ? nameTag(C2) : "";
   /* A newer version on the site. It is fetched first and only then offered, so that one press opens it at once */
   let newV = 0, looked = -1e9;
-  const ownV = 217, ownB = 1798370659431; const ownVer = "2.7";   // the name of the version, shown to people; ownV is the number of the build
+  const ownV = 217, ownB = 1798370753074; const ownVer = "2.7";   // the name of the version, shown to people; ownV is the number of the build
   let sameAt = LS.get("drevo:sameAt") || "";   // the last roll out found to be this very build
   async function lookNew() {
     if (framed || document.hidden || newV || !navigator.onLine || !/^http/.test(location.protocol) || performance.now() - looked < 5e4) return;
