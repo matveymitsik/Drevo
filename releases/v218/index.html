@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_V=218;window.DRV_VER="3.0";window.DRV_BUILT=1798378388298;if(true)document.write('<script src="../testdrive.js?1798378388298"><\/script>');})();</script>
+window.DRV_V=218;window.DRV_VER="3.0";window.DRV_BUILT=1798378938687;if(true)document.write('<script src="../testdrive.js?1798378938687"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -26192,7 +26192,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   const tag = () => C2 ? nameTag(C2) : "";
   /* A newer version on the site. It is fetched first and only then offered, so that one press opens it at once */
   let newV = 0, looked = -1e9;
-  const ownV = 218, ownB = 1798378388298; const ownVer = "3.0";   // the name of the version, shown to people; ownV is the number of the build
+  const ownV = 218, ownB = 1798378938687; const ownVer = "3.0";   // the name of the version, shown to people; ownV is the number of the build
   let sameAt = LS.get("drevo:sameAt") || "";   // the last roll out found to be this very build
   async function lookNew() {
     if (framed || document.hidden || newV || !navigator.onLine || !/^http/.test(location.protocol) || performance.now() - looked < 5e4) return;
@@ -30166,7 +30166,8 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     });
     const open2 = () => el.classList.contains("on"), can = () => mine() && !!C2.token && S.tid === T.id && S.know && !(IN && !IN.free);
     const seenK = (h) => "drevo:chatseen:" + T.id + (h ? ":" + h : ""), seen = (h) => +LS.get(seenK(h)) || 0;
-    const news2 = (h) => S.items.filter((c) => c.uid !== C2.uid && roomOf(c) === h && c.ts > seen(h)).length, unread = () => can() ? own2().reduce((n, h) => n + news2(h), 0) : 0;
+    const muteK = (h) => "drevo:chatmute:" + T.id + (h ? ":" + h : ""), muted = (h) => LS.get(muteK(h)) === "1";
+    const news2 = (h) => muted(h) ? 0 : S.items.filter((c) => c.uid !== C2.uid && roomOf(c) === h && c.ts > seen(h)).length, unread = () => can() ? own2().reduce((n, h) => n + news2(h), 0) : 0;
     const look2 = () => {
       const h = cur2(), l = S.items.filter((c) => roomOf(c) === h).pop();
       if (l && l.ts > seen(h) && open2() && !document.hidden) LS.set(seenK(h), String(l.ts)), paint();
@@ -30213,9 +30214,25 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
       closeFind();
       stop();
       const lb = tag();
-      el.innerHTML = `<div class="fh"><b>Чат</b>${lb ? `<span>${esc(lb)}</span>` : ""}<button class="fx" type="button" data-full></button><button class="fx" type="button" data-x aria-label="Закрыть">${IC2.x}</button></div><div class="cht"></div><div class="chs"></div><div class="chl"></div><div class="chro">Это не ваша семья: читать можно, писать нельзя</div><div class="che" hidden><span>Изменить сообщение</span><button type="button" data-cn>Отмена</button></div><div class="cin"><textarea rows="1" maxlength="2000" placeholder="Сообщение" aria-label="Сообщение"></textarea><button type="button" data-csend aria-label="Отправить" title="Отправить" disabled>${svg('<path d="M12 19V5.500M6 11.500l6-6 6 6"/>')}</button></div>`;
+      el.innerHTML = `<div class="fh"><b>Чат</b>${lb ? `<span>${esc(lb)}</span>` : ""}<button class="fx" type="button" data-mute></button><button class="fx" type="button" data-full></button><button class="fx" type="button" data-x aria-label="Закрыть">${IC2.x}</button></div><div class="cht"></div><div class="chs"></div><div class="chl"></div><div class="chro">Это не ваша семья: читать можно, писать нельзя</div><div class="che" hidden><span>Изменить сообщение</span><button type="button" data-cn>Отмена</button></div><div class="cin"><textarea rows="1" maxlength="2000" placeholder="Сообщение" aria-label="Сообщение"></textarea><button type="button" data-csend aria-label="Отправить" title="Отправить" disabled>${svg('<path d="M12 19V5.500M6 11.500l6-6 6 6"/>')}</button></div>`;
       el.classList.add("on");
       document.body.classList.add("chaton");
+      /* this device only: a muted chat stops counting its new messages, the rest of the chat is unchanged */
+      const mb = el.querySelector("[data-mute]"), bell = (off) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0"/>${off ? '<path d="M4 4l16 16"/>' : ""}</svg>`;
+      const setMute = () => {
+        const m = muted(cur2());
+        mb.innerHTML = bell(m);
+        mb.title = m ? "Включить звук" : "Выключить звук";
+        mb.setAttribute("aria-label", mb.title);
+        mb.classList.toggle("on", m);
+      };
+      mb.onclick = () => {
+        const h = cur2(), m = muted(h);
+        LS.set(muteK(h), m ? "0" : "1");
+        setMute();
+        paint();
+      };
+      setMute();
       const size = (f) => {
         const b = el.querySelector("[data-full]"), l2 = el.querySelector(".chl"), up = l2.scrollHeight - l2.scrollTop - l2.clientHeight < 40;
         el.classList.toggle("full", f);
