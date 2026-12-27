@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_V=216;window.DRV_VER="2.7";window.DRV_BUILT=1798369648824;if(true)document.write('<script src="../testdrive.js?1798369648824"><\/script>');})();</script>
+window.DRV_V=216;window.DRV_VER="2.7";window.DRV_BUILT=1798369749194;if(true)document.write('<script src="../testdrive.js?1798369749194"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -4121,7 +4121,7 @@ textarea.t {
 #wnew i{position:absolute;left:0;bottom:0;height:2.5px;width:100%;background:var(--text);opacity:.35;transform-origin:left;animation:wnrun 30s linear forwards}
 #wnew.wait i{animation-play-state:paused}
 @keyframes wnrun{to{transform:scaleX(0)}}
-body:has(#toast.on) #wnew,body.obon #wnew{visibility:hidden}
+body:has(#toast.on) #wnew,body:has(#relp.open) #wnew,body.lnkc #wnew,body.obon #wnew{visibility:hidden}
 @media (max-width:899.98px){body:has(#pop.open) #wnew,body:has(#ksh) #wnew{visibility:hidden}}
 #ksh .wok{width:100%;min-height:52px;border-radius:16px;font-size:16px;font-weight:600;background:var(--acc,var(--text));color:var(--acct,var(--bg))}
 </style>
@@ -18648,7 +18648,22 @@ function relPaint(anim) {
   const lay = relLay(), more = lay ? lay.items.filter((w) => w.q.kind === "extra").map((w) => w.q).sort((a, b) => Math.max(P(b.a).gen, P(b.b).gen) - Math.max(P(a.a).gen, P(a.b).gen) || Math.min(P(b.a).gen, P(b.b).gen) - Math.min(P(a.a).gen, P(a.b).gen)) : [];
   const at = (q) => q.kind === "main" ? topT + 0.1 + more.length * 0.16 : q.kind === "trunk" ? topT : q.kind === "extra" ? topT + 0.1 + more.indexOf(q) * 0.16 : q.kind === "apex" ? labT : Math.max(when.get(q.a) || 0, when.get(q.b) || 0) + 0.1;
   end = Math.max(end, at({ kind: "main" }) + 0.7, labT + 0.7);
-  g.innerHTML = lines.map((l) => `<path class="rl${run ? "" : " done"}" d="${l.d}" pathLength="1" stroke="${TH.line}" stroke-width="${SW}" style="--rd:${l.dur.toFixed(2)}s;--rw:${l.t.toFixed(2)}s"/>`).join("") + dots.map(({ p, t }) => `<circle class="rdot${run ? "" : " done"}" cx="${p.x}" cy="${p.y}" r="${DOT}" fill="${TH.dot}" stroke="${TH.line}" stroke-width="${SW}" style="--rt:${t.toFixed(2)}s"/>`).join("");
+  /* whose point this is, and which way its line leaves it */
+  const whose = (at) => {
+    for (const fg of FG.values()) {
+      const n = fg.E.findIndex((e) => Math.abs(e.x - at.x) < 1 && Math.abs(e.y - at.y) < 2);
+      if (n < 0) continue;
+      const q = n < fg.o.kids.length ? fg.o.kids[n] : fg.o.pars[n - fg.o.kids.length];
+      return q ? { p: q, dir: Math.sign(fg.yb - at.y) || 1 } : null;
+    }
+    return null;
+  };
+  g.innerHTML = lines.map((l) => `<path class="rl${run ? "" : " done"}" d="${l.d}" pathLength="1" stroke="${TH.line}" stroke-width="${SW}" style="--rd:${l.dur.toFixed(2)}s;--rw:${l.t.toFixed(2)}s"/>`).join("") + dots.map(({ p, t }) => {
+    const who = whose(p), [c, bg] = who ? sexC(sexK(who.p)) : [TH.line, TH.dot];
+    /* the end of the line under a point takes its colour, appearing with the point */
+    const stem = who ? `<path class="rpt${run ? "" : " done"}" data-ramp="1" d="M${p.x} ${p.y + who.dir * 70}V${p.y + who.dir * (DOT + SW / 2)}" fill="none" stroke="${c}" stroke-width="${SW + 0.6}" style="--rp:${t.toFixed(2)}s"/>` : "";
+    return stem + `<circle class="rdot${run ? "" : " done"}" cx="${p.x}" cy="${p.y}" r="${DOT}" fill="${bg}" stroke="${c}" stroke-width="${SW}" style="--rt:${t.toFixed(2)}s"/>`;
+  }).join("");
   if (gt) relDraw(gt, lay, run, at);
   relPlace();
   if (!run) return;
@@ -26128,7 +26143,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   const tag = () => C2 ? nameTag(C2) : "";
   /* A newer version on the site. It is fetched first and only then offered, so that one press opens it at once */
   let newV = 0, looked = -1e9;
-  const ownV = 216, ownB = 1798369648824; const ownVer = "2.7";   // the name of the version, shown to people; ownV is the number of the build
+  const ownV = 216, ownB = 1798369749194; const ownVer = "2.7";   // the name of the version, shown to people; ownV is the number of the build
   let sameAt = LS.get("drevo:sameAt") || "";   // the last roll out found to be this very build
   async function lookNew() {
     if (framed || document.hidden || newV || !navigator.onLine || !/^http/.test(location.protocol) || performance.now() - looked < 5e4) return;
