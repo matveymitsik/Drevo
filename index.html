@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_V=218;window.DRV_VER="3.0";window.DRV_BUILT=1798383756783;if(true)document.write('<script src="../testdrive.js?1798383756783"><\/script>');})();</script>
+window.DRV_V=219;window.DRV_VER="3.0";window.DRV_BUILT=1798386976137;if(true)document.write('<script src="../testdrive.js?1798386976137"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -12851,7 +12851,7 @@ function renderPop(focusName) {
   el.addEventListener("touchstart", (e) => {
     tg = null;
     if (!sel || g || POPS !== "full" || sel === "__title" || sideMode() || e.touches.length !== 1 || el.scrollTop > 0 || e.target === document.activeElement) return;
-    if (e.target.closest(".grab,.ph")) return;
+    if (e.target.closest(".grab")) return;
     tg = { y: e.touches[0].clientY, x: e.touches[0].clientX, t: performance.now(), dec: false, drag: false, dy: 0, z: null };
   }, { passive: true });
   el.addEventListener("touchmove", (e) => {
@@ -22870,7 +22870,7 @@ function mapGroups(legs) {
 function mapPlay(who) {
   if (!MV || MV.anim) return;
   if (MGL.on) return mapPlayGL(who);
-  if (!MV.legs.length) return;
+  if (!MV.legs.length) return toast("Путь появится, когда у родных указаны места жизни по годам");
   const M = MV, root2 = $("#mapv"), svg = root2.querySelector("svg"), mb = svg.querySelector("#mvb"), G = mapGroups(M.legs), N = G.length, NSV = "http://www.w3.org/2000/svg";
   const cl = (v, a, b) => Math.max(a, Math.min(b, v)), soft = (u) => u * u * u * (u * (u * 6 - 15) + 10);
   const bySk = new Map(M.D.spots.map((sp) => [sp.lat.toFixed(2) + "," + sp.lon.toFixed(2), sp]));
@@ -23440,6 +23440,7 @@ function mapPanel() {
       again();
     };
   });
+  root2.querySelector(".mgo").innerHTML = MV.legs.length || D.spots.length ? `<button type="button" data-play aria-label="Путь рода"><i><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg></i><span>Путь рода</span></button>` : "";
   const pbtn = root2.querySelector(".mgo [data-play]");
   if (pbtn) pbtn.onclick = () => mapPlay();
   const mv = root2.querySelector(".mf [data-mv]");
@@ -24479,9 +24480,17 @@ function undoSync() {
   UNB.children[0].disabled = u.disabled;
   UNB.children[1].disabled = r.disabled;
   const pop = $("#pop"), under = pop.classList.contains("open") ? innerHeight - pop.getBoundingClientRect().top : 0;
-  const x = k && k.width ? Math.round(k.left - 104) : 14;
-  const y = k && k.width ? Math.round(innerHeight - k.bottom + (k.height - 46) / 2) : Math.round(Math.max(68, under + 10));
-  if (UNB.x !== x || UNB.y !== y) UNB.x = x, UNB.y = y, UNB.style.left = x + "px", UNB.style.bottom = y + "px";
+  /* a full card: beside its own corner buttons, under the top bar; never over the top bar */
+  const pr = pop.classList.contains("open") && !editing ? pop.getBoundingClientRect() : null, top2 = pr && pr.top < innerHeight * 0.5 && pr.width > 0;
+  const x = k && k.width ? Math.round(k.left - 104) : top2 ? Math.round(pr.right - 156) : 14;
+  const y = k && k.width ? Math.round(innerHeight - k.bottom + (k.height - 46) / 2) : top2 ? Math.round(pr.top + 10) : Math.round(Math.max(68, under + 10));
+  const mode2 = k && k.width ? "b" : top2 ? "t" : "b";
+  if (UNB.x !== x || UNB.y !== y || UNB.m !== mode2) {
+    UNB.x = x, UNB.y = y, UNB.m = mode2;
+    UNB.style.left = x + "px";
+    if (mode2 === "t") UNB.style.top = y + "px", UNB.style.bottom = "auto";
+    else UNB.style.top = "auto", UNB.style.bottom = y + "px";
+  }
 }
 every(undoSync, 250);
 /* not a window: a few small labelled buttons drop out under the pencil */
@@ -26249,7 +26258,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   const tag = () => C2 ? nameTag(C2) : "";
   /* A newer version on the site. It is fetched first and only then offered, so that one press opens it at once */
   let newV = 0, looked = -1e9;
-  const ownV = 218, ownB = 1798383756783; const ownVer = "3.0";   // the name of the version, shown to people; ownV is the number of the build
+  const ownV = 219, ownB = 1798386976137; const ownVer = "3.0";   // the name of the version, shown to people; ownV is the number of the build
   let sameAt = LS.get("drevo:sameAt") || "";   // the last roll out found to be this very build
   async function lookNew() {
     if (framed || document.hidden || newV || !navigator.onLine || !/^http/.test(location.protocol) || performance.now() - looked < 5e4) return;
