@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_V=216;window.DRV_VER="2.7";window.DRV_BUILT=1798368024059;if(true)document.write('<script src="../testdrive.js?1798368024059"><\/script>');})();</script>
+window.DRV_V=216;window.DRV_VER="2.7";window.DRV_BUILT=1798368577471;if(true)document.write('<script src="../testdrive.js?1798368577471"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -4097,7 +4097,7 @@ textarea.t {
 #pop:not(.peek) > div > .hero{margin-bottom:12px}
 #pop:not(.peek) > div:has(> .hero) > .grab{position:absolute;top:7px;left:calc(50% - 19px);margin:0;z-index:3;background:#fff;opacity:.9;box-shadow:0 0 4px #0006}
 #pop:not(.peek):has(.hero) .tg{top:12px;right:12px}
-#phv{position:fixed;inset:0;z-index:120;background:#000;display:flex;align-items:center;justify-content:center;touch-action:none;animation:phvin .2s ease}
+#phv{position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;touch-action:none;animation:phvin .2s ease}
 #phv img{max-width:100%;max-height:100%;object-fit:contain}
 #phv button{position:absolute;right:12px;top:max(12px,env(safe-area-inset-top));width:44px;height:44px;border:0;border-radius:50%;background:#fff3;color:#fff;font-size:18px;cursor:pointer}
 @keyframes phvin{from{opacity:0}}
@@ -25983,7 +25983,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   const tag = () => C2 ? nameTag(C2) : "";
   /* A newer version on the site. It is fetched first and only then offered, so that one press opens it at once */
   let newV = 0, looked = -1e9;
-  const ownV = 216, ownB = 1798368024059; const ownVer = "2.7";   // the name of the version, shown to people; ownV is the number of the build
+  const ownV = 216, ownB = 1798368577471; const ownVer = "2.7";   // the name of the version, shown to people; ownV is the number of the build
   let sameAt = LS.get("drevo:sameAt") || "";   // the last roll out found to be this very build
   async function lookNew() {
     if (framed || document.hidden || newV || !navigator.onLine || !/^http/.test(location.protocol) || performance.now() - looked < 5e4) return;
