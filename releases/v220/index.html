@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_V=220;window.DRV_VER="3.0";window.DRV_BUILT=1798745378118;if(true)document.write('<script src="../testdrive.js?1798745378118"><\/script>');})();</script>
+window.DRV_V=220;window.DRV_VER="3.0";window.DRV_BUILT=1798746405694;if(true)document.write('<script src="../testdrive.js?1798746405694"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -4114,25 +4114,27 @@ textarea.t {
 #phv button{position:absolute;right:12px;top:max(12px,env(safe-area-inset-top));width:44px;height:44px;border:0;border-radius:50%;background:#fff3;color:#fff;font-size:18px;cursor:pointer}
 @keyframes phvin{from{opacity:0}}
 .wn{margin:2px 4px 14px;padding-left:18px}.wn li{margin:0 0 8px;font-size:15px;line-height:1.35}
-#ny{position:fixed;inset:0;z-index:100000;overflow:hidden;background:var(--bg);color:var(--text);text-align:center;cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none;animation:nyin .45s ease both}
-#ny.off{opacity:0;transition:opacity .45s ease;pointer-events:none}
-#ny canvas{position:absolute;inset:0;width:100%;height:100%}
-#ny .nyt{position:absolute;left:50%;top:max(76px,15vh);transform:translateX(-50%);width:max-content;max-width:calc(100vw - 40px)}
-@media (max-height:480px){#ny .nyt{top:24px}}
-#ny .nya{font-size:clamp(24px,min(6.8vw,7vh),40px);font-weight:800;line-height:1.2;letter-spacing:-.01em}
-#ny .nyy{display:block;height:min(27vw,24vh,190px);margin:min(5vw,3.4vh,34px) auto min(4.4vw,3vh,28px);overflow:visible;fill:none;stroke:var(--text);stroke-width:13;stroke-linecap:round;stroke-linejoin:round}
-#ny .nyy path{stroke-dasharray:1 2;animation:nydraw .9s var(--d) cubic-bezier(.45,0,.2,1) both}
-#ny .nyy circle{stroke-width:8;transform-box:fill-box;transform-origin:center;animation:nypop .32s var(--d) cubic-bezier(.3,1.5,.5,1) both}
-#ny .nyy .go path{animation:nydraw .9s var(--d) cubic-bezier(.45,0,.2,1) both,nyrun .7s 2.3s cubic-bezier(.45,0,.6,1) forwards}
-#ny .nyy .go circle{animation:nypop .32s var(--d) cubic-bezier(.3,1.5,.5,1) both,nygo .25s var(--o) ease-in forwards}
-#ny .nyw{font-size:clamp(16px,4.4vw,20px);font-weight:500;line-height:1.4;margin-top:12px;text-wrap:balance}
-#ny .nyx{position:absolute;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));width:46px;height:46px;border:.5px solid var(--line);border-radius:50%;background:var(--panel);color:var(--text);box-shadow:var(--sh2);font:inherit;font-size:17px;cursor:pointer}
+#ny{position:fixed;inset:0;z-index:100000;overflow:hidden;background:var(--bg);color:var(--text);cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none;animation:nyin .8s ease both}
+#ny.off{opacity:0;transition:opacity .6s ease;pointer-events:none}
+#ny svg{display:block;fill:none;stroke:var(--text);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+#ny .nyh{position:absolute;overflow:hidden;contain:strict}
+#ny .nyh.l{transform:scaleX(-1)}
+#ny .nyh i{position:absolute;left:0;bottom:0;transform-origin:0 100%;will-change:transform}
+#ny .c1{background:linear-gradient(90deg,transparent,var(--bg) var(--e));animation:nyc1 3.4s .9s cubic-bezier(.35,0,.25,1) both}
+#ny .c2{background:linear-gradient(270deg,transparent,var(--bg) var(--e));animation:nyc2 2.4s 6.4s cubic-bezier(.45,0,.4,1) both}
+@keyframes nyc1{from{transform:rotate(var(--a)) translate(calc(var(--e)*-1),50%)}to{transform:rotate(var(--a)) translate(var(--s),50%)}}
+@keyframes nyc2{from{transform:rotate(var(--a)) translate(-100%,50%)}to{transform:rotate(var(--a)) translate(calc(var(--s) + var(--e) - 100%),50%)}}
+#ny .nyy{position:absolute;animation:nyin 1.2s .3s ease both}
+#ny .nyy svg{position:absolute;left:0;top:0;width:100%;height:100%}
+#ny .nyo{animation:nyout .9s 3.2s ease both}
+#ny .nyn{animation:nyin .9s 3.7s ease both}
+#ny .nyw{position:absolute;left:24px;right:24px;text-align:center;font-size:17px;font-weight:400;line-height:1.45;text-wrap:balance;animation:nyin 1.2s 1.5s ease both}
+#ny .nyx{position:absolute;right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));width:46px;height:46px;border:0;background:none;color:var(--grey);font:inherit;font-size:17px;cursor:pointer}
+body.nyon>*:not(#ny){visibility:hidden!important}
 @keyframes nyin{from{opacity:0}}
-@keyframes nydraw{0%{stroke-dashoffset:1;opacity:0}55%{opacity:1}to{stroke-dashoffset:0;opacity:1}}
-@keyframes nyrun{0%{stroke-dashoffset:0;opacity:1}35%{opacity:1}to{stroke-dashoffset:-1;opacity:0}}
-@keyframes nypop{from{transform:scale(0);opacity:0}to{transform:none;opacity:1}}
-@keyframes nygo{to{transform:scale(.4);opacity:0}}
-@media (prefers-reduced-motion:reduce){#ny *{animation-duration:.01s!important;animation-delay:0s!important}}
+@keyframes nyout{to{opacity:0}}
+@media (min-width:900px){#ny .nyw{font-size:20px}}
+@media (prefers-reduced-motion:reduce){#ny *{animation-duration:.01s!important;animation-delay:0s!important}#ny .c2{display:none}}
 #wnew{position:fixed;left:50%;transform:translateX(-50%);bottom:max(74px,calc(env(safe-area-inset-bottom) + 60px));z-index:31;display:flex;align-items:center;overflow:hidden;white-space:nowrap;background:var(--panel);color:var(--text);border:.5px solid var(--line);border-radius:999px;box-shadow:var(--sh2);animation:phvin .3s ease}
 @media (max-width:720px){#wnew{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 116px)}}
 #wnew button{font:inherit;font-size:14.5px;font-weight:600;color:inherit;background:none;border:0;min-height:44px;cursor:pointer}
@@ -22756,6 +22758,7 @@ let WARM = 0, TOUCHED = 0;
 addEventListener("pointerdown", () => TOUCHED = performance.now(), true);
 async function mapWarm() {
   if (WARM) return;
+  if (document.getElementById("ny")) return void setTimeout(mapWarm, 1500);
   WARM = 1;
   const rest = () => new Promise((ok) => window.requestIdleCallback ? requestIdleCallback(ok, { timeout: 1500 }) : setTimeout(ok, 60));
   try {
@@ -26277,7 +26280,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   const tag = () => C2 ? nameTag(C2) : "";
   /* A newer version on the site. It is fetched first and only then offered, so that one press opens it at once */
   let newV = 0, looked = -1e9;
-  const ownV = 220, ownB = 1798745378118; const ownVer = "3.0";   // the name of the version, shown to people; ownV is the number of the build
+  const ownV = 220, ownB = 1798746405694; const ownVer = "3.0";   // the name of the version, shown to people; ownV is the number of the build
   let sameAt = LS.get("drevo:sameAt") || "";   // the last roll out found to be this very build
   async function lookNew() {
     if (framed || document.hidden || newV || !navigator.onLine || !/^http/.test(location.protocol) || performance.now() - looked < 5e4) return;
@@ -26351,8 +26354,8 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     if (!told && updated) toast("Древо обновлено");
   };
   /* New Year: 31 December and the first ten days of January, once each on a device, only for those who have been here before.
-     Everything in it is drawn like the tree: the year is one line with round corners, the fireworks are families that shoot up,
-     branch at right angles and end in blue and pink rings. In the trial it comes at every opening, the two greetings in turn */
+     One fine-lined tree grows out of the year, four generations, and leaves the way it came. The drawing itself never changes:
+     two covers with a soft edge slide over each half, which the graphics chip does alone. In the trial it comes at every opening, the two greetings in turn */
   const nyOld = !!(seenWas || C2 && C2.token), nyT0 = Date.now();
   function nyNow() {
     const d = new Date(), m = d.getMonth(), n = d.getDate(), y = d.getFullYear();
@@ -26360,137 +26363,64 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   }
   /* figures as lines of the tree, 60 by 100 */
   const NYF = ["", "14,0 34,0 34,100", "0,0 60,0 60,50 0,50 0,100 60,100", "0,0 60,0 60,50 18,50|60,50 60,100 0,100", "0,0 0,58 60,58|60,0 60,100", "60,0 0,0 0,50 60,50 60,100 0,100", "60,0 0,0 0,100 60,100 60,50 4,50", "0,0 60,0 60,100", "", "0,100 60,100 60,0 0,0 0,50 56,50"];
-  /* three shapes of a firework, right half, centre at 0,0: every line is the way from the trunk to one end; "|" stands for both halves */
-  const NYB = [
-    ["0,-1 1.5,-1 1.5,-2 .8,-2 .8,-3.1", "0,-1 1.5,-1 1.5,-2 2.3,-2 2.3,-2.9", "0,0 2.4,0 3.2,0 3.2,-1", "0,0 2.4,0 3.2,0 3.2,1", "0,1.2 1.4,1.2 1.4,1.9 .75,1.9 .75,2.8", "0,1.2 1.4,1.2 1.4,1.9 2.1,1.9 2.1,2.7", "0,-3.3"],
-    ["0,2.5 2.7,2.5 2.7,1.8 2.1,1.8 2.1,1.2", "0,2.5 2.7,2.5 2.7,1.8 3.3,1.8 3.3,1", "0,.8 1.9,.8 1.9,.1 1.35,.1 1.35,-.45", "0,.8 1.9,.8 1.9,.1 2.5,.1 2.5,-.8", "0,-.9 .95,-.9 .95,-1.6 .5,-1.6 .5,-2.3", "0,-.9 .95,-.9 .95,-1.6 1.45,-1.6 1.45,-2.3", "0,-3.3"],
-    ["0,0 1.6,0 1.6,-1 .8,-1 .8,-2 .4,-2 .4,-3", "0,0 1.6,0 1.6,-1 .8,-1 .8,-2 1.2,-2 1.2,-3", "0,0 1.6,0 1.6,-1 2.4,-1 2.4,-2 2,-2 2,-2.8", "0,0 1.6,0 1.6,-1 2.4,-1 2.4,-2 2.8,-2 2.8,-2.8", "0,1.2 2.5,1.2 2.5,1.9 1.9,1.9 1.9,2.7", "0,1.2 2.5,1.2 2.5,1.9 3.1,1.9 3.1,2.7"]];
   const nyLine = (t, r) => rpath(t.split(" ").map((q) => ({ x: +q.split(",")[0], y: +q.split(",")[1] })), r).d;
-  function nyFig(c, x, dl, go) {
-    const loop = "M30 0H34A26 26 0 0 1 60 26V74A26 26 0 0 1 34 100H26A26 26 0 0 1 0 74V26A26 26 0 0 1 26 0Z", at = (v) => `--d:${v.toFixed(2)}s`;
-    if (c === "0" || c === "8") return `<g transform="translate(${x})"><path pathLength="1" style="${at(dl)}" d="${loop}"/>${c === "8" ? `<path pathLength="1" style="${at(dl + 0.4)}" d="M0 50H60"/>` : ""}</g>`;
-    const parts = NYF[+c].split("|"), p = parts[0].split(" "), z = parts[parts.length - 1].split(" "), dot = (q, f, d, o) => `<circle r="10" cx="${q.split(",")[0]}" cy="${q.split(",")[1]}" fill="var(--${f})" style="${at(d)};--o:${o}s"/>`;
-    return `<g transform="translate(${x})"${go ? ' class="go"' : ""}>${parts.map((q) => `<path pathLength="1" style="${at(dl)}" d="${nyLine(q, 22)}"/>`).join("")}${dot(p[0], "m", dl, 2.3)}${/[69]/.test(c) ? "" : dot(z[z.length - 1], "f", dl + 0.72, 2.9)}</g>`;
+  function nyFig(c, x) {
+    const loop = "M26 0H34A26 26 0 0 1 60 26V74A26 26 0 0 1 34 100H26A26 26 0 0 1 0 74V26A26 26 0 0 1 26 0Z";
+    return `<g transform="translate(${x})">${c === "0" || c === "8" ? `<path vector-effect="non-scaling-stroke" d="${loop}"/>${c === "8" ? '<path vector-effect="non-scaling-stroke" d="M0 50H60"/>' : ""}` : NYF[+c].split("|").map((q) => `<path vector-effect="non-scaling-stroke" d="${nyLine(q, 26)}"/>`).join("")}</g>`;
+  }
+  /* the right half of the tree, w by h, its trunk on the left edge: 16 ends in all, the outer ones lower, so that the crown is round */
+  function nyHalf(w, h, side) {
+    const sp = (w - 8) / 7.5, dot = Math.max(3.4, Math.min(6, sp * 0.19)), lv = [0.3, 0.53, 0.72, 0.86, 1], dome = [0, 0.05, 0.13, 0.2, 0.25];
+    const Y = (g, x) => h - dot - 1 - (h - dot * 2 - 2) * (lv[g] - dome[g] * Math.pow(x / 7.5, 2)), P2 = (x, y) => (+x.toFixed(1)) + "," + (+y.toFixed(1));
+    let o = `<path d="M0 ${h}V${(Y(0, 0) + Math.min(16, sp * 1.2)).toFixed(1)}"/>`, ends = "";
+    const go = (x, g) => {
+      const half = [4, 2, 1, 0.5][g], y = Y(g, x), r = Math.min(16, half * sp * 0.5);
+      for (const m of g ? [-1, 1] : [1]) {
+        const x2 = x + half * m, y2 = Y(g + 1, x2), last = g === 3;
+        o += `<path d="${nyLine([P2(x * sp, y + r), P2(x * sp, y), P2(x2 * sp, y), P2(x2 * sp, last ? y2 + dot : Y(g + 1, x2) + Math.min(16, half / 2 * sp * 0.5))].join(" "), r)}"/>`;
+        if (last) ends += `<circle cx="${(x2 * sp).toFixed(1)}" cy="${y2.toFixed(1)}" r="${dot}" fill="var(--${(Math.round(x2 * 2 + side) >> 1) % 2 ? "m" : "f"})"/>`;
+        else go(x2, g + 1);
+      }
+    };
+    go(0, 0);
+    return `<svg width="${w}" height="${h}">${o}${ends}</svg><i class="c1"></i><i class="c2"></i>`;
   }
   function nyShow(w) {
-    const d = document.createElement("div"), me = C2 && C2.token && T && C2.tid === T.id && C2.me && P(C2.me), nm = me && me.first && me.first !== "--" ? me.first : "", was = String(w.y - 1);
-    const year = [...String(w.y)].map((c, i) => w.eve || c === was[i] ? nyFig(c, i * 92, 0.3 + i * 0.22) : nyFig(was[i], i * 92, 0.3 + i * 0.22, true) + nyFig(c, i * 92, 2.75)).join("");
+    const d = document.createElement("div"), me = C2 && C2.token && T && C2.tid === T.id && C2.me && P(C2.me), nm = me && me.first && me.first !== "--" ? ", " + esc(me.first) : "", was = String(w.y - 1), now = String(w.y);
+    const fig = (f, k) => `<svg viewBox="0 0 336 100"${k ? ` class="${k}"` : ""}>${f}</svg>`, same = [...now].map((c, i) => w.eve || c === was[i] ? nyFig(c, i * 92) : "").join(""), old = [...now].map((c, i) => w.eve || c === was[i] ? "" : nyFig(was[i], i * 92)).join(""), fresh = [...now].map((c, i) => w.eve || c === was[i] ? "" : nyFig(c, i * 92)).join("");
     d.id = "ny";
-    d.innerHTML = `<canvas aria-hidden="true"></canvas><div class="nyt" role="status" aria-label="${w.eve ? "С наступающим" : "С Новым"} ${w.y} годом!"><div class="nya">${w.eve ? "С наступающим" : "С Новым"}</div><svg class="nyy" viewBox="-12 -8 360 116" aria-hidden="true">${year}</svg><div class="nya">годом!</div><div class="nyw">${nm ? esc(nm) + ", счастья" : "Счастья"} и здоровья всей семье</div></div><button type="button" class="nyx" aria-label="Закрыть">✕</button>`;
-    document.body.appendChild(d);
-    const cv = d.querySelector("canvas"), c = cv.getContext("2d"), still = reduceMotion(), rnd = (a, b) => a + Math.random() * (b - a), css = getComputedStyle(d), col = (n) => css.getPropertyValue(n).trim(), INK = col("--text"), M = col("--m"), Fm = col("--f"), UP = 1.5, OUT = 2.3, FF = 90;
-    let W = 0, H = 0, raf = 0, t0 = 0, next = 0.4, gone = false, cols = [], last = -1, turn = Math.floor(Math.random() * 3), ink = "";
-    /* every column of the screen has one family at a time, so they never cross each other or the words */
+    d.innerHTML = `<div class="nyh"></div><div class="nyh l"></div><div class="nyy" aria-hidden="true">${fig(same)}${old ? fig(old, "nyo") + fig(fresh, "nyn") : ""}</div><div class="nyw" role="status">${w.eve ? "С наступающим" : "С"} Новым годом${nm}</div><button type="button" class="nyx" aria-label="Закрыть">✕</button>`;
+    const [R2, L2] = d.querySelectorAll(".nyh"), yr = d.querySelector(".nyy"), tx = d.querySelector(".nyw");
+    let W = 0;
     const size = () => {
-      const r = Math.min(devicePixelRatio || 1, 2), b = d.querySelector(".nyt").getBoundingClientRect();
-      W = innerWidth, H = innerHeight;
-      cv.width = W * r, cv.height = H * r;
-      c.setTransform(r, 0, 0, r, 0, 0);
-      c.strokeStyle = INK, ink = c.strokeStyle;
-      const n = Math.max(2, Math.round(W / Math.min(300, H * 0.5))), cw = W / n, U = Math.min(cw / 7.5, 40);
-      cols = Array.from({ length: n }, (_, i) => {
-        const x = cw * (i + 0.5), free = x + U * 3.6 < b.left - 8 || x - U * 3.6 > b.right + 8;
-        return { x: Math.round(x), U, top: free ? Math.max(80, H * 0.12) : b.bottom + 20, f: null };
-      });
-      if (still) cols.forEach((k) => grow(k, 0)), draw(1.75);
+      if (W === innerWidth) return;   // a phone's address bar is no reason to begin anew
+      W = innerWidth;
+      const H = innerHeight, w2 = Math.round(Math.min(W / 2 - 14, H * 0.42, 300)), h = Math.round(Math.min(w2 * 1.16, H * 0.5)), yw = Math.round(Math.min(w2 * 0.92, 250)), yh = Math.round(yw / 3.36), top = Math.max(16, Math.round((H - h - yh - 74) * 0.46)), cx = Math.round(W / 2);
+      const an = Math.atan2(h, w2), s2 = Math.ceil(Math.hypot(w2, h)), e = Math.round(s2 * 0.42);
+      for (const [q, i] of [[R2, 0], [L2, 1]]) {
+        q.style.cssText = `left:${i ? cx - w2 : cx}px;top:${top}px;width:${w2}px;height:${h}px;--a:${-an.toFixed(3)}rad;--s:${s2}px;--e:${e}px`;
+        q.innerHTML = nyHalf(w2, h, i);
+        q.querySelectorAll("i").forEach((c) => (c.style.width = s2 + e * 2 + "px", c.style.height = s2 * 2 + "px"));
+      }
+      yr.style.cssText = `left:${cx - Math.round(yw / 2)}px;top:${top + h + 14}px;width:${yw}px;height:${yh}px`;
+      tx.style.top = top + h + yh + 34 + "px";
     };
-    function grow(k, t) {
-      const U2 = k.U, r0 = Math.round(U2 * 0.34), dot = Math.max(5, U2 * 0.26), hi = k.top + U2 * 3.6, low = H - U2 * 3.2;
-      if (hi > low + U2 * 0.6) return;
-      const y = Math.round(Math.min(low, hi + Math.random() * (low - hi) * 0.8)), ways = [], bits = [], ends = [], cuts = new Map();
-      for (const l of NYB[turn++ % 3]) for (const m of l.includes(" ") ? [1, -1] : [1]) ways.push(l.split(" ").map((q) => q.split(",")).map(([a, b]) => [Math.round(k.x + a * m * U2), Math.round(y + b * U2)]));
-      for (const w of ways) {
-        const p = [[k.x, H + 12], ...w].filter((q, i, a) => !i || i === a.length - 1 || !(a[i - 1][0] === q[0] && q[0] === a[i + 1][0] || a[i - 1][1] === q[1] && q[1] === a[i + 1][1])), z = p.length - 1, e = p[z];
-        ends.push({ x: e[0], y: e[1], f: Math.random() < 0.5 ? M : Fm });
-        p[z] = [e[0], e[1] - Math.sign(e[1] - p[z - 1][1]) * Math.round(dot)];
-        let at = p[0], d2 = 0;
-        for (let i = 1; i <= z; i++) {
-          const q = p[i], n = p[i + 1], half = (g, h) => Math.floor((Math.abs(g[0] - h[0]) + Math.abs(g[1] - h[1])) / 2), r = n ? Math.min(r0, half(p[i - 1], q), half(q, n)) : 0, ux = Math.sign(q[0] - p[i - 1][0]), uy = Math.sign(q[1] - p[i - 1][1]), a = n ? [q[0] - ux * r, q[1] - uy * r] : q, l = Math.abs(a[0] - at[0]) + Math.abs(a[1] - at[1]);
-          if (l) bits.push({ a: at, b: a, s: d2, e: d2 += l });
-          if (n) at = [q[0] + Math.sign(n[0] - q[0]) * r, q[1] + Math.sign(n[1] - q[1]) * r], bits.push({ a, b: at, c: q, r, s: d2, e: d2 += r * Math.PI / 2 });
-        }
-        ends[ends.length - 1].s = d2;
-      }
-      /* the ways share their trunk: it is cut where they part, and every piece is kept once, so nothing is painted twice while see-through */
-      const knots = bits.flatMap((q) => [q.a, q.b]);
-      for (const q of bits) {
-        if (q.c) {
-          cuts.set("c" + q.a + ";" + q.b, q);
-          continue;
-        }
-        const v = q.a[0] === q.b[0] ? 1 : 0, g = Math.sign(q.b[v] - q.a[v]), on = [...new Set(knots.filter((n) => n[1 - v] === q.a[1 - v] && (n[v] - q.a[v]) * g > 0 && (q.b[v] - n[v]) * g > 0).map((n) => n[v]))].sort((a, b) => (a - b) * g);
-        let a = q.a, s2 = q.s;
-        for (const n of [...on, q.b[v]]) {
-          const b = v ? [a[0], n] : [n, a[1]], e = s2 + Math.abs(n - a[v]);
-          cuts.set(a + ";" + b, { a, b, s: s2, e }), a = b, s2 = e;
-        }
-      }
-      const len = Math.max(...ends.map((e) => e.s)), tail = len * 0.5;
-      for (const e of ends) {   // when the front reaches it, and when the tail does
-        e.on = UP * (1 - Math.cbrt(1 - (e.s + FF * 0.4) / (len + FF)));
-        e.off = UP * 0.9 + OUT * Math.pow((e.s + tail * 0.7) / (len + tail), 1 / 1.6);
-      }
-      k.f = { t, bits: [...cuts.values()], ends, len, tail, dot, lw: Math.max(2.4, U2 * 0.115), end: Math.max(...ends.map((e) => e.off)) + 0.5 };
-    }
-    const cl = (u) => Math.min(1, Math.max(0, u)), back = (u) => u <= 0 ? 0 : u >= 1 ? 1 : 1 + 2.7 * Math.pow(u - 1, 3) + 1.7 * Math.pow(u - 1, 2);
-    function draw(t) {
-      c.clearRect(0, 0, W, H);
-      c.lineCap = "butt";
-      const line = (q) => (c.moveTo(q.a[0], q.a[1]), q.c ? c.arcTo(q.c[0], q.c[1], q.b[0], q.b[1], q.r) : c.lineTo(q.b[0], q.b[1]));
-      for (const { f } of cols) {
-        if (!f) continue;
-        const u = t - f.t, front = (1 - Math.pow(1 - cl(u / UP), 3)) * (f.len + FF), back2 = Math.pow(cl((u - UP * 0.9) / OUT), 1.6) * (f.len + f.tail) - f.tail;
-        const al = (s) => cl((front - s) / FF) * cl((s - back2) / f.tail), full = [];
-        c.lineWidth = f.lw;
-        for (const q of f.bits) {
-          if (q.s >= front || q.e <= back2) continue;
-          if (q.e <= front - FF && q.s >= back2 + f.tail) {
-            full.push(q);
-            continue;
-          }
-          const g = c.createLinearGradient(q.a[0], q.a[1], q.b[0], q.b[1]), n = q.e - q.s > 60 ? 10 : 2;
-          for (let i = 0; i <= n; i++) g.addColorStop(i / n, ink + Math.round(255 * al(q.s + (q.e - q.s) * i / n)).toString(16).padStart(2, "0"));
-          c.strokeStyle = g;
-          c.beginPath(), line(q), c.stroke();
-        }
-        c.strokeStyle = INK;
-        if (full.length) c.beginPath(), full.forEach(line), c.stroke();
-        for (const e of f.ends) {
-          const i = cl((u - e.on) / 0.36), o = cl((u - e.off) / 0.45);
-          if (!i || o >= 1) continue;
-          c.globalAlpha = Math.min(1, i * 1.8) * (1 - o);
-          c.beginPath(), c.arc(e.x, e.y, Math.max(0.1, f.dot * back(i) * (1 - 0.35 * o)), 0, 7);
-          c.fillStyle = e.f, c.fill(), c.stroke();
-        }
-        c.globalAlpha = 1;
-      }
-    }
-    const frame = (now) => {
-      if (gone) return;
-      t0 = t0 || now;
-      const t = (now - t0) / 1e3;
-      for (const k of cols) if (k.f && t - k.f.t > k.f.end) k.f = null;
-      if (t > next) {
-        const can = cols.map((_, i) => i).filter((i) => !cols[i].f && (cols.length < 4 || Math.abs(i - last) > 1));
-        if (can.length) last = can[Math.floor(Math.random() * can.length)], grow(cols[last], t);
-        next = t + (cols.length < 4 ? 0.8 : 0.45);
-      }
-      draw(t);
-      raf = requestAnimationFrame(frame);
-    };
+    size();
     const bye = d._bye = () => {
-      if (d.classList.contains("off")) return;
-      clearTimeout(timer);
-      d.classList.add("off");
+      if (d._gone) return;
+      d._gone = true;
+      clearTimeout(timer), clearTimeout(hide);
       removeEventListener("keydown", esc2, true);
-      setTimeout(() => (gone = true, cancelAnimationFrame(raf), removeEventListener("resize", size), d.remove()), 470);
+      /* the tree is drawn again first, and only then does the greeting fade */
+      document.body.classList.remove("nyon");
+      d.style.pointerEvents = "none";
+      setTimeout(() => (d.classList.add("off"), setTimeout(() => (removeEventListener("resize", size), d.remove()), 620)), 60);
     };
     const esc2 = (e) => e.key === "Escape" && (e.preventDefault(), e.stopImmediatePropagation(), bye());
-    const timer = setTimeout(bye, 10500);
+    const timer = setTimeout(bye, 8300), hide = setTimeout(() => document.body.classList.add("nyon"), 820);
+    document.body.appendChild(d);
     addEventListener("keydown", esc2, true);
-    size();
     addEventListener("resize", size);
-    if (!still) raf = requestAnimationFrame(frame);
     for (const e of ["pointerdown", "touchstart", "wheel"]) d.addEventListener(e, (x) => x.stopPropagation(), { passive: true });
     d.onclick = (e) => (e.stopPropagation(), bye());
   }
@@ -30951,7 +30881,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   const layers = () => {
     const a = [], bk = obEl.querySelector(".obk");
     const ny = document.getElementById("ny");
-    if (ny && !ny.classList.contains("off")) a.push([1e5, ny._bye]);
+    if (ny && !ny._gone) a.push([1e5, ny._bye]);
     if (LK && LK.can()) a.push([97, LK.back]);
     if (IN && IN.steps) IN.free ? a.push([10, introEnd]) : IN.i && a.push([10, () => introGo(IN.i - 1)]);
     if (OB && bk && bk.style.visibility !== "hidden") a.push([95, () => bk.click()]);
