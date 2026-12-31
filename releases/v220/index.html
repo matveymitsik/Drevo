@@ -4,7 +4,7 @@
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
-window.DRV_V=220;window.DRV_VER="3.0";window.DRV_BUILT=1798387566305;if(true)document.write('<script src="../testdrive.js?1798387566305"><\/script>');})();</script>
+window.DRV_V=220;window.DRV_VER="3.0";window.DRV_BUILT=1798744012148;if(true)document.write('<script src="../testdrive.js?1798744012148"><\/script>');})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Семейное древо</title>
 <style id="bootcss">
@@ -4114,6 +4114,21 @@ textarea.t {
 #phv button{position:absolute;right:12px;top:max(12px,env(safe-area-inset-top));width:44px;height:44px;border:0;border-radius:50%;background:#fff3;color:#fff;font-size:18px;cursor:pointer}
 @keyframes phvin{from{opacity:0}}
 .wn{margin:2px 4px 14px;padding-left:18px}.wn li{margin:0 0 8px;font-size:15px;line-height:1.35}
+#ny{position:fixed;inset:0;z-index:100000;overflow:hidden;display:flex;align-items:center;justify-content:center;background:radial-gradient(120% 90% at 50% 45%,rgba(22,32,62,.97),rgba(7,10,24,.98));color:#fff;text-align:center;cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none;animation:nyin .7s ease both}
+#ny.off{opacity:0;transition:opacity .5s ease;pointer-events:none}
+#ny canvas{position:absolute;inset:0;width:100%;height:100%}
+#ny .nyt{position:relative;padding:0 20px;max-width:680px}
+#ny .nya{font-size:clamp(25px,7vw,44px);font-weight:600;line-height:1.2;animation:nyup .8s .25s cubic-bezier(.2,.8,.2,1) both}
+#ny .nyy{display:flex;justify-content:center;font-size:clamp(104px,33vw,216px);font-weight:800;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums;margin:2px 0 6px;animation:nyup .9s .4s cubic-bezier(.2,.8,.2,1) both}
+#ny .nyd{display:block;height:1em;overflow:hidden}
+#ny .nyd b{display:block;height:1em;font-weight:inherit}
+#ny .nyd.roll b{animation:nyroll 1.1s 1.5s cubic-bezier(.6,0,.15,1) both}
+#ny .nyw{font-size:clamp(17px,4.6vw,22px);font-weight:500;line-height:1.4;margin-top:20px;text-wrap:balance;color:#dbe4f7;animation:nyup .8s 1s cubic-bezier(.2,.8,.2,1) both}
+#ny .nyx{position:absolute;right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));width:48px;height:48px;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font:inherit;font-size:18px;cursor:pointer}
+@keyframes nyin{from{opacity:0}}
+@keyframes nyup{from{opacity:0;transform:translateY(22px)}}
+@keyframes nyroll{from{transform:none}to{transform:translateY(-100%)}}
+@media (prefers-reduced-motion:reduce){#ny *{animation-duration:.01s!important;animation-delay:0s!important}}
 #wnew{position:fixed;left:50%;transform:translateX(-50%);bottom:max(74px,calc(env(safe-area-inset-bottom) + 60px));z-index:31;display:flex;align-items:center;overflow:hidden;white-space:nowrap;background:var(--panel);color:var(--text);border:.5px solid var(--line);border-radius:999px;box-shadow:var(--sh2);animation:phvin .3s ease}
 @media (max-width:720px){#wnew{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 116px)}}
 #wnew button{font:inherit;font-size:14.5px;font-weight:600;color:inherit;background:none;border:0;min-height:44px;cursor:pointer}
@@ -26258,7 +26273,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   const tag = () => C2 ? nameTag(C2) : "";
   /* A newer version on the site. It is fetched first and only then offered, so that one press opens it at once */
   let newV = 0, looked = -1e9;
-  const ownV = 220, ownB = 1798387566305; const ownVer = "3.0";   // the name of the version, shown to people; ownV is the number of the build
+  const ownV = 220, ownB = 1798744012148; const ownVer = "3.0";   // the name of the version, shown to people; ownV is the number of the build
   let sameAt = LS.get("drevo:sameAt") || "";   // the last roll out found to be this very build
   async function lookNew() {
     if (framed || document.hidden || newV || !navigator.onLine || !/^http/.test(location.protocol) || performance.now() - looked < 5e4) return;
@@ -26322,7 +26337,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   }
   const seenWas = LS.get(seenKey), newWas = LS.get("drevo:newV");
   const newsTry = async () => {
-    if (newsEl.classList.contains("on") || document.querySelector("#mg.on,#intro.on,#tour.on,#ksh,#phv") || document.body.classList.contains("obon")) return void setTimeout(newsTry, 4e3);
+    if (newsEl.classList.contains("on") || document.querySelector("#ny,#mg.on,#intro.on,#tour.on,#ksh,#phv") || document.body.classList.contains("obon")) return void setTimeout(newsTry, 4e3);
     const updated = !!newWas && newWas !== ownV + ":" + ownB;
     if (updated) LS.del("drevo:newV");
     const from = window.DRV_V ? +seenWas === ownB ? ownV : ownV - 1 : +seenWas || (updated ? Math.min(parseInt(newWas, 10), 215) : C2 && C2.token ? 215 : ownV);
@@ -26331,6 +26346,117 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
     LS.set(seenKey, String(seenNow));
     if (!told && updated) toast("Древо обновлено");
   };
+  /* New Year: 31 December and the first ten days of January, once each on a device, only for those who have been here before.
+     The fireworks branch like the tree and end in its circles. In the trial it comes at every opening, the two greetings in turn */
+  const nyOld = !!(seenWas || C2 && C2.token), nyT0 = Date.now();
+  function nyNow() {
+    const d = new Date(), m = d.getMonth(), n = d.getDate(), y = d.getFullYear();
+    return m === 11 && n === 31 ? { y: y + 1, eve: true } : m === 0 && n <= 10 ? { y, eve: false } : null;
+  }
+  function nyShow(w) {
+    const d = document.createElement("div"), me = C2 && C2.token && T && C2.tid === T.id && C2.me && P(C2.me), nm = me && me.first && me.first !== "--" ? me.first : "", was = String(w.y - 1);
+    d.id = "ny";
+    d.innerHTML = `<canvas aria-hidden="true"></canvas><div class="nyt" role="status" aria-label="${w.eve ? "С наступающим" : "С Новым"} ${w.y} годом!"><div class="nya">${w.eve ? "С наступающим" : "С Новым"}</div><div class="nyy" aria-hidden="true">${[...String(w.y)].map((c, i) => w.eve || c === was[i] ? `<span class="nyd"><b>${c}</b></span>` : `<span class="nyd roll"><b>${was[i]}</b><b>${c}</b></span>`).join("")}</div><div class="nya">годом!</div><div class="nyw">${nm ? esc(nm) + ", счастья" : "Счастья"} и здоровья всей семье</div></div><button type="button" class="nyx" aria-label="Закрыть">✕</button>`;
+    document.body.appendChild(d);
+    const cv = d.querySelector("canvas"), c = cv.getContext("2d"), still = reduceMotion(), COL = ["#b3d0f9", "#ffb7d3", "#ffe0a3"], rnd = (a, b) => a + Math.random() * (b - a);
+    let W = 0, H = 0, raf = 0, t0 = 0, next = 0, n = 0, gone = false;
+    const size = () => {
+      const r = Math.min(devicePixelRatio || 1, innerWidth < 720 ? 1.5 : 2);
+      W = innerWidth, H = innerHeight;
+      cv.width = W * r, cv.height = H * r;
+      c.setTransform(r, 0, 0, r, 0, 0);
+      if (still) stars();
+    };
+    const snow = Array.from({ length: 46 }, () => ({ x: Math.random(), y: Math.random(), r: rnd(0.8, 2.2), v: rnd(0.025, 0.06), p: rnd(0, 6) })), fire = [];
+    /* around the words, by turns: above, below, and on a wide screen also at the sides */
+    const add = (t) => {
+      const wide = W > 900, k = n++, side = k % 2 ? 1 : -1, x = 0.5 + side * (wide ? rnd(0.27, 0.4) : rnd(0.1, 0.3)), y = wide ? rnd(0.18, 0.62) : k % 3 === 2 ? rnd(0.8, 0.86) : rnd(0.11, 0.17), m = 8, a0 = rnd(0, 1);
+      fire.push({ t, x, y, R: Math.min(W, H) * (wide ? rnd(0.17, 0.24) : rnd(0.2, 0.29)), col: COL[k % 3], arms: Array.from({ length: m }, (_, i) => [a0 + i / m * Math.PI * 2 + rnd(-0.1, 0.1), rnd(0.85, 1.1), rnd(0.2, 0.32)]) });
+    };
+    const out = (u) => 1 - Math.pow(1 - Math.min(1, Math.max(0, u)), 3);
+    const burst = (f, u) => {
+      const x = f.x * W, y = f.y * H;
+      c.strokeStyle = c.fillStyle = f.col;
+      if (u < 0.6) {   // the spark on its way up
+        const q = out(u / 0.6), yy = H + (y - H) * q, l = 46 * (1 - q) + 4;
+        c.globalAlpha = 0.9, c.lineWidth = 2.4;
+        c.beginPath(), c.moveTo(x, yy + l), c.lineTo(x, yy), c.stroke();
+        return;
+      }
+      const v = u - 0.6, g1 = out(v / 0.7), g2 = out((v - 0.28) / 0.8), drop = 16 * v * v;
+      c.globalAlpha = Math.max(0, 1 - Math.max(0, v - 1) / 1.1), c.lineWidth = 2.2;
+      const ends = [];
+      c.beginPath();
+      for (const [a, k, w2] of f.arms) {
+        const r1 = f.R * 0.52 * k * g1, x1 = x + Math.cos(a) * r1, y1 = y + Math.sin(a) * r1 + drop * 0.5, s0 = f.R * 0.1 * g1;
+        c.moveTo(x + Math.cos(a) * s0, y + Math.sin(a) * s0 + drop * 0.2), c.lineTo(x1, y1);
+        if (g2 > 0) for (const s of [-1, 1]) {
+          const b = a + s * w2 * 1.7, r2 = f.R * 0.44 * k * g2, x2 = x1 + Math.cos(b) * r2, y2 = y1 + Math.sin(b) * r2 + drop * 0.5;
+          c.moveTo(x1, y1), c.lineTo(x2, y2), ends.push([x2, y2]);
+        }
+      }
+      c.stroke();
+      c.beginPath();
+      for (const [ex, ey] of ends) c.moveTo(ex + 3.6 * g2, ey), c.arc(ex, ey, 3.6 * g2, 0, 7);
+      c.fill();
+    };
+    const flakes = (t) => {
+      c.fillStyle = "#fff", c.globalAlpha = 0.55;
+      c.beginPath();
+      for (const f of snow) {
+        const x = f.x * W + Math.sin(t * 0.8 + f.p) * 14, y = (f.y + t * f.v) % 1.04 * H;
+        c.moveTo(x + f.r, y), c.arc(x, y, f.r, 0, 7);
+      }
+      c.fill();
+    };
+    function stars() {
+      c.clearRect(0, 0, W, H), flakes(0);
+      if (!fire.length) add(0), add(0), add(0);
+      fire.forEach((f) => burst(f, 1.6));
+    }
+    const frame = (now) => {
+      if (gone) return;
+      t0 = t0 || now;
+      const t = (now - t0) / 1e3;
+      c.clearRect(0, 0, W, H), flakes(t);
+      if (t > next && t < 60) add(t), next = t + (n === 1 ? 0.5 : rnd(0.6, 0.95));
+      for (let i = fire.length; i--; ) t - fire[i].t > 2.7 ? fire.splice(i, 1) : burst(fire[i], t - fire[i].t);
+      c.globalAlpha = 1;
+      raf = requestAnimationFrame(frame);
+    };
+    const bye = d._bye = () => {
+      if (d.classList.contains("off")) return;
+      clearTimeout(timer);
+      d.classList.add("off");
+      removeEventListener("keydown", esc2, true);
+      setTimeout(() => (gone = true, cancelAnimationFrame(raf), removeEventListener("resize", size), d.remove()), 520);
+    };
+    const esc2 = (e) => e.key === "Escape" && (e.preventDefault(), e.stopImmediatePropagation(), bye());
+    const timer = setTimeout(bye, 9500);
+    addEventListener("keydown", esc2, true);
+    size();
+    addEventListener("resize", size);
+    if (!still) raf = requestAnimationFrame(frame);
+    for (const e of ["pointerdown", "touchstart", "wheel"]) d.addEventListener(e, (x) => x.stopPropagation(), { passive: true });
+    d.onclick = (e) => (e.stopPropagation(), bye());
+  }
+  function nyTry() {
+    const w = nyNow(), key = w && w.y + (w.eve ? "e" : "");
+    if (!nyOld || !w || document.hidden || document.getElementById("ny")) return;
+    if (window.DRV_V ? nyTry.done : LS.get("drevo:ny") === key) return;
+    /* never over the introduction, a window, an open card or something being written: then at the next opening */
+    if (!T || document.querySelector("#boot,#mg.on,#intro.on,#tour.on,#ksh,#phv,#pop.open") || document.body.classList.contains("obon") || newsEl.classList.contains("on") || /^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName)) return void (Date.now() - nyTry.at < 2e4 && setTimeout(nyTry, 700));
+    if (window.DRV_V) {
+      nyTry.done = true;
+      w.eve = LS.get("drevo:ny") !== "e";
+      LS.set("drevo:ny", w.eve ? "e" : "n");
+    } else LS.set("drevo:ny", key);
+    nyShow(w);
+  }
+  nyTry.at = nyT0;
+  setTimeout(nyTry, 1500);
+  document.addEventListener("visibilitychange", () => document.hidden || (nyTry.at = Date.now(), setTimeout(nyTry, 600)));
+  if ((nyNow() || {}).eve) setTimeout(() => (nyTry.at = Date.now(), nyTry()), new Date().setHours(24, 0, 0, 400) - Date.now());   // open at midnight
   setTimeout(newsTry, 5e3);
   const updEl = document.createElement("button");
   updEl.type = "button";
@@ -30770,6 +30896,8 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
   /* what of this part lies open, the lowest first, each with the way to close it */
   const layers = () => {
     const a = [], bk = obEl.querySelector(".obk");
+    const ny = document.getElementById("ny");
+    if (ny && !ny.classList.contains("off")) a.push([1e5, ny._bye]);
     if (LK && LK.can()) a.push([97, LK.back]);
     if (IN && IN.steps) IN.free ? a.push([10, introEnd]) : IN.i && a.push([10, () => introGo(IN.i - 1)]);
     if (OB && bk && bk.style.visibility !== "hidden") a.push([95, () => bk.click()]);
