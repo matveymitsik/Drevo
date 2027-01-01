@@ -16436,7 +16436,7 @@ async function imgFile() {
 function exportGed() {
   flushLayout();
   download(new Blob([gedcom(PV.full())], { type: "text/plain;charset=utf-8" }), gedName());
-  toast("Файл .ged в «Загрузках»: его откроют MyHeritage, Gramps и FamilySearch");
+  toast("Родословная .ged в «Загрузках»");
 }
 async function exportImg() {
   toast("Готовлю картинку…");
@@ -17724,7 +17724,7 @@ function toolMenu(btn, html, wire) {
   b.classList.add("on");
   wire && wire(m);
 }
-const FMTS = [["pdf", "Файл", "pdf", "Вектор: чёткий при любом увеличении"], ["img", "Фото", "jpg", "Лёгкая картинка, все имена читаются"], ["ged", "Родословная", "ged", "Для MyHeritage, Gramps и других программ"]];
+const FMTS = [["pdf", "Файл", "pdf", "Вектор: чёткий при любом увеличении"], ["img", "Фото", "jpg", "Лёгкая картинка, все имена читаются"], ["ged", "Родословная", "ged", "Откроют MyHeritage, Gramps и другие"]];
 const fmtRows = (verb) => FMTS.map(([k, n, f, note]) => `<button class="mi" data-${verb}="${k}"><span class="ic">${IC[k]}</span><span><b>${n}<span class="fmt">${f}</span></b><small>${note}</small></span></button>`).join("");
 function fmtMenu(btn, verb) {
   const both = VW <= 720, link = btn === "bShare" && DRV.canShare();
