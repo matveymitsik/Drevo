@@ -15998,6 +15998,8 @@ function upgrade(d) {
 }
 function load(data, handle) {
   abortJob();
+  /* whatever tree opens, it is the real one: the wait for the family's tree is over */
+  document.body.classList.remove("drvwait");
   if (!data || data.app !== "drevo" || !Array.isArray(data.people)) throw new Error("Это не файл древа");
   if (PV.on && data === T) PV.leave();
   PV.on = false;
@@ -27253,6 +27255,7 @@ body.obon{overflow:hidden}@media (max-width:720px){#pop.full{bottom:max(12px,env
         park(null, e);
         C2 = e;
         await resume();
+        document.body.classList.remove("drvwait");
         toast("Эта ссылка устарела. Открыто ваше древо");
         return;
       }
