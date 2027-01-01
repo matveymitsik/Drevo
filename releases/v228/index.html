@@ -12296,7 +12296,7 @@ function dupsOf(p) {
   const f = norm(p.first).trim(), ln = dupWords(p.last), mid = norm(p.middle).trim(), y = yearOf(p.birth);
   if (f.length < 2 || !ln.size) return [];
   return T.people.filter((q) => {
-    if (q.id === p.id || q.ghostOf || norm(q.first).trim() !== f) return false;
+    if (q.id === p.id || q.id === p.ghostOf || q.ghostOf || norm(q.first).trim() !== f) return false;   // a second card of the same person is not a double
     if (![...dupWords(q.last)].some((w) => ln.has(w))) return false;
     const m2 = norm(q.middle).trim(), y2 = yearOf(q.birth);
     if (mid && m2 && mid !== m2) return false;
