@@ -2232,7 +2232,7 @@ label.f > span {
   border-radius: 12px;
   align-items: center;
   gap: 10px;
-  margin: -2px 0 12px;
+  margin: 0 0 12px;
   padding: 9px 9px 9px 12px;
   display: flex;
 }
@@ -12293,7 +12293,11 @@ function dupShow(el, p) {
   let d = el.querySelector(".dup");
   const ds = dupsOf(p);
   if (!ds.length) return void (d && (d.hidden = true));
-  if (!d) sec.insertAdjacentHTML("beforeend", '<div class="dup" hidden></div>'), d = el.querySelector(".dup");
+  if (!d) {   // right under the name, before the nickname
+    const m = sec.querySelector('[data-k="middle"]'), at = m && m.closest("label");
+    at ? at.insertAdjacentHTML("afterend", '<div class="dup" hidden></div>') : sec.insertAdjacentHTML("beforeend", '<div class="dup" hidden></div>');
+    d = el.querySelector(".dup");
+  }
   const q = ds[0], yr = yearOf(q.birth), more = ds.length > 1 ? " · и ещё один" : "";
   d.innerHTML = `<i style="background:${cardFill(q)}"></i><span><b>Уже есть в древе</b>${esc(fullName(q))}${yr != null ? ", " + Math.floor(yr) : ""}${more}</span><button type="button" data-dupgo="${q.id}">Показать</button>`;
   d.hidden = false;
