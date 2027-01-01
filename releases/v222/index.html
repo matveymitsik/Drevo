@@ -16108,7 +16108,12 @@ function gedcom(t) {
     ev("BIRT", p.birth, p.bplace);
     ev("DEAT", p.death, p.dplace, p.death === "--");
     if (p.grave) put(1, "BURI", ""), put(2, "PLAC", p.grave);
-    if (p.live) put(1, "RESI", ""), put(2, "PLAC", p.live);
+    for (const part of String(p.live || "").split(";").map((x) => x.trim()).filter(Boolean)) {   // every place lived in, with the year of the move
+      const m2 = part.match(/^(.*?)\s*\(с (\d{4})\)$/);
+      put(1, "RESI", "");
+      if (m2) put(2, "DATE", "FROM " + m2[2]);
+      put(2, "PLAC", m2 ? m2[1] : part);
+    }
     if (p.job) put(1, "OCCU", p.job);
     if (p.edu) put(1, "EDUC", p.edu);
     if (p.nat) put(1, "NATI", p.nat);
