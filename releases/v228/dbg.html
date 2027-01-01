@@ -12,6 +12,13 @@ Event.prototype.stopImmediatePropagation=function(){if(/pointer|mouse|click/.tes
 Event.prototype.preventDefault=function(){if(/pointer|mouse|click/.test(this.type))log('PREV '+this.type+' '+st());return pd.call(this)};
 ['pointerdown','pointerup','mousedown','click'].forEach(ev=>addEventListener(ev,e=>{log(ev+' t='+nm(e.target));setTimeout(()=>log('  after '+ev+' at='+nm(document.elementFromPoint(e.clientX,e.clientY))),0)},true));
 })();
+</script><script>
+(function(){const log=window.DBG;const nm=(t)=>t?(t.tagName.toLowerCase()+(t.id?'#'+t.id:'')+(typeof t.className==='string'&&t.className?'.'+t.className.trim().split(/\s+/).slice(0,3).join('.'):'')):'null';
+const st=()=>{const r=document.getElementById('relp'),b=r&&r.querySelector('.rsug.on');const a=r?getComputedStyle(r):null,c=b?getComputedStyle(b):null;return 'relp vis='+(a&&a.visibility)+' op='+(a&&a.opacity)+' pe='+(a&&a.pointerEvents)+' rsug='+(c?c.display+'/'+c.visibility+'/'+c.pointerEvents:'none')+' bodycls='+document.body.className};
+['pointerdown','pointerup'].forEach(ev=>{window.addEventListener(ev,e=>log('W0 '+ev+' at='+nm(document.elementFromPoint(e.clientX,e.clientY))+' '+st()),true);document.addEventListener(ev,e=>{log('D '+ev+' at='+nm(document.elementFromPoint(e.clientX,e.clientY))+' '+st());const l=document.elementsFromPoint(e.clientX,e.clientY).slice(0,5).map(nm).join(' > ');log('   stack '+l)},true)});
+const mo=new MutationObserver(ms=>{for(const m of ms)log('MUT '+nm(m.target)+' '+m.attributeName+'='+(m.target.getAttribute(m.attributeName)||'').slice(0,80))});
+addEventListener('load',()=>{mo.observe(document.body,{attributes:true,attributeFilter:['class','style']});mo.observe(document.documentElement,{attributes:true,attributeFilter:['class','style']});const sg=document.getElementById('stage');sg&&mo.observe(sg,{attributes:true});});
+})();
 </script>
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
