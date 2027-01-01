@@ -24617,6 +24617,8 @@ WORKB.type = "button";
 WORKB.title = "Дополнить древо";
 WORKB.setAttribute("aria-label", "Дополнить древо");
 WORKB.innerHTML = D_PEN;
+/* out of sight until it has its place beside the people online: while the page starts, it never sits over the corner of the top bar */
+WORKB.style.visibility = "hidden";
 document.body.appendChild(WORKB);
 const HEATIC = dIc('<rect x="6" y="2.800" width="12" height="18.400" rx="3.500"/><path d="M6 15h12v2.700a3.500 3.500 0 0 1-3.500 3.500h-5A3.500 3.500 0 0 1 6 17.700z" fill="currentColor"/>');
 $(".grp.gsee").insertAdjacentHTML("beforeend", '<button class="tb" id="bHeat" title="Что заполнено в карточках" aria-label="Что заполнено в карточках">' + HEATIC + "</button>");
@@ -24690,14 +24692,15 @@ SEEB.onclick = () => {
 /* to the left of the pill with those online; where that is too narrow the saving words give up room */
 function workSync() {
   const who = $("#who"), on = !!L && CMB.ok && !!who && getComputedStyle(who).visibility !== "hidden" && !document.querySelector("#play.on,#mapv.on,#stats.on,#lib.on,#ped.open,#mg") && !document.body.matches(".obon,.pgon,.pinning,.pfull,.looking");
-  WORKB.classList.toggle("on", on);
-  if (!on) return workShut();
+  if (!on) return WORKB.classList.remove("on"), workShut();
   let r = who.getBoundingClientRect();
   if (!r.width) return WORKB.classList.remove("on");
   
   const x = Math.round(innerWidth - r.left + (innerWidth <= 370 ? 4 : 6)), y = Math.round(r.top + r.height / 2 - 22);
   if (WORKB.x !== x) WORKB.x = x, WORKB.style.right = x + "px";
   if (WORKB.y !== y) WORKB.y = y, WORKB.style.top = y + "px";
+  if (WORKB.style.visibility) WORKB.style.visibility = "";
+  WORKB.classList.add("on");
 }
 every(workSync, 300);
 const UNB = document.createElement("div");
