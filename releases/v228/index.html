@@ -25333,7 +25333,7 @@ function chatSync(free, quiet, fold, nb) {
     const r = !mobile() && (sel || selFam) && boxOf("#pop.open");
     return r && r.bottom > VH - 70 ? r.right : -1e9;
   };
-  const on = !!CHB.can && !!L && (ph ? typ || free && !fold && quiet && !document.body.matches(".lnkc") && !document.querySelector("#pinp.on") : quiet && !PICKV && !document.querySelector("#play.on")) && !document.body.matches(".chaton,.pinning") && !document.querySelector("#pinp.low.on") && !(under = cardTo() > VW - 394);
+  const on = !!CHB.can && !!L && (ph ? typ || free && !fold && quiet && !document.body.matches(".lnkc") && !document.querySelector("#pinp.on") : quiet && !PICKV && !document.querySelector("#play.on")) && !document.body.matches(".chaton,.pinning") && !document.querySelector("#pinp.low.on") && !(under = cardTo() > VW - 394) && !(!ph && REL.on && $("#relp").getBoundingClientRect().right > VW - 394);
   CHB.classList.toggle("on", on);
   const fo = parseFloat(document.body.style.getPropertyValue("--fold")) || 0;
   if (ph) {
