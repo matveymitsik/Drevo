@@ -1,6 +1,18 @@
 <!DOCTYPE html>
 <html lang="ru">
-<head>
+<head><script>
+(function(){const d=document.createElement('pre');d.id='dbgl';d.style.cssText='position:fixed;left:0;top:60px;z-index:99999;background:#000d;color:#0f0;font:10px monospace;width:700px;max-height:80vh;overflow:auto;pointer-events:none;margin:0;padding:4px;white-space:pre-wrap';
+const log=(m)=>{d.textContent=(m+'\n'+d.textContent).slice(0,6000)};window.DBG=log;
+const nm=(t)=>{if(!t)return'null';let s=[];for(let e=t;e&&e.nodeType===1&&s.length<6;e=e.parentElement)s.push(e.tagName.toLowerCase()+(e.id?'#'+e.id:'')+(typeof e.className==='string'&&e.className?'.'+e.className.trim().split(/\s+/).join('.'):(e.className&&e.className.baseVal?'.'+e.className.baseVal.split(' ').join('.'):'')));return s.join('<')};
+addEventListener('DOMContentLoaded',()=>document.body.appendChild(d));
+const st=()=>{const l=(new Error).stack.split('\n').slice(2,5).map(x=>x.replace(/.*(index|dbg)\.html[^:]*:/,'L').trim());return l.join(' | ')};
+const sp=Event.prototype.stopPropagation,si=Event.prototype.stopImmediatePropagation,pd=Event.prototype.preventDefault;
+Event.prototype.stopPropagation=function(){if(/pointer|mouse|click/.test(this.type))log('STOP '+this.type+' '+st());return sp.call(this)};
+Event.prototype.stopImmediatePropagation=function(){if(/pointer|mouse|click/.test(this.type))log('STOPI '+this.type+' '+st());return si.call(this)};
+Event.prototype.preventDefault=function(){if(/pointer|mouse|click/.test(this.type))log('PREV '+this.type+' '+st());return pd.call(this)};
+['pointerdown','pointerup','mousedown','click'].forEach(ev=>addEventListener(ev,e=>{log(ev+' t='+nm(e.target));setTimeout(()=>log('  after '+ev+' at='+nm(document.elementFromPoint(e.clientX,e.clientY))),0)},true));
+})();
+</script>
 <meta charset="utf-8"><script>if(location.pathname.includes('/releases/'))(()=>{const P='pv:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const o=IDBFactory.prototype.open,d=IDBFactory.prototype.deleteDatabase;IDBFactory.prototype.open=function(n,...a){return o.call(this,'pv-'+n,...a)};IDBFactory.prototype.deleteDatabase=function(n){return d.call(this,'pv-'+n)};
 if(navigator.serviceWorker)navigator.serviceWorker.register=()=>Promise.resolve();
@@ -31919,15 +31931,5 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http") && wind
   else if (STORE === "mem") warn("Этот браузер не запоминает данные между запусками. Чтобы не потерять правки, сохраняйте дерево в файл: «Деревья», затем «Файлы drevo».");
 })();
 </script>
-<script>
-(function(){const d=document.createElement('pre');d.id='dbgl';d.style.cssText='position:fixed;left:0;top:60px;z-index:99999;background:#000c;color:#0f0;font:11px monospace;max-width:520px;max-height:60vh;overflow:auto;pointer-events:none;margin:0;padding:4px;white-space:pre-wrap';
-const log=(m)=>{d.textContent=(m+'\n'+d.textContent).slice(0,4000)};
-const nm=(t)=>!t?'null':(t.id?'#'+t.id:'')+(t.className&&t.className.baseVal===undefined?'.'+String(t.className).split(' ').join('.'):'')+'<'+t.tagName+'>';
-addEventListener('DOMContentLoaded',()=>document.body.appendChild(d));
-['pointerdown','mousedown','pointerup','mouseup','click','focusin','focusout','pointercancel'].forEach(ev=>addEventListener(ev,e=>{if(ev.startsWith('pointer')||ev.startsWith('mouse')||ev==='click'){const at=document.elementFromPoint(e.clientX,e.clientY);log(ev+' t='+nm(e.target)+' at='+nm(at)+' dp='+e.defaultPrevented+' ae='+nm(document.activeElement))}else log(ev+' '+nm(e.target))},true));
-['pointerdown','mousedown','click'].forEach(ev=>addEventListener(ev,e=>log('  bubble-end '+ev+' dp='+e.defaultPrevented),false));
-const mo=new MutationObserver(ms=>{for(const m of ms){if(m.target.closest&&m.target.closest('#relp'))log('mut '+nm(m.target)+' '+m.type+(m.attributeName?' '+m.attributeName:''))}});
-addEventListener('load',()=>mo.observe(document.getElementById('relp'),{subtree:true,childList:true,attributes:true}));
-})();
-</script></body>
+</body>
 </html>
