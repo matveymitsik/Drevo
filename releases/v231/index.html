@@ -721,7 +721,7 @@ svg {
   opacity: 1;
 }
 
-.tb:active, .mi:active, .rcard:active {
+.tb:active, .mi:active, .rcard:not(.empty):active {
   transform: scale(.96);
 }
 
@@ -18306,18 +18306,7 @@ function relRender() {
       box.classList.toggle("on", !!box.innerHTML);
       const pn = el.getBoundingClientRect(), wb = boxOf("#who") || boxOf("#bar");
       if (getComputedStyle(box).bottom !== "auto" && box.getBoundingClientRect().top < pn.top) box.style.maxHeight = Math.max(110, pn.top - (wb ? wb.bottom : 0) - 14) + "px";
-      box.querySelectorAll("[data-pk]").forEach((b) => {
-        /* A mouse picks on the press: the release can come to the tree behind the list, and then the click never reaches the row.
-           The field keeps its focus, and the click that follows the press is swallowed, so it cannot pick a card on the tree as well. */
-        b.onpointerdown = (e) => {
-          if (e.button > 0) return;
-          e.preventDefault();
-          if (e.pointerType !== "mouse") return;
-          holdTap();
-          take(b.dataset.pk);
-        };
-        b.onclick = () => take(b.dataset.pk);
-      });
+      box.querySelectorAll("[data-pk]").forEach((b) => b.onclick = () => take(b.dataset.pk));
     };
     inp.oninput = show;
     inp.onfocus = show;
