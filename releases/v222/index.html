@@ -16075,8 +16075,15 @@ function gedcom(t) {
   put(1, "CHAR", "UTF-8");
   put(1, "LANG", "Russian");
   put(1, "FILE", (t.title || "Семейное древо") + ".ged");
-  const people = t.people || [], fams = (t.families || []).filter((f) => (f.parents || []).length || (f.children || []).length);
-  const pid = new Map(people.map((p, i) => [p.id, `@I${i + 1}@`])), fid = new Map(fams.map((f, i) => [f.id, `@F${i + 1}@`]));
+  /* a second card of the same person (ghostOf) is that person: one record, with the families of both cards */
+  const all = t.people || [], byId = new Map(all.map((p) => [p.id, p])), same = (id) => {
+    const p = byId.get(id);
+    return p && p.ghostOf && byId.has(p.ghostOf) ? p.ghostOf : id;
+  };
+  const people = all.filter((p) => same(p.id) === p.id), fams = (t.families || []).filter((f) => (f.parents || []).length || (f.children || []).length);
+  const pid = new Map(people.map((p, i) => [p.id, `@I${i + 1}@`]));
+  all.forEach((p) => same(p.id) !== p.id && pid.set(p.id, pid.get(same(p.id))));
+  const fid = new Map(fams.map((f, i) => [f.id, `@F${i + 1}@`]));
   const exOf = (p) => new Set(String(p.former || "").split(" ").filter(Boolean));
   for (const p of people) {
     L.push(`0 ${pid.get(p.id)} INDI`);
@@ -16108,21 +16115,22 @@ function gedcom(t) {
     if (p.faith) put(1, "RELI", p.faith);
     if (p.serve) put(1, "EVEN", p.serve), put(2, "TYPE", "Служба и награды");
     for (const f of fams) {
-      if ((f.children || []).includes(p.id)) put(1, "FAMC", fid.get(f.id), 1);
-      if ((f.parents || []).includes(p.id)) put(1, "FAMS", fid.get(f.id), 1);
+      if ((f.children || []).some((i) => same(i) === p.id)) put(1, "FAMC", fid.get(f.id), 1);
+      if ((f.parents || []).some((i) => same(i) === p.id)) put(1, "FAMS", fid.get(f.id), 1);
     }
     if (p.notes) note(1, p.notes);
   }
   for (const f of fams) {
     L.push(`0 ${fid.get(f.id)} FAM`);
-    const ps = (f.parents || []).map((i) => people.find((p) => p.id === i)).filter(Boolean);
+    const ps = [...new Set((f.parents || []).map(same))].map((i) => byId.get(i)).filter(Boolean);
     let h = ps.find((p) => p.sex === "m"), w = ps.find((p) => p !== h && p.sex === "f");
     if (!h && ps[0] !== w) h = ps.find((p) => p !== w);
     if (!w) w = ps.find((p) => p !== h);
     if (h) put(1, "HUSB", pid.get(h.id), 1);
     if (w) put(1, "WIFE", pid.get(w.id), 1);
-    if (h && w && (exOf(h).has(w.id) || exOf(w).has(h.id))) put(1, "DIV", "Y");
-    for (const c of f.children || []) pid.has(c) && put(1, "CHIL", pid.get(c), 1);
+    const ex = (a, b) => [...exOf(a)].some((i) => same(i) === b.id);
+    if (h && w && (ex(h, w) || ex(w, h))) put(1, "DIV", "Y");
+    for (const c of new Set((f.children || []).map(same))) pid.has(c) && put(1, "CHIL", pid.get(c), 1);
   }
   put(0, "TRLR");
   return L.join("\r\n") + "\r\n";
